@@ -1,5 +1,83 @@
 # Host Wrapper Layout Plan
 
+## Revised Live Status
+
+This section supersedes stale baseline statements in the original plan.
+
+Live review of `/home/jeff/ucblogo-copilot` and
+`/home/jeff/ucblogo-copilot/ucblogo-code` found substantial layout work already
+completed by another agent:
+
+- `/home/jeff/ucblogo-copilot` is on `main` at
+  `743cb52`.
+- `/home/jeff/ucblogo-copilot/ucblogo-code` is clean on `integration` at
+  `fa3ed7a97021e5993c2749f505ee25df5a3c15f2`.
+- `/home/jeff/ucblogo-copilot/.gitmodules` registers
+  `/home/jeff/ucblogo-copilot/ucblogo-code`.
+- `/home/jeff/ucblogo-copilot/ucblogo-code` is already an index gitlink at
+  `fa3ed7a97021e5993c2749f505ee25df5a3c15f2`.
+- `/home/jeff/ucblogo-copilot/.vscode/launch.json`,
+  `/home/jeff/ucblogo-copilot/.vscode/c_cpp_properties.json`, and
+  `/home/jeff/ucblogo-copilot/.vscode/settings.json` already use or support
+  the submodule layout.
+- `/home/jeff/ucblogo-copilot/docs/Makefile` is already absent.
+- `/home/jeff/ucblogo-copilot/.gitignore` already ignores the VS Code browse
+  database cache family.
+- The remaining host status at review time was this plan file, currently
+  untracked at `/home/jeff/ucblogo-copilot/docs/plans/host-wrapper-layout.md`.
+
+The original parallel implementation map is retained below as useful
+implementation detail, but H0/H1/V1/D1 work that is already live SHALL be
+verified rather than repeated.
+
+## Revised Scope
+
+Keep:
+
+- `/home/jeff/ucblogo-copilot/README.md`
+- `/home/jeff/ucblogo-copilot/LICENSE`
+- `/home/jeff/ucblogo-copilot/.gitmodules`
+- `/home/jeff/ucblogo-copilot/.gitignore`
+- `/home/jeff/ucblogo-copilot/.github/`
+- `/home/jeff/ucblogo-copilot/.vscode/`
+- `/home/jeff/ucblogo-copilot/scripts/`
+- `/home/jeff/ucblogo-copilot/docs/plans/`
+- `/home/jeff/ucblogo-copilot/docs/research/`
+- `/home/jeff/ucblogo-copilot/docs/workflow-runs/`
+- `/home/jeff/ucblogo-copilot/docs/qa-result-log.md`
+- `/home/jeff/ucblogo-copilot/reports/`
+- `/home/jeff/ucblogo-copilot/screenshots/`
+
+These host paths belong to wrapper automation or historical evidence. They
+SHALL NOT be bulk-deleted merely because similar process files also exist on
+the UCBLogo `wasm` branch.
+
+Remove or relocate, with no submodule changes:
+
+- `/home/jeff/ucblogo-copilot/docs/Makefile.am`
+- `/home/jeff/ucblogo-copilot/docs/Makefile.in`
+- `/home/jeff/ucblogo-copilot/docs/texinfo.tex`
+- `/home/jeff/ucblogo-copilot/docs/ucblogo.1`
+- `/home/jeff/ucblogo-copilot/docs/ucblogo.info`
+- `/home/jeff/ucblogo-copilot/docs/ucblogo.texi`
+- `/home/jeff/ucblogo-copilot/docs/rlogo.md`
+- `/home/jeff/ucblogo-copilot/scripts/__pycache__/ci-test-stats.cpython-312.pyc`
+- `/home/jeff/ucblogo-copilot/scripts/__pycache__/copilot_accounting.cpython-312.pyc`
+- `/home/jeff/ucblogo-copilot/scripts/__pycache__/report-agent-usage.cpython-312.pyc`
+- `/home/jeff/ucblogo-copilot/.vscode/browse.vc.db`
+- `/home/jeff/ucblogo-copilot/.vscode/browse.vc.db-shm`
+- `/home/jeff/ucblogo-copilot/.vscode/browse.vc.db-wal`
+- `/home/jeff/ucblogo-copilot/.vscode/browse.vc.db.lock`
+
+The canonical UCBLogo documentation locations are:
+
+- `/home/jeff/ucblogo-copilot/ucblogo-code/docs/Makefile.am`
+- `/home/jeff/ucblogo-copilot/ucblogo-code/docs/ucblogo.1`
+- `/home/jeff/ucblogo-copilot/ucblogo-code/docs/ucblogo.texi`
+
+Host scripts, plans, README text, and tests SHALL reference the canonical
+submodule paths above rather than `/home/jeff/ucblogo-copilot/docs/ucblogo.*`.
+
 ## Problem
 
 The host wrapper at `/home/jeff/ucblogo-copilot` and UCBLogo at
