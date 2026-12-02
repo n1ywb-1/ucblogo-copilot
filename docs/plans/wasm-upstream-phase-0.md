@@ -111,7 +111,8 @@ A passing aggregate command is insufficient. Missing reports, zero results, unex
 - **Setup correction:** Fresh in-source builds completed `make regenerate-help-index`, built the terminal binary, and showed normal build success on master, snapshot, and integration. The earlier crash is therefore not setup-valid evidence for the buffer-overrun defect.
 - **Source defect:** `makehelp.c` uses fixed 100-, 30-, and 20-byte character arrays for help-generation lines and paths. The candidate fix commit `5a8bec158f0378d7932e4b81c8d9792e31b9f74c` replaces those arrays with `BUFSIZE`-bounded 1024-byte arrays.
 - **Current disposition:** This is a demonstrated legacy bug-fix candidate for Phase 2, not Phase 1 test infrastructure. It is the first approved upstream-PR candidate.
-- **Evidence status:** The first fix candidate is staged on the master-based integration branch at `8851832a55acf503d74281585eac5af6860cf8c1`. Setup-valid red/green evidence for the buffer overrun requires a later ASAN/crafted-input reproduction, not the ordinary native suite result.
+- **Evidence status:** Setup-valid ASAN testing used a standalone 52-character entry and 1024-byte fixture input. Master `9759803a0c0af198a1937c04014b0ee2339ffab5` reported `global-buffer-overflow` at `makehelp.c:40` writing `tocname`; integration commit `8851832a55acf503d74281585eac5af6860cf8c1` exited successfully.
+- **Snapshot equivalence:** Frozen snapshot `7bb80bbda33063ef69383e5d5e4bff5957c72b7f` already uses the same `BUFSIZE` and 1024-byte arrays in `makehelp.c`, and the standalone ASAN reproducer exited successfully. Commit `5a8bec1` itself is not an ancestor of the snapshot, so the snapshot contains an equivalent hunk reached independently.
 - **Test-infrastructure disposition:** Cross-target suite invocation is a separate upcoming upstream PR. It is deferred because master and snapshot use different suite layouts and command-line assumptions; improving that infrastructure must not be hidden inside the makehelp bug-fix PR.
 - **Commit status:** Commit `5a8bec1` is not an ancestor of master or the frozen `wasm` snapshot.
 
@@ -134,6 +135,14 @@ The ledger is static because `wasm` is frozen. Refresh PR/master state explicitl
 Request separate approval for material new paths or policy decisions, especially PTY, wx smoke baselines, CI matrix expansion, build/toolchain changes, repository moves, and generated-artifact policy.
 
 Phase 0 may propose Phase 1 boundaries but must not create branches or claim they are approved.
+
+The preferred upstream hardening sequence is a theme, not a permanent lock:
+
+1. submit severe narrow fixes such as the makehelp fix promptly;
+2. add ASAN CI/unit runs with normal and ASAN coverage, preferably for wx and Unix terminal;
+3. merge wx smoke and turtle-graphics visual-diff baselines;
+4. expand the Logo test suite;
+5. continue other bug fixes, general improvements, and later Web backports in separate PRs.
 
 ## Completion criteria
 

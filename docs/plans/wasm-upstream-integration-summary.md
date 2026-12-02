@@ -15,10 +15,13 @@ After audit approval, approved frozen-snapshot changes will be pulled or backpor
 ## Backport priority
 
 1. **Dispose of ASAN integration separately.** PR #283 is closed/unmerged and predates this plan. Its ASAN/fake-stack GC work is a historical exception, not a template for future PR history. Record whether it is superseded, retired, or reopened before planning the next PR.
-2. **Phase 1: backport test and CI/CD insurance.** Add Logo unit coverage, memory/GC/ASAN coverage where approved, PTY and wx smoke coverage, deterministic baselines, minimum build/toolchain plumbing, and individual result grading.
-3. **Phase 2: backport legacy bug fixes.** Enter only demonstrated regressions or incorrect legacy behavior, with red/green or equivalent evidence and a legacy-proof validation matrix.
-4. **Phase 3: backport general legacy improvements.** Add backward-compatible native/C improvements that are not bug fixes, kept separate from defect repair and modernization when practical.
-5. **Later phases: backport shared, Web, packaging, and cleanup work.** Land shared compatibility, the WASM skeleton, runtime, UI, PWA/deployment, docs, and organization in master-based capability phases.
+2. **Land the makehelp fix early.** Keep this severe, narrow legacy bug fix outside the test-infrastructure PRs and submit it as soon as setup-valid review evidence is available.
+3. **Add ASAN CI and unit-test runs next.** Run normal and ASAN builds and grade unit results for wx and Unix terminal targets where supported.
+4. **Merge wx smoke and visual-diff coverage.** Preserve CI-owned turtle-graphics screenshots and visual baselines; change baselines only for intentional appearance changes.
+5. **Backport the expanded test suite.** Increase Logo unit coverage after the ASAN and visual smoke gates are established.
+6. **Phase 2: backport other legacy bug fixes.** Enter only demonstrated regressions or incorrect legacy behavior, with red/green or equivalent evidence and a legacy-proof validation matrix.
+7. **Phase 3: backport general legacy improvements.** Add backward-compatible native/C improvements that are not bug fixes, kept separate from defect repair and modernization when practical.
+8. **Later phases: backport shared, Web, packaging, and cleanup work.** Land shared compatibility, the WASM skeleton, runtime, UI, PWA/deployment, docs, and organization in master-based capability phases.
 
 ## Approach
 

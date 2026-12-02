@@ -10,6 +10,14 @@ Establish upstream test/CI/CD insurance after PR #283 is disposed, using only te
 
 Phase 1 is complete when approved test coverage and CI/CD gates pass on master or an explicitly named predecessor and no implementation behavior has been added.
 
+The upstream hardening work is intentionally separated from the narrow makehelp bug-fix PR:
+
+1. **ASAN CI/unit PR:** add normal and ASAN builds plus unit-run grading, ideally for both wx and Unix terminal targets.
+2. **wx smoke and visual-diff PR:** merge the existing wx smoke tests with turtle-graphics screenshots and CI-owned visual baselines/diff checks.
+3. **Expanded-suite PR:** add the broader Logo unit coverage after the ASAN and visual gates exist.
+
+This order expresses the upstream risk-reduction theme but is not mechanically hard: the makehelp fix may be submitted early as a narrow severe bug fix.
+
 ## Phase 1 includes
 
 - Expanded Logo unit coverage for wx and Unix console.

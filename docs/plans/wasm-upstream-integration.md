@@ -2,18 +2,21 @@
 
 > **Status:** Approved planning source of truth, revised 2026-12-02 for host-wrapper operation. The `wasm` branch is frozen at an immutable snapshot. This document does not authorize implementation, branch operations, pull requests, rebases, pushes, or releases. Implementation remains deferred pending upstream maintainer approval.
 >
-> **Priority revision:** 2026-12-01. PR #283 ASAN work is separate upstream work. After it is disposed, Phase 1 backports tests and necessary toolchain/CI/CD infrastructure only. Phase 2 backports fixes for demonstrably broken legacy behavior. Phase 3 backports general improvements to legacy C and native behavior. Shared, Web, packaging/deployment, and cleanup work follows in later phases. Master is the healthy integration baseline.
+> **Priority revision:** 2026-12-02. The upstream hardening theme is preferred, but PR order is not mechanically hard: a severe, narrow fix may land early. PR #283 ASAN work is separate upstream work. The next test-hardening candidates are ASAN CI coverage, wx smoke plus visual diffs, and then the expanded test suite. Phase 2 backports other demonstrated legacy bug fixes. Phase 3 backports general legacy improvements. Shared, Web, packaging/deployment, and cleanup work follows in later phases. Master remains the healthy integration baseline.
 
 ## Backport priority and quality rationale
 
-The frozen snapshot is the source inventory for incremental upstream backports. The sequence is:
+The frozen snapshot is the source inventory for incremental upstream backports. The preferred sequence is:
 
-1. **Dispose of ASAN integration separately.** PR #283 predates this plan and is closed/unmerged upstream. It supplies ASAN/fake-stack GC work and a focused memory-manager regression, but it is a historical exception, not a template for future PR shape. Record whether it is superseded, retired, or reopened before planning the next PR.
-2. **Backport test and CI/CD insurance in Phase 1.** Add useful Logo unit coverage, memory/GC/ASAN coverage where appropriate, approved PTY and wx smoke checks, deterministic baselines, minimum test/toolchain plumbing, and individual result grading.
-3. **Backport legacy bug fixes in Phase 2.** Only changes that repair demonstrated regressions or incorrect legacy behavior enter this phase; they must include a red/green or equivalent regression and a legacy-proof validation matrix.
-4. **Backport general legacy improvements in Phase 3.** Add useful, backward-compatible C/native improvements that are not bug fixes, such as cleaner platform boundaries or non-breaking interface, parser, I/O, printing, GC/lifetime, graphics, or build improvements.
-5. **Backport shared and Web implementation in later phases.** Land shared C/build compatibility, the WASM skeleton, runtime, UI, persistence, PWA, deployment, documentation, and remaining features in later master-based phases.
-6. **Complete a convergence ledger.** Account for every frozen-snapshot capability as landed, deferred, or intentionally excluded. The frozen snapshot receives no ongoing commits or reconciliation interval.
+1. **Land the makehelp bug fix early.** It is a narrow legacy buffer-overrun fix and is severe enough to merit an independent, immediate upstream PR rather than waiting behind a larger test package.
+2. **Add ASAN CI and unit-test coverage next.** Run both normal and ASAN builds, ideally for wx and Unix terminal targets, and grade individual unit results. Preserve and improve the existing unit harness separately from behavioral fixes.
+3. **Merge wx GUI smoke coverage and visual baselines/diffs next.** Use the working wx smoke tests, add turtle-graphics screenshots, and establish CI-owned visual-diff checks. Visual baselines change only when appearance intentionally changes.
+4. **Backport the expanded test suite.** Increase Logo unit coverage only after the ASAN and visual/G UI smoke gates make regressions observable.
+5. **Dispose of ASAN integration separately.** PR #283 predates this plan and is closed/unmerged upstream. It supplies ASAN/fake-stack GC work and a focused memory-manager regression, but it is a historical exception, not a template for future PR shape. Record whether it is superseded, retired, or reopened.
+6. **Backport other legacy bug fixes in Phase 2.** Only changes that repair demonstrated regressions or incorrect legacy behavior enter this phase; they must include a red/green or equivalent regression and a legacy-proof validation matrix.
+7. **Backport general legacy improvements in Phase 3.** Add useful, backward-compatible C/native improvements that are not bug fixes, such as cleaner platform boundaries or non-breaking interface, parser, I/O, printing, GC/lifetime, graphics, or build improvements.
+8. **Backport shared and Web implementation in later phases.** Land shared C/build compatibility, the WASM skeleton, runtime, UI, persistence, PWA, deployment, documentation, and remaining features in later master-based phases.
+9. **Complete a convergence ledger.** Account for every frozen-snapshot capability as landed, deferred, or intentionally excluded. The frozen snapshot receives no ongoing commits or reconciliation interval.
 
 For C work, maintain the highest quality bar:
 

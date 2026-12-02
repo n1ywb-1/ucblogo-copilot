@@ -4,15 +4,18 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 
 ## Priority sequence
 
-1. **Dispose of ASAN integration separately.** PR #283 is historical, pre-plan upstream ASAN work and is not a template for future PR shape.
-2. **Phase 1: backport test and CI/CD insurance.** Add Logo unit coverage, memory/GC/ASAN cases where approved, PTY and wx smoke infrastructure, deterministic baselines, minimum build/toolchain plumbing, and individual-result grading.
-3. **Phase 2: backport legacy bug fixes.** Add only demonstrated wrong legacy behavior with red/green evidence and native regression validation.
-4. **Phase 3: backport general legacy improvements.** Add backward-compatible native/C improvements that are not bug fixes, kept separate from defect repair and optional modernization.
-5. **Phase 4: backport shared C and build compatibility.** Land platform guards, GC/lifetime, evaluator, parser/I/O, printing/terminal, graphics, and minimum Emscripten foundation changes.
-6. **Phase 5: backport the Web runtime.** Add the browser/Node skeleton, lifecycle, bridge, graphics, persistence, and runtime paths.
-7. **Phase 6: backport the browser experience.** Add terminal/editor/help/settings, mobile input, accessibility, demos, controls, and Web primitives.
-8. **Phase 7: package, deploy, and operate.** Separate tooling, CI/CD, PWA, service worker, staging/deployment, release verification, and packaging.
-9. **Phase 8: document, organize, and clean up.** Update docs/examples/platform support, move-only paths, obsolete plans, and cleanup separately from behavior.
+1. **Land severe narrow bug fixes early.** Submit the makehelp buffer fix promptly with setup-valid red/green evidence.
+2. **Add ASAN CI and unit-test coverage.** Run normal and ASAN builds and grade unit results for wx and Unix terminal targets where supported.
+3. **Merge wx smoke and visual-diff coverage.** Combine the existing wx smoke tests with turtle-graphics screenshots and CI-owned visual baselines.
+4. **Add the expanded Logo test suite.** Increase coverage after ASAN and visual smoke gates catch regressions.
+5. **Dispose of ASAN integration separately.** PR #283 is historical, pre-plan upstream ASAN work and is not a template for future PR shape.
+6. **Phase 2: backport other legacy bug fixes.** Add only demonstrated wrong legacy behavior with red/green evidence and native regression validation.
+7. **Phase 3: backport general legacy improvements.** Add backward-compatible native/C improvements that are not bug fixes, kept separate from defect repair and optional modernization.
+8. **Phase 4: backport shared C and build compatibility.** Land platform guards, GC/lifetime, evaluator, parser/I/O, printing/terminal, graphics, and minimum Emscripten foundation changes.
+9. **Phase 5: backport the Web runtime.** Add the browser/Node skeleton, lifecycle, bridge, graphics, persistence, and runtime paths.
+10. **Phase 6: backport the browser experience.** Add terminal/editor/help/settings, mobile input, accessibility, demos, controls, and Web primitives.
+11. **Phase 7: package, deploy, and operate.** Separate tooling, CI/CD, PWA, service worker, staging/deployment, release verification, and packaging.
+12. **Phase 8: document, organize, and clean up.** Update docs/examples/platform support, move-only paths, obsolete plans, and cleanup separately from behavior.
 
 ## Phase 0 and frozen snapshot rules
 
