@@ -1,3 +1,3 @@
-[submodule "origin"]
-	path = origin
+[submodule "ucblogo-code"]
+	path = ucblogo-code
 	url = git@github.com:n1ywb-1/ucblogo-code.git
