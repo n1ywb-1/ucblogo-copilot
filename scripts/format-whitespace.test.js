@@ -177,3 +177,23 @@ test('duplicate and invalid UTF-8 paths are handled deterministically', (t) => {
     assert.equal(results[0].status, 'skipped');
     assert.equal(results[0].reason, 'binary-or-invalid-utf8');
 });
+
+test('host --changed also includes submodule changed Markdown paths', (t) => {
+    const host = tempGitRoot(t);
+    const submodule = path.join(host, 'ucblogo-code');
+    fs.mkdirSync(submodule);
+    const git = spawnSync('git', ['-C', submodule, 'init', '--quiet'], { encoding: 'utf8' });
+    assert.equal(git.status, 0, git.stderr);
+
+    const hostFile = path.join(host, 'host.md');
+    const submoduleFile = path.join(submodule, 'submodule.md');
+    fs.writeFileSync(hostFile, 'Host   \r\n\r\n', 'utf8');
+    fs.writeFileSync(submoduleFile, 'Submodule   \r\n\r\n', 'utf8');
+
+    const result = runCli(host, ['--changed']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /host\.md/);
+    assert.match(result.stdout, /submodule\.md/);
+    assert.equal(fs.readFileSync(hostFile, 'utf8'), 'Host\n');
+    assert.equal(fs.readFileSync(submoduleFile, 'utf8'), 'Submodule\n');
+});

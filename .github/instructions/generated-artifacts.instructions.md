@@ -1,6 +1,6 @@
 ---
 description: "Use when a task touches generated Web Edition build outputs such as ucblogo.html, ucblogo.js, ucblogo.wasm, sw.js, or the Workbox runtime."
-applyTo: "ucblogo.html,ucblogo.js,ucblogo.wasm,sw.js,workbox-????????.js"
+applyTo: "ucblogo.html,ucblogo.js,ucblogo.wasm,sw.js,workbox-????????.js,ucblogo-code/ucblogo.html,ucblogo-code/ucblogo.js,ucblogo-code/ucblogo.wasm,ucblogo-code/sw.js,ucblogo-code/workbox-????????.js"
 ---
 # Generated Web Edition Artifacts
 

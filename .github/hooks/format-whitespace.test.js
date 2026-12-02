@@ -97,3 +97,20 @@ test('eligiblePostToolPath excludes .git files', (t) => {
     const { eligiblePostToolPath } = require(hookPath);
     assert.equal(eligiblePostToolPath(root, file), false);
 });
+
+test('Stop hook formats changed host and submodule Markdown independently', (t) => {
+    const host = tempGitRoot(t);
+    const submodule = path.join(host, 'ucblogo-code');
+    fs.mkdirSync(submodule);
+    const git = spawnSync('git', ['-C', submodule, 'init', '--quiet'], { encoding: 'utf8' });
+    assert.equal(git.status, 0, git.stderr);
+
+    const hostFile = path.join(host, 'host-stop.md');
+    const submoduleFile = path.join(submodule, 'submodule-stop.md');
+    fs.writeFileSync(hostFile, 'Host stop   \r\n\r\n', 'utf8');
+    fs.writeFileSync(submoduleFile, 'Submodule stop   \r\n\r\n', 'utf8');
+
+    assert.equal(runHook(host, 'stop', {}), null);
+    assert.equal(fs.readFileSync(hostFile, 'utf8'), 'Host stop\n');
+    assert.equal(fs.readFileSync(submoduleFile, 'utf8'), 'Submodule stop\n');
+});

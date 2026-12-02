@@ -2,26 +2,54 @@
 
 // Renders the user manual and webedition.md into sections for the Help dialog.
 
-const GITHUB_BLOB = 'https://github.com/n1ywb-1/ucblogo-code/blob/wasm/';
-const MarkdownIt = require('markdown-it');
-const markdown = new MarkdownIt({ html: false });
-const renderLink = markdown.renderer.rules.link_open
-    || ((tokens, index, options, environment, renderer) => renderer.renderToken(tokens, index, options));
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { createRequire } = require('node:module');
 
-markdown.renderer.rules.link_open = (tokens, index, options, environment, renderer) => {
-    const token = tokens[index];
-    const target = token.attrGet('href');
-    if (target.startsWith('#')) token.attrs = token.attrs.filter(([name]) => name !== 'href');
-    else {
-        token.attrSet('href', new URL(target, GITHUB_BLOB).href);
-        token.attrSet('target', '_blank');
-        token.attrSet('rel', 'noopener noreferrer');
+function resolveGithubBlobRef(repoRoot = path.resolve(__dirname, '..', 'ucblogo-code')) {
+    const root = path.resolve(repoRoot);
+    const branch = spawnSync('git', ['-C', root, 'symbolic-ref', '--quiet', '--short', 'HEAD'], {
+        encoding: 'utf8',
+    });
+    if (branch.status === 0 && branch.stdout.trim()) return branch.stdout.trim();
+    const sha = spawnSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
+    if (sha.status === 0 && sha.stdout.trim()) return sha.stdout.trim();
+    return 'integration';
+}
+
+function githubBlobUrl(repoRoot) {
+    return `https://github.com/n1ywb-1/ucblogo-code/blob/${resolveGithubBlobRef(repoRoot)}/`;
+}
+
+function createMarkdown(repoRoot) {
+    let MarkdownIt;
+    try {
+        MarkdownIt = require('markdown-it');
+    } catch {
+        const requireFromRepo = createRequire(path.join(path.resolve(repoRoot), 'package.json'));
+        MarkdownIt = requireFromRepo('markdown-it');
     }
-    return renderLink(tokens, index, options, environment, renderer);
-};
+    const markdown = new MarkdownIt({ html: false });
+    const renderLink = markdown.renderer.rules.link_open
+        || ((tokens, index, options, environment, renderer) => renderer.renderToken(tokens, index, options));
+    const githubBlob = githubBlobUrl(repoRoot);
 
-markdown.renderer.rules.fence = (tokens, index) =>
-    `<pre class="helpDocCode"><code>${escapeHtml(tokens[index].content.trimEnd())}</code></pre>`;
+    markdown.renderer.rules.link_open = (tokens, index, options, environment, renderer) => {
+        const token = tokens[index];
+        const target = token.attrGet('href');
+        if (target.startsWith('#')) token.attrs = token.attrs.filter(([name]) => name !== 'href');
+        else {
+            token.attrSet('href', new URL(target, githubBlob).href);
+            token.attrSet('target', '_blank');
+            token.attrSet('rel', 'noopener noreferrer');
+        }
+        return renderLink(tokens, index, options, environment, renderer);
+    };
+
+    markdown.renderer.rules.fence = (tokens, index) =>
+        `<pre class="helpDocCode"><code>${escapeHtml(tokens[index].content.trimEnd())}</code></pre>`;
+    return markdown;
+}
 
 function escapeHtml(text) {
     return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -31,7 +59,8 @@ function slug(text) {
     return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-function renderBlocks(lines, headingOffset) {
+function renderBlocks(lines, headingOffset, repoRoot) {
+    const markdown = createMarkdown(repoRoot);
     const tokens = markdown.parse(lines.join('\n'), {});
     for (const token of tokens) {
         if (token.type === 'heading_open' || token.type === 'heading_close') {
@@ -41,8 +70,8 @@ function renderBlocks(lines, headingOffset) {
     return markdown.renderer.render(tokens, markdown.options, {});
 }
 
-function renderMarkdown(source, headingOffset = 2) {
-    return renderBlocks(source.split('\n'), headingOffset);
+function renderMarkdown(source, headingOffset = 2, repoRoot) {
+    return renderBlocks(source.split('\n'), headingOffset, repoRoot);
 }
 
 // A `#` heading starts a chapter; each `##` heading under it is a section, and text before the first `##` becomes the chapter's own section.
@@ -70,12 +99,12 @@ function parseMarkdownSections(source) {
     return sections.filter((s) => s.lines.some((l) => l.trim()));
 }
 
-function markdownDoc({ id, title, source }) {
+function markdownDoc({ id, title, source, repoRoot }) {
     const sections = parseMarkdownSections(source).map((s) => ({
         id: slug(`${s.chapter}-${s.title}`),
         title: s.title,
         chapter: s.chapter,
-        html: renderBlocks(s.lines, 2),
+        html: renderBlocks(s.lines, 2, repoRoot),
     }));
     return { id, title, sections };
 }
@@ -166,13 +195,23 @@ function manualDoc(source) {
     return { id: 'manual', title: 'User manual', sections };
 }
 
-function buildDocs({ manual, webedition }) {
+function buildDocs({ manual, webedition, repoRoot }) {
     return {
         docs: [
             manualDoc(manual),
-            markdownDoc({ id: 'web', title: 'Web Edition', source: webedition }),
+            markdownDoc({ id: 'web', title: 'Web Edition', source: webedition, repoRoot }),
         ],
     };
 }
 
-module.exports = { buildDocs, escapeHtml, manualDoc, markdownDoc, renderMarkdown, parseManualSections, parseMarkdownSections };
+module.exports = {
+    buildDocs,
+    escapeHtml,
+    githubBlobUrl,
+    manualDoc,
+    markdownDoc,
+    renderMarkdown,
+    resolveGithubBlobRef,
+    parseManualSections,
+    parseMarkdownSections,
+};

@@ -10,6 +10,31 @@ const { buildDocs } = require('./build-help-docs.js');
 const NON_WORD_FILES = /^(HELPCONTENTS|ALL_NAMES|Makefile(\.am|\.in)?)$/;
 const OTHER = { id: 'other', title: 'Other' };
 
+function resolveSourceRoot(scriptsDir = __dirname, override) {
+    const root = override
+        ? path.resolve(override)
+        : path.resolve(scriptsDir, '..', 'ucblogo-code');
+    return { root };
+}
+
+function missingSourceFiles(root) {
+    const required = [
+        ['docs/ucblogo.texi', 'file'],
+        ['helpfiles', 'directory'],
+        ['usermanual', 'file'],
+        ['webedition.md', 'file'],
+    ];
+    return required
+        .filter(([relative, kind]) => {
+            const target = path.join(root, relative);
+            if (!fs.existsSync(target)) return true;
+            return kind === 'directory'
+                ? !fs.statSync(target).isDirectory()
+                : !fs.statSync(target).isFile();
+        })
+        .map(([relative]) => relative);
+}
+
 function slug(text) {
     return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
@@ -93,8 +118,25 @@ function buildIndex({ texi, helpDir }) {
 }
 
 function main(argv) {
-    const root = path.resolve(__dirname, '..');
-    const outDir = path.resolve(argv[2] || path.join(root, 'help'));
+    let source;
+    let outDir;
+    for (let index = 2; index < argv.length; index++) {
+        if (argv[index] === '--source') {
+            source = argv[++index];
+        } else if (!outDir) {
+            outDir = argv[index];
+        } else {
+            throw new Error(`Unexpected argument: ${argv[index]}`);
+        }
+    }
+
+    const resolution = resolveSourceRoot(__dirname, source);
+    const root = resolution.root;
+    outDir = path.resolve(outDir || path.join(root, 'help'));
+    const missingSources = missingSourceFiles(root);
+    if (missingSources.length) {
+        throw new Error(`${root} is missing required help sources: ${missingSources.join(', ')}`);
+    }
     const { categories, missing } = buildIndex({
         texi: path.join(root, 'docs', 'ucblogo.texi'),
         helpDir: path.join(root, 'helpfiles'),
@@ -104,6 +146,7 @@ function main(argv) {
     const docs = buildDocs({
         manual: fs.readFileSync(path.join(root, 'usermanual'), 'utf8'),
         webedition: fs.readFileSync(path.join(root, 'webedition.md'), 'utf8'),
+        repoRoot: root,
     });
     fs.writeFileSync(path.join(outDir, 'docs.json'), JSON.stringify(docs));
     const sectionCount = docs.docs.reduce((n, d) => n + d.sections.length, 0);
@@ -115,4 +158,10 @@ function main(argv) {
 
 if (require.main === module) main(process.argv);
 
-module.exports = { buildIndex, helpFileName, parseTexi };
+module.exports = {
+    buildIndex,
+    helpFileName,
+    missingSourceFiles,
+    parseTexi,
+    resolveSourceRoot,
+};

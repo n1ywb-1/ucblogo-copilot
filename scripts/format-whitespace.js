@@ -185,7 +185,17 @@ function main(argv) {
     const root = fs.existsSync(process.cwd()) ? fs.realpathSync.native(process.cwd()) : process.cwd();
 
     let paths = explicit;
-    if (changed) paths = [...paths, ...changedPaths(root)];
+    if (changed) {
+        paths = [...paths, ...changedPaths(root)];
+        const submodule = path.resolve(root, 'ucblogo-code');
+        if (fs.existsSync(submodule) && fs.statSync(submodule).isDirectory()) {
+            const submoduleReal = fs.realpathSync.native(submodule);
+            const marker = path.join(submoduleReal, '.git');
+            if (fs.existsSync(marker)) {
+                paths = [...paths, ...changedPaths(submoduleReal)];
+            }
+        }
+    }
     if (!explicit.length && !changed) {
         console.error('Usage: format-whitespace.js [--check] [--changed] <file> [file...]');
         return 2;

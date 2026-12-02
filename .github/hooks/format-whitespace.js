@@ -108,6 +108,10 @@ if (require.main === module) {
         let paths = [];
         if (mode === 'stop') {
             paths = changedPaths(ROOT);
+            const submodule = path.resolve(ROOT, 'ucblogo-code');
+            if (fs.existsSync(submodule) && fs.statSync(submodule).isDirectory()) {
+                paths = [...paths, ...changedPaths(submodule)];
+            }
         } else {
             if (isReadOnlyRequest(input)) return;
             const toolArgs = input.toolArgs ?? input.tool_input ?? input;

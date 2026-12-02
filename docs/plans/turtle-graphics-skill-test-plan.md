@@ -90,7 +90,10 @@ The static harness remains temporary; the browser TestCafe fixture is persistent
 
 ## Environment And Setup
 
-Run from `/home/jeff/ucblogo-code` on branch `wasm`. Before a run, record:
+Run from `/home/jeff/ucblogo-copilot/ucblogo-code` on an explicitly selected
+Web Edition branch that contains `tests/acceptance/run-testcafe.js` and the
+required Web source/artifacts. Integration/ASAN is static/native-only at this
+stage and cannot run this browser procedure. Before a run, record:
 
 - Git HEAD and dirty state;
 - Web artifact identity and freshness (including whether generated artifacts

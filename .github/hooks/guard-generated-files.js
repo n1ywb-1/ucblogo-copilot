@@ -7,6 +7,7 @@
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+const SUBMODULE_ROOT = path.resolve(ROOT, 'ucblogo-code');
 const GENERATED = /^(ucblogo\.(html|js|wasm)|sw\.js|workbox-[0-9a-f]{8}\.js)$/;
 const PATH_KEYS = new Set(['filePath', 'file_path', 'path', 'paths', 'filePaths', 'file_paths', 'old_path', 'new_path']);
 const READ_ONLY_TOOLS = new Set([
@@ -75,7 +76,10 @@ process.stdin.on('end', () => {
     const toolArgs = input.toolArgs ?? input.tool_input ?? {};
     const hit = collectPaths(toolArgs)
         .map((file) => path.resolve(ROOT, file))
-        .find((file) => path.dirname(file) === ROOT && GENERATED.test(path.basename(file)));
+        .find((file) => {
+            const root = [ROOT, SUBMODULE_ROOT].find((candidate) => path.dirname(file) === candidate);
+            return root && GENERATED.test(path.basename(file));
+        });
     if (!hit) return;
     process.stdout.write(JSON.stringify({
         permissionDecision: 'ask',

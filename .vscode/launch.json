@@ -11,10 +11,10 @@
             "skipFiles": [
                 "<node_internals>/**"
             ],
-            "program": "${workspaceFolder}/ucblogo-node.js",
+            "program": "${workspaceFolder}/ucblogo-code/ucblogo-node.js",
             // "runtimeArgs": ["--experimental-wasm-stack-switching"],
-            "args": ["${workspaceFolder}/tests/test.lg"],
-            "cwd": "${workspaceFolder}"
+            "args": ["${workspaceFolder}/ucblogo-code/tests/test.lg"],
+            "cwd": "${workspaceFolder}/ucblogo-code"
             
         }
     ]

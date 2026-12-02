@@ -12,6 +12,10 @@ const REQUIRED = ['ucblogo.html', 'ucblogo.js', 'ucblogo.wasm', 'sw.js', 'manife
 const OPTIONAL = ['ucblogo.js.map', 'ucblogo.wasm.map', 'sw.js.map'];
 const WORKBOX_RUNTIME = /^workbox-[0-9a-f]{8}\.js(\.map)?$/;
 
+function resolveDefaultSource(scriptsDir = __dirname) {
+    return path.resolve(scriptsDir, '..', 'ucblogo-code');
+}
+
 function fail(message) {
     throw new Error(message);
 }
@@ -34,7 +38,7 @@ function precacheName(url) {
 }
 
 function parseServiceWorker(source) {
-    const runtime = /["']\.\/(workbox-[0-9a-f]{8})["']/.exec(source);
+    const runtime = /["']\.\/(workbox-[0-9a-f]{8})\.js["']/.exec(source);
     if (!runtime) fail('sw.js does not import a workbox-xxxxxxxx runtime');
     const entries = [...source.matchAll(/\{url:"([^"]+)",revision:(null|"[0-9a-f]+")\}/g)]
         .map(([, url, revision]) => ({ url, revision: revision === 'null' ? null : revision.slice(1, -1) }));
@@ -106,7 +110,7 @@ function stage(source, target, options = {}) {
 }
 
 function main(argv) {
-    let source = path.resolve(__dirname, '..');
+    let source = resolveDefaultSource(__dirname);
     let target;
     let expectVersion;
     for (let index = 0; index < argv.length; index++) {
@@ -130,4 +134,4 @@ if (require.main === module) {
     }
 }
 
-module.exports = { stage, verify };
+module.exports = { resolveDefaultSource, stage, verify };

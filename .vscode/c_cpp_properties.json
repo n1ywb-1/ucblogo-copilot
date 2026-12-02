@@ -1,7 +1,7 @@
 {
     "env": {
         "myIncludePath": [
-            "${workspaceFolder}",
+            "${workspaceFolder}/ucblogo-code",
             "/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.0",
             "/usr/include/wx-3.0",
             "/home/jeff/emsdk/upstream/emscripten/system/include/emscripten"
@@ -26,7 +26,7 @@
             "cppStandard": "gnu++14",
             "configurationProvider": "ms-vscode.cmake-tools",
             "forcedInclude": [],
-            "dotConfig": "${workspaceFolder}/.config",
+            "dotConfig": "${workspaceFolder}/ucblogo-code/.config",
             "mergeConfigurations": true,
             "customConfigurationVariables": {
                 "myVar": "myvalue"
@@ -35,7 +35,7 @@
                 "path": [
                     "${myIncludePath}",
                     "/usr/include",
-                    "${workspaceFolder}"
+                    "${workspaceFolder}/ucblogo-code"
                 ],
                 "limitSymbolsToIncludedHeaders": true,
                 "databaseFilename": "${workspaceFolder}/.vscode/browse.vc.db"
@@ -46,7 +46,7 @@
             "compilerPath": "/usr/bin/gcc",
             "compilerArgs": [],
             "includePath": [
-                "${workspaceFolder}/**",
+                "${workspaceFolder}/ucblogo-code/**",
                 "${myIncludePath}"
             ],
             "defines": [
@@ -61,7 +61,7 @@
             "cppStandard": "gnu++14",
             "configurationProvider": "ms-vscode.cmake-tools",
             "forcedInclude": [],
-            "dotConfig": "${workspaceFolder}/.config",
+            "dotConfig": "${workspaceFolder}/ucblogo-code/.config",
             "mergeConfigurations": true,
             "customConfigurationVariables": {
                 "myVar": "myvalue"
@@ -70,7 +70,7 @@
                 "path": [
                     "${myIncludePath}",
                     "/usr/include",
-                    "${workspaceFolder}"
+                    "${workspaceFolder}/ucblogo-code"
                 ],
                 "limitSymbolsToIncludedHeaders": true,
                 "databaseFilename": "${workspaceFolder}/.vscode/browse.vc.db"
@@ -90,7 +90,7 @@
             "cppStandard": "gnu++14",
             "configurationProvider": "ms-vscode.cmake-tools",
             "forcedInclude": [],
-            "dotConfig": "${workspaceFolder}/.config",
+            "dotConfig": "${workspaceFolder}/ucblogo-code/.config",
             "mergeConfigurations": true,
             "customConfigurationVariables": {
                 "myVar": "myvalue"
@@ -99,7 +99,7 @@
                 "path": [
                     "${myIncludePath}",
                     "/usr/include",
-                    "${workspaceFolder}"
+                    "${workspaceFolder}/ucblogo-code"
                 ],
                 "limitSymbolsToIncludedHeaders": true,
                 "databaseFilename": "${workspaceFolder}/.vscode/browse.vc.db"

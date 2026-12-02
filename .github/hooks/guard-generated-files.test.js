@@ -91,3 +91,16 @@ test('does not request confirmation for non-generated files', () => {
 
     assert.equal(result, null);
 });
+
+test('protects generated files in the ucblogo-code submodule', () => {
+    for (const file of ['ucblogo-code/ucblogo.js', 'ucblogo-code/ucblogo.wasm', 'ucblogo-code/sw.js']) {
+        const result = runHook(call('edit', { filePath: file }));
+        assert.equal(result.permissionDecision, 'ask', file);
+        assert.match(result.permissionDecisionReason, /generated build output/, file);
+    }
+});
+
+test('does not protect read-only submodule generated-file access', () => {
+    const result = runHook(call('view', { filePath: 'ucblogo-code/ucblogo.js' }));
+    assert.equal(result, null);
+});
