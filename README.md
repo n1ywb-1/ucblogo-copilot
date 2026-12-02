@@ -1,5 +1,19 @@
 # UCBLogo Copilot
 
+If you develop UCBLogo, this is a practical command center for the whole
+project. It puts VS Code, GitHub Copilot, native builds, WebAssembly builds,
+browser tests, and UCBLogo's source in one workspace, so you can move between
+the terminal, wxWidgets, the browser, and Node.js without piecing together
+unrelated instructions or searching for the right files.
+
+You do not need to use Copilot or AI tools to get value from this setup.
+The host workspace also provides documented build recipes, repeatable test
+commands, VS Code configuration, and a clear map between UCBLogo source and
+the host automation that surrounds it. It is especially useful when you want
+a fresh developer machine to become productive quickly, work consistently
+across Linux and macOS or Windows, and test a change in more than one edition
+of UCBLogo.
+
 `ucblogo-copilot` is the host development workspace for working on UCBLogo.
 It combines repository automation, VS Code configuration, CI helpers, tests,
 reports, and documentation with the UCBLogo source in a Git submodule.
