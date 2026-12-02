@@ -1,0 +1,29 @@
+{
+  "startTime": "2026-11-14T02:49:04.843Z",
+  "endTime": "2026-11-14T02:49:10.025Z",
+  "userAgents": [
+    "Chrome 152.0.0.0 / Linux Mint 22.3"
+  ],
+  "passed": 1,
+  "total": 1,
+  "skipped": 0,
+  "fixtures": [
+    {
+      "name": "Bundled Logo regression suite",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/logo-suite.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "ACC-LOGO-001 detects suite failures and requires its completion marker",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2982,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

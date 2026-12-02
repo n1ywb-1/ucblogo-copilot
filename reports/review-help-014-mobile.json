@@ -1,0 +1,29 @@
+{
+  "startTime": "2026-11-16T19:10:07.115Z",
+  "endTime": "2026-11-16T19:10:11.535Z",
+  "userAgents": [
+    "Chrome 152.0.0.0 / Linux Mint 22.3"
+  ],
+  "passed": 1,
+  "total": 1,
+  "skipped": 0,
+  "fixtures": [
+    {
+      "name": "Help dialog",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/help-dialog.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "HELP-014 User manual tab browses chapters and sections",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2217,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

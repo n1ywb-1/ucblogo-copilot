@@ -1,0 +1,1216 @@
+{
+  "startTime": "2026-11-23T12:31:34.113Z",
+  "endTime": "2026-11-23T12:35:52.927Z",
+  "userAgents": [
+    "Chrome 152.0.0.0 / Linux Mint 22.3"
+  ],
+  "passed": 120,
+  "total": 120,
+  "skipped": 0,
+  "fixtures": [
+    {
+      "name": "Logo word autocompletion",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/autocomplete.testcafe.js",
+      "meta": {
+        "input": "TestCafe key simulation and DOM suggestion clicks; not native mobile keyboard or touch"
+      },
+      "tests": [
+        {
+          "name": "symbol source lists primitives, user procedures, variables, and library procedures",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2764,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "editor: completes words while Logo is suspended",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2220,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "editor: horizontal suggestions keep the textarea full width when empty",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 4928,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "editor: suggestions use reserved space and responsive pill content",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2194,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "editor: portrait row scrolls suggestions without resizing or scrolling the textarea",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 3484,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "editor: landscape rail scrolls suggestions without resizing or scrolling the textarea",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 3423,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "editor: Tab completion preserves newline and Escape behavior",
+          "meta": {},
+          "errs": [],
+          "durationMs": 3156,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "stub: closed combobox until a matching word is typed",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1814,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "stub: shows matching suggestions while typing and closes when nothing matches",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2478,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "setting: disables suggestions in command input and editor",
+          "meta": {},
+          "errs": [],
+          "durationMs": 3156,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "stub: tapping a suggestion completes only the word at the caret",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2289,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "stub: keyboard navigates, accepts, and dismisses suggestions",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2815,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "stub: Tab accepts the first suggestion without leaving the input",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2118,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "stub: Tab accepts the active suggestion without leaving the input",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2378,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "stub: Ctrl+[ dismisses suggestions like Escape",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2146,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "global: Ctrl+[ closes an open modal dialog like Escape",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1907,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "global: Ctrl+[ with nothing to dismiss leaves the command line alone",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2219,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "stub: help summary and argument syntax, none for undocumented words",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2430,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "stub: closes after the command is submitted",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2115,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "live: completes a real command from primitives with help",
+          "meta": {},
+          "errs": [],
+          "durationMs": 3399,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "live: suggests procedures and variables defined in the session",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2981,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "live: no completion while Logo is blocked reading continuation lines",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2733,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "live: no completion while a Logo program is running",
+          "meta": {},
+          "errs": [],
+          "durationMs": 5969,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "performance: popup renders within the measured latency budget",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1955,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "layout: input and popup stay inside the window, fit, and are touch sized",
+          "meta": {},
+          "errs": [],
+          "durationMs": 4784,
+          "unstable": false,
+          "screenshotPath": "/home/jeff/ucblogo-code/screenshots/autocomplete",
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "Logo JavaScript bridge",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/bridge.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "ACC-BRIDGE-001 binds variadic runjs parameters as values",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1045,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-BRIDGE-002 binds variadic runjs parameters from Logo and preserves the writer",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2675,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-BRIDGE-003 binds a large ordered parameter list from Logo",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2725,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-BRIDGE-004 passes sprite names to make and set turtle commands as bound values",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2130,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-BRIDGE-005 passes speech configuration and speak text as bound values",
+          "meta": {},
+          "errs": [],
+          "durationMs": 3723,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-BRIDGE-006 parses getvoices results through the Logo-to-JS bridge",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1624,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-BRIDGE-007 keeps hostile bound strings as data across a fuzz corpus and 9000 characters",
+          "meta": {},
+          "errs": [],
+          "durationMs": 6212,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-BRIDGE-008 runs multiline JavaScript from a v-barred Logo word",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2047,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "JavaScript error reporting",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/error-reporting.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "uncaught browser errors appear in the visible diagnostic panel",
+          "meta": {},
+          "errs": [],
+          "durationMs": 953,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "unhandled rejections appear in the diagnostic panel without being suppressed",
+          "meta": {},
+          "errs": [],
+          "durationMs": 510,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "Help dialog",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/help-dialog.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "HELP-001 opens with focus in search and closes with Close",
+          "meta": {},
+          "errs": [],
+          "durationMs": 846,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-002 F1 opens the dialog",
+          "meta": {},
+          "errs": [],
+          "durationMs": 682,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-003 browses categories to a word entry",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1340,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-004 search shows ranked results, none, and clearing",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1704,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-005 Insert adds the word and a space, keeping the dialog open",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1171,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-006 Insert and close returns focus to the command input",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1267,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-007 list items are visually separated",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1156,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-008 categories expand one at a time with aria-expanded",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1822,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-009 selecting a search result opens its category and marks the word",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1092,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-021 previous and next browse adjacent words",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1229,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-010 wide window keeps the word list beside the entry",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 1915,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-011 narrow window shows the entry full width and Back returns to the list",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 1886,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-012 search results stack name over snippet and start snippets at a word",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 1798,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-013 documents load in the background without opening Help",
+          "meta": {},
+          "errs": [],
+          "durationMs": 508,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-014 User manual tab browses chapters and sections",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1380,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-015 tabs follow the WAI-ARIA keyboard pattern",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1657,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-016 search also finds documents and opens the section in its tab",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1583,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-020 document tabs show their full text immediately on narrow screens",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 1935,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-017 a failed document fetch shows an error with Retry",
+          "meta": {},
+          "errs": [],
+          "durationMs": 793,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-018 text meets 4.5:1 contrast in light mode",
+          "meta": {},
+          "errs": [],
+          "durationMs": 999,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-018 text meets 4.5:1 contrast in dark mode",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1005,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-019 opened from the editor, Insert goes into the editor and Help stacks over it",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1265,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "Help dialog follows the Logo text size",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/help-font-size.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "HELP-FONT-16 dialog text uses the 16px Logo text size",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1543,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-FONT-24 dialog text uses the 24px Logo text size",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1540,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "HELP-FONT-40 dialog text uses the 40px Logo text size",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1634,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "iPad startup and keyboard viewport simulation",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/ipad-keyboard.test.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "Logo starts and displays its welcome message",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1586,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "simulated keyboard resizes the app without losing output position",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1676,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "Logo inspector",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/logo-inspect.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "ACC-LOGO-INSPECT-001 reports a valid idle status",
+          "meta": {},
+          "errs": [],
+          "durationMs": 869,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-002 reads an integer global variable",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1026,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-003 reads a float global variable",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1106,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-004 returns plain and v-barred variable words",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1065,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-005 returns nested and empty lists",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1093,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-006 returns a zero-origin array",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1045,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-007 returns a reference for a cyclic list",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1104,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-008 respects the depth limit",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1036,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-009 reports user procedure metadata",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1026,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-010 decodes optional procedure arity",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1023,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-011 reports SUM as a primitive with arity 0/2/-1",
+          "meta": {},
+          "errs": [],
+          "durationMs": 505,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-012 reads a property-list entry",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1019,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-013 lists buried procedures and globals in the workspace",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2576,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-014 returns coded errors for invalid inputs without throwing",
+          "meta": {},
+          "errs": [],
+          "durationMs": 550,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-015 inspects state while READWORD is waiting",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1850,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-016 runs from runjs and Logo continues",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2181,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-017 preserves values after garbage collection",
+          "meta": {},
+          "errs": [],
+          "durationMs": 4883,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-018 survives linear-memory growth",
+          "meta": {},
+          "errs": [],
+          "durationMs": 3152,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-019 decodes a raw integer NODE",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1093,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-020 rejects a misaligned NODE address",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1009,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-021 expands object and nested-list NODE roles",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1042,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-022 terminates cyclic NODE trees with a ref",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1146,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-023 includes procedure-node roles",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1035,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-024 matches tree NODEs to node(addr)",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1530,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-LOGO-INSPECT-025 decodes escaped spaces from NODE bytes",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1075,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "Bundled Logo regression suite",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/logo-suite.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "ACC-LOGO-001 detects suite failures and requires its completion marker",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2798,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "Settings persistence",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/settings-persistence.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "ACC-SET-001 sets, reports, and steps the Logo text size",
+          "meta": {},
+          "errs": [],
+          "durationMs": 3659,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-SET-001b clamps the Logo text size to a minimum of 8px, also from stored settings",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2462,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-SET-001c typing a size in the text size box does not apply partial values",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2344,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-SET-002 keeps SVG label size independent of Logo text size",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2506,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-SET-003 applies dark mode and follows the system preference",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2582,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-SET-004 applies text colors and full flat-control styling",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2650,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-SET-005 preserves text colors across theme changes",
+          "meta": {},
+          "errs": [],
+          "durationMs": 3169,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-SET-006 persists Logo and dialog settings across reload",
+          "meta": {},
+          "errs": [],
+          "durationMs": 3907,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-UI-001 labels controls and manages settings dialog focus",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2307,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-UI-002 clicking a soft key replaces selected text and restores focus",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1476,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-UI-003 names light-DOM soft keys and preserves their size",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2019,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-UI-004 clicking a soft key replaces selected editor text and restores focus",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1662,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "Storage persistence",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/storage-persistence.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "STORAGE-001 Logo save is observed and Settings reports browser storage",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2614,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "Turtle graphics documentation examples",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/turtle-graphics-examples.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "Turtle graphics example: .github/skills/ucb-logo-turtle-graphics/references/turtle-patterns.md fence 1",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2887,
+          "unstable": false,
+          "screenshotPath": "/home/jeff/ucblogo-code/screenshots/5a60b1c6-b7eb-4916-bed0-82284bb75903/.github-skills-ucb-logo-turtle-graphics-references-turtle-patterns/fence-1.png",
+          "skipped": false
+        },
+        {
+          "name": "Turtle graphics example: .github/skills/ucb-logo-turtle-graphics/references/turtle-patterns.md fence 2",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2827,
+          "unstable": false,
+          "screenshotPath": "/home/jeff/ucblogo-code/screenshots/5a60b1c6-b7eb-4916-bed0-82284bb75903/.github-skills-ucb-logo-turtle-graphics-references-turtle-patterns/fence-2.png",
+          "skipped": false
+        },
+        {
+          "name": "Turtle graphics example: .github/skills/ucb-logo-turtle-graphics/references/turtle-patterns.md fence 3",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2822,
+          "unstable": false,
+          "screenshotPath": "/home/jeff/ucblogo-code/screenshots/5a60b1c6-b7eb-4916-bed0-82284bb75903/.github-skills-ucb-logo-turtle-graphics-references-turtle-patterns/fence-3.png",
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "URL parameter isolation",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/url-hash-logoversion.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "ACC-URL-001 URL search and hash data are not Logo command-line file arguments",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2208,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "ACC-URL-002 early key presses do not abort startup",
+          "meta": {},
+          "errs": [],
+          "durationMs": 1141,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "Viewport and output scrolling",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/viewport.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "aligns the app to a keyboard-offset visual viewport and resets it afterward (simulation)",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2079,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "shows viewport diagnostics only when requested and updates on viewport scroll (simulation)",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2906,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "resets document scroll on visual viewport resize without moving output (simulation)",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2047,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "resets document scroll on orientationchange without moving output (simulation)",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2621,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "preserves Logo output scroll position when resizing in portrait",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 3579,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "preserves Logo output scroll position when switching screen modes in portrait",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 3017,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "keeps one-line Logo output anchored when resizing in portrait",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 3577,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "keeps one-line Logo output anchored when switching screen modes in portrait",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 3072,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "preserves Logo output scroll position when resizing in landscape",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 3724,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "preserves Logo output scroll position when switching screen modes in landscape",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 3202,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "keeps one-line Logo output anchored when resizing in landscape",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 3455,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "keeps one-line Logo output anchored when switching screen modes in landscape",
+          "meta": {
+            "requires": "resize"
+          },
+          "errs": [],
+          "durationMs": 2882,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "preserves Logo output scroll position when switching screen modes at the device viewport",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2011,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        },
+        {
+          "name": "keeps one-line Logo output anchored when switching screen modes at the device viewport",
+          "meta": {},
+          "errs": [],
+          "durationMs": 2167,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

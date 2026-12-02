@@ -1,0 +1,15 @@
+to snap :n
+openwrite :n
+setwrite :n
+print "ready
+setwrite []
+close :n
+repeat 1200 [if filep word :n ".ack [stop] wait 3]
+end
+
+print [before acknowledgement]
+snap "/tmp/wx-master-compare-d60cm2sv/handshake-before
+print [after acknowledgement]
+snap "/tmp/wx-master-compare-d60cm2sv/handshake-after
+wait 60
+bye

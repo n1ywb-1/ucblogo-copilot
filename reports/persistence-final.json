@@ -1,0 +1,29 @@
+{
+  "startTime": "2026-11-14T02:53:50.476Z",
+  "endTime": "2026-11-14T02:53:56.935Z",
+  "userAgents": [
+    "Chrome 152.0.0.0 / Linux Mint 22.3"
+  ],
+  "passed": 1,
+  "total": 1,
+  "skipped": 0,
+  "fixtures": [
+    {
+      "name": "Settings persistence",
+      "path": "/home/jeff/ucblogo-code/tests/acceptance/settings-persistence.testcafe.js",
+      "meta": {},
+      "tests": [
+        {
+          "name": "ACC-SET-006 persists Logo and dialog settings across reload",
+          "meta": {},
+          "errs": [],
+          "durationMs": 4239,
+          "unstable": false,
+          "screenshotPath": null,
+          "skipped": false
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

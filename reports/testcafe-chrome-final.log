@@ -1,0 +1,84 @@
+Web server root directory: /home/jeff/ucblogo-code
+Now listening at http://0.0.0.0:33861/
+ Running tests in:
+ - Chrome 152.0.0.0 / Linux Mint 22.3
+
+ Logo word autocompletion
+(node:95974) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ symbol source lists primitives, user procedures, variables, and library procedures
+ ✓ editor: completes words while Logo is suspended
+ ✓ editor: Tab completion preserves newline and Escape behavior
+ ✓ stub: closed combobox until a matching word is typed
+ ✓ stub: shows matching suggestions while typing and closes when nothing matches
+ ✓ stub: tapping a suggestion completes only the word at the caret
+ ✓ stub: keyboard navigates, accepts, and dismisses suggestions
+ ✓ stub: Tab accepts the first suggestion without leaving the input
+ ✓ stub: Tab accepts the active suggestion without leaving the input
+ ✓ stub: Ctrl+[ dismisses suggestions like Escape
+ ✓ global: Ctrl+[ closes an open modal dialog like Escape
+ ✓ global: Ctrl+[ with nothing to dismiss leaves the command line alone
+ ✓ stub: help summary and argument syntax, none for undocumented words
+ ✓ stub: closes after the command is submitted
+ ✓ live: completes a real command from primitives with help
+ ✓ live: suggests procedures and variables defined in the session
+ ✓ live: no completion while Logo is blocked reading continuation lines
+ ✓ live: no completion while a Logo program is running
+      popup latency ms: 7.40, 1.10, 5.70, 12.50, 10.50, 1.00 (worst 12.50)
+ ✓ performance: popup renders within the measured latency budget
+ ✓ layout: input and popup stay inside the window, fit, and are touch sized (screenshots: /home/jeff/ucblogo-code/screenshots/autocomplete)
+
+ Logo JavaScript bridge
+ ✓ ACC-BRIDGE-001 binds variadic runjs parameters as values
+ ✓ ACC-BRIDGE-002 binds variadic runjs parameters from Logo and preserves the writer
+ ✓ ACC-BRIDGE-003 binds a large ordered parameter list from Logo
+ ✓ ACC-BRIDGE-004 passes sprite names to make and set turtle commands as bound values
+ ✓ ACC-BRIDGE-005 passes speech configuration and speak text as bound values
+ ✓ ACC-BRIDGE-006 parses getvoices results through the Logo-to-JS bridge
+ ✓ ACC-BRIDGE-007 keeps hostile bound strings as data across a fuzz corpus and 9000 characters
+ ✓ ACC-BRIDGE-008 runs multiline JavaScript from a v-barred Logo word
+
+ JavaScript error reporting
+ ✓ uncaught browser errors appear in the visible diagnostic panel
+ ✓ unhandled rejections appear in the diagnostic panel without being suppressed
+
+ iPad startup and keyboard viewport simulation
+ ✓ Logo starts and displays its welcome message
+ ✓ simulated keyboard resizes the app without losing output position
+
+ Bundled Logo regression suite
+Logo: 65 passed, 0 failed, 0 errors (65 results)
+SKIP: skipping oop tests
+Logo shutdown diagnostics: {"status":"","errors":[{"message":"RuntimeError: Aborted(unhandled exception: [object Object],). Build with -sASSERTIONS for more info.","allowed":true,"completed":true}]}
+ ✓ ACC-LOGO-001 detects suite failures and requires its completion marker
+
+ Settings persistence
+ ✓ ACC-SET-001 sets, reports, and steps the Logo text size
+ ✓ ACC-SET-002 keeps SVG label size independent of Logo text size
+ ✓ ACC-SET-003 applies dark mode and follows the system preference
+ ✓ ACC-SET-004 applies text colors and full flat-control styling
+ ✓ ACC-SET-005 preserves text colors across theme changes
+ ✓ ACC-SET-006 persists Logo and dialog settings across reload
+ ✓ ACC-UI-001 labels controls and manages settings dialog focus
+ ✓ ACC-UI-002 clicking a soft key replaces selected text and restores focus
+ ✓ ACC-UI-003 names light-DOM soft keys and preserves their size
+ ✓ ACC-UI-004 clicking a soft key replaces selected editor text and restores focus
+
+ Viewport and output scrolling
+ ✓ aligns the app to a keyboard-offset visual viewport and resets it afterward (simulation)
+ ✓ shows viewport diagnostics only when requested and updates on viewport scroll (simulation)
+ ✓ resets document scroll on visual viewport resize without moving output (simulation)
+ ✓ resets document scroll on orientationchange without moving output (simulation)
+ ✓ preserves Logo output scroll position when resizing in portrait
+ ✓ preserves Logo output scroll position when switching screen modes in portrait
+ ✓ keeps one-line Logo output anchored when resizing in portrait
+ ✓ keeps one-line Logo output anchored when switching screen modes in portrait
+ ✓ preserves Logo output scroll position when resizing in landscape
+ ✓ preserves Logo output scroll position when switching screen modes in landscape
+ ✓ keeps one-line Logo output anchored when resizing in landscape
+ ✓ keeps one-line Logo output anchored when switching screen modes in landscape
+ ✓ preserves Logo output scroll position when switching screen modes at the device viewport
+ ✓ keeps one-line Logo output anchored when switching screen modes at the device viewport
+
+
+ 57 passed (2m 31s)

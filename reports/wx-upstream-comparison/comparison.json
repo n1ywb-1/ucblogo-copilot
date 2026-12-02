@@ -1,0 +1,26 @@
+[
+  {
+    "target": "branch-238e466",
+    "error": "stage after not reached in time (see /home/jeff/ucblogo-code/reports/wx-upstream-comparison/branch-238e466/handshake-after-timeout.png and /tmp/wx-master-compare-1w1oov3o/handshake.log)",
+    "workdir": "/tmp/wx-master-compare-1w1oov3o",
+    "screenshots": [
+      "/home/jeff/ucblogo-code/reports/wx-upstream-comparison/branch-238e466/handshake-before.png",
+      "/home/jeff/ucblogo-code/reports/wx-upstream-comparison/branch-238e466/handshake-after-timeout.png"
+    ],
+    "before_marker": true,
+    "before_ack": true,
+    "after_marker": false
+  },
+  {
+    "target": "upstream-f0ca245",
+    "error": "stage after not reached in time (see /home/jeff/ucblogo-code/reports/wx-upstream-comparison/upstream-f0ca245/handshake-after-timeout.png and /tmp/wx-master-compare-d60cm2sv/handshake.log)",
+    "workdir": "/tmp/wx-master-compare-d60cm2sv",
+    "screenshots": [
+      "/home/jeff/ucblogo-code/reports/wx-upstream-comparison/upstream-f0ca245/handshake-before.png",
+      "/home/jeff/ucblogo-code/reports/wx-upstream-comparison/upstream-f0ca245/handshake-after-timeout.png"
+    ],
+    "before_marker": true,
+    "before_ack": true,
+    "after_marker": false
+  }
+]

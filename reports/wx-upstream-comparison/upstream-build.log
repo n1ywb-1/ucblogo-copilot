@@ -1,0 +1,260 @@
+configure.ac:12: installing './compile'
+configure.ac:7: installing './install-sh'
+configure.ac:7: installing './missing'
+Makefile.am: installing './depcomp'
+docs/Makefile.am:1: installing 'docs/texinfo.tex'
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether build environment is sane... yes
+checking for a race-free mkdir -p... /usr/bin/mkdir -p
+checking for gawk... no
+checking for mawk... mawk
+checking whether make sets $(MAKE)... yes
+checking whether make supports nested variables... yes
+checking for gcc... gcc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to enable C11 features... none needed
+checking whether gcc understands -c and -o together... yes
+checking whether make supports the include directive... yes (GNU style)
+checking dependency style of gcc... gcc3
+checking for g++... g++
+checking whether the compiler supports GNU C++... yes
+checking whether g++ accepts -g... yes
+checking for g++ option to enable C++11 features... none needed
+checking dependency style of g++... gcc3
+checking enable_objects... yes
+checking enable_gitid... yes
+checking enable_wx... yes
+checking for wx-config... /usr/bin/wx-config
+checking for wxWidgets version >= 3.0.0... yes (version 3.2.4)
+checking for wxWidgets static library... no
+configure: using wx library
+checking enable_x11... no
+checking enable_docs... no
+checking for C compiler vendor... gnu
+checking CFLAGS for most reasonable warnings... -Wall
+checking whether C compiler accepts -Wno-write-strings... yes
+checking whether C compiler accepts -Wno-unused-variable... yes
+checking for library containing sqrt... -lm
+checking for library containing atan... none required
+checking for library containing atan2... none required
+checking for library containing hypot... none required
+checking for library containing signal... none required
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for termios.h... yes
+checking for termio.h... yes
+checking for termcap.h... yes
+checking for termlib.h... no
+checking for curses.h... yes
+checking for sys/ioctl.h... yes
+checking for unistd.h... (cached) yes
+checking for string.h... (cached) yes
+checking for size_t... yes
+checking for usleep... yes
+checking for srandom... yes
+checking for sigsetmask... yes
+checking for matherr... no
+checking for drem... yes
+checking for irint... no
+checking for memcpy... yes
+checking for gettimeofday... yes
+checking that generated files are newer than configure... done
+configure: creating ./config.status
+config.status: creating Makefile
+config.status: creating docs/Makefile
+config.status: creating logolib/Makefile
+config.status: creating csls/Makefile
+config.status: creating helpfiles/Makefile
+config.status: creating tests/Makefile
+config.status: creating config.h
+config.status: executing depfiles commands
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-coms.o -MD -MP -MF .deps/ucblogo-coms.Tpo -c -o ucblogo-coms.o `test -f 'coms.c' || echo './'`coms.c
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-error.o -MD -MP -MF .deps/ucblogo-error.Tpo -c -o ucblogo-error.o `test -f 'error.c' || echo './'`error.c
+mv -f .deps/ucblogo-error.Tpo .deps/ucblogo-error.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-eval.o -MD -MP -MF .deps/ucblogo-eval.Tpo -c -o ucblogo-eval.o `test -f 'eval.c' || echo './'`eval.c
+mv -f .deps/ucblogo-coms.Tpo .deps/ucblogo-coms.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-files.o -MD -MP -MF .deps/ucblogo-files.Tpo -c -o ucblogo-files.o `test -f 'files.c' || echo './'`files.c
+mv -f .deps/ucblogo-files.Tpo .deps/ucblogo-files.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-graphics.o -MD -MP -MF .deps/ucblogo-graphics.Tpo -c -o ucblogo-graphics.o `test -f 'graphics.c' || echo './'`graphics.c
+graphics.c: In function ‘ltone’:
+graphics.c:1312:19: warning: variable ‘duration’ set but not used [-Wunused-but-set-variable]
+ 1312 |     FIXNUM pitch, duration;
+      |                   ^~~~~~~~
+mv -f .deps/ucblogo-eval.Tpo .deps/ucblogo-eval.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-init.o -MD -MP -MF .deps/ucblogo-init.Tpo -c -o ucblogo-init.o `test -f 'init.c' || echo './'`init.c
+init.c: In function ‘init’:
+init.c:532:9: warning: ignoring return value of ‘chdir’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  532 |         chdir(getenv("SUGAR_ACTIVITY_ROOT"));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+init.c:533:9: warning: ignoring return value of ‘chdir’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  533 |         chdir("data");
+      |         ^~~~~~~~~~~~~
+init.c:668:41: warning: ‘logolib’ directive output may be truncated writing 7 bytes into a region of size between 1 and 256 [-Wformat-truncation=]
+  668 |         snprintf(new_logolib, 256, "%s%slogolib", executable_dir, separator);
+      |                                         ^~~~~~~
+In file included from /usr/include/stdio.h:980,
+                 from logo.h:56,
+                 from init.c:35:
+In function ‘snprintf’,
+    inlined from ‘init’ at init.c:668:9:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:54:10: note: ‘__builtin___snprintf_chk’ output 8 or more bytes (assuming 263) into a destination of size 256
+   54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   55 |                                    __glibc_objsize (__s), __fmt,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   56 |                                    __va_arg_pack ());
+      |                                    ~~~~~~~~~~~~~~~~~
+init.c: In function ‘init’:
+init.c:669:40: warning: ‘Messages’ directive output may be truncated writing 8 bytes into a region of size between 1 and 256 [-Wformat-truncation=]
+  669 |         snprintf(message_fn, 256, "%s%sMessages", new_logolib, separator);
+      |                                        ^~~~~~~~
+In function ‘snprintf’,
+    inlined from ‘init’ at init.c:669:9:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:54:10: note: ‘__builtin___snprintf_chk’ output 9 or more bytes (assuming 264) into a destination of size 256
+   54 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   55 |                                    __glibc_objsize (__s), __fmt,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   56 |                                    __va_arg_pack ());
+      |                                    ~~~~~~~~~~~~~~~~~
+mv -f .deps/ucblogo-init.Tpo .deps/ucblogo-init.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-intern.o -MD -MP -MF .deps/ucblogo-intern.Tpo -c -o ucblogo-intern.o `test -f 'intern.c' || echo './'`intern.c
+mv -f .deps/ucblogo-intern.Tpo .deps/ucblogo-intern.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-libloc.o -MD -MP -MF .deps/ucblogo-libloc.Tpo -c -o ucblogo-libloc.o `test -f 'libloc.c' || echo './'`libloc.c
+mv -f .deps/ucblogo-libloc.Tpo .deps/ucblogo-libloc.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-lists.o -MD -MP -MF .deps/ucblogo-lists.Tpo -c -o ucblogo-lists.o `test -f 'lists.c' || echo './'`lists.c
+lists.c: In function ‘memberp_help’:
+lists.c:424:25: warning: variable ‘val’ set but not used [-Wunused-but-set-variable]
+  424 |     NODE *obj1, *obj2, *val;
+      |                         ^~~
+mv -f .deps/ucblogo-graphics.Tpo .deps/ucblogo-graphics.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-logodata.o -MD -MP -MF .deps/ucblogo-logodata.Tpo -c -o ucblogo-logodata.o `test -f 'logodata.c' || echo './'`logodata.c
+logodata.c: In function ‘cnv_node_to_strnode’:
+logodata.c:395:5: warning: enumeration value ‘NT_METHOD’ not handled in switch [-Wswitch]
+  395 |     switch(nodetype(nd)) {
+      |     ^~~~~~
+logodata.c:395:5: warning: enumeration value ‘NT_OBJ’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_LOCAL’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_STACK’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_CONT’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_INFIX’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_LINE’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_TAILFORM’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_MACRO’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_TREE’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_EMPTY’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_AGGR’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_LIST’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_RUNP’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_ARRAY’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_WORD’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_NUMBER’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_FLOAT’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_PRIM’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_VBAR’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_STRING’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_BACKSL’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_PUNCT’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_COLON’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘NT_CASEOBJ’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘PNIL’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘CONS’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘PRIM’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘MACRO’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘TAILFORM’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘INFIX’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘TREE’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘RUN_PARSE’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘ARRAY’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘LINE’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘CONT’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘STACK’ not handled in switch [-Wswitch]
+logodata.c:395:5: warning: enumeration value ‘LOCALSAVE’ not handled in switch [-Wswitch]
+logodata.c: In function ‘cnv_node_to_strnode.part.0’:
+logodata.c:71:5: warning: ‘__builtin___strncpy_chk’ output truncated before terminating nul copying as many bytes from a string as its length [-Wstringop-truncation]
+   71 |     strncpy(s1, s2, n);
+      |     ^
+logodata.c:415:38: note: length computed here
+  415 |                                 (int)strlen(s), STRING, strnzcpy));
+      |                                      ^~~~~~~~~
+logodata.c:71:5: warning: ‘__builtin___strncpy_chk’ output truncated before terminating nul copying as many bytes from a string as its length [-Wstringop-truncation]
+   71 |     strncpy(s1, s2, n);
+      |     ^
+logodata.c:419:38: note: length computed here
+  419 |                                 (int)strlen(s), STRING, strnzcpy));
+      |                                      ^~~~~~~~~
+mv -f .deps/ucblogo-lists.Tpo .deps/ucblogo-lists.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-main.o -MD -MP -MF .deps/ucblogo-main.Tpo -c -o ucblogo-main.o `test -f 'main.c' || echo './'`main.c
+main.c: In function ‘logo_pause’:
+main.c:99:9: warning: ‘sigsetmask’ is deprecated [-Wdeprecated-declarations]
+   99 |         sigsetmask(0);
+      |         ^~~~~~~~~~
+In file included from logo.h:58,
+                 from main.c:30:
+/usr/include/signal.h:176:12: note: declared here
+  176 | extern int sigsetmask (int __mask) __THROW __attribute_deprecated__;
+      |            ^~~~~~~~~~
+mv -f .deps/ucblogo-main.Tpo .deps/ucblogo-main.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-math.o -MD -MP -MF .deps/ucblogo-math.Tpo -c -o ucblogo-math.o `test -f 'math.c' || echo './'`math.c
+mv -f .deps/ucblogo-logodata.Tpo .deps/ucblogo-logodata.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-mem.o -MD -MP -MF .deps/ucblogo-mem.Tpo -c -o ucblogo-mem.o `test -f 'mem.c' || echo './'`mem.c
+mem.c: In function ‘inter_gen_mark’:
+mem.c:301:9: warning: case value ‘16789504’ not in enumerated type ‘NODETYPES’ {aka ‘enum NodeTypes’} [-Wswitch]
+  301 |         case METHOD:
+      |         ^~~~
+mem.c: In function ‘mark’:
+mem.c:428:17: warning: case value ‘16789504’ not in enumerated type ‘NODETYPES’ {aka ‘enum NodeTypes’} [-Wswitch]
+  428 |                 case METHOD:
+      |                 ^~~~
+mem.c: In function ‘gc’:
+mem.c:723:25: warning: case value ‘16789504’ not in enumerated type ‘NODETYPES’ {aka ‘enum NodeTypes’} [-Wswitch]
+  723 |                         case METHOD:
+      |                         ^~~~
+mem.c:474:14: warning: variable ‘freed_sofar’ set but not used [-Wunused-but-set-variable]
+  474 |     long int freed_sofar = 0;
+      |              ^~~~~~~~~~~
+mv -f .deps/ucblogo-math.Tpo .deps/ucblogo-math.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-paren.o -MD -MP -MF .deps/ucblogo-paren.Tpo -c -o ucblogo-paren.o `test -f 'paren.c' || echo './'`paren.c
+mv -f .deps/ucblogo-mem.Tpo .deps/ucblogo-mem.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-parse.o -MD -MP -MF .deps/ucblogo-parse.Tpo -c -o ucblogo-parse.o `test -f 'parse.c' || echo './'`parse.c
+mv -f .deps/ucblogo-paren.Tpo .deps/ucblogo-paren.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-print.o -MD -MP -MF .deps/ucblogo-print.Tpo -c -o ucblogo-print.o `test -f 'print.c' || echo './'`print.c
+mv -f .deps/ucblogo-print.Tpo .deps/ucblogo-print.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-turtleshape.o -MD -MP -MF .deps/ucblogo-turtleshape.Tpo -c -o ucblogo-turtleshape.o `test -f 'turtleshape.c' || echo './'`turtleshape.c
+mv -f .deps/ucblogo-parse.Tpo .deps/ucblogo-parse.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-wrksp.o -MD -MP -MF .deps/ucblogo-wrksp.Tpo -c -o ucblogo-wrksp.o `test -f 'wrksp.c' || echo './'`wrksp.c
+mv -f .deps/ucblogo-turtleshape.Tpo .deps/ucblogo-turtleshape.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-obj.o -MD -MP -MF .deps/ucblogo-obj.Tpo -c -o ucblogo-obj.o `test -f 'obj.c' || echo './'`obj.c
+mv -f .deps/ucblogo-obj.Tpo .deps/ucblogo-obj.Po
+g++ -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-wxMain.o -MD -MP -MF .deps/ucblogo-wxMain.Tpo -c -o ucblogo-wxMain.o `test -f 'wxMain.cpp' || echo './'`wxMain.cpp
+mv -f .deps/ucblogo-wrksp.Tpo .deps/ucblogo-wrksp.Po
+g++ -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-wxTerminal.o -MD -MP -MF .deps/ucblogo-wxTerminal.Tpo -c -o ucblogo-wxTerminal.o `test -f 'wxTerminal.cpp' || echo './'`wxTerminal.cpp
+mv -f .deps/ucblogo-wxMain.Tpo .deps/ucblogo-wxMain.Po
+g++ -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-wxCommandHistory.o -MD -MP -MF .deps/ucblogo-wxCommandHistory.Tpo -c -o ucblogo-wxCommandHistory.o `test -f 'wxCommandHistory.cpp' || echo './'`wxCommandHistory.cpp
+mv -f .deps/ucblogo-wxCommandHistory.Tpo .deps/ucblogo-wxCommandHistory.Po
+g++ -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-wxTurtleGraphics.o -MD -MP -MF .deps/ucblogo-wxTurtleGraphics.Tpo -c -o ucblogo-wxTurtleGraphics.o `test -f 'wxTurtleGraphics.cpp' || echo './'`wxTurtleGraphics.cpp
+mv -f .deps/ucblogo-wxTerminal.Tpo .deps/ucblogo-wxTerminal.Po
+g++ -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-TextEditor.o -MD -MP -MF .deps/ucblogo-TextEditor.Tpo -c -o ucblogo-TextEditor.o `test -f 'TextEditor.cpp' || echo './'`TextEditor.cpp
+mv -f .deps/ucblogo-wxTurtleGraphics.Tpo .deps/ucblogo-wxTurtleGraphics.Po
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-wxterm.o -MD -MP -MF .deps/ucblogo-wxterm.Tpo -c -o ucblogo-wxterm.o `test -f 'wxterm.c' || echo './'`wxterm.c
+mv -f .deps/ucblogo-wxterm.Tpo .deps/ucblogo-wxterm.Po
+echo 'char* GIT = "('`git describe --always||echo -n NA`')";' > git-c-temp
+if cmp --quiet git-c-temp git.c; then echo "git.c already up to date"; else echo "Refreshing git.c"; mv git-c-temp git.c; fi
+Refreshing git.c
+gcc -DHAVE_CONFIG_H -I.   -DLIBLOC='"/usr/local/share/ucblogo/logolib"' -DHELPLOC='"/usr/local/share/ucblogo/helpfiles"' -DCSLSLOC='"/usr/local/share/ucblogo/csls"' -DTEMPLOC='"/tmp"' -I/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2 -I/usr/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXGTK__   -Wall -pthread -g -O2 -Wno-write-strings -Wno-unused-variable -MT ucblogo-git.o -MD -MP -MF .deps/ucblogo-git.Tpo -c -o ucblogo-git.o `test -f 'git.c' || echo './'`git.c
+mv -f .deps/ucblogo-git.Tpo .deps/ucblogo-git.Po
+mv -f .deps/ucblogo-TextEditor.Tpo .deps/ucblogo-TextEditor.Po
+g++  -g -O2 -Wno-write-strings -Wno-unused-variable   -o ucblogo ucblogo-coms.o ucblogo-error.o ucblogo-eval.o ucblogo-files.o ucblogo-graphics.o ucblogo-init.o ucblogo-intern.o ucblogo-libloc.o ucblogo-lists.o ucblogo-logodata.o ucblogo-main.o ucblogo-math.o ucblogo-mem.o ucblogo-paren.o ucblogo-parse.o ucblogo-print.o ucblogo-turtleshape.o ucblogo-wrksp.o ucblogo-obj.o ucblogo-wxMain.o ucblogo-wxTerminal.o ucblogo-wxCommandHistory.o ucblogo-wxTurtleGraphics.o ucblogo-TextEditor.o ucblogo-wxterm.o    ucblogo-git.o  -lm -L/usr/lib/x86_64-linux-gnu -pthread   -lwx_gtk3u_xrc-3.2 -lwx_gtk3u_html-3.2 -lwx_gtk3u_qa-3.2 -lwx_gtk3u_core-3.2 -lwx_baseu_xml-3.2 -lwx_baseu_net-3.2 -lwx_baseu-3.2  
