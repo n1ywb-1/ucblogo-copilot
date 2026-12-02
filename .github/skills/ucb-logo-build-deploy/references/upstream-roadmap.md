@@ -27,6 +27,7 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 - `/home/jeff/ucblogo-copilot:master` is a pristine upstream-master mirror, not the integration branch.
 - `/home/jeff/ucblogo-code` is the upstream worktree. The `upstream` remote identifies `jrincayc/ucblogo-code`; `master` there is the integration baseline and `wasm` is the frozen snapshot.
 - Audit reports may be written in the host wrapper, but upstream source, branches, test builds, and PR work remain in the upstream worktree.
+- Approved frozen-snapshot changes shall be pulled or backported into the cumulative integration branch, not directly into `wasm`; isolate, review, and land them as small upstream PRs.
 
 ## Phase 1 rules
 

@@ -30,6 +30,8 @@ Integrate the intentional functionality of the frozen `wasm` snapshot into `jrin
 
 Completion requires master to contain the intentional Web Edition capabilities and infrastructure, with tests proving native and Web behavior and preserving legacy compatibility.
 
+The implementation sequence shall pull or backport approved changes from the frozen snapshot into the cumulative integration branch before preparing and submitting reviewable upstream PRs. The integration branch is a staging and convergence branch, not upstream `master` and not a continuation of the frozen `wasm` branch.
+
 ## Repository topology
 
 The host wrapper and the upstream repository have separate roles:
@@ -38,6 +40,7 @@ The host wrapper and the upstream repository have separate roles:
 - `n1ywb-1/ucblogo-copilot:master` is a pristine upstream-master mirror, not the integration branch and not a frozen-snapshot branch.
 - `/home/jeff/ucblogo-code` is the `jrincayc/ucblogo-code` worktree used for upstream integration work. `upstream/master` is the integration baseline and `origin/master` is the fork mirror.
 - `wasm` in `/home/jeff/ucblogo-code` is the frozen source snapshot. Its immutable SHA is anchored in Phase 0; it must not receive new commits or act as an ongoing reconciliation interval.
+- The cumulative integration branch will be based on approved upstream master state. Pulling, cherry-picking, or reimplementing approved snapshot changes into that branch is integration work, separate from advancing `wasm`.
 
 Planning or tooling changes belong in the host-wrapper checkout. Integration work belongs in a fresh upstream-based worktree and never in the wrapper's mirror branches.
 

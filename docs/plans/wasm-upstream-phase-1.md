@@ -36,6 +36,7 @@ Phase 1 is complete when approved test coverage and CI/CD gates pass on master o
 4. Current upstream master is verified in `/home/jeff/ucblogo-code` from `upstream/master`.
 5. Planning stays in `/home/jeff/ucblogo-copilot`; no branch or commit is created there as test infrastructure.
 6. Test commands and result formats are reproducible in fresh isolated upstream worktrees.
+7. The integration branch or isolated predecessor is identified for staging approved snapshot-derived work. The frozen `wasm` branch remains immutable and receives no implementation commit.
 
 ## Execution sequence
 

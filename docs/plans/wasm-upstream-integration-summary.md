@@ -10,6 +10,8 @@ The integration credibility comes from disciplined scope, fresh evidence, commen
 
 Planning is maintained in the `/home/jeff/ucblogo-copilot` host wrapper. Upstream integration evidence and work belong in `/home/jeff/ucblogo-code`, with `upstream/master` or an explicitly named predecessor as the base. The wrapper's `n1ywb-1/ucblogo-copilot:master` branch is a pristine mirror and is not an integration branch.
 
+After audit approval, approved frozen-snapshot changes will be pulled or backported into a cumulative integration branch. That branch exists to stage and reconcile integrated work; implementation must still be split into focused upstream PRs rather than submitted as one snapshot merge.
+
 ## Backport priority
 
 1. **Dispose of ASAN integration separately.** PR #283 is closed/unmerged and predates this plan. Its ASAN/fake-stack GC work is a historical exception, not a template for future PR history. Record whether it is superseded, retired, or reopened before planning the next PR.

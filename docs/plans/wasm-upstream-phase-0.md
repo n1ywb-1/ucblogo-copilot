@@ -32,6 +32,8 @@ Repository roles:
 - `n1ywb-1/ucblogo-copilot:master` is a pristine mirror of upstream master. It is neither the integration target nor evidence for the frozen snapshot.
 - No Phase 0 branch or commit is created in the host wrapper. Work in the upstream clone remains read-only unless a separately authorized baseline campaign explicitly permits isolated worktrees.
 
+Phase 0 shall not yet pull snapshot changes into an integration branch. That operation begins only after the audit, dependency ledger, and approval gates are complete. Later implementation phases shall use the integration branch to stage and reconcile approved snapshot-derived changes, while individual upstream PRs remain small and independently reviewable.
+
 ## Deliverables
 
 1. Immutable master and frozen snapshot SHAs.
