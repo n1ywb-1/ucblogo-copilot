@@ -92,7 +92,7 @@ deviation so QA still must log it.
 - Tier 1 Supervisor (Architecture, multi-file planning, final PR review)	GPT-6.1 Sol	falling back to MAI Code 2
 - Tier 1 Frontend / UI (Component generation, CSS/layout iteration)	MAI Code 2	falling back to GPT-6.1 Sol
 - Tier 2 Worker (Rapid autocomplete, boilerplate, unit tests, small bug fixes)	MAI Code 2 Flash falling back to GPT-6 Luna.
-- Unless the user specifies otherwise, select `GPT-6 Luna` for subagent work. Pass the model explicitly when the tool supports model selection.
+- Unless the user specifies otherwise, select `MAI Code 2 Flash` for subagent work. Pass the model explicitly when the tool supports model selection.
 - If the requested model is not available, and no fallback model is available, mark the task BLOCKED and report the limitation and raise an andon event; do not substitute another model.
 - Always include this language in every subagent prompt: "Use the maximum reasoning effort available. Think deeply and rigorously, examine assumptions and edge cases, and verify your conclusions before reporting." These are prompt-level requests, not a guarantee of an underlying reasoning-effort setting.
 - Instruct every subagent to prefix every shell command with `date;`, inspect the returned timestamp, and track elapsed time from those timestamps.
