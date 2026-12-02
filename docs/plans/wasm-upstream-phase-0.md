@@ -105,6 +105,14 @@ Build/test master and the frozen snapshot in separate worktrees when authorized:
 
 A passing aggregate command is insufficient. Missing reports, zero results, unexplained skips, stale executables, and stale browser artifacts block confidence.
 
+#### Baseline defect P0-MAKEHELP-1
+
+- **Observed failure:** A fresh native terminal configure/build stopped at `make regenerate-help-index` with `Segmentation fault (core dumped)` on both master `9759803a0c0af198a1937c04014b0ee2339ffab5` and frozen snapshot `7bb80bbda33063ef69383e5d5e4bff5957c72b7f`.
+- **Source defect:** `makehelp.c` uses fixed 100-, 30-, and 20-byte character arrays for help-generation lines and paths. The candidate fix commit `5a8bec158f0378d7932e4b81c8d9792e31b9f74c` replaces those arrays with `BUFSIZE`-bounded 1024-byte arrays.
+- **Current disposition:** This is a demonstrated legacy bug-fix candidate for Phase 2, not Phase 1 test infrastructure. It is the first approved upstream-PR candidate.
+- **Evidence status:** The initial retry used an out-of-tree build directory and is not setup-valid evidence until rerun from an in-source isolated worktree. The first upstream fix will be staged on the master-based integration branch, and master/snapshot/integration in-source builds will supply red/green evidence.
+- **Commit status:** Commit `5a8bec1` is not an ancestor of master or the frozen `wasm` snapshot.
+
 ### 5. Create the convergence ledger
 
 Account for every frozen-snapshot capability once:
