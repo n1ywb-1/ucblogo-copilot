@@ -3,8 +3,7 @@
         "myIncludePath": [
             "${workspaceFolder}/ucblogo-code",
             "/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.0",
-            "/usr/include/wx-3.0",
-            "/home/jeff/emsdk/upstream/emscripten/system/include/emscripten"
+            "/usr/include/wx-3.0"
         ]
     },
     "configurations": [
@@ -14,7 +13,8 @@
             "compilerArgs": [],
             "includePath": [
                 "${myIncludePath}",
-                "/home/jeff/emsdk/upstream/emscripten/system/include"
+                "${env:EMSDK}/upstream/emscripten/system/include",
+                "${env:EMSDK}/upstream/emscripten/system/include/emscripten"
             ],
             "defines": [
                 "HAVE_CONFIG_H",
@@ -104,6 +104,21 @@
                 "limitSymbolsToIncludedHeaders": true,
                 "databaseFilename": "${workspaceFolder}/.vscode/browse.vc.db"
             }
+        },
+        {
+            "name": "Emscripten",
+            "includePath": [
+                "${workspaceFolder}/ucblogo-code/**",
+                "${env:EMSDK}/upstream/emscripten/system/include",
+                "${env:EMSDK}/upstream/emscripten/system/include/emscripten"
+            ],
+            "defines": [
+                "__EMSCRIPTEN__"
+            ],
+            "compilerPath": "${env:EMSDK}/upstream/emscripten/emcc",
+            "cStandard": "c89",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "linux-clang-x64"
         }
     ],
     "version": 4
