@@ -88,6 +88,12 @@ deviation so QA still must log it.
 
 # Subagent Defaults
 
+## Source repository
+- UCBLogo source, build, test, branch, integration, and commit work SHALL use `~/ucblogo-copilot/ucblogo-code`, the host-wrapper submodule.
+- Agents SHALL NOT use a separate `~/ucblogo-code` checkout for UCBLogo source work.
+- Subagent handoffs SHALL include the submodule worktree path and exact integration branch.
+- Before source or Git operations, verify `git -C ~/ucblogo-copilot/ucblogo-code rev-parse --show-toplevel` resolves that submodule.
+
 ## Model selection
 - Tier 1 Supervisor (Architecture, multi-file planning, final PR review)	MAI Code 2 falling back to GPT-6.1 Sol	
 - Tier 1 Frontend / UI (Component generation, CSS/layout iteration)	MAI Code 2	falling back to GPT-6.1 Sol
