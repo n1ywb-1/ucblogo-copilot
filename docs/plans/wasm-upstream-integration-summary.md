@@ -1,6 +1,6 @@
 # Executive Summary: Backporting the Frozen Web Edition into `master`
 
-> **Status:** Revised 2026-12-01. This is the maintainer-facing summary of `wasm-upstream-integration.md`, the frozen-snapshot backport source of truth.
+> **Status:** Revised 2026-12-02 for host-wrapper operation. This is the maintainer-facing summary of `wasm-upstream-integration.md`, the frozen-snapshot backport source of truth.
 
 ## Goal
 
@@ -8,9 +8,11 @@ Incrementally backport the intentional functionality of the frozen `wasm` snapsh
 
 The integration credibility comes from disciplined scope, fresh evidence, commented tests, surgical C diffs, and PRs that answer one clear review question.
 
+Planning is maintained in the `/home/jeff/ucblogo-copilot` host wrapper. Upstream integration evidence and work belong in `/home/jeff/ucblogo-code`, with `upstream/master` or an explicitly named predecessor as the base. The wrapper's `n1ywb-1/ucblogo-copilot:master` branch is a pristine mirror and is not an integration branch.
+
 ## Backport priority
 
-1. **Dispose of ASAN integration separately.** PR #283 predates this plan and is currently upstream work. It is a historical ASAN exception, not a template for future PR history.
+1. **Dispose of ASAN integration separately.** PR #283 is closed/unmerged and predates this plan. Its ASAN/fake-stack GC work is a historical exception, not a template for future PR history. Record whether it is superseded, retired, or reopened before planning the next PR.
 2. **Phase 1: backport test and CI/CD insurance.** Add Logo unit coverage, memory/GC/ASAN coverage where approved, PTY and wx smoke coverage, deterministic baselines, minimum build/toolchain plumbing, and individual result grading.
 3. **Phase 2: backport legacy bug fixes.** Enter only demonstrated regressions or incorrect legacy behavior, with red/green or equivalent evidence and a legacy-proof validation matrix.
 4. **Phase 3: backport general legacy improvements.** Add backward-compatible native/C improvements that are not bug fixes, kept separate from defect repair and modernization when practical.

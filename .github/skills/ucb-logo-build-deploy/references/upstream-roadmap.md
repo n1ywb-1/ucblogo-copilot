@@ -21,6 +21,13 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 - The snapshot SHA is immutable. Do not invent ongoing `wasm` commits or reconciliation intervals.
 - Account for every snapshot capability in a static convergence ledger: already on master, Phase 1 test/infra, Phase 2 legacy bug fix, Phase 3 general legacy improvement, later shared/Web/packaging/deployment work, deferred, or excluded.
 
+## Host-wrapper topology
+
+- `/home/jeff/ucblogo-copilot` is the host wrapper, maintained on `n1ywb-1/ucblogo-copilot`. Its default branch is `main`, and it owns planning documents and workspace tooling.
+- `/home/jeff/ucblogo-copilot:master` is a pristine upstream-master mirror, not the integration branch.
+- `/home/jeff/ucblogo-code` is the upstream worktree. The `upstream` remote identifies `jrincayc/ucblogo-code`; `master` there is the integration baseline and `wasm` is the frozen snapshot.
+- Audit reports may be written in the host wrapper, but upstream source, branches, test builds, and PR work remain in the upstream worktree.
+
 ## Phase 1 rules
 
 - Include tests and the minimum build/toolchain/CI/CD support needed to compile, execute, and grade them.

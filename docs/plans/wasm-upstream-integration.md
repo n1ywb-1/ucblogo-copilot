@@ -1,6 +1,6 @@
 # Plan: Backport the Frozen WASM Web Edition into Upstream `master`
 
-> **Status:** Approved planning source of truth. The `wasm` branch is frozen at an immutable snapshot. This document does not authorize implementation, branch operations, pull requests, rebases, pushes, or releases. Implementation remains deferred pending upstream maintainer approval.
+> **Status:** Approved planning source of truth, revised 2026-12-02 for host-wrapper operation. The `wasm` branch is frozen at an immutable snapshot. This document does not authorize implementation, branch operations, pull requests, rebases, pushes, or releases. Implementation remains deferred pending upstream maintainer approval.
 >
 > **Priority revision:** 2026-12-01. PR #283 ASAN work is separate upstream work. After it is disposed, Phase 1 backports tests and necessary toolchain/CI/CD infrastructure only. Phase 2 backports fixes for demonstrably broken legacy behavior. Phase 3 backports general improvements to legacy C and native behavior. Shared, Web, packaging/deployment, and cleanup work follows in later phases. Master is the healthy integration baseline.
 
@@ -8,7 +8,7 @@
 
 The frozen snapshot is the source inventory for incremental upstream backports. The sequence is:
 
-1. **Dispose of ASAN integration separately.** PR #283 is already under upstream review and predates this plan. It supplies ASAN/fake-stack GC work and a focused memory-manager regression, but it is a historical exception, not a template for future PR shape.
+1. **Dispose of ASAN integration separately.** PR #283 predates this plan and is closed/unmerged upstream. It supplies ASAN/fake-stack GC work and a focused memory-manager regression, but it is a historical exception, not a template for future PR shape. Record whether it is superseded, retired, or reopened before planning the next PR.
 2. **Backport test and CI/CD insurance in Phase 1.** Add useful Logo unit coverage, memory/GC/ASAN coverage where appropriate, approved PTY and wx smoke checks, deterministic baselines, minimum test/toolchain plumbing, and individual result grading.
 3. **Backport legacy bug fixes in Phase 2.** Only changes that repair demonstrated regressions or incorrect legacy behavior enter this phase; they must include a red/green or equivalent regression and a legacy-proof validation matrix.
 4. **Backport general legacy improvements in Phase 3.** Add useful, backward-compatible C/native improvements that are not bug fixes, such as cleaner platform boundaries or non-breaking interface, parser, I/O, printing, GC/lifetime, graphics, or build improvements.
@@ -29,6 +29,17 @@ For C work, maintain the highest quality bar:
 Integrate the intentional functionality of the frozen `wasm` snapshot into `jrincayc/ucblogo-code:master` through small, independently reviewable backport PRs. Master remains the healthy integration baseline; the frozen snapshot is the source inventory and does not receive further development.
 
 Completion requires master to contain the intentional Web Edition capabilities and infrastructure, with tests proving native and Web behavior and preserving legacy compatibility.
+
+## Repository topology
+
+The host wrapper and the upstream repository have separate roles:
+
+- `/home/jeff/ucblogo-copilot` is the `n1ywb-1/ucblogo-copilot` host-wrapper checkout. Its default branch is `main`; planning documents and Copilot workspace tooling live here.
+- `n1ywb-1/ucblogo-copilot:master` is a pristine upstream-master mirror, not the integration branch and not a frozen-snapshot branch.
+- `/home/jeff/ucblogo-code` is the `jrincayc/ucblogo-code` worktree used for upstream integration work. `upstream/master` is the integration baseline and `origin/master` is the fork mirror.
+- `wasm` in `/home/jeff/ucblogo-code` is the frozen source snapshot. Its immutable SHA is anchored in Phase 0; it must not receive new commits or act as an ongoing reconciliation interval.
+
+Planning or tooling changes belong in the host-wrapper checkout. Integration work belongs in a fresh upstream-based worktree and never in the wrapper's mirror branches.
 
 ## Phase 0 — Audit the frozen snapshot
 

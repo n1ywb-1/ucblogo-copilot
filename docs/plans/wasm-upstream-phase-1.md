@@ -1,6 +1,6 @@
 # Plan: Implement Backport Phase 1 — Tests and CI/CD
 
-> **Status:** Proposed implementation plan. It authorizes no implementation, branch creation, commits, rebases, pushes, pull requests, builds, package installation, or deployment. It begins only after upstream approval.
+> **Status:** Proposed implementation plan, revised 2026-12-02 for host-wrapper operation. It authorizes no implementation, branch creation, commits, rebases, pushes, pull requests, builds, package installation, or deployment. It begins only after upstream approval.
 >
 > **Scope revision:** 2026-12-01. Phase 1 contains tests and necessary toolchain/CI/CD infrastructure only. C and Web implementation backports are later phases. The `wasm` branch is frozen.
 
@@ -31,10 +31,11 @@ Phase 1 is complete when approved test coverage and CI/CD gates pass on master o
 ## Preconditions
 
 1. Phase 0 audit is complete.
-2. PR #283 disposition is recorded.
+2. PR #283 disposition is recorded as superseded, retired, or reopened for a replacement implementation.
 3. Exact test surfaces, new paths, baselines, and CI scope are approved.
-4. Current upstream master is verified.
-5. Test commands and result formats are reproducible in fresh isolated trees.
+4. Current upstream master is verified in `/home/jeff/ucblogo-code` from `upstream/master`.
+5. Planning stays in `/home/jeff/ucblogo-copilot`; no branch or commit is created there as test infrastructure.
+6. Test commands and result formats are reproducible in fresh isolated upstream worktrees.
 
 ## Execution sequence
 

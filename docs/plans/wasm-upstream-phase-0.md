@@ -1,6 +1,6 @@
 # Plan: Audit the Frozen WASM Snapshot for Upstream Backports
 
-> **Status:** Approved audit procedure. It does not authorize branch rewrites, pushes, pull requests, implementation, builds beyond the explicitly authorized baseline campaign, deployment, or Phase 1 work.
+> **Status:** Approved audit procedure, revised 2026-12-02 for host-wrapper operation. It does not authorize branch rewrites, pushes, pull requests, implementation, builds beyond the explicitly authorized baseline campaign, deployment, or Phase 1 work.
 >
 > **Priority revision:** 2026-12-01. The `wasm` branch is frozen. This plan inventories its immutable snapshot; it does not track or reconcile ongoing commits.
 
@@ -25,6 +25,13 @@ Phase 0 must not:
 
 The integration target is `jrincayc/ucblogo-code:master`. Master is the healthy native baseline, not a branch being restored.
 
+Repository roles:
+
+- `/home/jeff/ucblogo-copilot` is the host wrapper where this audit plan and its planning reports are maintained.
+- `/home/jeff/ucblogo-code` is the upstream worktree used to inspect `upstream/master` and the frozen local `wasm` snapshot.
+- `n1ywb-1/ucblogo-copilot:master` is a pristine mirror of upstream master. It is neither the integration target nor evidence for the frozen snapshot.
+- No Phase 0 branch or commit is created in the host wrapper. Work in the upstream clone remains read-only unless a separately authorized baseline campaign explicitly permits isolated worktrees.
+
 ## Deliverables
 
 1. Immutable master and frozen snapshot SHAs.
@@ -43,6 +50,19 @@ The integration target is `jrincayc/ucblogo-code:master`. Master is the healthy 
 - Record master SHA, frozen `wasm` snapshot SHA, merge base, and PR #283/PR #268 state.
 - Record toolchain and host information needed to reproduce evidence.
 - Preserve immutable snapshot anchors. No later commit refresh creates an ongoing-delta interval.
+- Use the host-wrapper checkout only for planning documents and audit reports. Resolve upstream refs and capture baseline evidence in `/home/jeff/ucblogo-code`.
+
+At the 2026-12-02 review point:
+
+| Ref/evidence | State |
+| --- | --- |
+| Integration master | `9759803a0c0af198a1937c04014b0ee2339ffab5` |
+| Frozen `wasm` snapshot | `7bb80bbda33063ef69383e5d5e4bff5957c72b7f` |
+| Master/snapshot merge base | `f0ca245e5215f39de7e24252fd2b1946c321c772` |
+| PR #283 | Closed, unmerged; head `2e1ca7f731d4942d3edc1deff5cbd481975696e9`; ASAN fake-stack GC work |
+| PR #268 | Closed, unmerged; head `9fd9f6f6d5fdc5cde2d4522b8488063644011ec1`; Web Edition/WASM targets |
+
+Refresh these refs and PR states before accepting a later checkpoint. The disposition of PR #283 and PR #268—superseded, rejected, retired, or reopened for superseding work—requires an explicit maintainer decision; closed/unmerged state alone is not a disposition.
 
 ### 2. Inventory every hunk
 
