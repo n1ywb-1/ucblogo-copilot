@@ -8,6 +8,7 @@
                 "-i"
             ],
             "env": {
+                "MSYSTEM": "MINGW64",
                 "CHERE_INVOKING": "1",
                 "MINGW_CHOST": "x86_64-w64-mingw32",
                 "MINGW_PACKAGE_PREFIX": "mingw-w64-x86_64",
