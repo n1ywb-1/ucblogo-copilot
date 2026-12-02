@@ -784,9 +784,10 @@ VS Code configuration is layout-aware:
 - [`.vscode/launch.json`](.vscode/launch.json) launches
   `ucblogo-code/ucblogo-node.js` and passes `ucblogo-code/tests/test.lg`.
 - [`.vscode/c_cpp_properties.json`](.vscode/c_cpp_properties.json) supplies
-  submodule source/include/browse paths.
-- [`.vscode/settings.json`](.vscode/settings.json) contains shell and Copilot
-  terminal settings.
+  submodule source/include/browse paths plus Linux, Win32, DOS, and Emscripten
+  IntelliSense profiles.
+- [`.vscode/settings.json`](.vscode/settings.json) contains MSYS2, C/C++, shell,
+  and Copilot terminal settings.
 - `.vscode/browse.vc.db*` files are generated C/C++ browse caches and are not
   source.
 

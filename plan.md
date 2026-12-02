@@ -112,8 +112,8 @@ approves a submodule commit.
   directory.
 - `.vscode/c_cpp_properties.json` prefixes UCBLogo source/include/browse paths
   with `${workspaceFolder}/ucblogo-code` while retaining system include paths.
-- `.vscode/settings.json` has no UCBLogo code-root path and remains unchanged
-  unless the wrapper script locations in `chat.tools.terminal.autoApprove`
+- `.vscode/settings.json` has no UCBLogo code-root path. It configures the
+  MSYS2 terminal as MINGW64 and preserves wrapper script terminal approvals.
   require a real layout change.
 - `.vscode/browse.vc.db`, `browse.vc.db-shm`, `browse.vc.db-wal`, and
   `.vscode/browse.vc.db.lock` are host-only generated cache. D1 removes cache
