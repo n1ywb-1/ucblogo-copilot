@@ -89,7 +89,7 @@ deviation so QA still must log it.
 # Subagent Defaults
 
 ## Model selection
-- Tier 1 Supervisor (Architecture, multi-file planning, final PR review)	GPT-6.1 Sol	falling back to MAI Code 2
+- Tier 1 Supervisor (Architecture, multi-file planning, final PR review)	MAI Code 2 falling back to GPT-6.1 Sol	
 - Tier 1 Frontend / UI (Component generation, CSS/layout iteration)	MAI Code 2	falling back to GPT-6.1 Sol
 - Tier 2 Worker (Rapid autocomplete, boilerplate, unit tests, small bug fixes)	MAI Code 2 Flash falling back to GPT-6 Luna.
 - Unless the user specifies otherwise, select `MAI Code 2 Flash` for subagent work. Pass the model explicitly when the tool supports model selection.
