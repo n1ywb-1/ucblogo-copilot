@@ -107,10 +107,12 @@ A passing aggregate command is insufficient. Missing reports, zero results, unex
 
 #### Baseline defect P0-MAKEHELP-1
 
-- **Observed failure:** A fresh native terminal configure/build stopped at `make regenerate-help-index` with `Segmentation fault (core dumped)` on both master `9759803a0c0af198a1937c04014b0ee2339ffab5` and frozen snapshot `7bb80bbda33063ef69383e5d5e4bff5957c72b7f`.
+- **Initial observation:** An out-of-tree native terminal configure/build stopped at `make regenerate-help-index` with `Segmentation fault (core dumped)` on both master `9759803a0c0af198a1937c04014b0ee2339ffab5` and frozen snapshot `7bb80bbda33063ef69383e5d5e4bff5957c72b7f`.
+- **Setup correction:** Fresh in-source builds completed `make regenerate-help-index`, built the terminal binary, and showed normal build success on master, snapshot, and integration. The earlier crash is therefore not setup-valid evidence for the buffer-overrun defect.
 - **Source defect:** `makehelp.c` uses fixed 100-, 30-, and 20-byte character arrays for help-generation lines and paths. The candidate fix commit `5a8bec158f0378d7932e4b81c8d9792e31b9f74c` replaces those arrays with `BUFSIZE`-bounded 1024-byte arrays.
 - **Current disposition:** This is a demonstrated legacy bug-fix candidate for Phase 2, not Phase 1 test infrastructure. It is the first approved upstream-PR candidate.
-- **Evidence status:** The initial retry used an out-of-tree build directory and is not setup-valid evidence until rerun from an in-source isolated worktree. The first upstream fix will be staged on the master-based integration branch, and master/snapshot/integration in-source builds will supply red/green evidence.
+- **Evidence status:** The first fix candidate is staged on the master-based integration branch at `8851832a55acf503d74281585eac5af6860cf8c1`. Setup-valid red/green evidence for the buffer overrun requires a later ASAN/crafted-input reproduction, not the ordinary native suite result.
+- **Test-infrastructure disposition:** Cross-target suite invocation is a separate upcoming upstream PR. It is deferred because master and snapshot use different suite layouts and command-line assumptions; improving that infrastructure must not be hidden inside the makehelp bug-fix PR.
 - **Commit status:** Commit `5a8bec1` is not an ancestor of master or the frozen `wasm` snapshot.
 
 ### 5. Create the convergence ledger
