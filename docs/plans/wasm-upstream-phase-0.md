@@ -28,7 +28,8 @@ The integration target is `jrincayc/ucblogo-code:master`. Master is the healthy 
 Repository roles:
 
 - `/home/jeff/ucblogo-copilot` is the host wrapper where this audit plan and its planning reports are maintained.
-- `/home/jeff/ucblogo-code` is the upstream worktree used to inspect `upstream/master` and the frozen local `wasm` snapshot.
+- `~/ucblogo-copilot/ucblogo-code` is the UCBLogo submodule used to inspect `upstream/master`, the frozen local `wasm` snapshot, and integration work.
+- A separate `~/ucblogo-code` checkout shall not be used for UCBLogo source work.
 - `n1ywb-1/ucblogo-copilot:master` is a pristine mirror of upstream master. It is neither the integration target nor evidence for the frozen snapshot.
 - No Phase 0 branch or commit is created in the host wrapper. Work in the upstream clone remains read-only unless a separately authorized baseline campaign explicitly permits isolated worktrees.
 
@@ -43,6 +44,7 @@ Phase 0 shall not yet pull snapshot changes into an integration branch. That ope
 5. Fresh master/snapshot baseline evidence.
 6. Convergence ledger: already on master, Phase 1 test/infra, Phase 2 legacy bug fix, Phase 3 general legacy improvement, later Phase 4–8 shared/Web/tooling/deployment/docs work, deferred, or excluded.
 7. Maintainer-readable tracker and approval gates.
+8. Phase 0 evidence report: [WASM Phase 0 report](wasm-upstream-phase-0-report.md).
 
 ## Audit work sequence
 
@@ -111,10 +113,21 @@ A passing aggregate command is insufficient. Missing reports, zero results, unex
 - **Setup correction:** Fresh in-source builds completed `make regenerate-help-index`, built the terminal binary, and showed normal build success on master, snapshot, and integration. The earlier crash is therefore not setup-valid evidence for the buffer-overrun defect.
 - **Source defect:** `makehelp.c` uses fixed 100-, 30-, and 20-byte character arrays for help-generation lines and paths. The candidate fix commit `5a8bec158f0378d7932e4b81c8d9792e31b9f74c` replaces those arrays with `BUFSIZE`-bounded 1024-byte arrays.
 - **Current disposition:** This is a demonstrated legacy bug-fix candidate for Phase 2, not Phase 1 test infrastructure. It is the first approved upstream-PR candidate.
-- **Evidence status:** Setup-valid ASAN testing used a standalone 52-character entry and 1024-byte fixture input. Master `9759803a0c0af198a1937c04014b0ee2339ffab5` reported `global-buffer-overflow` at `makehelp.c:40` writing `tocname`; integration commit `8851832a55acf503d74281585eac5af6860cf8c1` exited successfully.
+- **Evidence status:** Setup-valid ASAN testing used a standalone 52-character entry and 1024-byte fixture input. Master `9759803a0c0af198a1937c04014b0ee2339ffab5` reported `global-buffer-overflow` at `makehelp.c:40` writing `tocname`; integration commit `8c0e62233ecb5bed336e46b923bda28006a9e4c5` exited successfully.
 - **Snapshot equivalence:** Frozen snapshot `7bb80bbda33063ef69383e5d5e4bff5957c72b7f` already uses the same `BUFSIZE` and 1024-byte arrays in `makehelp.c`, and the standalone ASAN reproducer exited successfully. Commit `5a8bec1` itself is not an ancestor of the snapshot, so the snapshot contains an equivalent hunk reached independently.
 - **Test-infrastructure disposition:** Cross-target suite invocation is a separate upcoming upstream PR. It is deferred because master and snapshot use different suite layouts and command-line assumptions; improving that infrastructure must not be hidden inside the makehelp bug-fix PR.
 - **Commit status:** Commit `5a8bec1` is not an ancestor of master or the frozen `wasm` snapshot.
+
+#### Baseline defect P0-OOP-1
+
+- **Observed mismatch:** The legacy master UnitTests suite loads OOP tests in a no-objects terminal build and reports unknown `kindof`. The master wx no-objects run also produced no usable result before the 120-second watchdog.
+- **Valid baselines:** Master objects builds passed 94 unit cases in terminal and wx targets. Snapshot default and objects builds passed 76 and 105 unit cases, respectively, in both terminal and wx targets.
+- **Disposition:** This is a test-infrastructure/setup mismatch for a separate upcoming suite-infrastructure PR. It shall not be folded into the makehelp fix or hidden in a C behavior PR.
+
+#### Baseline defect P0-WXVIS-1
+
+- **Observed mismatch:** Frozen-snapshot wx smoke ran all four scene groups and six screenshots in local Xvfb, but differed from CI-owned baselines by `2.494%` to `10.225%` of pixels.
+- **Disposition:** Local workstation screenshots are not replacement baselines. Keep CI-owned PNG baselines unchanged; visual policy remains a separate approval-gated CI/screenshot PR.
 
 ### 5. Create the convergence ledger
 
