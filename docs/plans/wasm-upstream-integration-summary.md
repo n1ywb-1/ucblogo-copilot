@@ -1,6 +1,6 @@
 # Executive Summary: Backporting the Frozen Web Edition into `master`
 
-> **Status:** Revised 2026-12-02 for host-wrapper operation. This is the maintainer-facing summary of `wasm-upstream-integration.md`, the frozen-snapshot backport source of truth.
+> **Status:** Revised 2026-12-03 for numbered PR planning and host-wrapper operation. This is the maintainer-facing summary of `wasm-upstream-integration.md`, the frozen-snapshot backport source of truth.
 
 ## Goal
 
@@ -14,14 +14,18 @@ After audit approval, approved frozen-snapshot changes will be pulled or backpor
 
 ## Backport priority
 
-1. **Dispose of ASAN integration separately.** PR #283 is closed/unmerged and predates this plan. Its ASAN/fake-stack GC work is a historical exception, not a template for future PR history. Record whether it is superseded, retired, or reopened before planning the next PR.
-2. **Land the makehelp fix early.** Keep this severe, narrow legacy bug fix outside the test-infrastructure PRs and submit it as soon as setup-valid review evidence is available.
-3. **Add ASAN CI and unit-test runs next.** Run normal and ASAN builds and grade unit results for wx and Unix terminal targets where supported.
-4. **Merge wx smoke and visual-diff coverage.** Preserve CI-owned turtle-graphics screenshots and visual baselines; change baselines only for intentional appearance changes.
-5. **Backport the expanded test suite.** Increase Logo unit coverage after the ASAN and visual smoke gates are established.
-6. **Phase 2: backport other legacy bug fixes.** Enter only demonstrated regressions or incorrect legacy behavior, with red/green or equivalent evidence and a legacy-proof validation matrix.
-7. **Phase 3: backport general legacy improvements.** Add backward-compatible native/C improvements that are not bug fixes, kept separate from defect repair and modernization when practical.
-8. **Later phases: backport shared, Web, packaging, and cleanup work.** Land shared compatibility, the WASM skeleton, runtime, UI, PWA/deployment, docs, and organization in master-based capability phases.
+1. **Recognize the historical PR disposition.** PR #283 was incorporated into upstream ASAN work that has approval and is expected to merge. PR #268 was rejected upstream; it is not an implementation target.
+2. **Land PR 1, the Python native grader pilot.** Replace native JavaScript/Node result grading with a Python 3 standard-library grader and let upstream disposition decide continuation.
+3. **Land PR 2, the makehelp TDD fix.** Reproduce the overflow under ASAN, then extend only the overflowing fixed buffers.
+4. **Land PR 3, wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for the approved six-stage wx visual smoke coverage.
+5. **Land the remaining Phase 1 native PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN, and the expanded native suite.
+6. **Backport only additional demonstrated bug fixes in Phase 2.** No new bug-fix PR is invented without setup-valid failing evidence.
+7. **Backport general improvements in Phase 3.** Add backward-compatible native/C improvements separately from defect repair.
+8. **Land shared foundations in Phase 4.** Reconcile master overlap, build guards, GC/NODE compatibility, parser/I/O, terminal/graphics, and the minimum Emscripten foundation.
+9. **Land the browser/Node skeleton in Phase 5.** Separate build profiles, startup/lifecycle, bridge, terminal I/O, graphics, persistence, and smoke gates are bite-sized PRs.
+10. **Land browser experience in Phase 6.** Terminal, editor/help/settings, accessibility, graphics controls, Web primitives, and demos are feature-sized PRs.
+11. **Land tooling/PWA/deployment in Phase 7.** Toolchain, CI, PWA, staging, packaging, and publication are separately gated and never publish by merge alone.
+12. **Finish docs, organization, and cleanup in Phase 8.** The final PR closes the static convergence ledger against the complete cumulative diff.
 
 ## Approach
 
@@ -31,14 +35,9 @@ Record master and snapshot SHAs, PR states, and the complete hunk/dependency inv
 
 ### 2. Phase 1 adds test/CI/CD insurance
 
-After PR #283 disposition, the next PRs should maximize useful regression coverage with the minimum maintainable infrastructure:
+The ordered Phase 1 PR stack starts with shared result-grading infrastructure, then native terminal objects/no-objects setup, PTY smoke, wx smoke/baselines, ASAN terminal/wx CI, and an approved expanded-suite tranche. Exact PR scopes and merge gates are in [the Phase 1 plan](./wasm-upstream-phase-1.md). The PR-by-PR estimates and issue checklist are maintained in [the PR tracker](./wasm-upstream-integration-pr-tracker.md).
 
-- expanded Logo unit cases for wx and Unix console;
-- memory/GC/ASAN and allocation-heavy cases where approved;
-- PTY and wx smoke infrastructure;
-- CI-owned baselines;
-- individual result grading and visible failure reporting;
-- only the build/toolchain plumbing required to run tests.
+Native wx and Unix terminal tooling uses Python 3 as the proposed scripting language. PR 1 is intentionally the forgiveness-first acceptance pilot: it replaces JavaScript/Node native result grading with a Python standard-library grader and unit tests. No later native PR is implemented or submitted until upstream approves continuation with Python. Wasm-only tooling may use JavaScript/Node.
 
 Phase 1 contains no C behavior, runtime, UI, PWA, deployment, or generated-artifact implementation. A test that reveals a defect opens a separate later implementation PR.
 
@@ -52,7 +51,7 @@ Backport backward-compatible general improvements only after bug-fix priorities 
 
 ### 5. Later phases backport remaining implementation
 
-Phase 4 covers shared C/build compatibility, Phase 5 the WASM skeleton, Phase 6 the browser experience, Phase 7 tooling/CI/CD/PWA/deployment, and Phase 8 docs/organization/cleanup.
+The numbered Phase 4–8 stacks are in [the integration source of truth](./wasm-upstream-integration.md). Each later PR has a dependency, exact source scope, merge gate, validation target, and explicit exclusions.
 
 ### 6. Preserve scope and rationale
 
@@ -80,14 +79,14 @@ The sequence establishes upstream confidence before implementation backports: ob
 
 The effort is complete when:
 
-- ASAN integration is merged or superseded;
-- Phase 1 test/CI/CD insurance is merged or explicitly deferred;
-- Phase 2 legacy bug fixes are separately scoped and green;
+- accepted ASAN integration is merged;
+- all approved Phase 1 test/CI/CD PRs are merged or explicitly deferred;
+- Phase 2 legacy bug-fix PRs are evidence-backed and green;
 - Phase 3 general legacy improvements are backward-compatible and independently justified;
 - master contains incremental C, runtime, UI, persistence, tooling, PWA, deployment, and documentation backports;
 - native and Web targets are green;
 - no frozen-snapshot capability remains unexplained;
-- PR #268 is superseded or explicitly retired when upstream scope warrants it;
+- PR #268 remains recorded as upstream-rejected and excluded;
 - master is the canonical integrated source.
 
 <!-- Co-authored by GitHub Copilot. Scope: frozen-WASM upstream backport executive summary. Model: MAI Code 2 Flash; reasoning-effort setting unavailable. -->

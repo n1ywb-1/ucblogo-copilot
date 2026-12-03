@@ -4,13 +4,13 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 
 ## Priority sequence
 
-1. **Land severe narrow bug fixes early.** Submit the makehelp buffer fix promptly with setup-valid red/green evidence.
-2. **Add ASAN CI and unit-test coverage.** Run normal and ASAN builds and grade unit results for wx and Unix terminal targets where supported.
-3. **Merge wx smoke and visual-diff coverage.** Combine the existing wx smoke tests with turtle-graphics screenshots and CI-owned visual baselines.
-4. **Add the expanded Logo test suite.** Increase coverage after ASAN and visual smoke gates catch regressions.
-5. **Dispose of ASAN integration separately.** PR #283 is historical, pre-plan upstream ASAN work and is not a template for future PR shape.
-6. **Phase 2: backport other legacy bug fixes.** Add only demonstrated wrong legacy behavior with red/green evidence and native regression validation.
-7. **Phase 3: backport general legacy improvements.** Add backward-compatible native/C improvements that are not bug fixes, kept separate from defect repair and optional modernization.
+1. **Land PR 1: Python native grader pilot.** Replace native JavaScript/Node result grading with a Python 3 standard-library grader.
+2. **Land PR 2: makehelp TDD fix.** Reproduce the ASAN overflow, then extend only the overflowing fixed buffers.
+3. **Land PR 3: wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for six-stage visual-diff coverage.
+4. **Land Phase 1 PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite.
+5. **Record ASAN integration disposition.** PR #283 was incorporated into earlier upstream ASAN work that has approval and is expected to merge. PR #268 was rejected upstream.
+6. **Phase 2: backport additional legacy bug fixes.** Add only demonstrated wrong legacy behavior with setup-valid red/green evidence.
+7. **Phase 3: backport general legacy improvements.** Keep backward-compatible improvements separate from defect repair.
 8. **Phase 4: backport shared C and build compatibility.** Land platform guards, GC/lifetime, evaluator, parser/I/O, printing/terminal, graphics, and minimum Emscripten foundation changes.
 9. **Phase 5: backport the Web runtime.** Add the browser/Node skeleton, lifecycle, bridge, graphics, persistence, and runtime paths.
 10. **Phase 6: backport the browser experience.** Add terminal/editor/help/settings, mobile input, accessibility, demos, controls, and Web primitives.
@@ -39,6 +39,16 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 - If a test reveals a defect, create a separate Phase 2 implementation PR.
 - Reuse existing suites/jobs where possible and show individual, missing, skipped, timed-out, and failed results explicitly.
 - Obtain approval for exact PTY and wx smoke paths and CI-owned baselines.
+- Native wx and Unix terminal build tooling shall use Python 3 as the proposed scripting language.
+- PR 1 is a forgiveness-first Python acceptance pilot that replaces native JavaScript/Node grading with a Python standard-library grader.
+- Stop after PR 1. Do not implement or submit PR 2 or later until upstream approves continuation with Python.
+- Wasm-only tooling may use JavaScript/Node; the Python policy does not apply to Wasm-only tooling.
+
+## Numbered PR stacks
+
+- **Phase 1:** use the 8-PR ordered stack in `docs/plans/wasm-upstream-phase-1.md`.
+- **Phases 2–8:** use the ordered numbered stacks in `docs/plans/wasm-upstream-integration.md`.
+- Every PR shall represent one reviewable capability, start from the immediately preceding merged or named predecessor state, build a working program, pass green CI for every declared target, retain individual test evidence, and preserve the frozen snapshot as static inventory.
 
 ## Phase 2 and 3 rules
 
@@ -60,10 +70,11 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 
 Ask for staged agreement:
 
-1. disposition of PR #283;
-2. acceptance of a Phase 1 test/toolchain/CI/CD package;
-3. review of Phase 2 legacy bug fixes and Phase 3 general legacy improvements; and
-4. explicit approval for later shared, Web, PWA/deployment, release, or cleanup work.
+1. record PR #283 as incorporated into approved upstream ASAN work and PR #268 as rejected upstream;
+2. acceptance of the numbered Phase 1 test/toolchain/CI/CD package;
+3. review of PR 2 makehelp and Phase 2 red-gate requirements;
+4. review of the numbered Phase 3 general-improvement stack;
+5. explicit approval for later shared, Web, PWA/deployment, release, or cleanup work.
 
 This roadmap authorizes no branch, PR, push, release, or implementation. Follow `docs/plans/wasm-upstream-integration.md` as the source of truth.
 

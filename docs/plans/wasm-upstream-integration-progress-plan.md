@@ -13,9 +13,10 @@ Use these repository documents:
 - [WASM upstream integration plan](./wasm-upstream-integration.md) for phases, quality rules, and scope boundaries.
 - [Phase 0 audit report](./wasm-upstream-phase-0-report.md) for completed audit evidence and refs.
 - [Phase 1 test/CI/CD plan](./wasm-upstream-phase-1.md) for test/CI/CD scope.
+- [PR-based integration tracker](./wasm-upstream-integration-pr-tracker.md) for Fibonacci estimates and PR-ordered checklist tasks.
 - [Integration executive summary](./wasm-upstream-integration-summary.md) for maintainer-facing sequencing.
 - [Frozen snapshot semantic-set ledger](./wasm-upstream-semantic-sets.md) for semantic sets and later PR candidates.
-- [Upstream roadmap skill reference](../.github/skills/ucb-logo-build-deploy/references/upstream-roadmap.md) for host and roadmap rules.
+- [Upstream roadmap skill reference](../../.github/skills/ucb-logo-build-deploy/references/upstream-roadmap.md) for host and roadmap rules.
 
 ## Proposed Deliverable
 
@@ -27,39 +28,42 @@ Create `docs/plans/wasm-upstream-integration-progress.md` with:
 4. A detailed checklist partitioned by Phase 0 through Phase 8.
 5. A summary table for every phase with sequence, status, task count, points remaining, and approval prerequisites.
 6. A Mermaid Gantt chart showing nine sequential one-week phases with no overlaps; the completed Phase 0 is an actual historical phase and later phases are a proposed schedule starting after approval.
-7. A Mermaid burndown chart and a companion table. Until difficulty is assigned, every top-level checklist item counts as exactly one point.
+7. A Mermaid burndown chart and a companion table. Assign relative Fibonacci estimates to each top-level checklist item; use `1, 2, 3, 5, 8, 13, 21` and reconcile the sum whenever a PR is split or merged.
 8. Approval gates, stop conditions, progress-update guidance, and the no-push/no-PR/no-implementation boundary.
 
 ## Checklist and Counting Assumptions
 
-- Each top-level `- [ ]` or `- [x]` item is one task point.
-- Every phase starts with a one-point phase objective or exit item so the burndown maps to phase deliverables as well as individual work.
+- Each top-level `- [ ]` or `- [x]` item is one PR or audit task and receives a Fibonacci estimate.
+- Phase 0 uses the evidence-based estimates already recorded in the tracker.
 - Phase 0 tasks are checked because the audit report states the audit is complete.
-- The makehelp fix and PR #283 disposition remain approval-gated even though they have completed evidence or candidate status.
+- PR #283 is incorporated into approved upstream ASAN work and is not a separate Phase 1 or Phase 2 PR. PR #268 is rejected upstream.
+- The makehelp fix remains approval-gated until exact PR scope and red/green evidence are accepted.
+- PR 1 is the forgiveness-first native Python pilot. It replaces JavaScript/Node native grading with a Python 3 standard-library grader.
+- Stop after PR 1 until upstream explicitly approves continuation with Python for native wx/terminal tooling. PR 2 makehelp and PR 3 wx smoke follow in order; Wasm-only tooling may use JavaScript/Node.
+- The PR-based tracker at `docs/plans/wasm-upstream-integration-pr-tracker.md` is the estimate/checklist view. It assigns 541 total points across the 82 PR/audit tasks and does not duplicate PR 2 in Phase 1 and Phase 2.
 - All later implementation tasks remain unchecked pending authorization.
-- Use 111 total points in the draft: 11 completed Phase 0 points and 100 remaining points.
-- The burndown sequence is 111 at baseline, 100 now after Phase 0, then 89, 77, 66, 55, 42, 28, 12, and 0 at the end of Phases 1 through 8.
+- Recalculate the actual baseline and phase burndown whenever a PR is added, removed, or split.
 
 ## Gantt Assumptions
 
 - Use calendar dates beginning Monday 2026-11-30: Phase 0 is 2026-11-30 through 2026-12-06, then Phases 1 through 8 occupy consecutive seven-day periods.
 - Mark Phase 0 done and mark Phase 1 onward as proposed work rather than claiming implementation has started.
 - If the repository later adopts a different start date, the relative Week 1 through Week 9 labels in the chart and table remain valid and the exact dates should be updated.
-- PR #283 disposition and maintainer approvals are prerequisites, not extra overlapping Gantt lanes.
+- PR #283 and PR #268 historical dispositions are recorded, not future Gantt lanes.
 
 ## Detailed Phase Checklists
 
-Draft each checklist against the existing plans:
+Draft each checklist against the exact numbered stacks:
 
 - **Phase 0:** immutable refs, raw hunk inventory, semantic classification, dependency graph, baseline evidence, convergence ledger, and approval gates.
-- **Phase 1:** PR #283 disposition, ASAN CI, normal/ASAN unit grading, PTY and wx smoke, CI-owned baselines, expanded Logo suite, individual result reporting, and test documentation.
-- **Phase 2:** makehelp and exact-scope approval, setup-valid red/green evidence, narrow legacy regression, native matrix, ASAN/memory gates, and other demonstrated bug-fix PRs.
-- **Phase 3:** backward-compatible general improvements, platform/build cleanup, parser/I/O/printing/GC/graphics/terminal work, and separate bug-fix versus improvement PR boundaries.
-- **Phase 4:** master overlap reconciliation, build foundation, target guards, GC/NODE compatibility, evaluator, parser/I/O, graphics, terminal, and WASM foundation.
-- **Phase 5:** browser/Node targets, startup/lifecycle, bridge, terminal I/O, SVG graphics, filesystem/persistence, and browser/Node smoke gates.
-- **Phase 6:** terminal/editor/help/settings, mobile input, accessibility, themes/BEL, graphics controls, demos, and Web primitives.
-- **Phase 7:** npm/toolchain, CI, PWA/Workbox, staging/deployment, release tags, live verification, and rollback policy.
-- **Phase 8:** manuals, examples, platform support, build instructions, repository organization, obsolete plans, cleanup, and final convergence accounting.
+- **Phase 1:** PR 1 Python native-grader pilot; PR 3 wx/Pillow smoke; PR 4–9 terminal objects/no-objects, PTY, ASAN, and expanded suite work.
+- **Phase 2:** PR 2 makehelp only until additional candidates have setup-valid red evidence.
+- **Phase 3:** PRs 3.1–3.5 for behavior-preserving collection, random ABI, parser prompt, POSIX terminal, and silent build rules.
+- **Phase 4:** PRs 4.1–4.12 for master overlap, build guards, NODE/HTML/GC, evaluator, parser/I/O/printing, terminal, and graphics foundations.
+- **Phase 5:** PRs 5.1–5.11 for browser/Node profiles, startup, Asyncify/bridge, terminal I/O, SVG, IDBFS, and browser/Node smoke gates.
+- **Phase 6:** PRs 6.1–6.13 for terminal, keyboard/touch, editor, autocomplete/help/settings, accessibility, graphics, Web primitives, and demos.
+- **Phase 7:** PRs 7.1–7.12 for tooling, SDK, runners, CI, PWA, staging, packaging, publication, and live verification.
+- **Phase 8:** PRs 8.1–8.9 for manual/help/examples/platform docs, move-only/obsolete cleanup, generated-artifact policy, and cumulative audit.
 
 ## Validation
 

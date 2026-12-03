@@ -9,8 +9,8 @@
 | Upstream master | `9759803a0c0af198a1937c04014b0ee2339ffab5` | `upstream/master` and `origin/master` matched at 2026-12-02 |
 | Frozen snapshot | `7bb80bbda33063ef69383e5d5e4bff5957c72b7f` | `origin/wasm` matched at 2026-12-02 |
 | Merge base | `f0ca245e5215f39de7e24252fd2b1946c321c772` | Common master/snapshot base |
-| PR #283 | Closed, unmerged | Head `2e1ca7f731d4942d3edc1deff5cbd481975696e9` |
-| PR #268 | Closed, unmerged | Head `9fd9f6f6d5fdc5cde2d4522b8488063644011ec1` |
+| PR #283 | Closed by upstream; work incorporated into earlier approved ASAN upstream work and expected to merge | Head `2e1ca7f731d4942d3edc1deff5cbd481975696e9` |
+| PR #268 | Rejected by upstream | Head `9fd9f6f6d5fdc5cde2d4522b8488063644011ec1` |
 
 The integration source is `~/ucblogo-copilot/ucblogo-code`, not a separate `~/ucblogo-code` checkout. Master and snapshot audit work used detached worktrees derived from the submodule repository.
 
@@ -174,9 +174,9 @@ The 141 host-wrapper/tooling/planning paths are excluded from upstream UCBLogo i
 
 Separate approval is still required for:
 
-- disposition of PR #283 and PR #268;
+- acceptance of the numbered Phase 1 test/toolchain/CI/CD stack;
+- implementation of PR 2 makehelp scope after the exact evidence review;
 - normal and ASAN CI coverage for wx and Unix terminal builds;
-- the exact makehelp PR scope;
 - wx visual baselines and CI-owned screenshot refresh policy;
 - PTY and wx smoke coverage;
 - CI matrix/build/toolchain expansion;
@@ -186,6 +186,6 @@ Separate approval is still required for:
 
 ## Completion status
 
-Phase 0 has locked refs, raw path/hunk inventories, dependency chains, baseline evidence, convergence categories, and approval gaps. The remaining maintainer decisions are PR disposition and approval of the next PR boundaries.
+Phase 0 has locked refs, raw path/hunk inventories, dependency chains, baseline evidence, convergence categories, and approval gaps. PR #283 is recorded as incorporated into approved upstream ASAN work; PR #268 is recorded as rejected. The remaining decisions are approval of the numbered Phase 1–8 boundaries.
 
 <!-- Co-authored by GitHub Copilot. Scope: frozen-WASM Phase 0 audit report. Model and reasoning-effort setting unavailable. -->
