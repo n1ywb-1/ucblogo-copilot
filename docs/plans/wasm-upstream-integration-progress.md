@@ -1,5 +1,7 @@
 # WASM Upstream Integration Progress
 
+This is an umbrella issue to track progress on the Web Edition upstream merge.
+
 > **Status:** Phase 0 complete. Phases 1-8 are proposed and implementation/PR work remains blocked on maintainer approval.
 >
 > **As of:** 2026-12-03
@@ -13,6 +15,16 @@
 | Overall progress | 11 of 111 task points complete |
 | Remaining | 100 task points |
 | Authorization boundary | No branch operation, implementation, rebase, commit, PR, push, release, or deployment is authorized by this tracker |
+
+## References 
+
+- https://github.com/n1ywb-1/ucblogo-copilot/blob/main/docs/plans/wasm-upstream-integration-summary.md
+- https://github.com/n1ywb-1/ucblogo-copilot/blob/main/docs/plans/wasm-upstream-integration.md
+- https://github.com/n1ywb-1/ucblogo-copilot/blob/main/docs/plans/wasm-upstream-phase-0.md
+- https://github.com/n1ywb-1/ucblogo-copilot/blob/main/docs/plans/wasm-upstream-phase-0-report.md
+- https://github.com/n1ywb-1/ucblogo-copilot/blob/main/docs/plans/wasm-upstream-semantic-sets.md
+- https://github.com/n1ywb-1/ucblogo-copilot/blob/main/docs/plans/wasm-upstream-phase-1.md
+
 
 ## Legend
 
