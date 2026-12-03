@@ -48,12 +48,14 @@ A missing result file means the suite did not produce graded evidence, even if `
 1. Verify the isolated binary is fresh, wx-linked, and ASAN-linked when ASAN is the target profile.
 2. Verify `LOGOLIB` points to the isolated worktree's `logolib` directory.
 3. Use an absolute `-f` result path that is not inside a build/test directory that will be removed.
-4. Preserve the result file until `grep`/`awk` grading completes.
+4. Preserve the result file until the reusable grader completes.
 5. Distinguish result timeout (`124`) from suite failure. Timeout means no usable result was produced; do not infer pass or fail from a process exit alone.
-6. Read individual `Ok`, `Failed`, and `Error` lines. Grade the file with the CI rule, requiring at least one test line and no non-`Ok` result:
+6. Read individual `Ok`, `Failed`, and `Error` lines. Grade one or more files with the reusable
+   CLI, which requires at least one result line per file and rejects missing, empty, `Failed`,
+   `Error`, unknown-status, and malformed evidence:
 
 ```text
-awk '/\.\.\./ && ! /Ok$/ { failed=1 } /\.\.\./ { count++ } END { if (count == 0 || failed) exit 1 }' <absolute-result-path>
+node scripts/grade-logo-test-results.js <absolute-result-path>
 ```
 
 For a GUI suite, keep Xvfb keymap/xkbcomp warnings separate from Logo and ASAN failures. Those warnings do not prove or disprove suite correctness. Focused dot-prefixed primitives can be checked by direct stdin output, but the complete suite and result file remain the authoritative grade.

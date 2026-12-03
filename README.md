@@ -548,10 +548,16 @@ LOGOLIB="$PWD/logolib" \
   -f "$PWD/logo-unit-test-results.txt" -x
 ```
 
-Open `logo-unit-test-results.txt` and look for individual lines that do not
-end in `Ok`. CI also performs machine grading, but a developer does not need
-to reproduce that awk logic locally. Report the failing test names and
-diagnostic lines, not only the overall build status.
+Grade the result file locally:
+
+```sh
+node scripts/grade-logo-test-results.js "$PWD/logo-unit-test-results.txt"
+```
+
+The grader fails for missing or empty files, files with no Logo result lines,
+and any `Failed`, `Error`, unknown, or malformed result. Pass multiple result
+files to grade them together. Report the failing test names and diagnostic
+lines, not only the overall build status.
 
 This should be repeated from a fresh build after C/C++, memory-manager,
 evaluator, parser, or library changes.
@@ -857,6 +863,7 @@ branch and `origin` repository.
 ### Run host layout tests
 
 ```sh
+node --test scripts/grade-logo-test-results.test.js
 node --test scripts/build-help-docs.test.js
 node --test scripts/layout-source.test.js
 node --test scripts/stage-web-deploy.test.js
