@@ -45,6 +45,7 @@ Phase 0 shall not yet pull snapshot changes into an integration branch. That ope
 6. Convergence ledger: already on master, Phase 1 test/infra, Phase 2 legacy bug fix, Phase 3 general legacy improvement, later Phase 4–8 shared/Web/tooling/deployment/docs work, deferred, or excluded.
 7. Maintainer-readable tracker and approval gates.
 8. Phase 0 evidence report: [WASM Phase 0 report](wasm-upstream-phase-0-report.md).
+9. Semantic-set ledger: organize every snapshot commit, path, hunk, and capability into coherent review sets for incremental upstream PR planning.
 
 ## Audit work sequence
 
@@ -54,7 +55,7 @@ Phase 0 shall not yet pull snapshot changes into an integration branch. That ope
 - Record master SHA, frozen `wasm` snapshot SHA, merge base, and PR #283/PR #268 state.
 - Record toolchain and host information needed to reproduce evidence.
 - Preserve immutable snapshot anchors. No later commit refresh creates an ongoing-delta interval.
-- Use the host-wrapper checkout only for planning documents and audit reports. Resolve upstream refs and capture baseline evidence in `/home/jeff/ucblogo-code`.
+- Use the host-wrapper checkout only for planning documents and audit reports. Resolve upstream refs and capture baseline evidence in `~/ucblogo-copilot/ucblogo-code`.
 
 At the 2026-12-02 review point:
 
@@ -90,11 +91,42 @@ Classify each meaningful hunk:
 
 For each hunk, record file/range, intent, dependency, target, inseparability, candidate phase/PR, approval need, and confidence.
 
+### 2.5. Organize hunks into semantic sets
+
+Consolidate the raw hunk inventory into maintainer-readable semantic sets. A semantic set is a coherent upstream review question, not merely a directory, commit, author, or line count.
+
+For each semantic set, record:
+
+- a stable set ID and short title;
+- review question and observable intent;
+- bug-fix, general-improvement, shared, test/CI/CD, Web, packaging/deployment, docs, cleanup, or excluded classification;
+- every affected path and relevant hunk/range or commit;
+- target editions and invariants;
+- dependencies, prerequisites, and inseparable hunks;
+- existing upstream master overlap;
+- candidate phase and PR shape;
+- required evidence and validation scope;
+- approval need;
+- confidence and unresolved questions.
+
+Apply these grouping rules:
+
+- account for every snapshot commit and changed path exactly once in the ledger;
+- assign every meaningful hunk to exactly one primary semantic set and list shared dependencies separately;
+- do not invent an ongoing snapshot interval or ongoing commit reconciliation;
+- do not combine unrelated bug fixes, general improvements, Web UI, packaging, cleanup, or test infrastructure merely because they touch the same file;
+- keep mechanically required test/build/CI prerequisites with their primary review question only when they are technically inseparable;
+- split or defer a set when the hunks cannot be independently reviewed or independently built and tested;
+- mark host-wrapper-only planning, agent, hook, Copilot, and workflow content as excluded from upstream UCBLogo source scope;
+- mark generated HTML, Wasm, workers, manifests, screenshots, or other build outputs as evidence or generated policy, not as primary source PR content.
+
+The semantic-set ledger is complete only when the raw inventory has no unassigned path or hunk, every set has a candidate disposition and evidence requirement, and the dependency graph identifies serial and parallel PR candidates.
+
 ### 3. Build the dependency graph
 
 Trace compile/link, C/JS/ABI boundaries, target guards, tests, CI/CD, persistence, packaging, docs, and generated artifacts.
 
-Do not label a mechanically small hunk as independently backportable if it is technically inseparable from another change or requires unpublished prerequisites.
+Do not label a mechanically small hunk or semantic set as independently backportable if it is technically inseparable from another change or requires unpublished prerequisites.
 
 ### 4. Capture baseline evidence
 
@@ -159,6 +191,6 @@ The preferred upstream hardening sequence is a theme, not a permanent lock:
 
 ## Completion criteria
 
-Phase 0 is complete when master/snapshot refs are reproducible, every hunk and capability is accounted for, dependencies and tests are traced, fresh evidence is valid, PR states are recorded, and approval gaps are visible.
+Phase 0 is complete when master/snapshot refs are reproducible, every hunk and capability is accounted for, every hunk is assigned to a semantic set, dependencies and tests are traced, fresh evidence is valid, PR states are recorded, and approval gaps are visible.
 
 <!-- Co-authored by GitHub Copilot. Scope: frozen-WASM Phase 0 audit plan. Model: MAI Code 2 Flash; reasoning-effort setting unavailable. Elapsed wall-clock time and emissions: unavailable. -->
