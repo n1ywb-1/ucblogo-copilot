@@ -55,6 +55,18 @@ The complete raw patch and hunk index account for every meaningful snapshot hunk
 | Graphics, assets, and demos | 13 |
 | Documentation and help | 3 |
 
+## Semantic-set ledger
+
+The 260 changed paths and 439 hunk headers are now organized into primary semantic sets in [the semantic-set ledger](./wasm-upstream-semantic-sets.md).
+
+Machine-readable coverage:
+
+- [Path/hunk primary-set ledger](./wasm-upstream-semantic-sets/path-hunk-ledger.tsv): 260 path rows
+- [Hunk header ledger](./wasm-upstream-semantic-sets/hunk-semantic-ledger.tsv): 439 hunk rows
+- [Commit primary-set ledger](./wasm-upstream-semantic-sets/commit-semantic-ledger.tsv): 512 commit rows
+
+The commit partition is heuristic and subject/touched-path based. All 512 commits now have a primary set. Mixed C/JS files such as `Makefile.am`, `main.c`, `pre.js`, `shell.html`, `graphics.c`, and `wrksp.c` have explicit secondary dependencies rather than unrelated hunk bundling.
+
 Representative inseparable dependency sets include:
 
 - `configure.ac`, `Makefile.am`, `package.json`, and npm scripts for the Web build.

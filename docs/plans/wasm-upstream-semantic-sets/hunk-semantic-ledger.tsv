@@ -1,0 +1,440 @@
+set_id	hunk_header	path
+EXCL-COPILOT	@@ -0,0 +1,51 @@	.github/agents/agent-faq.md
+EXCL-COPILOT	@@ -0,0 +1,21 @@	.github/agents/development-design-reviewer.agent.md
+EXCL-COPILOT	@@ -0,0 +1,23 @@	.github/agents/development-lead.agent.md
+EXCL-COPILOT	@@ -0,0 +1,30 @@	.github/agents/development-orchestrator.agent.md
+EXCL-COPILOT	@@ -0,0 +1,29 @@	.github/agents/development-qa.agent.md
+EXCL-COPILOT	@@ -0,0 +1,23 @@	.github/agents/development-reviewer.agent.md
+EXCL-COPILOT	@@ -0,0 +1,23 @@	.github/agents/development-worker.agent.md
+EXCL-COPILOT	@@ -0,0 +1,68 @@	.github/agents/logo-language-cto-reviewer.agent.md
+EXCL-COPILOT	@@ -0,0 +1,87 @@	.github/agents/research.agent.md
+EXCL-COPILOT	@@ -0,0 +1,146 @@	.github/agents/ucb-logo-turtle-studio.agent.md
+EXCL-COPILOT	@@ -0,0 +1,149 @@	.github/copilot-instructions.md
+EXCL-COPILOT	@@ -0,0 +1,59 @@	.github/git-hooks/pre-push
+EXCL-COPILOT	@@ -0,0 +1,145 @@	.github/hooks/format-whitespace.js
+EXCL-COPILOT	@@ -0,0 +1,19 @@	.github/hooks/format-whitespace.json
+EXCL-COPILOT	@@ -0,0 +1,99 @@	.github/hooks/format-whitespace.test.js
+EXCL-COPILOT	@@ -0,0 +1,84 @@	.github/hooks/guard-generated-files.js
+EXCL-COPILOT	@@ -0,0 +1,12 @@	.github/hooks/guard-generated-files.json
+EXCL-COPILOT	@@ -0,0 +1,93 @@	.github/hooks/guard-generated-files.test.js
+EXCL-COPILOT	@@ -0,0 +1,64 @@	.github/hooks/pre-push.test.js
+EXCL-COPILOT	@@ -0,0 +1,14 @@	.github/instructions/acceptance-tests.instructions.md
+EXCL-COPILOT	@@ -0,0 +1,14 @@	.github/instructions/gc-memory.instructions.md
+EXCL-COPILOT	@@ -0,0 +1,11 @@	.github/instructions/generated-artifacts.instructions.md
+EXCL-COPILOT	@@ -0,0 +1,32 @@	.github/instructions/prose-formatting.instructions.md
+EXCL-AI	@@ -0,0 +1,65 @@	.github/skills/ai-usage-accounting/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,77 @@	.github/skills/combined-tdd-deviation/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,14 @@	.github/skills/deploy-pages/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,119 @@	.github/skills/safe-bash-ucblogo/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,26 @@	.github/skills/session-retrospective/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,14 @@	.github/skills/triage-ci/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,26 @@	.github/skills/ucb-logo-build-deploy/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,39 @@	.github/skills/ucb-logo-build-deploy/references/build-system.md
+EXCL-COPILOT	@@ -0,0 +1,67 @@	.github/skills/ucb-logo-build-deploy/references/ci-and-deploy.md
+EXCL-COPILOT	@@ -0,0 +1,59 @@	.github/skills/ucb-logo-build-deploy/references/upstream-roadmap.md
+EXCL-COPILOT	@@ -0,0 +1,120 @@	.github/skills/ucb-logo-copilot-assisted-coding/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,20 @@	.github/skills/ucb-logo-help/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,46 @@	.github/skills/ucb-logo-help/scripts/get_help.py
+EXCL-COPILOT	@@ -0,0 +1,38 @@	.github/skills/ucb-logo-interpreter-development/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,39 @@	.github/skills/ucb-logo-interpreter-development/references/gc-memory.md
+EXCL-COPILOT	@@ -0,0 +1,12 @@	.github/skills/ucb-logo-interpreter-development/references/io-filesystem-js.md
+EXCL-COPILOT	@@ -0,0 +1,26 @@	.github/skills/ucb-logo-interpreter-development/references/language-and-evaluator.md
+EXCL-COPILOT	@@ -0,0 +1,8 @@	.github/skills/ucb-logo-interpreter-development/references/primitives-and-bridge.md
+EXCL-COPILOT	@@ -0,0 +1,49 @@	.github/skills/ucb-logo-interpreter-development/references/project-map.md
+EXCL-COPILOT	@@ -0,0 +1,13 @@	.github/skills/ucb-logo-interpreter-development/references/web-runtime-asyncify.md
+EXCL-COPILOT	@@ -0,0 +1,112 @@	.github/skills/ucb-logo-programming/SKILL.md
+EXCL-AI	@@ -0,0 +1,17 @@	.github/skills/ucb-logo-programming/references/improving-usage.md
+EXCL-COPILOT	@@ -0,0 +1,13 @@	.github/skills/ucb-logo-programming/references/interactive-workspace.md
+EXCL-COPILOT	@@ -0,0 +1,26 @@	.github/skills/ucb-logo-programming/references/logo-style.md
+EXCL-COPILOT	@@ -0,0 +1,18 @@	.github/skills/ucb-logo-programming/references/testing.md
+EXCL-COPILOT	@@ -0,0 +1,37 @@	.github/skills/ucb-logo-programming/references/web-runtime-reference.md
+EXCL-COPILOT	@@ -0,0 +1,40 @@	.github/skills/ucb-logo-turtle-graphics/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,52 @@	.github/skills/ucb-logo-turtle-graphics/references/platform-notes.md
+EXCL-COPILOT	@@ -0,0 +1,109 @@	.github/skills/ucb-logo-turtle-graphics/references/turtle-patterns.md
+EXCL-COPILOT	@@ -0,0 +1,42 @@	.github/skills/ucb-logo-turtle-graphics/references/turtle-primitives.md
+EXCL-COPILOT	@@ -0,0 +1,25 @@	.github/skills/ucb-logo-web-frontend/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,7 @@	.github/skills/ucb-logo-web-frontend/references/graphics-and-demos.md
+EXCL-COPILOT	@@ -0,0 +1,16 @@	.github/skills/ucb-logo-web-frontend/references/ui-and-settings.md
+EXCL-COPILOT	@@ -0,0 +1,49 @@	.github/skills/ucb-logo-web-testing/SKILL.md
+EXCL-COPILOT	@@ -0,0 +1,24 @@	.github/skills/ucb-logo-web-testing/references/browser-test-lessons.md
+EXCL-COPILOT	@@ -0,0 +1,59 @@	.github/skills/ucb-logo-web-testing/references/commands.md
+EXCL-COPILOT	@@ -0,0 +1,20 @@	.github/skills/ucb-logo-web-testing/references/platform-matrix.md
+EXCL-COPILOT	@@ -0,0 +1,10 @@	.github/skills/ucb-logo-web-testing/references/stale-artifacts.md
+EXCL-COPILOT	@@ -0,0 +1,11 @@	.github/skills/ucb-logo-web-testing/references/test-strategy.md
+BUILD-CI	@@ -6,0 +7 @@ on:	.github/workflows/ci.yaml
+BUILD-CI	@@ -10,0 +12 @@ on:	.github/workflows/ci.yaml
+BUILD-CI	@@ -15,0 +18,49 @@ jobs:	.github/workflows/ci.yaml
+BUILD-CI	@@ -22 +73 @@ jobs:	.github/workflows/ci.yaml
+BUILD-CI	@@ -40,0 +92,5 @@ jobs:	.github/workflows/ci.yaml
+BUILD-CI	@@ -44 +100,3 @@ jobs:	.github/workflows/ci.yaml
+BUILD-CI	@@ -50 +107,0 @@ jobs:	.github/workflows/ci.yaml
+BUILD-CI	@@ -55 +112 @@ jobs:	.github/workflows/ci.yaml
+BUILD-CI	@@ -62,0 +120 @@ jobs:	.github/workflows/ci.yaml
+BUILD-CI	@@ -64 +122,10 @@ jobs:	.github/workflows/ci.yaml
+BUILD-CI	@@ -70 +137,95 @@ jobs:	.github/workflows/ci.yaml
+BUILD-CI	@@ -0,0 +1,89 @@	.github/workflows/deploy-web.yaml
+EXCL-COPILOT	@@ -0,0 +1,135 @@	.github/workflows/development-orchestration.md
+BUILD-FOUND	@@ -36,0 +37,26 @@ logo_win.res	.gitignore
+BUILD-FOUND	@@ -4,0 +5 @@ endif	Makefile.am
+BUILD-FOUND	@@ -5,0 +7,4 @@ endif	Makefile.am
+BUILD-FOUND	@@ -6,0 +12 @@ bin_PROGRAMS = ucblogo	Makefile.am
+BUILD-FOUND	@@ -18,0 +25 @@ ucblogo_CPPFLAGS = $(AM_CPPFLAGS)	\	Makefile.am
+BUILD-FOUND	@@ -20 +27 @@ ucblogo_SOURCES = coms.c error.c eval.c files.c graphics.c init.c	\	Makefile.am
+BUILD-FOUND	@@ -22,0 +30,8 @@ ucblogo_SOURCES = coms.c error.c eval.c files.c graphics.c init.c	\	Makefile.am
+BUILD-FOUND	@@ -43,2 +58,2 @@ git.c: FORCE	Makefile.am
+BUILD-FOUND	@@ -52,0 +68,3 @@ else	Makefile.am
+BUILD-FOUND	@@ -53,0 +72 @@ ucblogo_SOURCES += term.c	Makefile.am
+BUILD-FOUND	@@ -56,0 +76,3 @@ else	Makefile.am
+BUILD-FOUND	@@ -59,0 +82,2 @@ endif	Makefile.am
+BUILD-FOUND	@@ -74,0 +99,5 @@ dist_pixmaps_DATA = ucblogo.xpm	Makefile.am
+BUILD-FOUND	@@ -79,4 +108,4 @@ EXTRA_DIST = eval.h globals.h gpl_text.h LogoFrame.h logo.h		\	Makefile.am
+BUILD-FOUND	@@ -96 +125,2 @@ EXTRA_DIST += evaluator.ps evaluator.pdf evaluator.svg	Makefile.am
+BUILD-FOUND	@@ -112,6 +142,5 @@ regenerate-help-index: makehelp usermanual	Makefile.am
+BUILD-FOUND	@@ -119 +148,12 @@ regenerate-help-index: makehelp usermanual	Makefile.am
+BUILD-FOUND	@@ -120,0 +161,90 @@ all: regenerate-help-index	Makefile.am
+BUILD-FOUND	@@ -131,2 +261,2 @@ mac: ucblogo helpfiles/HELPCONTENTS helpfiles/ALL_NAMES	Makefile.am
+BUILD-FOUND	@@ -144,0 +275,7 @@ ucblogo.dmg : mac docs/ucblogo.pdf	Makefile.am
+EXCL-PLANS	@@ -0,0 +1,300 @@	QUALITY.md
+MASTER-OVERLAP	@@ -49 +49,5 @@ respective web sites.	README.md
+MASTER-OVERLAP	@@ -51,2 +55,4 @@ respective web sites.	README.md
+MASTER-OVERLAP	@@ -54,3 +60,8 @@ and then do this:	README.md
+MASTER-OVERLAP	@@ -58,0 +70,10 @@ and then do this:	README.md
+CORE-GC	@@ -0,0 +1,71 @@	address-sanitizer.txt
+DOCS-DEMO	@@ -0,0 +1,16 @@	animationdemo.lg
+DOCS-DEMO	@@ -0,0 +1,21 @@	animationdemo2.lg
+CORE-EVAL	@@ -24,0 +25,4 @@	coms.c
+CORE-EVAL	@@ -354,0 +359,3 @@ NODE *lbye(NODE *args) {	coms.c
+CORE-EVAL	@@ -357,0 +365 @@ NODE *lwait(NODE *args) {	coms.c
+CORE-EVAL	@@ -361 +368,0 @@ NODE *lwait(NODE *args) {	coms.c
+CORE-EVAL	@@ -364,5 +371,11 @@ NODE *lwait(NODE *args) {	coms.c
+BUILD-FOUND	@@ -3 +3 @@ AC_PREREQ([2.69])	configure.ac
+BUILD-FOUND	@@ -7,0 +8 @@ AM_INIT_AUTOMAKE([subdir-objects foreign -Wall])	configure.ac
+BUILD-FOUND	@@ -10,0 +12,90 @@ AC_LANG([C])	configure.ac
+BUILD-FOUND	@@ -13,0 +105,11 @@ AC_PROG_CXX	configure.ac
+BUILD-FOUND	@@ -30,2 +132,2 @@ AC_ARG_ENABLE([gitid],	configure.ac
+BUILD-FOUND	@@ -39 +141,2 @@ AC_ARG_ENABLE([wx],	configure.ac
+BUILD-FOUND	@@ -40,0 +144,2 @@ AC_MSG_RESULT([$enable_wx])	configure.ac
+BUILD-FOUND	@@ -68,0 +174,17 @@ Or configure with --disable-wx to build without graphics.])	configure.ac
+BUILD-FOUND	@@ -73,0 +196,2 @@ AC_MSG_RESULT([$enable_x11])	configure.ac
+BUILD-FOUND	@@ -81,2 +205,2 @@ AC_ARG_ENABLE([docs],	configure.ac
+BUILD-FOUND	@@ -135 +259 @@ dnl Checks for library functions.	configure.ac
+BUILD-FOUND	@@ -144,0 +269,27 @@ AC_SUBST(GRAPHICSFILE)	configure.ac
+BUILD-FOUND	@@ -146,0 +298,4 @@ AC_OUTPUT	configure.ac
+DOCS-DEMO	@@ -0,0 +1,132 @@	contrib/demoscene/nyanturtles.lg
+DOCS-DEMO	@@ -0,0 +1,56 @@	contrib/demoscene/stars.lg
+DOCS-DEMO	@@ -0,0 +1,62 @@	contrib/demoscene/tron.lg
+DOCS-DEMO	@@ -0,0 +1,43 @@	contrib/demoscene/tunnel.lg
+CORE-GC	@@ -0,0 +1,52 @@	contrib/gdb.rc
+EXCL-PLANS	@@ -0,0 +1,416 @@	docs/plans/ai-usage-accounting-mvp-test-plan.md
+EXCL-PLANS	@@ -0,0 +1,316 @@	docs/plans/ai-usage-accounting-mvp.md
+EXCL-PLANS	@@ -0,0 +1,126 @@	docs/plans/ai.md
+EXCL-PLANS	@@ -0,0 +1,140 @@	docs/plans/backup-provider-investigations.md
+EXCL-PLANS	@@ -0,0 +1,226 @@	docs/plans/browser-node-ci.md
+EXCL-PLANS	@@ -0,0 +1,154 @@	docs/plans/c-buffer-safety.md
+EXCL-PLANS	@@ -0,0 +1,434 @@	docs/plans/coding-agent.md
+EXCL-PLANS	@@ -0,0 +1,114 @@	docs/plans/color-at-web.md
+EXCL-PLANS	@@ -0,0 +1,148 @@	docs/plans/dep0169-test-harness-investigation.md
+EXCL-PLANS	@@ -0,0 +1,64 @@	docs/plans/development-orchestration-workflow.md
+EXCL-PLANS	@@ -0,0 +1,422 @@	docs/plans/didnt-output-errors.md
+EXCL-PLANS	@@ -0,0 +1,225 @@	docs/plans/dropbox-backup.md
+EXCL-PLANS	@@ -0,0 +1,102 @@	docs/plans/editor-autocomplete-layout.md
+EXCL-PLANS	@@ -0,0 +1,311 @@	docs/plans/editor-syntax-highlighting.md
+EXCL-PLANS	@@ -0,0 +1,261 @@	docs/plans/emscripten-upgrade.md
+EXCL-PLANS	@@ -0,0 +1,360 @@	docs/plans/help-dialog-wireframe/index.html
+EXCL-PLANS	@@ -0,0 +1,179 @@	docs/plans/help-dialog.md
+EXCL-PLANS	@@ -0,0 +1,86 @@	docs/plans/help-font-ci-failures.md
+EXCL-PLANS	@@ -0,0 +1,740 @@	docs/plans/historical-native-build-evidence.md
+EXCL-PLANS	@@ -0,0 +1,140 @@	docs/plans/iterative-tdd-workflow-draft.md
+EXCL-PLANS	@@ -0,0 +1,279 @@	docs/plans/local-folder-backup.md
+EXCL-PLANS	@@ -0,0 +1,394 @@	docs/plans/logo-inspect-js.md
+EXCL-PLANS	@@ -0,0 +1,434 @@	docs/plans/minimal-native-asan-merge.md
+EXCL-PLANS	@@ -0,0 +1,72 @@	docs/plans/node-stdin-io.md
+EXCL-PLANS	@@ -0,0 +1,85 @@	docs/plans/pr-268-description.md
+EXCL-PLANS	@@ -0,0 +1,136 @@	docs/plans/preliminary-copilot-issue-pr-triage.md
+EXCL-PLANS	@@ -0,0 +1,345 @@	docs/plans/pwa-installability.md
+EXCL-PLANS	@@ -0,0 +1,101 @@	docs/plans/repair-migration.md
+EXCL-PLANS	@@ -0,0 +1,443 @@	docs/plans/storage-persistence.md
+EXCL-PLANS	@@ -0,0 +1,200 @@	docs/plans/testcafe-consolidation.md
+EXCL-PLANS	@@ -0,0 +1,170 @@	docs/plans/three-role-serial-tdd-workflow-draft.md
+EXCL-PLANS	@@ -0,0 +1,34 @@	docs/plans/tps-inspired-software-workflow.md
+EXCL-PLANS	@@ -0,0 +1,84 @@	docs/plans/turtle-graphics-report-reconciliation-research.md
+EXCL-PLANS	@@ -0,0 +1,252 @@	docs/plans/turtle-graphics-skill-test-plan.md
+EXCL-PLANS	@@ -0,0 +1,487 @@	docs/plans/turtle-graphics-skill.md
+EXCL-PLANS	@@ -0,0 +1,365 @@	docs/plans/viable-ai-usage-accounting-mvp.md
+EXCL-PLANS	@@ -0,0 +1,86 @@	docs/plans/wasm-upstream-integration-summary.md
+EXCL-PLANS	@@ -0,0 +1,126 @@	docs/plans/wasm-upstream-integration.md
+EXCL-PLANS	@@ -0,0 +1,110 @@	docs/plans/wasm-upstream-phase-0.md
+EXCL-PLANS	@@ -0,0 +1,140 @@	docs/plans/wasm-upstream-phase-1.md
+EXCL-PLANS	@@ -0,0 +1,286 @@	docs/plans/web-accessibility.md
+EXCL-PLANS	@@ -0,0 +1,88 @@	docs/plans/web-edition-subdirectory.md
+EXCL-PLANS	@@ -0,0 +1,113 @@	docs/plans/wx-smoke-ci.md
+EXCL-PLANS	@@ -0,0 +1,287 @@	docs/qa-result-log.md
+EXCL-PLANS	@@ -0,0 +1,53 @@	docs/research/README.md
+EXCL-PLANS	@@ -0,0 +1,118 @@	docs/research/ai-usage-accounting-mvp-2026-11-28.md
+EXCL-PLANS	@@ -0,0 +1,79 @@	docs/research/development-orchestration-research-2026-11-18.md
+EXCL-PLANS	@@ -0,0 +1,70 @@	docs/research/process-policy-redesign-2026-11-23.md
+EXCL-PLANS	@@ -0,0 +1,105 @@	docs/research/skill-discovery-orchestration-2026-11-21.md
+EXCL-PLANS	@@ -0,0 +1,115 @@	docs/research/turtle-drawing-state-2026-11-20.md
+EXCL-PLANS	@@ -0,0 +1,137 @@	docs/research/turtle-platform-2026-11-20.md
+EXCL-PLANS	@@ -0,0 +1,161 @@	docs/research/turtle-primitives-patterns-2026-11-20.md
+EXCL-PLANS	@@ -0,0 +1,70 @@	docs/research/ucblogo-mcp-server-2026-11-19.md
+EXCL-PLANS	@@ -0,0 +1,107 @@	docs/research/url-hash-logoversion-2026-11-22.md
+DOCS-WEB	@@ -0,0 +1,333 @@	docs/rlogo.md
+EXCL-PLANS	@@ -0,0 +1,79 @@	docs/workflow-runs/AI-ACCOUNTING-MVP-2026-11-28.md
+EXCL-PLANS	@@ -0,0 +1,73 @@	docs/workflow-runs/AI-GOVERNANCE-AGENTS-2026-11-18.md
+EXCL-PLANS	@@ -0,0 +1,31 @@	docs/workflow-runs/COMMIT-NATIVE-ACCOUNTING-2026-11-22-planning-reopen.md
+EXCL-PLANS	@@ -0,0 +1,36 @@	docs/workflow-runs/COMMIT-NATIVE-ACCOUNTING-2026-11-22-production-deviation.md
+EXCL-PLANS	@@ -0,0 +1,29 @@	docs/workflow-runs/FORMAT-WHITESPACE-ANDON-2026-11-21.md
+EXCL-PLANS	@@ -0,0 +1,74 @@	docs/workflow-runs/ORCH-AGILE-SUPERVISORS-01.md
+EXCL-PLANS	@@ -0,0 +1,151 @@	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+EXCL-PLANS	@@ -0,0 +1,65 @@	docs/workflow-runs/ORCH-COMMIT-POC-01.md
+EXCL-PLANS	@@ -0,0 +1,103 @@	docs/workflow-runs/ORCH-QA-BATCHED-2026-11-19.md
+EXCL-PLANS	@@ -0,0 +1,78 @@	docs/workflow-runs/TGS-2026-11-21-screenshot-defects-planning-reopen.md
+EXCL-PLANS	@@ -0,0 +1,56 @@	docs/workflow-runs/UCB-LOGO-HELP-LOOKUP-2026-11-18.md
+EXCL-PLANS	@@ -0,0 +1,60 @@	docs/workflow-runs/agent-routing-deviation-log-2026-11-21.md
+EXCL-PLANS	@@ -0,0 +1,392 @@	docs/workflow-runs/turtle-graphics-skill-checkpoint-2026-11-20.md
+CORE-EVAL	@@ -29,0 +30,8 @@	eval.c
+CORE-EVAL	@@ -34 +42 @@ int num_saved_nodes;	eval.c
+CORE-EVAL	@@ -180 +188,3 @@ void eval_driver(NODE *line) {	eval.c
+CORE-EVAL	@@ -277,0 +288 @@ NODE *deep_copy(NODE *expresn) {	eval.c
+CORE-EVAL	@@ -340,0 +352 @@ NODE *evaluator(NODE *list, enum labels where) {	eval.c
+CORE-EVAL	@@ -367,2 +379,7 @@ begin_seq:	eval.c
+CORE-EVAL	@@ -387,0 +405,11 @@ eval_dispatch:	eval.c
+CORE-EVAL	@@ -519,0 +548 @@ apply_dispatch:	eval.c
+CORE-EVAL	@@ -652,0 +682 @@ apply_dispatch:	eval.c
+CORE-EVAL	@@ -676,0 +707 @@ fetch_cont:	eval.c
+CORE-EVAL	@@ -714,0 +746 @@ lambda_apply:	eval.c
+CORE-EVAL	@@ -838,0 +871 @@ set_args_continue:	eval.c
+CORE-EVAL	@@ -883,0 +917 @@ eval_sequence:	eval.c
+CORE-EVAL	@@ -887,0 +922,10 @@ eval_sequence:	eval.c
+CORE-EVAL	@@ -960,0 +1005 @@ op_want_stop:	eval.c
+CORE-EVAL	@@ -1035,0 +1081 @@ after_maybeoutput:	eval.c
+CORE-EVAL	@@ -1070,0 +1117 @@ next_stop_want_output:	eval.c
+CORE-EVAL	@@ -1076,0 +1124 @@ fall_off_want_output:	eval.c
+CORE-EVAL	@@ -1103,0 +1152 @@ non_tail_eval:	eval.c
+CORE-EVAL	@@ -1120,0 +1170 @@ eval_sequence_continue:	eval.c
+CORE-EVAL	@@ -1402,0 +1453 @@ goto_continuation:	eval.c
+CORE-I/O	@@ -36,0 +37 @@ int reading_char_now = 0;	files.c
+CORE-I/O	@@ -39,0 +41 @@ int reading_char_now = 0;	files.c
+CORE-I/O	@@ -54,0 +57,59 @@ int reading_char_now = 0;	files.c
+CORE-I/O	@@ -673 +734,2 @@ NODE *lkeyp(NODE *args) {	files.c
+CORE-I/O	@@ -691 +752,0 @@ NODE *lkeyp(NODE *args) {	files.c
+CORE-I/O	@@ -698,0 +760 @@ NODE *lkeyp(NODE *args) {	files.c
+CORE-I/O	@@ -706 +768 @@ NODE *llinep(NODE *args) {	files.c
+CORE-DATA	@@ -32,0 +33,3 @@ extern NODE *command_line;	globals.h
+CORE-DATA	@@ -114,0 +118 @@ extern void check_reserve_tank(void);	globals.h
+CORE-DATA	@@ -206,0 +211,5 @@ extern NODE *CommandLine, *Null_Word;	globals.h
+CORE-DATA	@@ -343 +352 @@ extern NODE *l_setbf(NODE *);	globals.h
+CORE-DATA	@@ -431,0 +441,3 @@ extern NODE *lstandout(NODE *);	globals.h
+CORE-DATA	@@ -493 +505 @@ extern NODE *lfill(NODE *);	globals.h
+CORE-DATA	@@ -538 +550 @@ extern NODE *lprintpict(NODE *), *lprinttext(NODE *);	globals.h
+CORE-DATA	@@ -545,0 +558,3 @@ extern NODE *set_text_color(NODE *);	globals.h
+CORE-DATA	@@ -548 +562,0 @@ extern NODE *set_text_color(NODE *);	globals.h
+CORE-DATA	@@ -558 +571,0 @@ extern int wxUnget_c(int c, FILE * f);	globals.h
+CORE-DATA	@@ -563,2 +575,0 @@ extern void wxlPrintPreviewText(void);	globals.h
+CORE-DATA	@@ -654,0 +666,71 @@ extern void dbUsual(const char*);	globals.h
+WEB-GRAPHICS	@@ -38,0 +39,2 @@	graphics.c
+WEB-GRAPHICS	@@ -155 +157,11 @@ void draw_turtle(void) {	graphics.c
+WEB-GRAPHICS	@@ -163 +175 @@ void draw_turtle(void) {	graphics.c
+WEB-GRAPHICS	@@ -330,0 +343 @@ wraploop:	graphics.c
+WEB-GRAPHICS	@@ -547,0 +561,2 @@ NODE *lback(NODE *arg) {	graphics.c
+WEB-GRAPHICS	@@ -548,0 +564,5 @@ NODE *lshowturtle(NODE *args) {	graphics.c
+WEB-GRAPHICS	@@ -569,0 +590,5 @@ void internal_hideturtle() {	graphics.c
+WEB-GRAPHICS	@@ -570,0 +596,3 @@ NODE *lhideturtle(NODE *args) {	graphics.c
+WEB-GRAPHICS	@@ -572 +600,2 @@ NODE *lhideturtle(NODE *args) {	graphics.c
+WEB-GRAPHICS	@@ -1286,2 +1315 @@ NODE *lmousepos(NODE *args) {	graphics.c
+WEB-GRAPHICS	@@ -1303 +1331 @@ NODE *lbutton(NODE *args) {	graphics.c
+WEB-GRAPHICS	@@ -1473 +1501 @@ NODE *larc(NODE *arg) {	graphics.c
+WEB-GRAPHICS	@@ -1723 +1751,5 @@ void save_vis(void) {	graphics.c
+BUILD-FOUND	@@ -54 +54 @@ install-data-hook:	helpfiles/Makefile.am
+DOCS-HELP	@@ -0,0 +1,10 @@	helpfiles/setdarkmode
+DOCS-DEMO	@@ -0,0 +1,19 @@	htmldemo.lg
+CORE-EVAL	@@ -24,0 +25,4 @@	init.c
+CORE-EVAL	@@ -44,0 +49,11 @@ void getExecutableDir(char * path, int maxlen);	init.c
+CORE-EVAL	@@ -54 +69 @@ typedef struct priminfo {	init.c
+CORE-EVAL	@@ -60,0 +76,5 @@ NODE *Right_Paren, *Left_Paren, *Redefp, *Caseignoredp, *Erract, *Printdepthlimi	init.c
+CORE-EVAL	@@ -87,0 +108,5 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -131 +156 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -145 +170 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -150,0 +176,3 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -179 +207 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -209,0 +238 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -216 +245 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -219,0 +249,3 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -227,2 +259,2 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -295 +327 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -390 +422 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -406 +438 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -408,0 +441,2 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -447 +481 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -463,0 +498,3 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -478,2 +515 @@ PRIMTYPE prims[] = {	init.c
+CORE-EVAL	@@ -774,0 +811,5 @@ nosugar:	init.c
+CORE-EVAL	@@ -839 +879,0 @@ nosugar:	init.c
+CORE-EVAL	@@ -841,0 +882,7 @@ nosugar:	init.c
+CORE-EVAL	@@ -855,0 +903,4 @@ nosugar:	init.c
+CORE-GC	@@ -49,0 +50,2 @@ FIXNUM hash(char *s, int len) {	intern.c
+WEB-BRIDGE	@@ -0,0 +1,206 @@	liblogo.js
+CORE-COLLECTION	@@ -424 +424 @@ NODE *memberp_help(NODE *args, BOOLEAN notp, BOOLEAN substr) {	lists.c
+CORE-COLLECTION	@@ -428 +427,0 @@ NODE *memberp_help(NODE *args, BOOLEAN notp, BOOLEAN substr) {	lists.c
+CORE-INSPECTOR	@@ -0,0 +1,1672 @@	logo-inspect.js
+CORE-DATA	@@ -28,0 +29,17 @@	logo.h
+CORE-DATA	@@ -87,2 +104,11 @@ typedef enum {wrapmode, fencemode, windowmode} mode_type;	logo.h
+CORE-DATA	@@ -102,0 +129 @@ typedef enum NodeTypes  {	logo.h
+CORE-DATA	@@ -145,0 +173 @@ typedef enum NodeTypes  {	logo.h
+CORE-DATA	@@ -240,0 +269,4 @@ struct string_block {	logo.h
+CORE-DATA	@@ -243,0 +276,3 @@ typedef struct logo_node {	logo.h
+CORE-DATA	@@ -398,0 +399 @@ NODE *cnv_node_to_strnode(NODE *nd) {	logodata.c
+CORE-DATA	@@ -423,0 +425,7 @@ NODE *cnv_node_to_strnode(NODE *nd) {	logodata.c
+DOCS-DEMO	@@ -0,0 +1,33 @@	logoeyes.lg
+BUILD-FOUND	@@ -16,2 +16,2 @@ install-data-hook:	logolib/Makefile.am
+WEB-RUNTIME	@@ -29,0 +30,4 @@	main.c
+WEB-RUNTIME	@@ -32,0 +37,4 @@	main.c
+WEB-RUNTIME	@@ -124,0 +133,3 @@ void mouse_down()	main.c
+WEB-RUNTIME	@@ -126,0 +138,3 @@ void mouse_down()	main.c
+WEB-RUNTIME	@@ -197,0 +212,3 @@ int main(int argc, char *argv[]) {	main.c
+WEB-RUNTIME	@@ -202 +218,0 @@ int main(int argc, char *argv[]) {	main.c
+WEB-RUNTIME	@@ -216,0 +233,14 @@ int main(int argc, char *argv[]) {	main.c
+WEB-RUNTIME	@@ -272 +302,13 @@ int main(int argc, char *argv[]) {	main.c
+WEB-RUNTIME	@@ -276 +318 @@ int main(int argc, char *argv[]) {	main.c
+WEB-RUNTIME	@@ -278,2 +320,2 @@ int main(int argc, char *argv[]) {	main.c
+CORE-MAKEHELP	@@ -11,4 +11,6 @@	makehelp.c
+WEB-PWA	@@ -0,0 +1,21 @@	manifest.json
+CORE-MATH	@@ -30,0 +31,7 @@	math.c
+CORE-MATH	@@ -134 +141 @@ NODE *lrerandom(NODE *arg) {	math.c
+CORE-GC	@@ -25,0 +26,5 @@	mem.c
+CORE-GC	@@ -29,0 +35,50 @@	mem.c
+CORE-GC	@@ -61 +116 @@ FIXNUM seg_size = SEG_SIZE;	mem.c
+CORE-GC	@@ -99,0 +155,4 @@ int mark_gen_gc;	mem.c
+CORE-GC	@@ -125,0 +185,2 @@ BOOLEAN addseg(void) {	mem.c
+CORE-GC	@@ -143 +204 @@ BOOLEAN addseg(void) {	mem.c
+CORE-GC	@@ -145 +206 @@ BOOLEAN valid_pointer (volatile NODE *ptr_val) {	mem.c
+CORE-GC	@@ -152,3 +213,3 @@ BOOLEAN valid_pointer (volatile NODE *ptr_val) {	mem.c
+CORE-GC	@@ -251,0 +313 @@ NODE *newnode(NODETYPES type) {	mem.c
+CORE-GC	@@ -252,0 +315,3 @@ NODE *newnode(NODETYPES type) {	mem.c
+CORE-GC	@@ -468 +533,117 @@ no_mark:	mem.c
+CORE-GC	@@ -470 +650,0 @@ void gc(BOOLEAN no_error) {	mem.c
+CORE-GC	@@ -496,2 +675,0 @@ void gc(BOOLEAN no_error) {	mem.c
+CORE-GC	@@ -604,6 +782,2 @@ re_mark:	mem.c
+CORE-GC	@@ -611,13 +785 @@ re_mark:	mem.c
+CORE-GC	@@ -625,6 +786,0 @@ re_mark:	mem.c
+CORE-GC	@@ -698,0 +855,2 @@ re_mark:	mem.c
+CORE-GC	@@ -783,0 +942 @@ re_mark:	mem.c
+CORE-GC	@@ -794 +953,2 @@ re_mark:	mem.c
+CORE-GC	@@ -813,0 +974,2 @@ re_mark:	mem.c
+CORE-GC	@@ -857,0 +1020 @@ void fill_reserve_tank(void) {	mem.c
+CORE-GC	@@ -883,0 +1047,25 @@ void check_reserve_tank(void) {	mem.c
+CORE-NATIVE	@@ -15 +15 @@ char *LogoPlatformName="Unix-Nographics";	nographics.c
+BUILD-PACKAGE	@@ -0,0 +1,12945 @@	package-lock.json
+BUILD-PACKAGE	@@ -0,0 +1,47 @@	package.json
+CORE-PARSER	@@ -31,0 +32,6 @@	parse.c
+CORE-PARSER	@@ -51 +57 @@	parse.c
+CORE-PARSER	@@ -73 +79 @@ int rd_getc(FILE *strm) {	parse.c
+CORE-PARSER	@@ -88,0 +95,10 @@ void rd_print_prompt(char *str) {	parse.c
+CORE-PARSER	@@ -89,0 +106,2 @@ void rd_print_prompt(char *str) {	parse.c
+CORE-PARSER	@@ -155 +173 @@ charmode_off();	parse.c
+CORE-PARSER	@@ -410,0 +429 @@ NODE *parser_iterate(char **inln, char *inlimit, struct string_block *inhead,	parse.c
+CORE-PARSER	@@ -551,0 +571 @@ NODE *runparse_node(NODE *nd, NODE **ndsptr) {	parse.c
+CORE-PARSER	@@ -590 +610,2 @@ NODE *runparse(NODE *ndlist) {	parse.c
+EXCL-PLANS	@@ -0,0 +1,25 @@	plan.md
+WEB-BRIDGE	@@ -0,0 +1,1613 @@	pre.js
+CORE-I/O	@@ -27,0 +28,4 @@	print.c
+CORE-I/O	@@ -108,0 +113,36 @@ void print_char(FILE *strm, char ch) {	print.c
+CORE-I/O	@@ -178,0 +219 @@ void ndprintf(FILE *strm, char *fmt, ...) {	print.c
+CORE-I/O	@@ -287 +328,11 @@ void real_print_node(FILE *strm, NODE *nd, int depth, int width) {	print.c
+CORE-I/O	@@ -289 +340 @@ void real_print_node(FILE *strm, NODE *nd, int depth, int width) {	print.c
+CORE-I/O	@@ -293 +344 @@ void real_print_node(FILE *strm, NODE *nd, int depth, int width) {	print.c
+CORE-I/O	@@ -301 +352 @@ void real_print_node(FILE *strm, NODE *nd, int depth, int width) {	print.c
+CORE-I/O	@@ -306 +357 @@ void real_print_node(FILE *strm, NODE *nd, int depth, int width) {	print.c
+CORE-I/O	@@ -313 +364 @@ void real_print_node(FILE *strm, NODE *nd, int depth, int width) {	print.c
+EXCL-AI	@@ -0,0 +1,628 @@	scripts/ai-usage-accounting.js
+EXCL-AI	@@ -0,0 +1,583 @@	scripts/ai-usage-accounting.test.js
+DOCS-HELP	@@ -0,0 +1,178 @@	scripts/build-help-docs.js
+DOCS-HELP	@@ -0,0 +1,118 @@	scripts/build-help.js
+BUILD-CI	@@ -0,0 +1,74 @@	scripts/ci-run.sh
+BUILD-CI	@@ -0,0 +1,22 @@	scripts/ci-screenshots.sh
+EXCL-AI	@@ -0,0 +1,171 @@	scripts/ci-test-stats.py
+BUILD-CI	@@ -0,0 +1,174 @@	scripts/copilot-shell-gate.sh
+BUILD-CI	@@ -0,0 +1,235 @@	scripts/format-whitespace.js
+BUILD-CI	@@ -0,0 +1,179 @@	scripts/format-whitespace.test.js
+BUILD-CI	@@ -0,0 +1,16 @@	scripts/quiet.sh
+BUILD-CI	@@ -0,0 +1,187 @@	scripts/run-safe.sh
+BUILD-CI	@@ -0,0 +1,133 @@	scripts/stage-web-deploy.js
+BUILD-CI	@@ -0,0 +1,23 @@	scripts/upstream-diff.sh
+WEB-UI	@@ -0,0 +1,2176 @@	shell.html
+DOCS-DEMO	@@ -0,0 +1,18 @@	stars
+WEB-PERSISTENCE	@@ -0,0 +1,97 @@	storage-status.js
+CORE-NATIVE	@@ -75 +75 @@ char se_arr[40];	term.c
+CORE-NATIVE	@@ -108 +108 @@ void term_init(void) {	term.c
+CORE-NATIVE	@@ -139 +139 @@ void term_init(void) {	term.c
+CORE-NATIVE	@@ -160 +160 @@ void charmode_on() {	term.c
+CORE-NATIVE	@@ -167 +167 @@ void charmode_off() {	term.c
+TEST-LOGO	@@ -28,0 +29 @@ MAKE "Tests.Constructors [	tests/UnitTests-Constructors.lg
+TEST-LOGO	@@ -128,0 +130,9 @@ end	tests/UnitTests-Constructors.lg
+TEST-LOGO	@@ -22,0 +23,10 @@ MAKE "Tests.File [	tests/UnitTests-Files.lg
+TEST-LOGO	@@ -38,0 +49,31 @@ end	tests/UnitTests-Files.lg
+TEST-LOGO	@@ -132,0 +174,180 @@ END	tests/UnitTests-Files.lg
+TEST-LOGO	@@ -15,0 +16 @@	tests/UnitTests.lg
+TEST-LOGO	@@ -37 +38,5 @@ to RunTests :Tests	tests/UnitTests.lg
+TEST-LOGO	@@ -54,2 +59,5 @@ to RunAll	tests/UnitTests.lg
+TEST-LOGO	@@ -57 +65,5 @@ to RunAll	tests/UnitTests.lg
+TEST-LOGO	@@ -110,10 +122,16 @@ end	tests/UnitTests.lg
+TEST-BROWSER	@@ -0,0 +1,192 @@	tests/acceptance/COVERAGE.md
+TEST-BROWSER	@@ -0,0 +1,137 @@	tests/acceptance/README.md
+TEST-RUNNER	@@ -0,0 +1,127 @@	tests/acceptance/application-server.js
+TEST-BROWSER	@@ -0,0 +1,743 @@	tests/acceptance/autocomplete.testcafe.js
+TEST-BROWSER	@@ -0,0 +1,228 @@	tests/acceptance/bridge.testcafe.js
+TEST-BROWSER	@@ -0,0 +1,93 @@	tests/acceptance/build-help-docs.test.js
+TEST-BROWSER	@@ -0,0 +1,80 @@	tests/acceptance/build-help.test.js
+TEST-BROWSER	@@ -0,0 +1,38 @@	tests/acceptance/error-reporting.testcafe.js
+TEST-BROWSER	@@ -0,0 +1,355 @@	tests/acceptance/help-dialog.testcafe.js
+TEST-BROWSER	@@ -0,0 +1,59 @@	tests/acceptance/help-font-size.testcafe.js
+TEST-BROWSER	@@ -0,0 +1,71 @@	tests/acceptance/help-loading.test.js
+TEST-BROWSER	@@ -0,0 +1,124 @@	tests/acceptance/ipad-keyboard.test.js
+TEST-BROWSER	@@ -0,0 +1,147 @@	tests/acceptance/lighthouse-retry.test.js
+TEST-BROWSER	@@ -0,0 +1,86 @@	tests/acceptance/lighthouse.test.js
+TEST-BROWSER	@@ -0,0 +1,563 @@	tests/acceptance/logo-inspect.testcafe.js
+TEST-NODE	@@ -0,0 +1,114 @@	tests/acceptance/logo-results.js
+TEST-NODE	@@ -0,0 +1,235 @@	tests/acceptance/logo-results.test.js
+TEST-BROWSER	@@ -0,0 +1,57 @@	tests/acceptance/logo-suite.testcafe.js
+TEST-NODE	@@ -0,0 +1,68 @@	tests/acceptance/run-logo-node.js
+TEST-RUNNER	@@ -0,0 +1,300 @@	tests/acceptance/run-testcafe.js
+TEST-RUNNER	@@ -0,0 +1,59 @@	tests/acceptance/runner-self-test/driver.cjs
+TEST-RUNNER	@@ -0,0 +1,38 @@	tests/acceptance/runner-self-test/fake-child.cjs
+TEST-RUNNER	@@ -0,0 +1,24 @@	tests/acceptance/runner-self-test/outcomes.js
+TEST-RUNNER	@@ -0,0 +1,389 @@	tests/acceptance/runner.test.js
+TEST-BROWSER	@@ -0,0 +1,664 @@	tests/acceptance/settings-persistence.testcafe.js
+TEST-BROWSER	@@ -0,0 +1,363 @@	tests/acceptance/source.test.js
+TEST-BROWSER	@@ -0,0 +1,90 @@	tests/acceptance/stage-web-deploy.test.js
+TEST-BROWSER	@@ -0,0 +1,58 @@	tests/acceptance/storage-persistence.testcafe.js
+TEST-BROWSER	@@ -0,0 +1,111 @@	tests/acceptance/storage-status.test.js
+TEST-BROWSER	@@ -0,0 +1,91 @@	tests/acceptance/testcafe-helpers.js
+TEST-BROWSER	@@ -0,0 +1,786 @@	tests/acceptance/turtle-graphics-examples.testcafe.js
+TEST-BROWSER	@@ -0,0 +1,49 @@	tests/acceptance/url-hash-logoversion.testcafe.js
+TEST-BROWSER	@@ -0,0 +1,252 @@	tests/acceptance/viewport.testcafe.js
+TEST-LOGO	@@ -0,0 +1,172 @@	tests/didnt-output-probes.lg
+TEST-NATIVE	@@ -0,0 +1,466 @@	tests/native/pty_terminal.py
+TEST-NATIVE	@@ -0,0 +1,40 @@	tests/native/wx-smoke-baseline/README.md
+TEST-NATIVE	@@ -0,0 +1,357 @@	tests/native/wx_smoke.py
+TEST-LOGO	@@ -0,0 +1,3 @@	tests/runjs-multiline.lg
+TEST-LOGO	@@ -0,0 +1,7 @@	tests/test.lg
+EXCL-HOST	@@ -0,0 +1 @@	ucblogo-code
+BUILD-PACKAGE	@@ -0,0 +1,4 @@	wasmer.toml
+DOCS-DEMO	@@ -0,0 +1,75 @@	web.lgo
+DOCS-WEB	@@ -0,0 +1,923 @@	webedition.md
+WEB-GRAPHICS	@@ -0,0 +1,484 @@	webgraphics.c
+WEB-GRAPHICS	@@ -0,0 +1,141 @@	webgraphics.h
+WEB-RUNTIME	@@ -0,0 +1,214 @@	weblib.c
+WEB-RUNTIME	@@ -0,0 +1,341 @@	webmain.c
+WEB-RUNTIME	@@ -0,0 +1,71 @@	webserver.js
+DOCS-DEMO	@@ -0,0 +1,59 @@	webstartup.lg
+WEB-TERMINAL	@@ -0,0 +1,272 @@	webterm.c
+MASTER-OVERLAP	@@ -1,2 +1,2 @@	winbuild.sh
+WEB-PWA	@@ -0,0 +1,24 @@	workbox-config.js
+CORE-WORKSPACE	@@ -24,0 +25,4 @@	wrksp.c
+CORE-WORKSPACE	@@ -1582,0 +1587,12 @@ NODE *leditfile(NODE *args) {	wrksp.c
+CORE-WORKSPACE	@@ -1645,0 +1662,3 @@ NODE *ledit(NODE *args) {	wrksp.c
+CORE-WORKSPACE	@@ -1651,0 +1671 @@ NODE *ledit(NODE *args) {	wrksp.c
+CORE-WORKSPACE	@@ -1851,0 +1872,17 @@ char *fixhelp(char *ptr, int len) {	wrksp.c
+CORE-WORKSPACE	@@ -1920 +1957 @@ NODE *lhelp(NODE *args) {	wrksp.c
+CORE-WORKSPACE	@@ -1921,0 +1959,3 @@ NODE *lhelp(NODE *args) {	wrksp.c

@@ -1,0 +1,513 @@
+commit	primary_set	subject	touched_path_count	touched_paths
+be73412dea88eb21b4ab1f96587d1ed3ed3848ba	CORE-GC	Fix race between GC and case object construction	1	globals.h
+e31105d0bf601a27a862694761f3024b84b82e03	CORE-GC	Address sanitizer/GC integration	4	globals.h;logo.h;main.c;mem.c
+7b597bb2ef5d424f7a8e57e2a95f76cc36cf7efb	CORE-GC	trying to fix gc bug	3	intern.c;logo.h;mem.c
+95b75cee06d96459e5aec03aeb091bfc68846e31	CORE-GC	Restore SEG_SIZE 16000	1	logo.h
+b95d0a9d91356ad4801609df19b91674e3365b4c	WEB-RUNTIME	FFFFFFFFFFFFFFFFFFFF	1	main.c
+7c385db2d6feeb2d2674b5558a03f63191f55226	CORE-MAKEHELP	Fix bufferoverrun in makehelp.c	1	makehelp.c
+d06e59858da8bba648fb979076de2f8259f6c040	CORE-GC	Use size_t for pointer arithmetic	1	mem.c
+df8e0cf37883424e05cadffbf52d623f9aa7d63a	CORE-GC	Use ASAN to poison free nodes	1	mem.c
+957b1af159365e0b824c748219f261a9245e7cad	CORE-GC	Add address sanitizer instructions	2	address-sanitizer.txt;gdb.rc
+57cc100a0d528e4ef25e925b5733a2195b3d330a	CORE-DATA	Cleanup	4	globals.h;intern.c;logo.h;mem.c
+ee4b0487617df78cd9edc88d1841b52eef98783c	CORE-GC	fix pcons gdb macro	1	gdb.rc
+c61b06afc5d58d6945ebc2c4a724f2327a05fcaf	CORE-GC	Fix strncpy warning	1	logodata.c
+6e4b46281347ecbb610b4b5352fa31e8b0769b3a	CORE-GC	Fix no-effect warn on poison node	1	mem.c
+5eac390aea9100bffc6855ae052b834e9183728f	CORE-GC	Nuke pointless volatile qualifiers	2	main.c;mem.c
+c54d1500496a7ff73629ccd6e4c4ae610eaca99f	CORE-COLLECTION	Remove unused variable	1	lists.c
+ad958c84deb3a027db8a0253c418737e1fb04d86	CORE-GC	Fix fake stack marking	1	mem.c
+cba0cb317365863577c4981d107a5414110c2def	BUILD-FOUND	add vscode C lang win32 config	2	.vscode/c_cpp_properties.json;.vscode/settings.json
+4db199d0be1aad5430f51fbbc34d4fc2171a7620	BUILD-FOUND	Remove obsolete win32 code	1	mem.c
+5684e938a1f45886fd3bc6540acc7642d63c34eb	WEB-UI	Add MSYS shell profile to vscode settings	1	.vscode/settings.json
+158f63c300935a8ed2721a0e39b1b735373da71c	EXCL-COPILOT	add vscode c/cpp config	1	.vscode/c_cpp_properties.json
+db6016967b12a039b3b3773d9a3c43e39bfbcea4	BUILD-FOUND	Ignore private vscode and msys files	1	.gitignore
+522ad85bee2c37fc1a1f5674af0b2366ee326d73	WEB-TERMINAL	Remove obsolete terminal code	2	.gitignore;main.c
+4de09bd7cb94ba3488998a12f656c181da20e910	BUILD-FOUND	wasm take 3	9	.gitignore;.vscode/c_cpp_properties.json;Makefile.am;configure.ac;emscript.sh;main.c;math.c;pre.js;wasmer.toml
+43d8a6f2969481d503ee0b1fbd44802541b49b76	WEB-GRAPHICS	temp fix for sig mismatch on nop during startup	1	graphics.c
+ca54cfb5f60930be5eed957753184f3d8a25c5d8	CORE-EVAL	declare extern srandom	2	init.c;math.c
+e611e224d80867ffa2d0ec900aeb72b8e7247ea3	WEB-UI	HTML shell w input field	2	emscript.sh;shell.html
+bdb3b55adf755a138b9197f00ce12ee93c6eb418	WEB-RUNTIME	EMSLEEP macro	2	logo.h;print.c
+07dc853cd2e9eb093b855af0f99e16842d103274	WEB-TERMINAL	Add em_async_js getc replacement	1	parse.c
+091d67caaa8be7e38fca021554068a1bac9df8f9	CORE-NATIVE	temp fix for nop	1	nographics.c
+c5559a6af3620e7a8571339b0f4fd08b21681caa	CORE-GC	fix volatile warning	1	main.c
+5ade16d558b400996fa4f299735465a5fd4491f7	CORE-NATIVE	abstract termio and termios structs	1	term.c
+7b7e27d35b3d1ead6528fe5d8da75c21edc6d9d7	CORE-NATIVE	disable ncurses stuff	1	term.c
+60c3613129e7c0e474b2232ea9f7042b4c8f3c22	CLEANUP-OBSOLETE	suppress some dumb warnings	1	emscript.sh
+6464029aac2c1f6a654dd5ca48d6d20aef4585f8	DOCS-WEB	web assembly doc	1	webassembly.md
+3a9b86c781624d418bcd35ed1e3bb4b9d6b97295	CORE-EVAL	extern srandom	1	init.c
+9aab2b06eb6252f2bf1d538ae391f2a6617b02cc	CORE-MATH	extern srandom	1	math.c
+8f03d83ece07ae253a447031accde5a06e27829e	CORE-NATIVE	init term_sg	1	term.c
+5946fc6bb6c9fdb5c436238c64a99809ea408b1a	WEB-RUNTIME	Fix ptr types in main	1	main.c
+670e382c34edce7f4523718cb582cfbff0b8ec71	CLEANUP-OBSOLETE	reenable obj and -O0	1	emscript.sh
+a4f4549da67ce1d1ffe1fe7960444c6a95f40608	CORE-GC	comment skip_sweep: to fix warning	1	mem.c
+414da363c200e122a02f4d1d8fa4dd021b2bdcbd	WEB-TERMINAL	fix getc	1	parse.c
+2a6dfe50e7763cbe448e9a09d73d096808c71edc	WEB-TERMINAL	sleep after print	1	print.c
+117d97a1ae67a362f9c1e698f092e1d014967fda	CORE-GC	turn off asan etc	1	emscript.sh
+39e5fe29268e8790f15b7fc543cdb843f35db38c	WEB-UI	fix REPL UX	1	shell.html
+d10bca6a35ebbc9127a535b015f7fca2923b28fe	WEB-GRAPHICS	init webgraphics	2	webgraphics.c;webgraphics.h
+b6d3d532696d90b1d083449c7f8ee6a9b608adaa	BUILD-FOUND	add wasm stuff to makefile	2	Makefile.am;emscript.sh
+a7feadadec552d0959ce5d3e1f2b94bdc2f77f8d	TEST-LOGO	add tests prefix so test work from project root	1	tests/UnitTests.lg
+c9396cda8852dd44b4bec7964722da0e44efe08b	DOCS-WEB	turn help make back on	1	Makefile.am
+1df726aee925ddcc1596491b67ef4c74414c9efc	WEB-TERMINAL	fix getc on non wasm builds	1	parse.c
+69ffd5497424c2f1f58d9766d36c11090f4165aa	WEB-RUNTIME	fix file asset paths	2	emscript.sh;pre.js
+7c5b6bf6bdc6bc39e7b021007953b520b3fd4df1	WEB-GRAPHICS	include webgraphics	1	graphics.c
+1ac62709888b23d6194ead5917ce2ad42513a0aa	WEB-GRAPHICS	webgraphics proxies to JS	3	Makefile.am;webgraphics.c;webgraphics.h
+55889b1f29777b37067871f57a05b5cb9522d7b4	CORE-PARSER	remove debugging output	2	parse.c;shell.html
+100f24625f89bd66f8205a3bd8b8fe3d0d883279	WEB-GRAPHICS	make wasm depend on shell and pre.js	1	Makefile.am
+bd95024fdd27c10dc48d11de893e222124e6c8f5	WEB-GRAPHICS	add graphics stubs	1	pre.js
+3bc315b58518fac6ce0d6627e5ee86e8d372a270	WEB-GRAPHICS	format	1	webgraphics.c
+b13975b175dcc01887b02e5f4ca3595d39749b8f	WEB-UI	format	1	shell.html
+4a0d9b3522602a320e4bdf42e70f0990f4219db7	WEB-BRIDGE	format	1	pre.js
+f0dcf341780a6a53239abe47e7fa4752dd01619d	WEB-GRAPHICS	turtle graphics almost work	5	graphics.c;pre.js;shell.html;webgraphics.c;webgraphics.h
+def9c7606716d352d3347e140c4226a9c9cff563	WEB-GRAPHICS	basic turtle graphics working	4	graphics.c;pre.js;shell.html;webgraphics.h
+d73ae07a48e74ffeb39b89d74e24b179b8759eb0	WEB-RUNTIME	use emsleep in lwait	1	coms.c
+00143fcdd176cc7450ba3a11cab6b081df4d60c0	WEB-GRAPHICS	web draw turtle	1	graphics.c
+7568dbabd81efe003679cdb90dd775d4cfa78e2b	WEB-GRAPHICS	draw turtle fix coords	3	pre.js;shell.html;webgraphics.c
+1b732b5510d5ab37f269328824a377d9f624f31a	WEB-GRAPHICS	impl set_pen_size	1	pre.js
+7e4a80a30d4fcdb99b400e246c455261d50ec278	WEB-GRAPHICS	impl setpencolor	2	pre.js;shell.html
+4833d69aa03888a3f2576ae5f4b216baaac81cd0	WEB-BRIDGE	impl cs	2	pre.js;shell.html
+a5b03885202a30b78a33d986bc298503e6928f16	WEB-GRAPHICS	impl label	3	pre.js;webgraphics.c;webgraphics.h
+8b21a0f1a7ccaf265bb4bf5ae7253305c4111a80	WEB-GRAPHICS	label size & color	5	globals.h;init.c;pre.js;shell.html;webgraphics.c
+ab6edd479bf4be3d658666e7ec6428b3affa23b3	WEB-GRAPHICS	FIx background and init stuff	4	init.c;pre.js;shell.html;webgraphics.c
+1117169ade972afdac2c2d989dba12af15fd2c8c	BUILD-FOUND	restore rgb colors; named web colors don't match named wx colors	1	shell.html
+8ecfc37970132730b6e1d5dd782c75267f15e2fc	WEB-GRAPHICS	Impl penup pendown	4	graphics.c;pre.js;webgraphics.c;webgraphics.h
+89132a3eaa3be068fe9e13e57ef6f03184e47fd2	CORE-EVAL	Performance tuning	8	eval.c;globals.h;graphics.c;logo.h;main.c;parse.c;pre.js;print.c
+a9ddb7a7b57ba108d91e194718c47a2fda0385f0	WEB-GRAPHICS	penreverse	1	pre.js
+361830e7581e9b132b94b51383e33a679a7596d2	WEB-RUNTIME	Fix node	2	parse.c;pre.js
+a9f0945ed830b38d077fcb68300bc10b17ac2b4a	WEB-GRAPHICS	hide/show turtle	4	graphics.c;pre.js;webgraphics.c;webgraphics.h
+191d2b02859fe1d7c7fb50c5df3c51f8e8ce4073	WEB-GRAPHICS	shownp	2	graphics.c;webgraphics.h
+cb1c1c57c7503f9b6b517a4b3ffcaca3141845a5	CORE-DATA	filled	5	globals.h;init.c;pre.js;webgraphics.c;webgraphics.h
+13c61596633d71a7796836f7f0999e223d0f0b8f	WEB-GRAPHICS	penerase with nested masks	2	pre.js;shell.html
+8e223381e1a1c458ca95a16efd8f5ebf2ab1a75f	WEB-GRAPHICS	palette/getpalette	2	pre.js;shell.html
+4c17b0a564573959b21775b35bc2067f72f25fce	WEB-GRAPHICS	button buttonp mousepos clickpos	3	graphics.c;init.c;pre.js
+9cfcec4b49dc943010423a4998a269bbe5c6da8e	BUILD-FOUND	fix emscripten decls	1	globals.h
+d2b308a0a9b7efd2f02629c9922e36ff6bcc95d8	WEB-GRAPHICS	Fix mouse buttons, stub in fake keyp	8	Makefile.am;files.c;globals.h;main.c;parse.c;pre.js;webgraphics.c;webgraphics.h
+95d08859cfa607bb2c04da2bebeaabcb9d1b10df	WEB-BRIDGE	fix bg color	2	pre.js;shell.html
+83388417a54a83065a5307c51ff3eeea723e7b9e	WEB-GRAPHICS	Fix mouse buttons	1	pre.js
+b4891bea7632e58f1b8f5bb2cdc35bd143cc2e7c	WEB-RUNTIME	Hybrid yield algorithm	1	main.c
+94408829d76024526aaaf2b6c677b14025c2f5eb	CORE-EVAL	performance tuning	3	eval.c;main.c;pre.js
+3a6ad76d5253528838f498f13fca9d4f4c92ad90	WEB-RUNTIME	more perf tuning	1	main.c
+c971cf054137873a639eab8616887c72523453bd	WEB-UI	add very basic flexbox layout	1	shell.html
+5803f8b1f750f833595e6ab5712020dd176e88a8	WEB-GRAPHICS	polygon style	1	shell.html
+a280aa1b7aa656b1250a149e47d53c61b9540fac	WEB-BRIDGE	add 0.5 to pixel coords so one 1px lines look crisp	1	pre.js
+4c88a4bbc40a8d9ff07c10cdcfaced43bd2b23d2	WEB-RUNTIME	disable logo objects bc they break unburyall	1	emscript.sh
+3859c6e0ef2f3cc7c3def348603a0ec46ec626d8	BUILD-FOUND	stub out something like a web framework	4	Makefile.am;files.c;pre.js;shell.html
+4d686b7464fff22154bb6333a71290dbfbaec2d1	WEB-UI	add some a11y stuff	1	shell.html
+b373136da630a1ec58e4636f09392cf88a951400	WEB-BRIDGE	upload logo files	2	pre.js;shell.html
+f74f1b3a665534166e852198dec9f8068f2fe36d	WEB-BRIDGE	download session	2	pre.js;shell.html
+adfd2a57ea14af9b6276e00d8f4a2b76d3b050e7	BUILD-CI	web specific startup screen	2	Makefile.am;webstartup.lg
+e1515a80da4086fc5b74a5fed812fd17f0d90b15	WEB-UI	responsive layout	1	shell.html
+231cce442b76efb5f9f4153a285c2b3f4733fec8	CORE-PARSER	Lotsa things	4	parse.c;pre.js;shell.html;webstartup.lg
+084f52977457a7a40ba7e77b04c7705870ecae3f	WEB-GRAPHICS	automatic split screen on turtle command	4	graphics.c;pre.js;webgraphics.h;webstartup.lg
+7165f00d97d930875c2b7655d8736edc1820e3b1	WEB-GRAPHICS	Download SVG drawing to file	2	pre.js;shell.html
+e3e0c9290809a412ca83645d55fcc127c4b4b8cb	DOCS-WEB	fix help paging	1	wrksp.c
+6e3320f4ba36727448f0667ceff5ca715794d294	WEB-UI	Settings dialog, upload btn fix	1	shell.html
+f59ac6c4805872d1339ef211130b252ee239af16	WEB-BRIDGE	runjs supports promises	1	pre.js
+c575bc8a0030d4a67cb7bf50c56feff61bfcd493	WEB-GRAPHICS	basic sprite	3	pre.js;shell.html;webstartup.lg
+03712f7ff1afdecf03e295b29109b4bbed013484	WEB-GRAPHICS	set background on init	1	pre.js
+0c58ef2ee26dd25dfbb3afc1b58df58f941354e6	TEST-BROWSER	add viewport	1	shell.html
+a39e4d92204403e055c7f2c6e70ae7ee51d3cb4b	WEB-GRAPHICS	margin for touch; center sprites	2	pre.js;shell.html
+af7ad53466860f5a7b5dcd56c85b2e9926bb4129	WEB-GRAPHICS	get unicode turtle about centered	1	shell.html
+ecc478062e5b7f2d8e0a78bfbe5ff31341c1fdb5	WEB-GRAPHICS	fullscreen svg on rotate phone	1	shell.html
+c06322cbaee2b0efe241774e70f73241e15cfde5	WEB-UI	change submit to run	1	shell.html
+5a2abcb5c9badf6de3b5ba12230ff4f9ee451706	WEB-UI	add command history popup for touch screen users	2	pre.js;shell.html
+444c06b1b5f01454b327b567c7f998c2cb0e95cc	WEB-PWA	Add service worker for offline and install support	8	.gitignore;manifest.json;shell.html;sw.js;ucblogo-192.png;ucblogo-512.png;workbox-915e8d08.js;workbox-config.js
+5e0623c31530f2d8d7a963a25cfef90df95a953c	BUILD-FOUND	fix precaching and confirm reloads	5	.gitignore;shell.html;sw.js;workbox-84839ebf.js;workbox-config.js
+cf48aea70deb3a6fe110b70e33c7d45032ae724e	WEB-UI	keep focus on input after clicking run	2	shell.html;sw.js
+1ae4fe18e6f3fa307327c7634a13285b99646dc8	WEB-GRAPHICS	fix svg click coords when scaled	1	pre.js
+cf269677549871212429bb9262631858e9774e3a	WEB-BRIDGE	optimize console logs	1	pre.js
+e7d95a0ea200d33d09f34abc164825c20a1a61f8	WEB-PWA	update service worker	3	sw.js;workbox-c89c8001.js;workbox-config.js
+98ed502e55fd98d0527a6450f5b271899b4672ca	WEB-RUNTIME	Warning and instructions for JSPI	2	chromeflagsjspi.png;shell.html
+7b3113fff57c256089308ea3c7f15c38eab81514	WEB-UI	disable autocapitalize	1	shell.html
+9195efd8384f3f2181a1b75cc5cd8f8d826c5abe	WEB-PWA	update service worker	1	sw.js
+486063db227f00101dfb8e57d739313cdca417e7	WEB-BRIDGE	improve runjs error handling	2	pre.js;webstartup.lg
+bc16fe6c17e255ba18d472bdff09df842b655f0c	WEB-UI	Add editor	4	pre.js;shell.html;sw.js;wrksp.c
+148ea0c575f87641fff391db52eed1e41a87b683	WEB-PWA	fix service worker	1	sw.js
+96aa5dd3f3c9280123d2dc6a2201fb3aea21c2a9	BUILD-FOUND	Optimize size of wasm file	1	Makefile.am
+49ffca760d4c3b27db9353ad1f544c27d3f91eb3	WEB-PWA	tune sw caching	1	manifest.json
+ffd8b0e6ec73fa47a6060b1272a9b7536f144a7c	WEB-UI	preload stuff	1	shell.html
+50f413ad02fa6f15ad9ef277a7fd608a822c8539	WEB-PWA	tune sw caching	2	sw.js;workbox-config.js
+5263573e08959e071aa633690637d719caddd2cf	BUILD-FOUND	preload js first then wasm	2	shell.html;sw.js
+e84d729d3760d2285e1cd3ee4676ece4fc606102	WEB-UI	disable autocorrect	1	shell.html
+e3b6bdf6f6896f7cce2859184ac5b2ac2915c4f6	WEB-UI	add softkeys for mobile users	3	pre.js;shell.html;sw.js
+edddcb010a68427f1a81ea178baa02890415870b	WEB-UI	add : soft key	2	shell.html;sw.js
+cb88ae5b4b4d4d86f47b591997c9652499c2cf55	WEB-UI	improve layout	1	shell.html
+2615737bf9b568a25a13360bcb17b9f28a8605e6	WEB-PERSISTENCE	add persistent directory at /d	3	Makefile.am;pre.js;sw.js
+bbccdf2c5701ad90a42e3797b918deed4b43b933	WEB-UI	Fix settings dialog; add font size setting	1	shell.html
+579710d667d80df357e18dda135787cd1be2eaa9	WEB-UI	add softkeys to editor dialog	2	shell.html;sw.js
+dd8ca8cdb3ccf9801327fd11db32364c91741c86	WEB-UI	Properly disable spellcheck	1	shell.html
+d1b0d75878db5338846c41ed4fff1bf59db82c21	WEB-UI	Fix " softkey	1	shell.html
+4e2749c2afcf18cda62f00f5bd222b101b97607c	WEB-UI	make softkeys work in editor	2	pre.js;sw.js
+b5e0ed1aba8b59908e885daa52af29e295f48f09	CLEANUP-OBSOLETE	add --spill-pointers enabling -O3	1	emscript.sh
+2c55822cba140bf7d879fbda2453bf8baae9a9c0	WEB-GRAPHICS	link with turtleshape	1	Makefile.am
+55de7efd2e69da465706192c73849d4b8660df2b	EXCL-COPILOT	remove .vscode dir	2	.vscode/c_cpp_properties.json;.vscode/settings.json
+74aef93f51a54b65d6f9ba1e666afa4e930e18c4	BUILD-FOUND	remove weird chars from gitignore #213	1	.gitignore
+1f3ef86e8f87b3423a2a65f9621abf4850eb421a	BUILD-FOUND	ignore .vscode	1	.gitignore
+da1a1ea4e2313e79bfaf99439333ac174b3734fe	CORE-GC	drop back to -O2 for GC issues	1	emscript.sh
+20cd802041f5c6388d3612ec6bca0e4420ea1b0a	TEST-LOGO	Improve test runner	2	tests/UnitTests.lg;tests/test.lg
+4e7fb40215304e18ddeb7c8163fc502886a796db	BUILD-FOUND	use emscripten_scan_registers	6	Makefile.am;emscript.sh;globals.h;main.c;mem.c;pre.js
+b2b6943440b30044af12aa36dc26030682c93c45	CORE-GC	Add poisoned node check to eval_dispatch	1	eval.c
+5e9a581ea4089f1dbf9e4e3daa603ec00208bc6b	WEB-RUNTIME	Get stdout working on node again	6	files.c;package-lock.json;package.json;parse.c;pre.js;webgraphics.c
+365f6ca9d8d961be35cf88c811ba80bef390688e	WEB-RUNTIME	ignore ucblogo-node.js build artifact	1	.gitignore
+978dd3755b9551aaa14a9888f0a8ffb0c1150f09	CORE-GC	add comments	2	intern.c;logo.h
+1cf80635291e1797177c4dd31f3837cfa009d43c	WEB-RUNTIME	Build ucblogo.wasm and ucblogo-node.wasm	1	emscript.sh
+d1b3debc2205a935c36d6f919b71af5df8d60163	WEB-RUNTIME	use schedule.yield to yield	4	Makefile.am;emscript.sh;liblogo.js;main.c
+770b039c2930c7b0feac138039634cec8db482c5	WEB-BRIDGE	Implement animationframe word	8	animationdemo.lg;eval.c;globals.h;init.c;mem.c;pre.js;webgraphics.c;webstartup.lg
+65f502f4436d030c2e8bb585f25b4ccdaa0288bf	DOCS-DEMO	bah	12	animationdemo.lg;animationdemo2.lg;coms.c;emscript.sh;eval.c;files.c;globals.h;init.c;liblogo.js;mem.c;parse.c;webgraphics.c
+a3f95f87da5f1a39baa06dd0bbaafb1f0be812f4	WEB-BRIDGE	Non-reentrant animation loop	10	Makefile.am;animationdemo2.lg;coms.c;emscript.sh;files.c;liblogo.js;main.c;shell.html;webgraphics.c;webmain.c
+9ae9688b29b1065fcc7b4cea3aaaf30aa52e346e	WEB-TERMINAL	fix prompt	5	Makefile.am;main.c;shell.html;webgraphics.c;webmain.c
+a8ad82603634321db2d7ab1a248f747ed0cd64cc	WEB-GRAPHICS	non-reentrant mousedown handler	1	pre.js
+10dd306f0480138a5db15198b11872816026b1e5	BUILD-FOUND	moving web stuff to weblib.c	4	Makefile.am;emscript.sh;weblib.c;webmain.c
+c2f327b1ff26ad9e498aebb4e2c8f2ebea453acc	WEB-RUNTIME	new event system	14	Makefile.am;coms.c;emscript.sh;eval.c;files.c;globals.h;graphics.c;liblogo.js;pre.js;shell.html;webgraphics.c;webgraphics.h;weblib.c;webmain.c
+9d4d2e022ab3e36969f41266aa8ea34ad7acd74f	WEB-BRIDGE	fix keyact	2	pre.js;webgraphics.c
+27d6c570851b0a4669f5335208884ab9f23a1f11	DOCS-DEMO	rough logo web app framework	1	web.lgo
+2087ccb392303fda51a047dfded83b85cc27996b	DOCS-DEMO	added logoeyes	1	logoeyes.lg
+1497fb2728fe02650aa8780945cd9a4562e75861	WEB-GRAPHICS	add stop button	6	eval.c;globals.h;liblogo.js;pre.js;shell.html;webgraphics.c
+99e754496a41aefcf582d8ce0a26b7daad2c8731	WEB-GRAPHICS	do not eagerly trigger mouse/kb evts in eval repeat block	3	eval.c;globals.h;liblogo.js
+dd4fc2d0956e27ab088a0748630a42a5206f4baa	WEB-UI	disable softkeys on non-mobiles	1	shell.html
+afa012fc9768a0324967abc8ddca7d638a23578f	WEB-UI	Fix layout overflow at large font sizes	2	pre.js;shell.html
+be9d9553f2b0b2c671e87d6db4695e9c3aa77884	WEB-UI	fix for layout fix	2	pre.js;shell.html
+381441c65d1feccc384479e5ddfdf34bd73dc25a	WEB-GRAPHICS	shrink softkey buttons	1	shell.html
+075699e1928c4dbb3029e84e2f5115b37676e2d2	WEB-UI	shrink output pane in big split screen windows	1	shell.html
+25413cabb20cb052f368a00545926a4055ea15f0	WEB-PWA	regen web service worker	1	sw.js
+6a14b7c5c5560ddb8476639c8049360e27986a40	WEB-RUNTIME	disable jspi check	1	shell.html
+9d09a625abd1b167a47f97ccd1f28f2182c1f725	WEB-PWA	regen sw	1	sw.js
+60f39035d0c9a67b866b77ddef83d91e5d89f268	BUILD-FOUND	safari support	8	Makefile.am;emscript.sh;git-c-temp;package-lock.json;shell.html;sw.js;ucblogo-code;webassembly.md
+3f42e22af5a0837acfd09a0a98bd6d8134388fa3	WEB-UI	fix for safari fullscreen	3	git-c-temp;shell.html;sw.js
+00e97da828e5ffe962d97d97e63387c4f2832c26	CORE-GC	Disable fullscreen on ios safari bc safari is le garbage	3	git-c-temp;shell.html;sw.js
+ccf1650b9d34693a7fd1665417596ca746300735	WEB-UI	disble fullscreen completely	3	git-c-temp;shell.html;sw.js
+3e211fc743d9a1cdc12eb2bb1e4d08c46e6c82e9	BUILD-FOUND	fix initial resize on chrome	5	.gitignore;git-c-temp;pre.js;shell.html;sw.js
+c93ccff33f2e3ecac22dcc96bbcc0e6746096cea	BUILD-FOUND	p42	3	configure.ac;package-lock.json;package.json
+bcfaa5624858f3e0fa63494d4e7cee135621cb6f	WEB-RUNTIME	crappy ai dev server	1	webserver.js
+28233b88795457077f68af14d5e8825b3edc7188	WEB-UI	add sentry.io monitoring	1	shell.html
+1e27139bf01e711b63408dadcf9ee2c9a7ac8548	WEB-PWA	remove service worker	1	sw.js
+f5147e0de89c2eff764ce00711d34123c9b69e26	BUILD-FOUND	remove preview ver from ac	1	configure.ac
+8b8cb4ee3a5864c5aa88816bb014f3e8fdb81e26	WEB-UI	add google analytics	1	shell.html
+553ae9219ee7fd2e88db3fce154995fd70c393c4	WEB-BRIDGE	change logoRun to runLogo	4	pre.js;sw.js;webassembly.md;webstartup.lg
+727eaef9f77facc6b96dd1a0394073bb6fe191b5	WEB-BRIDGE	rename animationframeact to animationact	7	animationdemo.lg;animationdemo2.lg;globals.h;init.c;logoeyes.lg;webassembly.md;webgraphics.c
+df51aaa0611bf86695c3158d19f8ee40f3acb1a4	DOCS-DEMO	fix logoeyes colors	1	logoeyes.lg
+7dc35524759a2fbe84b108b1993d5d5209ba6996	DOCS-WEB	rename webassembly.md to webedition.md	0
+d8f283b4cdada445d08998dab60b66458729a70c	WEB-BRIDGE	make animation an event	7	eval.c;globals.h;liblogo.js;pre.js;sw.js;webgraphics.c;webmain.c
+6f514b7050c0333cf974a0cbb62835fb912947a1	WEB-BRIDGE	fix cancelAnimationFrame in lanimationstop	2	eval.c;liblogo.js
+7c8b931121f408b7bfb61e7b1974df326e4fb9be	WEB-TERMINAL	fix input getcharready event	2	shell.html;webgraphics.c
+7de05a9a98fb2c9ca887a6d5795b7203de301e58	CORE-EVAL	added deviceorientaton procedure	8	init.c;liblogo.js;pre.js;shell.html;sw.js;webedition.md;webgraphics.c;webgraphics.h
+9be0aac7c5f482a489f75817006d6383be62814d	WEB-GRAPHICS	log err to console	1	webgraphics.c
+8e9bcf4cf4df7b8f4b1ac413d4491338104bb910	WEB-BRIDGE	fix promise.any	1	webgraphics.c
+c2e6e698eceea12be54c91957516183dbf750f0b	WEB-TERMINAL	print stacktrace	1	webgraphics.c
+1463bcd42ff3074ea0e6f8c0453ac44efb340499	WEB-GRAPHICS	remove temporary orient button	1	shell.html
+80581604b6b919a7d13aaed914c2d2fbc4892cd5	WEB-PWA	ignore service worker	1	.gitignore
+63c3e0287d61799fa0318b66a804e03b3791a01f	WEB-UI	Remove "logo" from upl/dwnl btns	1	shell.html
+f208d25013b221b6507e803560af7750f6d96aff	WEB-BRIDGE	add speak output setting	2	pre.js;shell.html
+e9fe92e9121bd6735d8355b2c5d4d2073f086a3d	WEB-BRIDGE	add tone command	3	liblogo.js;webgraphics.c;webgraphics.h
+475ef15b7b1cf05745ff05c57dd314266beb9372	WEB-GRAPHICS	Trigger graphics_init on domcontentloaded event	5	init.c;pre.js;shell.html;webgraphics.c;webgraphics.h
+8d35fb61c0a272bedbde146073da1d77b9dd1ceb	CORE-EVAL	dekruft	6	coms.c;eval.c;liblogo.js;pre.js;webgraphics.c;weblib.c
+ce4b13f5bdbf32ed96d327604293f5880952cd0f	WEB-GRAPHICS	stop animation when stop button is pressed	3	liblogo.js;pre.js;webgraphics.c
+fff5ac2d8946e109acd47fcf0f8e837209963646	WEB-RUNTIME	fix event error handling	1	webmain.c
+4ba1c99672a081b2b67c1163b5bc8d5840099ef6	WEB-GRAPHICS	Revert "Trigger graphics_init on domcontentloaded event"	5	init.c;pre.js;shell.html;webgraphics.c;webgraphics.h
+13b58710732951bd4e24f241545f56a27875b4e1	WEB-GRAPHICS	fix graphics_init race	1	pre.js
+3635224c7c9e4c7d28276925643faf54a03d6976	WEB-PWA	Make Sentry offline-friendly	1	shell.html
+1bea801a4e2f87ac4ef21d2682d676986d4f7be3	WEB-BRIDGE	Make runjs output 7bit clean strs	1	pre.js
+e8bf98764552a0d67780205c88a3f874326f58be	WEB-BRIDGE	Add speech synthesis words	4	pre.js;shell.html;webedition.md;webstartup.lg
+58aa3d464f0250bc4534d68a6a966b40d79ce010	WEB-BRIDGE	disable speech on node	1	pre.js
+713a4386dce0fe780f332b3d890593ed8881316c	WEB-TERMINAL	implement ungetc for web app	1	files.c
+c3e3a300a0ebb2ef44e7ac7238da6eb7b8ec7c59	WEB-UI	notify shell when getc blocks	1	files.c
+5c7c865a0df95325a8d6a8979dff2e284bad0447	WEB-RUNTIME	fix keyp	7	files.c;globals.h;liblogo.js;pre.js;shell.html;term.c;webgraphics.c
+c26af8ba8cade65f5b3cf43140143c5197638d92	WEB-BRIDGE	Fix animation stop	7	liblogo.js;parse.c;pre.js;shell.html;stars;sw.js;webmain.c
+0d6ac3a70c63daa804a2e629fe58ba3f6ae620d4	WEB-PWA	parse speech voices BSON list	2	sw.js;webstartup.lg
+7cffba810767147713b0ebb83ae35ce14f44ac36	DOCS-WEB	fix dotgame example	1	webstartup.lg
+e71059a65cad8ae21d62926ce1c6838a1c0e537f	WEB-TERMINAL	check for null prompt in reader	1	parse.c
+d62be52cbd84a799cf5b09d47526828bb59833d3	WEB-RUNTIME	Add HTML_STRING node type	4	logo.h;logodata.c;mem.c;print.c
+41359fe496b9503dd2616211a42c82758ba05c39	WEB-TERMINAL	HTML terminal	9	files.c;globals.h;htmldemo.lg;init.c;parse.c;pre.js;shell.html;sw.js;term.c
+8712d02527eb2a832cb872a52b97eb87d46ab11e	WEB-UI	cleartext and setmargins	2	shell.html;term.c
+af30b0f20b4a875c73e85787814f9545811df98e	WEB-BRIDGE	setcursor	3	liblogo.js;shell.html;term.c
+ada7cd92ec2a01e2848cf0cd9817d09cf9d82471	CORE-I/O	implement linep	8	files.c;globals.h;init.c;liblogo.js;pre.js;shell.html;term.c;webmain.c
+a34f5726b8b5d50bcc45739cefb4207a59129afd	WEB-TERMINAL	beep if output line contains bell char	1	shell.html
+1446b42c803cc86949983d914303df52c05426c6	WEB-UI	 a11y visual bell indicator	2	pre.js;shell.html
+9732f00fb992be725da282b373fa34bce306f44f	CLEANUP-OBSOLETE	disable debug syms for max O	2	emscript.sh;sw.js
+75fed408a4b92d8bbdefcd7142bdb287cab21b64	BUILD-FOUND	Add autoconf tmp files to .gitignore	1	.gitignore
+b6e073641c6d3b292fed9d7e5d9e4a7699c79260	WEB-UI	Change font size to a numeric setting	3	pre.js;shell.html;sw.js
+c2a9e07115af0be0d4ba9ffe34604075b55ad182	CORE-DATA	implement increasefont and decreasefont	6	globals.h;init.c;liblogo.js;pre.js;shell.html;sw.js
+75de5fa384dd97ef392bbd3620eb3e1a2e083064	BUILD-FOUND	add webstartup.lg to Makefile.am	1	Makefile.am
+703e9a9f5e4924788dc042f72b92116cb0e86bd3	BUILD-PACKAGE	Add mocha, chai, and selenium to node packages	2	package-lock.json;package.json
+fee86c82a3ee704773e68c67c5da2d077c007928	WEB-PERSISTENCE	settings persistence	4	pre.js;sw.js;tests/acceptance/settings-persistence.test.js;webstartup.lg
+02340af4dd2feba1b9c111be6bc6ae37d951bb60	WEB-BRIDGE	Redo runjs in c w param binding	8	globals.h;init.c;pre.js;sw.js;tests/acceptance/settings-persistence.test.js;tests/runjs-multiline.lg;weblib.c;webstartup.lg
+086320f8a3ce549fb1f081ef233b318edacfb8f1	WEB-BRIDGE	Use bound params everywhere	3	pre.js;tests/acceptance/settings-persistence.test.js;webstartup.lg
+2ec22aeb34f46f23500daa90ea712626b8c7830d	CORE-EVAL	implement settextsize and textsize	6	init.c;pre.js;shell.html;sw.js;tests/acceptance/settings-persistence.test.js;webgraphics.c
+c668be3f81fb847c82d1b05ae7c0f0e6c0e48a08	CORE-EVAL	add settextcolor	5	init.c;shell.html;sw.js;tests/acceptance/settings-persistence.test.js;webgraphics.c
+7225823d16001e99a9f399ebdae178f0b212033e	DOCS-HELP	Add dark mode setting	8	helpfiles/setdarkmode;package.json;pre.js;shell.html;sw.js;tests/acceptance/settings-persistence.test.js;webedition.md;webstartup.lg
+993da71ab059890e0fe0884e0f33e4530ab2220e	WEB-GRAPHICS	fix svg label size regression	3	pre.js;sw.js;tests/acceptance/settings-persistence.test.js
+b9ea4da2325e37e08ff7a57e41e4337111b10266	WEB-UI	improve softkey a11y	4	pre.js;shell.html;sw.js;tests/acceptance/settings-persistence.test.js
+45ba0a16f2c96034535dcf020a644a55178951a2	WEB-UI	Improve web UI accessibility and dialog layout	4	liblogo.js;shell.html;sw.js;tests/acceptance/settings-persistence.test.js
+ae77b0469e2bfa96bd0d25d5079a0809a84d30fc	TEST-BROWSER	Add google lighthouse test case	7	.gitignore;emscript.sh;package-lock.json;package.json;tests/acceptance/application-server.js;tests/acceptance/lighthouse.test.js;tests/acceptance/settings-persistence.test.js
+12d52c34df707b833e9eef94a31856fb946c4071	BUILD-FOUND	remove debug syms  file before building	1	emscript.sh
+5c7038d1b99e82628108872655d80e5bc6c7f3b6	BUILD-PACKAGE	add testcafe npm package for safari (ugh)	2	package-lock.json;package.json
+4a8acf76fae26104951b32c821389114158bb70e	WEB-BRIDGE	Improve error reporting	4	pre.js;shell.html;tests/acceptance/error-reporting.test.js;webgraphics.c
+ee8b26f3aac3b3f5c8aa7df55a1c410c682c30f4	TEST-BROWSER	Improve lighthouse score	6	pre.js;shell.html;sw.js;tests/acceptance/ipad-keyboard.test.js;tests/acceptance/lighthouse.test.js;tests/acceptance/settings-persistence.test.js
+02b21ec4bcc646a852224f41ca145029b1105e62	WEB-RUNTIME	remove unnused jspi flags from makefile	1	Makefile.am
+65788a269f1ee9532bc90174d2c9740a3e4521f5	EXCL-COPILOT	add logo dev and logo interpreter dev skills	3	.github/skills/ucb-logo-interpreter-development/SKILL.md;.github/skills/ucb-logo-interpreter-development/references/project-map.md;.github/skills/ucb-logo-programming/SKILL.md
+d8e23810279fbefb857b2be61cf5a3b10584cc18	DOCS-DEMO	add abs function to webstartup.lg	1	webstartup.lg
+5f89dca6fb03da316eda15ddf8cf38669cf56cfd	WEB-UI	disable sw when serving locally	1	shell.html
+2a2960329c6db73b797493e831b7538df8448c57	TEST-BROWSER	add a test case for early errors	1	tests/acceptance/error-reporting.test.js
+bab6ab104ed481f1aeb3173257b380b09612715e	WEB-BRIDGE	add some fun animation demos	4	contrib/demoscene/nyanturtles.lg;contrib/demoscene/stars.lg;contrib/demoscene/tron.lg;contrib/demoscene/tunnel.lg
+208f92dffcb9935d2c43be354486adcaf91505b2	TEST-BROWSER	autocomplete: push symbol-table snapshot from C to JS cache	4	pre.js;tests/acceptance/autocomplete.test.js;weblib.c;webmain.c
+66bf711bc705c7f5df1d74fc6d6bd9a6f47cf4b9	TEST-BROWSER	autocomplete: add <logo-autocomplete> shadow-DOM popup for command input	2	shell.html;tests/acceptance/autocomplete.test.js
+2cb92d41c3f0bcf8c4d4ad4fb816fffe5788a813	TEST-BROWSER	autocomplete: show one-sentence help summary for each suggestion	3	pre.js;shell.html;tests/acceptance/autocomplete.test.js
+906bb6e85e91186aef63f72248798be47779b6a1	TEST-BROWSER	autocomplete: show argument syntax beside each suggestion	3	pre.js;shell.html;tests/acceptance/autocomplete.test.js
+b8ea9f18ed03cf92f5972c777fe321cf6bd0f8ce	TEST-BROWSER	autocomplete: add keyboard navigation and browser coverage	6	.gitignore;package.json;shell.html;tests/acceptance/autocomplete.test.js;tests/acceptance/autocomplete.testcafe.js;tests/acceptance/settings-persistence.test.js
+a45ba965064377c6520bb063e458442db203f831	EXCL-COPILOT	updated skills	3	.github/skills/ucb-logo-interpreter-development/SKILL.md;.github/skills/ucb-logo-interpreter-development/references/project-map.md;.github/skills/ucb-logo-programming/SKILL.md
+e7ae4807e3a46af1306e5edf26553b081bf54c27	EXCL-COPILOT	update skills and instructions	3	.github/copilot-instructions.md;.github/skills/ucb-logo-interpreter-development/SKILL.md;.github/skills/ucb-logo-programming/SKILL.md
+22ddb03e420d3e704887d0cd7db3c1e4f946551d	TEST-BROWSER	autocomplete: support built-in editor	4	shell.html;tests/acceptance/autocomplete.test.js;tests/acceptance/autocomplete.testcafe.js;webedition.md
+8d0c4f370856a321183e97babec404dc8a9cc855	TEST-BROWSER	test: consolidate browser acceptance in TestCafe	30	.github/skills/ucb-logo-interpreter-development/SKILL.md;.github/skills/ucb-logo-interpreter-development/references/project-map.md;.github/skills/ucb-logo-programming/SKILL.md;docs/plans/browser-node-ci.md;docs/plans/testcafe-consolidation.md;package-lock.json;package.json;tests/acceptance/COVERAGE.md;tests/acceptance/README.md;tests/acceptance/application-server.js;tests/acceptance/autocomplete.test.js;tests/acceptance/autocomplete.testcafe.js;tests/acceptance/bridge.testcafe.js;tests/acceptance/error-reporting.test.js;tests/acceptance/error-reporting.testcafe.js;tests/acceptance/ipad-keyboard.test.js;tests/acceptance/logo-results.js;tests/acceptance/logo-results.test.js;tests/acceptance/logo-suite.testcafe.js;tests/acceptance/run-logo-node.js;tests/acceptance/run-testcafe.js;tests/acceptance/runner-self-test/driver.cjs;tests/acceptance/runner-self-test/fake-child.cjs;tests/acceptance/runner-self-test/outcomes.js;tests/acceptance/runner.test.js;tests/acceptance/settings-persistence.test.js;tests/acceptance/settings-persistence.testcafe.js;tests/acceptance/source.test.js;tests/acceptance/testcafe-helpers.js;tests/acceptance/viewport.testcafe.js
+d29b6fe12020a7a7b8b3c1f446297e1b7e908063	WEB-UI	Document Web Edition accessibility plan	2	docs/plans/web-accessibility.md;webedition.md
+030926f95a167d4bde1cc7febcc1b896613d5475	CORE-GC	Build Web Edition with autotools; add debug, sanitizer, runtime-check and service-worker options	11	.github/skills/ucb-logo-interpreter-development/SKILL.md;.github/skills/ucb-logo-interpreter-development/references/project-map.md;.github/skills/ucb-logo-programming/SKILL.md;Makefile.am;configure.ac;docs/plans/browser-node-ci.md;emscript.sh;package.json;shell.html;tests/acceptance/README.md;webedition.md
+21584eace00a7aab139f4fc052f2c4e3f1a7fe00	TEST-BROWSER	Update service worker source test for production-only registration	2	tests/acceptance/COVERAGE.md;tests/acceptance/source.test.js
+4f3362c8a9604b41314643b7508f95065ed409ba	EXCL-PLANS	develop plan to fix wx  build	1	docs/plans/native-build-restoration.md
+a4e31912f7ea3b782265e2348275d8a4d0147c26	WEB-RUNTIME	Document Node stdin IO plan	1	docs/plans/node-stdin-io.md
+92ccf0903e5d87a75166648bacf14d549132c18d	EXCL-PLANS	Add Web Edition help dialog plan	1	docs/plans/help-dialog.md
+28127743fbbba5be2dedecb0abb7bd43da77bfb0	TEST-NATIVE	Restore native terminal and wx compatibility	13	Makefile.am;eval.c;files.c;globals.h;init.c;logo.h;logodata.c;main.c;mem.c;print.c;term.c;webmain.c;webterm.c
+d43a153e548d13d5cfae18efb80aeb897e3ce0f9	TEST-NATIVE	Add native terminal and wx regression coverage	5	.github/workflows/ci.yaml;tests/UnitTests-Constructors.lg;tests/UnitTests-Files.lg;tests/native/pty_terminal.py;tests/native/wx_smoke.py
+c995d0dc35b6d15b7ace666d33a125aaa354a82f	EXCL-COPILOT	Document native restoration and validation status	5	.github/copilot-instructions.md;.github/skills/ucb-logo-interpreter-development/references/project-map.md;README.md;docs/plans/native-build-restoration.md;webedition.md
+18a834125fc3a4b8f4a7c4b5b0adaf9c98e4a6e2	TEST-NODE	Mark LiteralDribble as expected failure in web suites	4	tests/acceptance/logo-results.js;tests/acceptance/logo-results.test.js;tests/acceptance/logo-suite.testcafe.js;tests/acceptance/run-logo-node.js
+b8192eaf934faa40f0f9ab860e8d190006ca9480	BUILD-CI	Run full WebAssembly tests in CI	7	.github/skills/ucb-logo-interpreter-development/references/project-map.md;.github/skills/ucb-logo-programming/SKILL.md;.github/workflows/ci.yaml;package.json;tests/acceptance/COVERAGE.md;tests/acceptance/README.md;tests/acceptance/source.test.js
+d9d0547df67e5531e34af3fb671368dfea5dd502	BUILD-CI	Fix CI setup for wasm and native builds	1	.github/workflows/ci.yaml
+70efe232086836d06cd370a9429185b5b09268e1	WEB-GRAPHICS	Install web test dependencies before emsdk	1	.github/workflows/ci.yaml
+cf3d9eed84f8892b370b0fe51917fa2c37923e50	BUILD-PACKAGE	npm update	1	package-lock.json
+15e13b434e659249f5300eae7f6427b879ade220	BUILD-FOUND	Remove obsolete Web Edition build script	3	.github/skills/ucb-logo-interpreter-development/SKILL.md;.github/skills/ucb-logo-programming/SKILL.md;emscript.sh
+62aec45f2d9419aaf92ceceb0c329a8a18f3d83e	WEB-RUNTIME	Repair web test build and native CI checks; use latest Node	9	.github/skills/ucb-logo-interpreter-development/references/project-map.md;.github/workflows/ci.yaml;Makefile.am;package.json;shell.html;tests/acceptance/COVERAGE.md;tests/acceptance/README.md;tests/acceptance/source.test.js;webedition.md
+aa5668f0a70a226f2edcbad24ce41735a054ab73	WEB-PWA	Add PWA installability and offline hardening plan	1	docs/plans/pwa-installability.md
+67dd850f5efb0f1aa788fe50289fd983979f1fef	BUILD-CI	Pin CI Emscripten to 4.0.5	1	.github/workflows/ci.yaml
+6d8c2b225a9e3d0a73ee45675773b4f16b89bfc1	BUILD-CI	Add tag-triggered web deployment to gh_pages	11	.github/workflows/deploy-web.yaml;.gitignore;Makefile.am;docs/plans/pwa-installability.md;package.json;scripts/stage-web-deploy.js;tests/acceptance/stage-web-deploy.test.js;webedition.md;workbox-84839ebf.js;workbox-915e8d08.js;workbox-c89c8001.js
+2e66d82cbb0e44cd40815a8b7f64607979b0793d	EXCL-PLANS	add plan to upgrade emscripten	1	docs/plans/emscripten-upgrade.md
+850e921d70bb9b2dc03ac60befb5a23addf3e5db	EXCL-AI	Split agent skills into focused skills and references	35	.github/copilot-instructions.md;.github/hooks/guard-generated-files.js;.github/hooks/guard-generated-files.json;.github/instructions/acceptance-tests.instructions.md;.github/instructions/gc-memory.instructions.md;.github/instructions/generated-artifacts.instructions.md;.github/prompts/deploy-pages.prompt.md;.github/prompts/triage-ci.prompt.md;.github/skills/ucb-logo-build-deploy/SKILL.md;.github/skills/ucb-logo-build-deploy/references/build-system.md;.github/skills/ucb-logo-build-deploy/references/ci-and-deploy.md;.github/skills/ucb-logo-build-deploy/references/upstream-roadmap.md;.github/skills/ucb-logo-interpreter-development/SKILL.md;.github/skills/ucb-logo-interpreter-development/references/gc-memory.md;.github/skills/ucb-logo-interpreter-development/references/io-filesystem-js.md;.github/skills/ucb-logo-interpreter-development/references/language-and-evaluator.md;.github/skills/ucb-logo-interpreter-development/references/primitives-and-bridge.md;.github/skills/ucb-logo-interpreter-development/references/project-map.md;.github/skills/ucb-logo-interpreter-development/references/web-runtime-asyncify.md;.github/skills/ucb-logo-programming/SKILL.md;.github/skills/ucb-logo-programming/references/improving-usage.md;.github/skills/ucb-logo-programming/references/interactive-workspace.md;.github/skills/ucb-logo-programming/references/logo-style.md;.github/skills/ucb-logo-programming/references/testing.md;.github/skills/ucb-logo-programming/references/web-runtime-reference.md;.github/skills/ucb-logo-web-frontend/SKILL.md;.github/skills/ucb-logo-web-frontend/references/graphics-and-demos.md;.github/skills/ucb-logo-web-frontend/references/ui-and-settings.md;.github/skills/ucb-logo-web-testing/SKILL.md;.github/skills/ucb-logo-web-testing/references/browser-test-lessons.md;.github/skills/ucb-logo-web-testing/references/commands.md;.github/skills/ucb-logo-web-testing/references/platform-matrix.md;.github/skills/ucb-logo-web-testing/references/stale-artifacts.md;.github/skills/ucb-logo-web-testing/references/test-strategy.md;docs/plans/emscripten-upgrade.md
+255e12f98ae2c43bc6ba01edb59e09328c90959a	DOCS-WEB	Add Web Edition Help dialog (words, accordion list, search, insert)	12	.gitignore;Makefile.am;docs/plans/help-dialog-wireframe/index.html;docs/plans/help-dialog.md;package.json;pre.js;scripts/build-help.js;shell.html;tests/acceptance/build-help.test.js;tests/acceptance/help-dialog.testcafe.js;tests/acceptance/help-font-size.testcafe.js;tests/acceptance/settings-persistence.testcafe.js
+2116c3a485a657fe8450e0120193339197eb76e8	EXCL-PLANS	Add Dropbox backup and provider investigation plans	2	docs/plans/backup-provider-investigations.md;docs/plans/dropbox-backup.md
+511a6d9655b7c4654fc87ceeb16e3af6b87b466e	EXCL-COPILOT	Add frequent local checkpoint commit policy	7	.github/copilot-instructions.md;.github/skills/ucb-logo-build-deploy/references/upstream-roadmap.md;.github/skills/ucb-logo-interpreter-development/SKILL.md;.github/skills/ucb-logo-programming/SKILL.md;.github/skills/ucb-logo-programming/references/web-runtime-reference.md;.github/skills/ucb-logo-web-testing/SKILL.md;.github/skills/ucb-logo-web-testing/references/platform-matrix.md
+7d259fa8a963ba09da185b6dea40da4b74996b91	EXCL-PLANS	Add Chrome local folder backup plan	2	docs/plans/backup-provider-investigations.md;docs/plans/local-folder-backup.md
+19d5f728fee48dc41f517d194e419742e245d33e	EXCL-PLANS	Record trust boundary and one-active-provider decisions in backup plans	3	docs/plans/backup-provider-investigations.md;docs/plans/dropbox-backup.md;docs/plans/local-folder-backup.md
+e81915869a66d88d13d3da33896e31961a89e31b	DOCS-WEB	Add Help tabs for the user manual and Web Edition with document search	14	Makefile.am;docs/plans/help-dialog.md;package-lock.json;package.json;pre.js;scripts/build-help-docs.js;scripts/build-help.js;scripts/stage-web-deploy.js;shell.html;tests/acceptance/build-help-docs.test.js;tests/acceptance/help-dialog.testcafe.js;tests/acceptance/help-loading.test.js;tests/acceptance/source.test.js;tests/acceptance/stage-web-deploy.test.js
+0d62a3ccb9f2e97724cdd47a4993eb14cfe92ed6	WEB-BRIDGE	Apply typed Logo text sizes only when complete and in range	3	pre.js;shell.html;tests/acceptance/settings-persistence.testcafe.js
+f85ff413d95c6eb09dde8c92fab1d3f6b083bf7c	TEST-BROWSER	Add Help dialog light and dark contrast checks	1	tests/acceptance/help-dialog.testcafe.js
+9c8d845ceb18c60f570056469b2f8f98106a4fd1	BUILD-PACKAGE	Split manual blocks that mix wrapped prose and indented examples	2	scripts/build-help-docs.js;tests/acceptance/build-help-docs.test.js
+a39de211e9c4e0cc9ab707cad4e484e373c0f11e	DOCS-WEB	Finish Help dialog verification and documentation	5	docs/plans/help-dialog.md;tests/acceptance/COVERAGE.md;tests/acceptance/README.md;tests/acceptance/help-dialog.testcafe.js;webedition.md
+cb0fc1cea3439e5be99d6ebaeb7628539f8b0f6f	EXCL-AI	Add coding agent plan with Logo semantics verification TODO	1	docs/plans/coding-agent.md
+e942d2552bee54e0e10cf84aee277cfd5bb7d92b	EXCL-AI	Document verified UCB Logo semantics for agent plan	2	.github/skills/ucb-logo-programming/references/logo-style.md;docs/plans/coding-agent.md
+30292821eb99aee5ef4c1ee9a7c3b31927924a1d	EXCL-COPILOT	Record dynamic scope and reparsing semantics	2	.github/skills/ucb-logo-programming/references/logo-style.md;docs/plans/coding-agent.md
+80318a43458132e6e5599c07d7114becc7823422	WEB-UI	Add editor syntax highlighting plan	1	docs/plans/editor-syntax-highlighting.md
+3feab5cbd5dc7543908c702e8b5802267c767469	WEB-UI	Amend highlighting plan: logo-editor web component, TDD, milestones	1	docs/plans/editor-syntax-highlighting.md
+f2cd32d888a01b64d844f46642c6cda289795400	EXCL-PLANS	Add plan to move Web Edition files under web/	1	docs/plans/web-edition-subdirectory.md
+4e113289502070ee191883e5918eb4b1d5a79f2e	WEB-PWA	Revise PWA plan: precache help, review fixes	1	docs/plans/pwa-installability.md
+b0928c5d72991c090d4803a8cc8c29d5e6db39eb	WEB-PERSISTENCE	Split storage persistence into its own plan	4	docs/plans/dropbox-backup.md;docs/plans/local-folder-backup.md;docs/plans/pwa-installability.md;docs/plans/storage-persistence.md
+b31e2882809722df909b2c05792c6b425c994db2	WEB-PERSISTENCE	Implement Web storage persistence status	12	Makefile.am;docs/plans/storage-persistence.md;package.json;pre.js;shell.html;storage-status.js;tests/acceptance/README.md;tests/acceptance/settings-persistence.testcafe.js;tests/acceptance/source.test.js;tests/acceptance/storage-persistence.testcafe.js;tests/acceptance/storage-status.test.js;webedition.md
+c832d60505d8d70e926ec7487239b65141be1b04	EXCL-PLANS	Plan C buffer safety follow-up	1	docs/plans/c-buffer-safety.md
+d196535484ee3236d38de8bdc7e497bf2a1f1012	EXCL-PLANS	Add didn't-output error attribution plan, corrected against source	1	docs/plans/didnt-output-errors.md
+4921d4f76f6c9404d91b660613a37edf819777bd	EXCL-PLANS	Record Phase 0 baseline, probes, and working spec for didn't-output plan	1	docs/plans/didnt-output-errors.md
+1cfa1c406c2d8f0984f910f8a5c727fa5dc575e6	EXCL-PLANS	Refine didn't-output spec to value-forwarding chains; record probe source	1	docs/plans/didnt-output-errors.md
+a52c7210b41d219685b613b77cce9449ec1b85ea	EXCL-PLANS	Add didn't-output probe corpus; record corpus, upstream, memory, and PLM findings	2	docs/plans/didnt-output-errors.md;tests/didnt-output-probes.lg
+bac79570c526dea581f1e3abc3ebd23a87b131c3	DOCS-WEB	Outline help dialog tabs	1	shell.html
+f18b74764f22b15693342fdcb49302e233ad88d6	DOCS-WEB	Use thin borders on inactive help tabs	1	shell.html
+4ad3c09166f2fb046f7a925ab09b35306a424fab	DOCS-WEB	Show full help documents and align selected sections	2	shell.html;tests/acceptance/help-dialog.testcafe.js
+acb48a71fcfd0bbb6896745d4556c6ce18833fe5	WEB-GRAPHICS	Show documents when opening help tabs	2	shell.html;tests/acceptance/help-dialog.testcafe.js
+956a61e92c4e36e52680676b9a4e69f9ac92c6ab	WEB-GRAPHICS	Align help word navigation buttons	2	shell.html;tests/acceptance/help-dialog.testcafe.js
+91e39d114e86777e5cc61060fbe9d268abd5ddff	TEST-BROWSER	Add autocomplete setting	4	pre.js;shell.html;tests/acceptance/autocomplete.testcafe.js;tests/acceptance/settings-persistence.testcafe.js
+1c3122c17bdddb54e6580b8d2838bd28e2bfec47	TEST-BROWSER	Fix autocomplete label accessibility snapshot	1	tests/acceptance/settings-persistence.testcafe.js
+238e46632660f337262801a498539eae5495b7f6	TEST-BROWSER	docs: reconcile acceptance test inventory	2	tests/acceptance/COVERAGE.md;tests/acceptance/README.md
+28cb0699441e9822c830a43e2b238f614f6fd57e	TEST-BROWSER	Fix mobile Help section navigation test	1	tests/acceptance/help-dialog.testcafe.js
+4188a11ae4020fbbbed34a53d6cd0a6fd955b395	TEST-NATIVE	Add wx smoke screenshot baseline	8	tests/native/wx-smoke-baseline/README.md;tests/native/wx-smoke-baseline/diagnostics/graphics-background-timeout.png;tests/native/wx-smoke-baseline/diagnostics/text-after-clear-timeout.png;tests/native/wx-smoke-baseline/fileio-roundtrip.png;tests/native/wx-smoke-baseline/graphics-shapes.png;tests/native/wx-smoke-baseline/htmlstring-markup.png;tests/native/wx-smoke-baseline/text-before-clear.png;tests/native/wx_smoke.py
+de944922f6fe6211ac73b7d2e4f6de9985a72d72	TEST-NATIVE	Add visual diff to wx smoke test	2	tests/native/wx-smoke-baseline/README.md;tests/native/wx_smoke.py
+5f59d179eb02f8fa63eb9909e751b1536e94749f	TEST-NATIVE	Complete wx smoke visual baseline coverage	4	tests/native/wx-smoke-baseline/README.md;tests/native/wx-smoke-baseline/graphics-background.png;tests/native/wx-smoke-baseline/text-after-clear.png;tests/native/wx_smoke.py
+1a2f38ab34ef21af926b7bffd09988978ed4f57e	TEST-NATIVE	Run wx smoke tests in CI	1	.github/workflows/ci.yaml
+7ad7bec8825daf41f1de08011a2f85a1a6a2f2ce	TEST-NATIVE	Capture all wx smoke stages after visual mismatches	6	tests/native/wx-smoke-baseline/README.md;tests/native/wx-smoke-baseline/fileio-roundtrip.png;tests/native/wx-smoke-baseline/graphics-shapes.png;tests/native/wx-smoke-baseline/htmlstring-markup.png;tests/native/wx-smoke-baseline/text-before-clear.png;tests/native/wx_smoke.py
+85aa4cfb50ef3dcba13048b17a6dc729ea528953	TEST-NATIVE	Use CI captures for all wx smoke baselines	6	.gitignore;docs/plans/pr-268-description.md;docs/plans/wx-smoke-ci.md;tests/native/wx-smoke-baseline/README.md;tests/native/wx-smoke-baseline/graphics-background.png;tests/native/wx-smoke-baseline/text-after-clear.png
+ef1efab7c9254bb3574b0929702b1e2d85002184	BUILD-CI	Record passing wx CI baseline verification	2	docs/plans/wx-smoke-ci.md;tests/native/wx-smoke-baseline/README.md
+0c2bfe314b7a03e77fc3164ed6188ad4366b0f06	BUILD-PACKAGE	Retry Lighthouse runtime errors with fresh Chrome	3	package.json;tests/acceptance/lighthouse-retry.test.js;tests/acceptance/lighthouse.test.js
+f792189f6c04596bac5a84fe30deae7924a2a4c6	TEST-BROWSER	Add reserved editor autocomplete layouts	3	docs/plans/editor-autocomplete-layout.md;shell.html;tests/acceptance/autocomplete.testcafe.js
+6142d8c67b371f1de117d5b4653997c5131d1b93	WEB-UI	Add agent workflow and accessibility notes	2	.github/copilot-instructions.md;docs/plans/web-accessibility.md
+3583ba1c734d5c80fb6ca8eacf770291f1381130	WEB-UI	a11y notes	1	docs/plans/web-accessibility.md
+ac666f56dd81a294c885c82d3b99bb22b1c532f4	WEB-TERMINAL	Reapply Win32 terminal removals	1	term.c
+3e2d4c5ee15933213fd6587cba4d92b02c3d148d	EXCL-AI	Clarify shared-artifact Copilot attribution	1	.github/copilot-instructions.md
+1f1cc6362a7667dc05980798b83235e6e6d87f27	EXCL-COPILOT	testing instructions	1	.github/copilot-instructions.md
+c784ed5f3ff34b3ad0150d4c6ccc87a5591d6810	BUILD-FOUND	Add instructions from session friction: browser, releases, gh, wx scope, lessons	3	.github/copilot-instructions.md;.github/skills/ucb-logo-programming/SKILL.md;.github/skills/ucb-logo-programming/references/testing.md
+46bd2cb0b2f79e4d1ce1fa23e3455d2c21d63c05	BUILD-CI	Document CI failure diagnosis with gh	1	.github/skills/ucb-logo-build-deploy/references/ci-and-deploy.md
+505e2218c6be224cee27ca665c80992448e4510f	BUILD-CI	Add scripts/ci-run.sh for CI run inspection	2	.github/skills/ucb-logo-build-deploy/references/ci-and-deploy.md;scripts/ci-run.sh
+cd7662950942097f7ff5fae887c9608570f287bd	BUILD-CI	ci-run.sh: tighter errors filter; note HELP-FONT-24 flake	2	.github/skills/ucb-logo-build-deploy/references/ci-and-deploy.md;scripts/ci-run.sh
+815555f6fb31b1c47aeaa7215d5b391714a71da3	BUILD-CI	Terse ci-run.sh, add upstream-diff.sh	3	.github/skills/ucb-logo-build-deploy/references/ci-and-deploy.md;scripts/ci-run.sh;scripts/upstream-diff.sh
+763761fa495689b695a50020bb66354d7f6d4e9d	BUILD-FOUND	Enable silent make rules by default (V=1 restores full commands)	1	configure.ac
+7258d9ec18ad77e706b739e1a03387e5920b59e9	BUILD-CI	Drop verbose mv and redundant echoes from make recipes	3	Makefile.am;helpfiles/Makefile.am;logolib/Makefile.am
+9bb16e8baaaa185dd40d701a9c6d4497a46e8d88	DOCS-WEB	Correct HELP-FONT-24 note	1	.github/skills/ucb-logo-build-deploy/references/ci-and-deploy.md
+1a71935471c737c9bd562faaf0424244051736be	EXCL-COPILOT	Add quiet.sh and output-economy guidance	2	.github/copilot-instructions.md;scripts/quiet.sh
+bfd0e544a4373de79a4aff75c95ac11bedd5eb07	EXCL-COPILOT	Filtered output is for triage only	1	.github/copilot-instructions.md
+8f77b51272384fed485623444947a224a9695971	EXCL-PLANS	Add plan for HELP-FONT-24 CI failure	1	docs/plans/help-font-24-ci-failure.md
+bf1a9765a0e99f8defbd8ba7910cede528f39e6e	WEB-PWA	Quiet make: no-print-directory, silent workbox and help recipes	1	Makefile.am
+7ee5246e7b508be2cd1b67b5da49571ef975fecd	BUILD-CI	ci-run.sh: cache completed-run results in /tmp/ci-cache	1	scripts/ci-run.sh
+7b671240ba129b176886d69e4478cddf4e03c7d2	BUILD-CI	Web-testing skill: notes on CI screenshots and failure diagnostics	1	.github/skills/ucb-logo-web-testing/references/browser-test-lessons.md
+68935f3153a74ee84292048fb09755f233a537aa	BUILD-CI	Take failure screenshots, capture failure state before reload, upload to CI artifact	4	.github/workflows/ci.yaml;tests/acceptance/run-testcafe.js;tests/acceptance/runner.test.js;tests/acceptance/testcafe-helpers.js
+5c141c8ac5309f17cdae9b722480abb792dd01b8	BUILD-CI	Add ci-screenshots.sh to fetch and cache CI failure screenshots in /tmp	1	scripts/ci-screenshots.sh
+b5f9aae899c52a3e7321403816d6bac7ff2d8a31	BUILD-CI	Web-testing skill: document failure screenshots and ci-screenshots.sh	1	.github/skills/ucb-logo-web-testing/references/browser-test-lessons.md
+3c7ab1482ea2cbcd27911d570e5f686d0485d8c1	EXCL-PLANS	Update HELP-FONT CI plan with results and follow-up steps	2	docs/plans/help-font-24-ci-failure.md;docs/plans/help-font-ci-failures.md
+105acc0da6a23c6c71ff8921139a45c18180fd41	WEB-GRAPHICS	Make HELP-FONT tests open Help via helpUI instead of clicking through the UI	2	docs/plans/help-font-ci-failures.md;tests/acceptance/help-font-size.testcafe.js
+af417bde11dad2edad03f6cb7b8508c7e5aef7fa	EXCL-COPILOT	Testing skill: prefer less brittle tests when a test is hard or flaky	2	.github/skills/ucb-logo-web-testing/SKILL.md;.github/skills/ucb-logo-web-testing/references/test-strategy.md
+821eb2f54f4fd042f153f37938ff11d824ccc3c3	BUILD-CI	Build-deploy skill: note CI helper caches and to look for sharing when editing them	1	.github/skills/ucb-logo-build-deploy/references/ci-and-deploy.md
+7852a97c2a377369ad255164544dfedd2ab561ee	BUILD-CI	Add ci-test-stats.py: per-test and per-step failure rates across all CI jobs, sharing /tmp/ci-cache	2	.github/skills/ucb-logo-build-deploy/references/ci-and-deploy.md;scripts/ci-test-stats.py
+e75f450820548bddd321014da8458886b56bd4b5	EXCL-PLANS	Add plan for pure-JS Logo object inspection API	1	docs/plans/logo-inspect-js.md
+9970bf84d9f4428dbdb0e981f8a4a81f2f0d4e4f	EXCL-PLANS	Inspection API plan: test-driven development, red suite before implementation	1	docs/plans/logo-inspect-js.md
+68d2813b665480dae10a1ffe608a665ef041a590	CORE-GC	Inspection API plan: ASAN poison reporting as stretch goal	1	docs/plans/logo-inspect-js.md
+5d6f33c497192455e71cdbed70c90aa9b7f013de	TEST-BROWSER	Inspection API plan: simple live-Logo TestCafe suite with case list	1	docs/plans/logo-inspect-js.md
+2cf57f0e17181e12a0bcabd4cd863b2f1eed4cb0	WEB-RUNTIME	Inspection API plan: typed heap views, raw NODE JSON, full NODE tree walk	1	docs/plans/logo-inspect-js.md
+e262f1ec5561a5c4385eb25cc9ad2be1e441ea6a	WEB-BRIDGE	Inspection API plan: fix harness notes for blocked-read and runjs cases	1	docs/plans/logo-inspect-js.md
+3caac0b5099e9e2da41569f83ae81c5c13c7504f	TEST-BROWSER	Add Phase 0 logo inspector regression tests	2	tests/acceptance/logo-inspect.testcafe.js;tests/acceptance/source.test.js
+524cea6fbebb27c0cc665dc2ef0493270dbf6098	CORE-INSPECTOR	Implement Phase 1 logo inspector memory access	4	Makefile.am;docs/plans/logo-inspect-js.md;logo-inspect.js;mem.c
+6b4c2a143e817b4d416bc4c4a7c3b4004ce6b03f	CORE-INSPECTOR	Implement Phase 2 logo inspector APIs	4	.github/skills/ucb-logo-interpreter-development/references/gc-memory.md;docs/plans/logo-inspect-js.md;logo-inspect.js;tests/acceptance/logo-inspect.testcafe.js
+616467ab032e8517eafdb6732f973477c4362c2c	EXCL-PLANS	Add development orchestration workflow plan	1	docs/plans/development-orchestration-workflow.md
+9758520b0e4af9f0fa574693cc7eade6c93770ad	EXCL-COPILOT	Tighten orchestration gates and dry-run coverage	2	.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md
+7b7c25e06f7f0aac828783f958a8328d5bea38e0	EXCL-COPILOT	orchestration development	14	.github/agents/development-design-reviewer.agent.md;.github/agents/development-lead.agent.md;.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/agents/development-reviewer.agent.md;.github/agents/development-worker.agent.md;.github/agents/research.agent.md;.github/copilot-instructions.md;.github/skills/ucb-logo-programming/SKILL.md;.github/workflows/development-orchestration.md;docs/plans/copilot-energy-accounting.prompt.md;docs/plans/development-orchestration-workflow.md;docs/plans/logo-inspect-js.md;docs/research/README.md
+4b102b3d86f335106af3142cd68d8c258c6f3e02	EXCL-PLANS	Add cloud handoff plan	1	plan.md
+d8f36a4156ce5eef0f3c0023db4a57b6dad62b71	EXCL-AI	Merge remote-tracking branch 'origin/wasm' into copilot/resume-in-cloud Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>	0
+f193e3a9f8a271955f995ddef190ba7db90028e3	EXCL-PLANS	Add orchestration research findings	1	docs/research/development-orchestration-research-2026-11-18.md
+4623300ea52c4ed176f90df3936961ab9f6e1e25	EXCL-PLANS	Add plan for AI guide	1	docs/plans/ai.md
+06949585744d46e289ee212c559341ee6752d377	EXCL-PLANS	Apply remaining changes	2	docs/plans/development-orchestration-workflow.md;docs/research/development-orchestration-research-2026-11-18.md
+e09aef8eb4d6c6f21a9881a65187b26adbaba01e	EXCL-AI	Align orchestration agents with flat assignments	9	.github/agents/development-design-reviewer.agent.md;.github/agents/development-lead.agent.md;.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/agents/development-reviewer.agent.md;.github/agents/development-worker.agent.md;.github/agents/research.agent.md;docs/plans/development-orchestration-workflow.md;docs/research/development-orchestration-research-2026-11-18.md
+2a57dbb6648fbc0adbe1aaf39216f76a5c090f59	BUILD-PACKAGE	add testcafe mcp server as dev dependency	2	package-lock.json;package.json
+0219571a067c6ee3e98d366f06f4a7c673b8d57c	EXCL-AI	Merge branch 'copilot/resume-in-cloud' into wasm	0
+8912c9f2345f36527d9611a4812ebbc69b51c910	EXCL-COPILOT	Allow early task commits and bounded POCs	10	.github/agents/development-design-reviewer.agent.md;.github/agents/development-lead.agent.md;.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/agents/development-reviewer.agent.md;.github/agents/development-worker.agent.md;.github/agents/research.agent.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md;docs/workflow-runs/ORCH-COMMIT-POC-01.md
+c3957837d8bc8dd6a819f84e4118143cc6e0157d	EXCL-PLANS	Record workflow policy commit hash	1	docs/workflow-runs/ORCH-COMMIT-POC-01.md
+aef9330dfc95caee6d1d57e24c465034f7b8e486	EXCL-PLANS	Document approved workflow deviations	5	.github/agents/development-orchestrator.agent.md;.github/copilot-instructions.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md;docs/workflow-runs/ORCH-AGILE-SUPERVISORS-01.md
+e3393c974f78defd63f6913c02074f481d586bc5	EXCL-PLANS	Record approved deviation policy commit	1	docs/workflow-runs/ORCH-AGILE-SUPERVISORS-01.md
+6af7e18f00a7e17e2b5cf68dc433a4ce9802e226	EXCL-PLANS	Track workflow evidence commit	1	docs/workflow-runs/ORCH-AGILE-SUPERVISORS-01.md
+834ec044cc358b6a3c67be2398d336c74edfda1c	EXCL-PLANS	Record orchestration policy review	1	docs/workflow-runs/ORCH-AGILE-SUPERVISORS-01.md
+d8a010a46d1952483825473c3001257ec82fe1b7	EXCL-PLANS	Record workflow policy QA verdict	1	docs/workflow-runs/ORCH-AGILE-SUPERVISORS-01.md
+5670d74aa44e43138272cd748c707930e56f70e5	EXCL-COPILOT	Route review findings through task authors	1	.github/workflows/development-orchestration.md
+b53b626f29b131f54d5ff5c05f9b5da1a10179a3	EXCL-COPILOT	Clarify Andon stop-the-line policy	2	.github/workflows/development-orchestration.md;docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+7bf5c225658fa14f0f00ada14b5b727d2b2c941e	EXCL-PLANS	Record Andon policy commit hash	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+2b95ddb965eb850ecb9fd25fb9e15cd4bccb103e	WEB-GRAPHICS	Record independent Andon policy QA verdict	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+c9f111a96f4822b5fe25563f7d1a258bc477b385	EXCL-PLANS	Record Andon QA and review outcome	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+b1c1ae20ac489b49f03506c1f9727199130cead1	EXCL-PLANS	QA spotcheck: record fidelity	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+a8069949d95fe363a96f8fb4abaaffa3b9215003	EXCL-PLANS	Plan TPS-inspired workflow review	1	docs/plans/tps-inspired-software-workflow.md
+656157d61ea7c19b25c86be3b6c83e59040d1c4b	EXCL-COPILOT	Require full stop before Andon resolution	10	.github/agents/development-design-reviewer.agent.md;.github/agents/development-lead.agent.md;.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/agents/development-reviewer.agent.md;.github/agents/development-worker.agent.md;.github/agents/research.agent.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md;docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+7f1736e8cca17cdc4f73e241b798832d85a655db	EXCL-PLANS	Record Andon full-stop clarification	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+73bf5704570afcb3e600de8638dd75224fc22969	EXCL-COPILOT	Clarify user-led Andon resolution	5	.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md;docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+06a1d25f43a59c60345d467f0848cb06e39ceb77	EXCL-PLANS	Record user-led Andon policy commit	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+1a8696b704fec183b5adc1802fb049c3564347d0	EXCL-PLANS	Record Andon policy review	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+613b0d5a90be036ca0619cc8f86365abf7126e89	EXCL-PLANS	Record Andon record-fidelity QA PASS	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+3ecbc4828d357e5f06980de4ec0621f33531fd1c	EXCL-PLANS	Record Andon QA fidelity finding	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+360b0041d872cd60d526705ae4b13ac313deb588	EXCL-PLANS	Clarify Andon review status and limits	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+4be696ecabaf83c909847f94c34fb74d91151587	EXCL-PLANS	QA PASS: Andon record message fidelity	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+d0a7d0ec4cf1b78406f2ba1749f44ebfee60abf3	EXCL-PLANS	QA PASS: user-led Andon policy correction	1	docs/workflow-runs/ORCH-ANDON-2026-11-18-01.md
+9e9d5734d87ab114364264fdf46e21299ad5e715	EXCL-PLANS	Add Logo governance and process retrospective	8	.github/agents/agent-faq.md;.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/agents/development-worker.agent.md;.github/agents/logo-language-cto-reviewer.agent.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md;docs/workflow-runs/AI-GOVERNANCE-AGENTS-2026-11-18.md
+12688e9ab2f5271113452e7afe2a70a7f5c27d55	EXCL-PLANS	Record governance implementation commit	1	docs/workflow-runs/AI-GOVERNANCE-AGENTS-2026-11-18.md
+0dd3c8f3597dcd00196390acfec66670b0ee15ac	BUILD-PACKAGE	Record blocked governance review	1	docs/workflow-runs/AI-GOVERNANCE-AGENTS-2026-11-18.md
+07b089fb10c81460125bde26a1f35c18cd03f43e	EXCL-PLANS	Update development orchestration workflow	10	.github/agents/development-design-reviewer.agent.md;.github/agents/development-lead.agent.md;.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/agents/development-reviewer.agent.md;.github/agents/development-worker.agent.md;.github/agents/research.agent.md;.github/copilot-instructions.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md
+1a04dc9d01ee48c286b1ee448607369871280b31	EXCL-AI	Show development agents in picker	6	.github/agents/development-design-reviewer.agent.md;.github/agents/development-lead.agent.md;.github/agents/development-qa.agent.md;.github/agents/development-reviewer.agent.md;.github/agents/development-worker.agent.md;.github/agents/logo-language-cto-reviewer.agent.md
+1b8a9fde032850fd452891d216bceac273682c74	DOCS-WEB	Add UCB Logo help lookup skill	4	.github/copilot-instructions.md;.github/skills/ucb-logo-help/SKILL.md;.github/skills/ucb-logo-help/scripts/get_help.py;docs/workflow-runs/UCB-LOGO-HELP-LOOKUP-2026-11-18.md
+73650c2a761d22b01923cd0e919c20f58fb58a65	EXCL-COPILOT	Add bounded xargs parallelism skill	2	.github/copilot-instructions.md;.github/skills/parallel-xargs/SKILL.md
+09c45b3a786159a4209c7fce03487743b8e300ba	EXCL-PLANS	Add UCB Logo MCP feasibility research	1	docs/research/ucblogo-mcp-server-2026-11-19.md
+2a4be77f984ff966f19ca78e0367040dd7435a8a	EXCL-PLANS	Exclude dry-run exercise plan from QA	4	.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md
+8c1d60f6713a81390d9954341b9d58d7990618fc	EXCL-COPILOT	trying to get dryrun complete	5	.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md;docs/workflow-runs/ORCH-QA-BATCHED-2026-11-19.md
+747dc6df8f159f5d8ec1917b0f8d2296221d1263	BUILD-CI	Add Claude Haiku 5.5 as explicit model fallback	3	.github/copilot-instructions.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md
+3a8e4914b4cff135121cf47e68c4a39d2058f834	EXCL-COPILOT	Retry high-load model timeouts with capped backoff	1	.github/copilot-instructions.md
+81b18030d28988278ab505b5f6f3e53ccbcc6a1e	EXCL-AI	Add rapid prototyping mode to Copilot instructions	1	.github/copilot-instructions.md
+50793f9b6ca2f329be70a02488df9294a75dd78e	EXCL-AI	Add Logo Copilot-assisted coding skill for rapid prototyping	1	.github/skills/ucb-logo-copilot-assisted-coding/SKILL.md
+bb58dd492692ae41eb6ba718c44d029aa589c6ce	EXCL-AI	Set agent model to MAI Code 2 Flash	12	.github/agents/development-design-reviewer.agent.md;.github/agents/development-lead.agent.md;.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/agents/development-reviewer.agent.md;.github/agents/development-worker.agent.md;.github/agents/logo-language-cto-reviewer.agent.md;.github/agents/research.agent.md;.github/copilot-instructions.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md;docs/plans/native-build-restoration.md
+6026b475ca00ce691180f959147545bf28462ac3	EXCL-COPILOT	Make embedded browser the Logo prototyping default	4	.github/copilot-instructions.md;.github/skills/ucb-logo-copilot-assisted-coding/SKILL.md;.github/skills/ucb-logo-programming/SKILL.md;.github/skills/ucb-logo-programming/references/testing.md
+534426fbc476884087b2ab2909b9604c11d986d9	EXCL-COPILOT	Document Logo rapid prototyping lessons	1	.github/skills/ucb-logo-copilot-assisted-coding/SKILL.md
+042da09ea0dc9bbe1d2b7b6e07113e2cf249a2da	EXCL-COPILOT	Capture Logo rapid prototype recovery state	2	.github/copilot-instructions.md;.github/skills/ucb-logo-copilot-assisted-coding/SKILL.md
+288b3543e80e785da62e80a33ed007b49439ffe3	BUILD-FOUND	Add Emscripten dribble recovery fallback	2	.github/copilot-instructions.md;.github/skills/ucb-logo-copilot-assisted-coding/SKILL.md
+30be4d67c2fd4294bc199150d09aee0c9a27d4c3	DOCS-WEB	Add Logo help lookup to rapid prototyping skill	1	.github/skills/ucb-logo-copilot-assisted-coding/SKILL.md
+483a011bcdfabbefd4784fe3184924f75e9fa8a3	EXCL-COPILOT	Add manual syntax lookup to rapid prototyping skill	1	.github/skills/ucb-logo-copilot-assisted-coding/SKILL.md
+df1e8b8f9d4efc3f9ad2d65216fd1a17c94c7fbf	EXCL-COPILOT	Add Harvey Logo books to rapid prototyping references	1	.github/skills/ucb-logo-copilot-assisted-coding/SKILL.md
+e190701e96ec2a784fc858f1df608f9c6a3e75ae	EXCL-COPILOT	Cross-link and expand Logo programming skill references	1	.github/skills/ucb-logo-programming/SKILL.md
+9ababaae204e62db62275eea66f5d97a1c436910	EXCL-COPILOT	Document embedded browser for Logo prototyping	1	.github/skills/ucb-logo-copilot-assisted-coding/SKILL.md
+a48f3fc853e6638e4909ab2e03934ce21e771b4b	EXCL-COPILOT	Allow CTO browser tools in interactive sessions	1	.github/agents/logo-language-cto-reviewer.agent.md
+62f736b780c7e1b76874d6637eb1859eeb5f7ed8	EXCL-AI	Update Copilot workflow guidance	3	.github/agents/logo-language-cto-reviewer.agent.md;.github/copilot-instructions.md;.github/skills/ucb-logo-copilot-assisted-coding/SKILL.md
+b048385c1e90fd7c2c2d0b591eda0b0f815a3ced	EXCL-COPILOT	clean up ai instructions	2	.github/copilot-instructions.md;.github/skills/ucb-logo-web-testing/SKILL.md
+79f6462a0bdbf640037999d5eb3c58b4c65b964f	EXCL-COPILOT	instructions cleanup	1	.github/copilot-instructions.md
+6a35fb2c3ed110ac7b1e25a07858ceff629a3370	WEB-GRAPHICS	Checkpoint turtle graphics skill research	5	docs/plans/turtle-graphics-skill.md;docs/research/turtle-drawing-state-2026-11-20.md;docs/research/turtle-platform-2026-11-20.md;docs/research/turtle-primitives-patterns-2026-11-20.md;docs/workflow-runs/turtle-graphics-skill-checkpoint-2026-11-20.md
+6048bbeebd482474e5cf15b7b37ab8bb947de08f	EXCL-AI	Add askQuestions to custom agents	8	.github/agents/development-design-reviewer.agent.md;.github/agents/development-lead.agent.md;.github/agents/development-qa.agent.md;.github/agents/development-reviewer.agent.md;.github/agents/development-worker.agent.md;.github/agents/logo-language-cto-reviewer.agent.md;.github/agents/research.agent.md;.github/copilot-instructions.md
+44dfbd2ae40ccc1ade604259c5c9d82f0b98f648	EXCL-AI	Document agent accounting checkpoints	3	.github/agents/development-orchestrator.agent.md;.github/copilot-instructions.md;docs/accounting/agent-usage-ledger.md
+8b62629418e5a97c0a24a6f6903a1c8245ebd1dc	EXCL-AI	Record accounting session closure	1	docs/accounting/agent-usage-ledger.md
+66e11193998061a671bb65dbb52dc2f93bcb91a6	EXCL-COPILOT	Front-load parallel worker decomposition	7	.github/agents/development-lead.agent.md;.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/agents/development-worker.agent.md;.github/copilot-instructions.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md
+8a8f858fd5bd4a1197fbda8ad7c18f4e7d62da79	EXCL-AI	Record parallel policy accounting	1	docs/accounting/agent-usage-ledger.md
+8f73b7e30253775fd32d827f260be7594a5d845e	EXCL-COPILOT	update usage ledger	3	.github/copilot-instructions.md;docs/accounting/agent-usage-ledger.md;scripts/append-accounting-ledger.sh
+09ada053bc92efa7f364fe9386ae48f1324457d2	WEB-GRAPHICS	checkpoint turtle skill implementation	6	docs/plans/turtle-graphics-skill-test-plan.md;docs/plans/turtle-graphics-skill.md;docs/research/turtle-platform-2026-11-20.md;docs/research/turtle-primitives-patterns-2026-11-20.md;docs/workflow-runs/turtle-graphics-skill-checkpoint-2026-11-20.md;tests/acceptance/turtle-graphics-examples.testcafe.js
+2a530ee106c01f158bb80d7dda69c1a5ad6e4980	WEB-GRAPHICS	Add UCB Logo Turtle Studio agent	1	.github/agents/ucb-logo-turtle-studio.agent.md
+f635144f199277904611e98f5262c8e2549c0179	WEB-GRAPHICS	Record turtle skill resume blockers	1	docs/workflow-runs/turtle-graphics-skill-checkpoint-2026-11-20.md
+89ddc1397bfb4fc9446392e10c86f2c36167ee4e	BUILD-FOUND	Merge origin/wasm into wasm	0
+7210665c5751c674647da4cc41f36f5fc9e4cdf7	EXCL-AI	Add granular agent usage reporting	2	.github/skills/agent-usage-reporting/SKILL.md;scripts/report-agent-usage.py
+f23b3b0f3b2e48435b6316626fb54984ae7866f5	WEB-GRAPHICS	Record turtle QA skip deviation	2	docs/accounting/agent-usage-ledger.md;docs/workflow-runs/turtle-graphics-skill-checkpoint-2026-11-20.md
+cb837b062d775ff5ffbb87b56bb9ee8bdfd0fbb5	WEB-GRAPHICS	Add turtle graphics skill checkpoint	5	.github/skills/ucb-logo-turtle-graphics/SKILL.md;.github/skills/ucb-logo-turtle-graphics/references/platform-notes.md;.github/skills/ucb-logo-turtle-graphics/references/turtle-patterns.md;.github/skills/ucb-logo-turtle-graphics/references/turtle-primitives.md;docs/accounting/agent-usage-ledger.md
+80f2d483cdaedb09b6ed2127253d148d7ece0dd8	WEB-GRAPHICS	Correct turtle checkpoint ledger	1	docs/accounting/agent-usage-ledger.md
+d72c327c84fd6d82168311c6e3e0ce1da083f978	WEB-GRAPHICS	Record turtle skill end checkpoint	1	docs/accounting/agent-usage-ledger.md
+c2648c266f59ab0a9cb2cd3eabcbc9d98ed1410b	WEB-GRAPHICS	Checkpoint turtle graphics QA fixes	2	.github/skills/ucb-logo-turtle-graphics/references/turtle-patterns.md;tests/acceptance/turtle-graphics-examples.testcafe.js
+5e2be246b8f5dd6a3cc805dc85d18eb8228ed0f8	EXCL-COPILOT	Fix generated-file access guard and link	3	.github/hooks/guard-generated-files.js;.github/hooks/guard-generated-files.test.js;.github/skills/ucb-logo-web-testing/SKILL.md
+312d437392c3efa03f725dea497db93dac9d23f3	EXCL-COPILOT	unslop instructions	1	.github/copilot-instructions.md
+b786686c5c993e5a5c65ce2d4395f575fdbc6082	TEST-BROWSER	Fix turtle example report reconciliation	1	tests/acceptance/turtle-graphics-examples.testcafe.js
+c98e2b831ba582690a6356061d2d86989bef99a2	EXCL-COPILOT	log sudo use as a process deviation	1	.github/copilot-instructions.md
+c82afbf1f5a90127bb7086995b525ebdd3e02045	TEST-BROWSER	Isolate turtle example screenshots per run	1	tests/acceptance/turtle-graphics-examples.testcafe.js
+0557fe9dff484d3f31c06f99918a024ad473efa4	EXCL-PLANS	Document WASM upstream integration plan	2	docs/plans/wasm-upstream-integration-summary.md;docs/plans/wasm-upstream-integration.md
+b9a4203112b1128a2591694a7958c717f142a859	EXCL-PLANS	docs: add wasm upstream phase 0 plan	1	docs/plans/wasm-upstream-phase-0.md
+6604d03e44d7be8ddee50886e52beb8c0d11f5b3	EXCL-PLANS	docs: add wasm upstream phase 1 plan	1	docs/plans/wasm-upstream-phase-1.md
+e7cdecefca706e0b4585433e7a3d27bd04149ae2	EXCL-COPILOT	Add deterministic whitespace formatting	8	.github/hooks/format-whitespace.js;.github/hooks/format-whitespace.json;.github/hooks/format-whitespace.test.js;.github/instructions/prose-formatting.instructions.md;docs/workflow-runs/FORMAT-WHITESPACE-ANDON-2026-11-21.md;package.json;scripts/format-whitespace.js;scripts/format-whitespace.test.js
+857601d4da59b960b6fcfdf348b98e7f0560b292	WEB-GRAPHICS	Checkpoint turtle screenshot repair	6	docs/plans/turtle-graphics-skill-test-plan.md;docs/workflow-runs/TGS-2026-11-21-screenshot-defects-planning-reopen.md;docs/workflow-runs/turtle-graphics-skill-checkpoint-2026-11-20.md;tests/acceptance/run-testcafe.js;tests/acceptance/runner.test.js;tests/acceptance/turtle-graphics-examples.testcafe.js
+39d9af6003ab31228f2c790c6fbcc0420adbfab4	EXCL-PLANS	skill discovery  and planning research	1	docs/research/skill-discovery-orchestration-2026-11-21.md
+76e4ee45e461978fe263203df2f8a2c5eda15f57	EXCL-AI	usage updates	1	docs/accounting/agent-usage-ledger.md
+0651352dd61fffb4a5c1062eec3e55619d430023	EXCL-AI	bump subagent timeout to 30 mins	2	.github/copilot-instructions.md;docs/accounting/agent-usage-ledger.md
+04533ba33d1ef74b6929d3404f9772569b867d21	EXCL-PLANS	update deviation process	1	docs/workflow-runs/agent-routing-deviation-log-2026-11-21.md
+d081ab64435141920a0a0b6b5ae600c035567671	WEB-GRAPHICS	checkpoint turtle skill planning	3	docs/accounting/agent-usage-ledger.md;docs/plans/turtle-graphics-skill.md;docs/workflow-runs/agent-routing-deviation-log-2026-11-21.md
+0b763a9241a0d8a2a48dd8952ca9896df008ca03	EXCL-AI	Plan commit-native usage accounting	1	docs/plans/commit-native-agent-usage-accounting.md
+be4acdff877a175003ea740221d2f37226b229c1	EXCL-COPILOT	Add QA and check result logging	5	.github/agents/development-orchestrator.agent.md;.github/agents/development-qa.agent.md;.github/workflows/development-orchestration.md;docs/plans/development-orchestration-workflow.md;docs/qa-result-log.md
+349152a55b815744dddd59c9e8937da0eaccfdf2	EXCL-COPILOT	update cp inst	1	.github/copilot-instructions.md
+b789a2fa09010376c992b58c33a511bb600720d0	EXCL-AI	Implement commit-native agent usage accounting	23	.github/git-hooks/commit-msg;.github/git-hooks/pre-commit;.github/hooks/copilot-accounting.test.js;.github/hooks/format-whitespace.js;.github/hooks/format-whitespace.test.js;.github/skills/agent-usage-reporting/SKILL.md;docs/accounting/agent-usage-ledger.md;docs/plans/commit-native-agent-usage-accounting-test-plan.md;docs/plans/commit-native-agent-usage-accounting.md;docs/schemas/copilot-accounting-v1.schema.json;docs/workflow-runs/COMMIT-NATIVE-ACCOUNTING-2026-11-22-planning-reopen.md;docs/workflow-runs/COMMIT-NATIVE-ACCOUNTING-2026-11-22-production-deviation.md;package.json;scripts/append-accounting-ledger.sh;scripts/copilot-accounting-collector.js;scripts/copilot-accounting-collector.test.js;scripts/copilot-accounting-contract.test.js;scripts/copilot-accounting.js;scripts/install-copilot-accounting-hooks.js;scripts/migrate-agent-usage-ledger.test.py;scripts/report-agent-usage-v2.js;scripts/report-agent-usage.py;scripts/report-agent-usage.test.js
+b7f9b8712b94b13a534baf62488ace4d8b34c09f	EXCL-PLANS	Save iterative workflow draft plans	2	docs/plans/iterative-tdd-workflow-draft.md;docs/plans/three-role-serial-tdd-workflow-draft.md
+9bdbaf74a49b92e63aeaaded5b22c276f9203b1f	WEB-TERMINAL	Save prompts to autodeviate from waterfall to iterative TDD	1	.github/prompts/combined-tdd-deviation.prompt.md
+6330d8cb4121f1bac76161fbbb13efcbf273bbd1	WEB-UI	add shell security policy	2	.github/copilot-instructions.md;.github/skills/safe-shell-streams/SKILL.md
+97c17da86dde488d394519defbdef88db064b0ad	EXCL-COPILOT	add small-edits policy	1	.github/copilot-instructions.md
+7e69689b819e5b9ef44a0b6e4bb9ade195c7add5	EXCL-PLANS	docs: add Web Edition color.at implementation plan	4	.github/prompts/combined-tdd-deviation.prompt.md;docs/plans/color-at-web.md;docs/plans/iterative-tdd-workflow-draft.md;docs/plans/three-role-serial-tdd-workflow-draft.md
+e7ccadbcdbfe8eeeb5252d8f85d21569a4f49dc1	EXCL-PLANS	add plan to ai triage issues and pr's	1	docs/plans/preliminary-copilot-issue-pr-triage.md
+331706ca6d0d8c5b21f6f4e51b77d6ce23a51ee5	BUILD-FOUND	Disable URL arguments in Web Edition	3	Makefile.am;docs/research/url-hash-logoversion-2026-11-22.md;tests/acceptance/url-hash-logoversion.testcafe.js
+25f4efb0b395e93bbcc85f8b3d568935800e9752	BUILD-PACKAGE	Remove experimental TestCafe MCP dependency	2	package-lock.json;package.json
+1052788e27471d213754d5009ba043aad6e8851b	CORE-GC	Remove legacy GC debug exports	7	.github/skills/ucb-logo-interpreter-development/references/project-map.md;Makefile.am;docs/plans/emscripten-upgrade.md;docs/plans/logo-inspect-js.md;eval.c;mem.c;pre.js
+1f90e7c4451236d87daa374da50d9c99310343e8	BUILD-PACKAGE	Unblock rollout of URL parameter isolation	4	.github/workflows/ci.yaml;docs/plans/turtle-graphics-report-reconciliation-research.md;docs/qa-result-log.md;tests/acceptance/turtle-graphics-examples.testcafe.js
+a4994ca5d89781294b8bf5dd5524956520b103d1	BUILD-CI	Record green CI QA resolution	1	docs/qa-result-log.md
+c035fa0d64046bba63b92e545c3653cf33abb99b	BUILD-CI	Add pre-push CI failure warning	4	.github/git-hooks/pre-push;.github/hooks/pre-push.test.js;package.json;scripts/install-copilot-accounting-hooks.js
+46ea39f23ca083f9506fe6cb3bb513c948353d3a	WEB-UI	Guard startup key handlers	2	shell.html;tests/acceptance/url-hash-logoversion.testcafe.js
+314278fdbb772eb68a43c9cbebc3b1d0e293b698	EXCL-PLANS	Add DEP0169 test harness investigation plan	8	.github/copilot-instructions.md;.github/skills/safe-bash-ucblogo/SKILL.md;.github/skills/safe-shell-streams/SKILL.md;docs/plans/dep0169-test-harness-investigation.md;scripts/ci-run.sh;scripts/copilot-shell-gate.sh;scripts/run-safe.sh;winbuild.sh
+13ab5ee56243eff08499dca5fb84b32885fa94af	EXCL-PLANS	Add project quality assurance process	1	QUALITY.md
+d9e6a8268b0fec01caa8425d168de23dc51fb5fa	BUILD-CI	Reconcile quality process gates	2	QUALITY.md;docs/qa-result-log.md
+9fd9f6f6d5fdc5cde2d4522b8488063644011ec1	BUILD-CI	Fix clean changed-file whitespace checks	2	scripts/format-whitespace.js;scripts/format-whitespace.test.js
+402dd5430a37ef4047b2c2d69d5e86f27cd76ae8	EXCL-COPILOT	define "make it so"	1	.github/copilot-instructions.md
+66111076bf1cdf0e806cfc3df1c499df0e7999b8	EXCL-AI	Retire machine-readable commit accounting	9	.github/git-hooks/commit-msg;.github/git-hooks/pre-commit;.github/hooks/copilot-accounting.test.js;.github/skills/agent-usage-reporting/SKILL.md;QUALITY.md;docs/plans/commit-native-agent-usage-accounting-test-plan.md;docs/plans/commit-native-agent-usage-accounting.md;docs/qa-result-log.md;docs/workflow-runs/COMMIT-NATIVE-ACCOUNTING-2026-11-22-production-deviation.md
+01739e3dac85a872efdb53d08bf2cadc46714962	DOCS-WEB	rlogo spec	1	docs/rlogo.md
+44ea77dc096fdbbdee7178d0dc623b6af350e1bd	EXCL-AI	qa agent to record findings	1	.github/agents/development-qa.agent.md
+d90fee3d6f137ca33f5f115a88194ea7255142d4	WEB-UI	note shellcheck -S style	1	.github/skills/safe-bash-ucblogo/SKILL.md
+d698741dcacabc5d0a7b9f884bf0415802f7e07d	EXCL-PLANS	add retrospective skill	1	.github/skills/session-retrospective/SKILL.md
+a19ba0efa249e69e4ae4d530eecd977255edaf7b	EXCL-COPILOT	update skills based on @brianharvey feeback	2	.github/skills/ucb-logo-programming/references/logo-style.md;.github/skills/ucb-logo-turtle-graphics/references/turtle-patterns.md
+34d91026d55a7068bb72378e1962af36cdeeb473	EXCL-PLANS	Process improvement research	1	docs/research/process-policy-redesign-2026-11-23.md
+3b7086b874ce2f868d681b2d4d98eee6b31943d8	EXCL-AI	Record accounting plan QA defect	2	docs/qa-result-log.md;docs/workflow-runs/COMMIT-NATIVE-ACCOUNTING-2026-11-22-production-deviation.md
+15fc46f5f294e6708ea0883cd2027c24d3dcd945	EXCL-AI	Nuke accounting v1	23	.github/copilot-instructions.md;.github/git-hooks/commit-msg;.github/git-hooks/pre-commit;.github/hooks/copilot-accounting.test.js;.github/hooks/format-whitespace.js;.github/skills/agent-usage-reporting/SKILL.md;QUALITY.md;docs/plans/commit-native-agent-usage-accounting-test-plan.md;docs/plans/commit-native-agent-usage-accounting.md;docs/plans/copilot-energy-accounting.prompt.md;docs/plans/minimal-native-asan-merge.md;docs/schemas/copilot-accounting-v1.schema.json;package.json;scripts/append-accounting-ledger.sh;scripts/copilot-accounting-collector.js;scripts/copilot-accounting-collector.test.js;scripts/copilot-accounting-contract.test.js;scripts/copilot-accounting.js;scripts/install-copilot-accounting-hooks.js;scripts/migrate-agent-usage-ledger.test.py;scripts/report-agent-usage-v2.js;scripts/report-agent-usage.py;scripts/report-agent-usage.test.js
+2229ed5bf8122eeb304ae55fcd4062050524c416	EXCL-AI	Record minimal usage accounting draft QA	1	docs/qa-result-log.md
+b6941a93a6072e498a93b9a701bf77e9cef5fa68	WEB-UI	remove bash audit prompt; they are so bad they can't even print it reliably; shellcheck gets the issues anyway... I hope...	1	.github/skills/safe-bash-ucblogo/SKILL.md
+2d0f4f9a5b75de182b748555a14b99bff175a6f2	EXCL-AI	Record AI usage integration defect	1	docs/qa-result-log.md
+76d5094d1097db400c9d0b925791db9c0bb63f90	EXCL-AI	Add AI usage ledger core and validation	3	.gitignore;scripts/ai-usage-accounting.js;scripts/ai-usage-accounting.test.js
+c61f12e401be105d064f0bf1d35486e593cee048	EXCL-AI	Add AI usage accounting CLI	2	scripts/ai-usage-accounting.js;scripts/ai-usage-accounting.test.js
+77942ddb9b9a69602c060a7fbe2a172291612a7b	EXCL-AI	Repair AI usage accounting CLI edge cases	2	scripts/ai-usage-accounting.js;scripts/ai-usage-accounting.test.js
+d46f871a3ba21edee4d0f90091951340aec9d7a4	EXCL-AI	Repair AI usage ledger core findings	1	scripts/ai-usage-accounting.js
+460db86cc59a34e6ec600532d721878bd7212c94	EXCL-AI	Restore reviewed core accounting tests	1	scripts/ai-usage-accounting.test.js
+08870c8f7987e64ec1f6b81daa7d9beb8193829f	BUILD-PACKAGE	Add AI usage package scripts	1	package.json
+2adb1d265b701f666d4020b2530c079652f096a7	WEB-GRAPHICS	Make ledger append consistency-safe	1	scripts/ai-usage-accounting.js
+49ae933dc3ad816cf4afcfbfcaaf2d410a8a70aa	EXCL-AI	Fix AI usage test output assertions	1	scripts/ai-usage-accounting.test.js
+1764a43b6e23a4dcb68a05f34debaa2b5601cb3c	EXCL-AI	Repair AI usage accounting output and storage	1	scripts/ai-usage-accounting.js
+0f702dc57296eca6fe8703fa59ebb69009d81d8a	EXCL-AI	Isolate AI usage ledger tests	1	scripts/ai-usage-accounting.test.js
+a814dc072e21c7ad8c1c81bcf4a22d1c4b2d39ec	EXCL-AI	Record AI usage accounting implementation evidence	4	docs/plans/ai-usage-accounting-mvp-test-plan.md;docs/plans/ai-usage-accounting-mvp.md;docs/research/ai-usage-accounting-mvp-2026-11-28.md;docs/workflow-runs/AI-ACCOUNTING-MVP-2026-11-28.md
+bfcbb463f1197d91007ffda8453f0aa45a1c724c	CORE-GC	checkpoint asan merge	1	docs/plans/minimal-native-asan-merge.md
+04f2e74d53f65b34e7a4954344ce9a9bbf284444	BUILD-FOUND	skill to run wx in headless fb	1	.github/skills/ucb-logo-web-testing/references/commands.md
+ef573df93b786395b0ee41aa2c3ed605af10545a	CORE-GC	move gdb.rc to contrib	0
+7351ae605b5889a688b336c9c2df31b0dbaabd32	EXCL-AI	ugh going in circles on accounting	2	.github/skills/ai-usage-accounting/SKILL.md;docs/plans/viable-ai-usage-accounting-mvp.md
+c1c2c885d284103fe6d295812220b654355d69a1	EXCL-COPILOT	remove xargs guidance	2	.github/copilot-instructions.md;.github/skills/parallel-xargs/SKILL.md
+85ed957a22ee61ee678eafb4f5fbc710573e6062	EXCL-PLANS	checkpoint upstream integration plan	10	.github/skills/ucb-logo-build-deploy/SKILL.md;.github/skills/ucb-logo-build-deploy/references/ci-and-deploy.md;.github/skills/ucb-logo-build-deploy/references/upstream-roadmap.md;docs/plans/minimal-native-asan-merge.md;docs/plans/node-stdin-io.md;docs/plans/pr-268-description.md;docs/plans/wasm-upstream-integration-summary.md;docs/plans/wasm-upstream-integration.md;docs/plans/wasm-upstream-phase-0.md;docs/plans/wasm-upstream-phase-1.md
+ff8d3b66eee77b74c81b24115249034d904e2c3d	EXCL-COPILOT	checkpoint upstream integration phases	5	.github/skills/ucb-logo-build-deploy/references/upstream-roadmap.md;docs/plans/wasm-upstream-integration-summary.md;docs/plans/wasm-upstream-integration.md;docs/plans/wasm-upstream-phase-0.md;docs/plans/wasm-upstream-phase-1.md
+50676f5915df32bed87b6063e9f8818b1a78914b	CORE-DATA	revert ill advised change to strnzcpy	1	logodata.c
+3b44f49fda522c8c89f7aa6d7aee96be0cb9687d	EXCL-AI	Migrate hooks to Copilot native format	6	.github/hooks/format-whitespace.js;.github/hooks/format-whitespace.json;.github/hooks/format-whitespace.test.js;.github/hooks/guard-generated-files.js;.github/hooks/guard-generated-files.json;.github/hooks/guard-generated-files.test.js
+0d24cde86d2e4cb5ce7ec5613353f831e5121e30	EXCL-COPILOT	finish migration	1	.github/agents/development-qa.agent.md
+995620c0cc838f39f0f55a3251a8763565c35eb6	EXCL-COPILOT	Fix whitespace hook testability	1	.github/hooks/format-whitespace.js
+2c9dfaeaefbd1040490391ee41026a6e4eaf2be3	EXCL-COPILOT	Fix generated-file guard array paths	2	.github/hooks/guard-generated-files.js;.github/hooks/guard-generated-files.test.js
+be6aed63eb72e23068dc6a474d729db637b594bc	EXCL-PLANS	Wire guard tests and repair migration links	5	docs/plans/ai.md;docs/plans/preliminary-copilot-issue-pr-triage.md;docs/plans/web-edition-subdirectory.md;docs/research/ai-usage-accounting-mvp-2026-11-28.md;package.json
+a8c8bcff478217c27aad8bda055cd80d1fc4f33e	EXCL-AI	Document Copilot migration repair plan	1	docs/plans/repair-migration.md
+7bb80bbda33063ef69383e5d5e4bff5957c72b7f	DOCS-WEB	whitespace	1	webedition.md
