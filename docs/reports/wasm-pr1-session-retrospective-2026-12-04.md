@@ -123,7 +123,7 @@ revision.
 ## Repository and Gate Evidence
 
 - Host commit containing the plans and reports:
-  `c3b6e8803a00db22558ccc7d9afdaa6b110e5557`
+  `695682aceef0d7be49f7d1a31fd306b1a8ec2483`
 - Submodule implementation commit:
   `03e9260b032fa723f7866234a7b4aa9a5a3f405b`
 - Submodule base:
@@ -132,6 +132,13 @@ revision.
   `pr1-wx-smoke`
 - Submodule state:
   clean and one commit ahead of upstream/master
+
+Post-amendment verification:
+
+- Exact commit QA: PASS for `03e9260b032fa723f7866234a7b4aa9a5a3f405b`
+- The original two upstream awk Grade Tests lines are unchanged
+- Focused smoke unit suite: 19 tests passed
+- Submodule status: 0 staged and 0 unstaged changes after cache cleanup
 
 Evidence deliverables:
 
