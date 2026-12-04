@@ -4,7 +4,7 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 
 ## Priority sequence
 
-1. **Land PR 1: wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for six-stage visual-diff coverage and reviewable screenshot artifacts.
+1. **Land PR 1: wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for three-scene/five-stage visual-diff coverage and reviewable screenshot artifacts. Defer HTML-string/literal-markup coverage until it is restored under Phase 4.
 2. **Land PR 2: makehelp TDD fix.** Reproduce the ASAN overflow, then extend only the overflowing fixed buffers.
 3. **Land PR 3: Python native grader pilot.** Replace native JavaScript/Node result grading with a Python 3 standard-library grader.
 4. **Land Phase 1 PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite.
@@ -41,6 +41,8 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 - Obtain approval for exact PTY and wx smoke paths and CI-owned baselines.
 - Native wx and Unix terminal build tooling shall use Python 3 and approved system packages as proposed scripting.
 - PR 1 is the forgiveness-first Python/Pillow acceptance pilot: wx smoke, Pillow visual diffs, CI-owned baselines, and reviewable screenshot artifacts.
+- PR 1 shall cover only Text, Graphics, and File I/O: its five captures are `text-before-clear.png`, `text-after-clear.png`, `graphics-shapes.png`, `graphics-background.png`, and `fileio-roundtrip.png`.
+- The historical HTML-string/literal-markup stage is deferred. Restore `htmlstring-markup.png` and the `htmlstring` scene after Phase 4 PR 4.5 establishes the shared NODE/HTML data contract and PR 4.10 establishes target-neutral ordinary/HTML-string printing; require a separate fresh-CI baseline approval.
 - Stop after PR 1. Do not implement or submit PR 2 or later until upstream approves continuation with Python/Pillow.
 - Wasm-only tooling may use JavaScript/Node; the Python policy does not apply to Wasm-only tooling.
 

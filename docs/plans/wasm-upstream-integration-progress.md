@@ -79,7 +79,7 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 
 ### Phase 1 - Test, toolchain, CI/CD, and smoke coverage
 
-- [ ] **PR 1 - wx smoke and CI-owned baselines**: add four-scene/six-stage Python/Pillow visual smoke and reviewable image artifacts. — **13 pts**
+- [ ] **PR 1 - wx smoke and CI-owned baselines**: add three-scene/five-stage Python/Pillow visual smoke and reviewable image artifacts. HTML-string/literal-markup remains deferred. — **13 pts**
 - [ ] **PR 3 - Python native-result grader pilot**: replace weak native JavaScript/Node grading with Python 3. — **8 pts**
 - [ ] **PR 4 - terminal objects CI**: run and grade the complete objects-enabled unit suite. — **5 pts**
 - [ ] **PR 5 - terminal no-objects CI**: establish setup-valid no-objects suite invocation. — **5 pts**

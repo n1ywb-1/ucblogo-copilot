@@ -8,7 +8,7 @@
 
 The frozen snapshot is the source inventory for incremental upstream backports. The preferred sequence is:
 
-1. **Land PR 1 wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb to run the existing four-scene/six-stage visual smoke coverage and upload reviewable stage images.
+1. **Land PR 1 wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb to run a three-scene/five-stage visual smoke covering Text, Graphics, and File I/O, and upload reviewable stage images. Defer HTML-string/literal-markup coverage until the Phase 4 restore gate.
 2. **Land PR 2 makehelp fix with TDD.** Reproduce the fixed-buffer overflow under ASAN, then extend only the overflowing `tocname`/`tocname2` buffers to a reasonably large bound.
 3. **Land PR 3 Python native grader pilot.** Replace weak native JavaScript/Node result grading with a Python 3 standard-library grader.
 4. **Add the remaining native test/CI PRs.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite as PRs 4–9.

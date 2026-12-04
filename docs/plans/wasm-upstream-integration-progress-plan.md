@@ -57,6 +57,7 @@ Draft each checklist against the exact numbered stacks:
 
 - **Phase 0:** immutable refs, raw hunk inventory, semantic classification, dependency graph, baseline evidence, convergence ledger, and approval gates.
 - **Phase 1:** PR 1 wx/Pillow smoke; PR 3 Python native-grader pilot; PR 4–9 terminal objects/no-objects, PTY, ASAN, and expanded suite work.
+  PR 1 currently covers only Text, Graphics, and File I/O (five captures). Restore HTML-string/literal-markup after Phase 4 PR 4.5 and PR 4.10.
 - **Phase 2:** PR 2 makehelp only until additional candidates have setup-valid red evidence.
 - **Phase 3:** PRs 3.1–3.5 for behavior-preserving collection, random ABI, parser prompt, POSIX terminal, and silent build rules.
 - **Phase 4:** PRs 4.1–4.12 for master overlap, build guards, NODE/HTML/GC, evaluator, parser/I/O/printing, terminal, and graphics foundations.

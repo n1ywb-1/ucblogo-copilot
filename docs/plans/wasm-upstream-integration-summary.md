@@ -15,7 +15,7 @@ After audit approval, approved frozen-snapshot changes will be pulled or backpor
 ## Backport priority
 
 1. **Recognize the historical PR disposition.** PR #283 was incorporated into upstream ASAN work that has approval and is expected to merge. PR #268 was rejected upstream; it is not an implementation target.
-2. **Land PR 1, wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for the approved six-stage wx visual smoke and upload reviewable stage images.
+2. **Land PR 1, wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for the approved three-scene/five-stage wx visual smoke and upload reviewable stage images. HTML-string/literal-markup remains deferred.
 3. **Land PR 2, the makehelp TDD fix.** Reproduce the overflow under ASAN, then extend only the overflowing fixed buffers.
 4. **Land PR 3, the Python native grader pilot.** Replace weak native result grading with a Python 3 standard-library grader.
 5. **Land the remaining Phase 1 native PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN, and the expanded native suite.
