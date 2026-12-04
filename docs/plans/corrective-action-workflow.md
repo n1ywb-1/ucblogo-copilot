@@ -1,0 +1,334 @@
+# Plan: Host Corrective-Action Workflow
+
+> **Status:** PR 6 and PR 7 implementation plans approved on 2026-12-04;
+> other listed PRs remain proposed. No automation, source change, push, or
+> pull request is authorized by this document alone.
+
+## Objective
+
+Create a sustainable host-side process that continuously turns verified
+process defects into small reviewable `ucblogo-copilot` pull requests. The work
+must improve the WASM integration workflow without entering, editing, building,
+or committing to `ucblogo-code`.
+
+The program is intentionally incremental. It shall not attempt to solve every
+historical workflow defect in one implementation.
+
+## Ownership
+
+- Before the Corrective Action Agent is bootstrapped, the human maintainer
+  owns this plan and the Development Orchestrator maintains its status.
+- After the Corrective Action Agent passes its bootstrap gate, it owns this
+  plan's execution order, NCR intake, deduplication, and corrective-PR queue.
+- The human maintainer retains approval of Andon closure, automation enablement,
+  pushes, and merge policy.
+- The Corrective Action Agent shall never edit the active workspace directly.
+  It shall coordinate workers in isolated task worktrees and use independent
+  review/edit routing before opening a pull request.
+- The agent may create draft PRs for later review. It shall not merge, deploy,
+  rewrite pushed history, or modify the WASM source repository.
+
+  The agent shall also make evidence-backed recommendations that fall outside the
+  low-hanging-fruit queue. Larger, uncertain, cross-cutting, or
+  dependency-changing findings shall not be implemented speculatively. The agent
+  shall notify the human maintainer and open an issue in `ucblogo-copilot` with
+  the evidence, impact, proposed direction, alternatives, and approval question.
+  Implementation begins only after explicit human approval of that issue's
+  scope. Source-project issues remain outside its authority.
+
+## Inputs
+
+The forward process may consolidate evidence from:
+
+- retrospective reports;
+- QA result logs and structured QA returns;
+- workflow-run records;
+- defect reports and security reviews;
+- failed or blocked agent tasks;
+- user corrections;
+- pull-request reviews and CI failures;
+- hook, formatter, validator, or pre-push failures;
+- explicit Andon events;
+- recurring process observations not yet represented by a durable record.
+
+Historical records remain unchanged. New findings link to historical evidence
+instead of rewriting it.
+
+## Product Boundary
+
+This plan applies only to `ucblogo-copilot` policy, agents, hooks, scripts,
+skills, tests, workflow automation, and quality records. It shall not:
+
+- implement an upstream WASM PR;
+- edit, commit, build, test, or push `ucblogo-code`;
+- preempt another source-project PR;
+- authorize package or build changes in the UCBLogo runtime;
+- automatically merge a corrective-action PR;
+- treat a local QA PASS or PR draft as upstream approval.
+
+## Non-Conformance Report Contract
+
+### Core Rule
+
+An NCR shall be generated every time a process defect or product defect is
+detected. Quality is every agent's responsibility: the detecting agent is
+responsible for reporting enough information for the NCR to be actionable,
+even when another role is assigned to repair the issue.
+
+The forward source of truth shall be one append-only consolidated document at
+`docs/quality/non-conformance-register.md`. Each incident receives one
+uniquely identified entry in that document. Historical QA logs, reviews,
+retrospectives, and workflow records remain evidence sources and are linked
+from the NCR entry rather than edited or replaced.
+
+### Minimum NCR Entry
+
+Each NCR shall record:
+
+1. unique NCR ID and UTC timestamp;
+2. detector, role, task, stage, and exact repository/worktree/branch;
+3. exact artifact, base/head, or commit revision;
+4. linked evidence from QA, retrospective, CI, review, hook, or conversation;
+5. observed non-conformance in factual terms;
+6. severity, user/reviewer impact, and affected downstream work;
+7. immediate containment or stop decision;
+8. whether an Andon is active;
+9. proposed correction, owner, allowed scope, and target checks;
+10. resolution actions and exact reviewed revisions;
+11. validation results and residual limits;
+12. final status and human approval when Andon applies.
+
+Missing fields make the NCR incomplete. A source incident may be linked to
+one primary NCR and referenced as duplicate evidence by later reports.
+
+### Disposition
+
+An NCR shall use one of these states:
+
+- `OPEN`: detected and not yet contained;
+- `CONTAINED`: downstream work is protected while correction proceeds;
+- `FIXED_PENDING_VERIFY`: correction exists but exact validation is incomplete;
+- `RESOLVED`: immediately correctable defect is repaired and verified;
+- `BLOCKED_ANDON`: work cannot continue safely or within authority;
+- `HUMAN_APPROVED_CLOSED`: blocked Andon closure has been approved;
+- `DUPLICATE`: linked to an existing NCR without independent impact.
+
+### Immediate Resolution
+
+If the defect can be corrected immediately within the current approved scope:
+
+1. contain the issue;
+2. create the NCR before treating the issue as resolved;
+3. make the bounded correction through the normal role/edit gateway;
+4. run focused validation;
+5. link the exact correction revision and evidence;
+6. mark the NCR `RESOLVED`.
+
+The existence of an attempted fix is not resolution. Exact verification
+evidence is required.
+
+### Andon Resolution
+
+If a defect cannot be corrected immediately, the detecting agent shall mark
+the NCR `BLOCKED_ANDON` and stop affected work.
+
+An Andon shall not be cleared until:
+
+1. the NCR contains the complete defect and impact statement;
+2. the corrective action and exact revision are recorded;
+3. required validation and fresh independent review are complete;
+4. QA confirms the exact artifact and resolution evidence;
+5. the human maintainer explicitly approves closure; and
+6. the NCR is `HUMAN_APPROVED_CLOSED`.
+
+Silence, a passing test, a local commit, a pushed branch, or a draft PR is not
+human approval of Andon closure.
+
+## PR Sequence
+
+PRs remain small and independently reviewable. The corrective-action program
+shall not batch unrelated policy, tooling, and runtime automation.
+
+### PR 1: Task Preflight Card
+
+Require each delegated task to verify:
+
+- repository root and target repository;
+- branch and exact starting SHA;
+- isolated worktree;
+- staged, unstaged, and untracked state;
+- allowed, excluded, and protected paths;
+- edit, commit, push, and PR permissions;
+- relevant skills and path instructions.
+
+Missing or conflicting preflight data is `BLOCKED`, not an assumed default.
+
+### PR 2: Correction and Retry Discipline
+
+Add deterministic rules for:
+
+- immediately stopping actions contradicted by a user correction;
+- requiring a new hypothesis before retrying a failed path;
+- treating attachments as evidence, not automatic scope expansion;
+- denying outside-workspace discovery;
+- preserving a concise failed-attempt record for handoff.
+
+### PR 3: Active-Scope and Protected-Hunk Guard
+
+Require every implementation plan and assignment to distinguish:
+
+- active scope;
+- historical evidence;
+- excluded files;
+- protected files or hunks;
+- stop conditions;
+- human approval boundaries.
+
+Require a pre-review and pre-commit comparison of the staged diff against that
+scope statement.
+
+### PR 4: Revision-Bound Evidence Guard
+
+Define and validate the minimum evidence tuple:
+
+- exact artifact or commit hash;
+- command and result;
+- reviewer or QA identity;
+- verdict;
+- approval state;
+- linked NCR or `N/A` rationale.
+
+Changing the target revision invalidates dependent evidence until refreshed.
+
+### PR 5: QA and Deliverable Handoff Helper
+
+Add a host-only validator/appender for canonical QA entries and require the
+final handoff to register:
+
+- test report when applicable;
+- retrospective or explicit `N/A`;
+- unresolved NCRs;
+- exact revisions and residual risk.
+
+Keep automatic accounting, metrics, and Git mutation outside this PR.
+
+### PR 6: Corrective Action Agent Bootstrap
+
+Add the host agent definition and operating contract. The agent:
+
+- reads approved QA, NCR, retrospective, defect, CI, and review sources;
+- owns this plan after bootstrap;
+- deduplicates and ranks findings;
+- creates bounded task packets and PR proposals;
+- records larger recommendations as `ucblogo-copilot` issues and requests
+  approval before implementation;
+- uses a flat worker pool within the existing cap;
+- never edits the active workspace directly;
+- never modifies `ucblogo-code`;
+- uses isolated task worktrees and independent reviewer routing;
+- opens draft PRs but does not merge, deploy, or clear Andon.
+
+Bootstrap acceptance requires focused policy checks and an independent review.
+No corrective-action automation is enabled by this PR.
+
+### PR 7: NCR Process
+
+This is the bootstrapped agent's first implementation job.
+
+Implement the consolidated forward NCR register and supporting deterministic
+checks. The scope includes:
+
+- register format and unique IDs;
+- required fields and allowed states;
+- duplicate-source linking;
+- immediate-resolution path;
+- `BLOCKED_ANDON` clearance path;
+- a validator for completeness and allowed transitions;
+- role/agent policy requiring every detecting agent to file or route an NCR;
+- integration with QA, retrospective, and workflow-result handoffs;
+- tests for complete, incomplete, duplicate, resolved, blocked, and
+  human-approved NCRs.
+
+Do not migrate or rewrite historical logs. Begin with forward events only and
+link prior records as evidence when applicable.
+
+### PR 8: Pre-Push Retrospective Gate and Trigger Hook
+
+Require a current revision-bound retrospective, or explicit documented `N/A`,
+before an authorized push. The deterministic hook shall verify:
+
+- retrospective artifact and exact target revision;
+- linked QA/review evidence;
+- open NCRs and Andon state;
+- explicit residual risks and next action;
+- no unresolved incomplete `BLOCKED_ANDON` NCR.
+
+The hook emits a corrective-action trigger event. It shall not invoke a large
+model, create a PR, or mutate source files itself.
+
+### PR 9: Corrective-Action Scheduler and PR Runner
+
+After the agent and NCR process pass their focused gates, add periodic and
+event-driven execution.
+
+The runner shall:
+
+- read complete NCR and retrospective evidence;
+- deduplicate incidents and select only small independent fixes;
+- preserve larger findings as `ucblogo-copilot` issues rather than expanding a
+  corrective PR;
+- cap concurrent workers and retries;
+- create isolated branches and worktrees;
+- enforce exact base SHA and allowed-scope checks;
+- open draft PRs for later human review;
+- prevent merges, deployments, and `ucblogo-code` writes;
+- expose pause and kill-switch controls;
+- record skipped or blocked candidates without inventing success.
+
+Automatic push or PR authority requires a separately reviewed enablement
+configuration and explicit automation approval.
+
+## Evidence Sources and Priority
+
+The Corrective Action Agent shall rank candidates by:
+
+1. active Andon or safety boundary;
+2. repeated defect across multiple records;
+3. risk to revision/worktree ownership;
+4. risk of incorrect QA, approval, or scope claims;
+5. maintainer review burden;
+6. implementation effort and reversibility.
+
+Low effort is not enough by itself. The smallest candidate must have a clear
+defect, evidence, acceptance check, and bounded ownership.
+
+## Stop Conditions
+
+Stop the corrective-action line when:
+
+- the active workspace is the only available write state;
+- target repository, branch, or SHA is ambiguous;
+- an NCR lacks enough evidence to define a safe corrective action;
+- a candidate expands beyond a bite-sized host-only PR;
+- the scheduler would touch `ucblogo-code`;
+- an active Andon lacks a complete human-approved NCR closure;
+- automation lacks explicit enablement or push authority;
+- three focused attempts fail on the same corrective item.
+
+## Acceptance Criteria
+
+The program is working when:
+
+- every newly detected defect has an NCR or is linked to an existing duplicate;
+- every Andon has a `BLOCKED_ANDON` NCR and cannot clear early;
+- no historical record is rewritten by consolidation;
+- the Corrective Action Agent never edits the active workspace;
+- all corrective changes occur in isolated, reviewed, revision-bound PRs;
+- retrospectives are available before authorized pushes or have explicit `N/A`
+  evidence;
+- automation produces only small draft PRs for human review;
+- larger recommendations appear as issues and receive explicit approval before
+  implementation;
+- WASM integration source work remains outside this agent's write boundary.
+
+<!-- Co-authored by GitHub Copilot. Scope: host corrective-action workflow plan. -->
