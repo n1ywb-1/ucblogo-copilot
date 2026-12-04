@@ -1,7 +1,8 @@
 # Plan: Host Corrective-Action Workflow
 
-> **Status:** Draft planning artifact; no automation, hook, source change, push,
-> or pull request is authorized by this document alone.
+> **Status:** PR 6 and PR 7 implementation plans approved on 2026-12-04;
+> other listed PRs remain proposed. No automation, source change, push, or
+> pull request is authorized by this document alone.
 
 ## Objective
 
@@ -26,6 +27,14 @@ historical workflow defect in one implementation.
   review/edit routing before opening a pull request.
 - The agent may create draft PRs for later review. It shall not merge, deploy,
   rewrite pushed history, or modify the WASM source repository.
+
+  The agent shall also make evidence-backed recommendations that fall outside the
+  low-hanging-fruit queue. Larger, uncertain, cross-cutting, or
+  dependency-changing findings shall not be implemented speculatively. The agent
+  shall notify the human maintainer and open an issue in `ucblogo-copilot` with
+  the evidence, impact, proposed direction, alternatives, and approval question.
+  Implementation begins only after explicit human approval of that issue's
+  scope. Source-project issues remain outside its authority.
 
 ## Inputs
 
@@ -211,6 +220,8 @@ Add the host agent definition and operating contract. The agent:
 - owns this plan after bootstrap;
 - deduplicates and ranks findings;
 - creates bounded task packets and PR proposals;
+- records larger recommendations as `ucblogo-copilot` issues and requests
+  approval before implementation;
 - uses a flat worker pool within the existing cap;
 - never edits the active workspace directly;
 - never modifies `ucblogo-code`;
@@ -264,6 +275,8 @@ The runner shall:
 
 - read complete NCR and retrospective evidence;
 - deduplicate incidents and select only small independent fixes;
+- preserve larger findings as `ucblogo-copilot` issues rather than expanding a
+  corrective PR;
 - cap concurrent workers and retries;
 - create isolated branches and worktrees;
 - enforce exact base SHA and allowed-scope checks;
@@ -314,6 +327,8 @@ The program is working when:
 - retrospectives are available before authorized pushes or have explicit `N/A`
   evidence;
 - automation produces only small draft PRs for human review;
+- larger recommendations appear as issues and receive explicit approval before
+  implementation;
 - WASM integration source work remains outside this agent's write boundary.
 
 <!-- Co-authored by GitHub Copilot. Scope: host corrective-action workflow plan. -->
