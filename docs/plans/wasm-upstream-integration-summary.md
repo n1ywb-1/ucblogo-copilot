@@ -15,9 +15,9 @@ After audit approval, approved frozen-snapshot changes will be pulled or backpor
 ## Backport priority
 
 1. **Recognize the historical PR disposition.** PR #283 was incorporated into upstream ASAN work that has approval and is expected to merge. PR #268 was rejected upstream; it is not an implementation target.
-2. **Land PR 1, the Python native grader pilot.** Replace native JavaScript/Node result grading with a Python 3 standard-library grader and let upstream disposition decide continuation.
+2. **Land PR 1, wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for the approved six-stage wx visual smoke and upload reviewable stage images.
 3. **Land PR 2, the makehelp TDD fix.** Reproduce the overflow under ASAN, then extend only the overflowing fixed buffers.
-4. **Land PR 3, wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for the approved six-stage wx visual smoke coverage.
+4. **Land PR 3, the Python native grader pilot.** Replace weak native result grading with a Python 3 standard-library grader.
 5. **Land the remaining Phase 1 native PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN, and the expanded native suite.
 6. **Backport only additional demonstrated bug fixes in Phase 2.** No new bug-fix PR is invented without setup-valid failing evidence.
 7. **Backport general improvements in Phase 3.** Add backward-compatible native/C improvements separately from defect repair.
@@ -35,9 +35,9 @@ Record master and snapshot SHAs, PR states, and the complete hunk/dependency inv
 
 ### 2. Phase 1 adds test/CI/CD insurance
 
-The ordered Phase 1 PR stack starts with shared result-grading infrastructure, then native terminal objects/no-objects setup, PTY smoke, wx smoke/baselines, ASAN terminal/wx CI, and an approved expanded-suite tranche. Exact PR scopes and merge gates are in [the Phase 1 plan](./wasm-upstream-phase-1.md). The PR-by-PR estimates and issue checklist are maintained in [the PR tracker](./wasm-upstream-integration-pr-tracker.md).
+The ordered implementation stack starts with PR 1 wx/Pillow smoke and CI-owned baselines, then PR 2 makehelp TDD, then PR 3 the Python native-result grader. PR 4–9 cover terminal objects/no-objects, PTY, ASAN, and the expanded suite. Exact PR scopes and merge gates are in [the Phase 1 plan](./wasm-upstream-phase-1.md). The PR-by-PR estimates and issue checklist are maintained in [the PR tracker](./wasm-upstream-integration-pr-tracker.md).
 
-Native wx and Unix terminal tooling uses Python 3 as the proposed scripting language. PR 1 is intentionally the forgiveness-first acceptance pilot: it replaces JavaScript/Node native result grading with a Python standard-library grader and unit tests. No later native PR is implemented or submitted until upstream approves continuation with Python. Wasm-only tooling may use JavaScript/Node.
+Native wx and Unix terminal tooling uses Python 3 and approved system packages as the proposed scripting base. PR 1 is intentionally the forgiveness-first acceptance pilot: it adds wx/Pillow smoke, CI-owned baselines, and reviewable screenshot artifacts. PR 2 follows with the makehelp TDD fix, and PR 3 replaces weak native result grading with a Python standard-library grader. No later native PR is implemented or submitted until upstream approves continuation with Python/Pillow. Wasm-only tooling may use JavaScript/Node.
 
 Phase 1 contains no C behavior, runtime, UI, PWA, deployment, or generated-artifact implementation. A test that reveals a defect opens a separate later implementation PR.
 

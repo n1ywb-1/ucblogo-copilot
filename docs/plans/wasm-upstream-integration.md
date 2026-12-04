@@ -8,9 +8,9 @@
 
 The frozen snapshot is the source inventory for incremental upstream backports. The preferred sequence is:
 
-1. **Run the PR 1 Python native grader pilot.** Replace native JavaScript/Node result grading with a Python 3 standard-library grader and use PR 1's upstream disposition to decide Python policy.
+1. **Land PR 1 wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb to run the existing four-scene/six-stage visual smoke coverage and upload reviewable stage images.
 2. **Land PR 2 makehelp fix with TDD.** Reproduce the fixed-buffer overflow under ASAN, then extend only the overflowing `tocname`/`tocname2` buffers to a reasonably large bound.
-3. **Land PR 3 wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb to run the existing six-stage wx visual smoke coverage with approved CI captures.
+3. **Land PR 3 Python native grader pilot.** Replace weak native JavaScript/Node result grading with a Python 3 standard-library grader.
 4. **Add the remaining native test/CI PRs.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite as PRs 4–9.
 5. **Dispose of ASAN integration through its accepted upstream form.** PR #283 is not a separate future PR template. Its work was incorporated into an earlier ASAN PR that has upstream approval and is expected to merge.
 6. **Backport additional legacy bug fixes in Phase 2.** Only demonstrated wrong legacy behavior with setup-valid red/green evidence enters this phase.
@@ -53,9 +53,10 @@ Use [the PR-based tracker](./wasm-upstream-integration-pr-tracker.md) for implem
 
 ### Native CI dependency rule
 
-- Native wxWidgets and Unix terminal builds and CI jobs shall use Python 3 as the proposed build and CI scripting language, selected through a forgiveness-first PR 1 pilot.
-- PR 1 shall replace JavaScript/Node Logo-result grading with a Python 3 standard-library grader and unit tests in native CI.
-- Upstream approval or rejection of Python comes from PR 1's review and merge disposition. No PR 2 or later native PR shall be implemented until that disposition explicitly approves continuation.
+- Native wxWidgets and Unix terminal builds and CI jobs shall use Python 3 as the proposed build and CI scripting language, selected through a forgiveness-first PR 1/Pillow pilot.
+- PR 1 shall introduce wx smoke, Xvfb, system `python3-pil`/Pillow, CI-owned baselines, and reviewable screenshot artifacts.
+- PR 3 shall replace JavaScript/Node Logo-result grading with a Python 3 standard-library grader and unit tests in native CI.
+- Upstream approval or rejection of Python/Pillow comes from PR 1's review and merge disposition. No PR 2 or later native PR shall be implemented until that disposition explicitly approves continuation.
 - If upstream rejects Python, native tooling shall be reworked to the approved alternative before resuming the stack.
 - Wasm-only tooling is not constrained by this native Python policy and may use JavaScript/Node.
 

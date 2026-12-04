@@ -2,7 +2,7 @@
 
 > **Status:** Phase 0 complete. Implementation is proposed and blocked on maintainer authorization.
 >
-> **Python stop condition:** PR 1 is the forgiveness-first Python native-tooling pilot. PR 2 and later PRs shall not be implemented or submitted until upstream disposition of PR 1 explicitly approves continuation with Python. Wasm-only tooling may use JavaScript/Node.
+> **Python stop condition:** PR 1 is the forgiveness-first native Python/Pillow wx smoke pilot. PR 2 and later PRs shall not be implemented or submitted until upstream disposition of PR 1 explicitly approves continuation with Python/Pillow. Wasm-only tooling may use JavaScript/Node.
 
 **As of:** 2026-12-03
 
@@ -15,6 +15,22 @@
 | Overall progress | 79 of 541 estimated Fibonacci points complete |
 | Remaining | 462 estimated Fibonacci points |
 | Authorization boundary | No branch operation, implementation, rebase, commit, PR, push, release, or deployment is authorized by this tracker |
+
+## PR sequence
+
+PR numbers are implementation order, not upstream PR numbers.
+
+| Order | Phase | PR | Estimate |
+| ---: | --- | --- | ---: |
+| 1 | 1 | wx smoke and CI-owned visual baselines | 13 |
+| 2 | 2 | makehelp ASAN red/green fix | 5 |
+| 3 | 1 | Python native-result grader pilot | 8 |
+| 4 | 1 | terminal objects CI | 5 |
+| 5 | 1 | terminal no-objects CI | 5 |
+| 6 | 1 | native PTY smoke CI | 8 |
+| 7 | 1 | ASAN terminal CI | 8 |
+| 8 | 1 | ASAN wx CI | 8 |
+| 9 | 1 | expanded native suite tranche | 13 |
 
 
 ## Source of Truth
@@ -68,12 +84,12 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
 
 ### Phase 1 - Test, toolchain, CI/CD, and smoke coverage
 
-- [ ] **PR 1 - Python native-result grader pilot**: replace native JavaScript/Node result grading with a Python 3 standard-library grader. — **8 pts**
-  - Review question: can native wx/Unix CI retain individual-result grading without Node?
+- [ ] **PR 1 - wx smoke and CI-owned visual baselines**: add the four-scene/six-stage Python/Pillow smoke and CI-owned PNG baselines. — **13 pts**
+  - Review question: can wx smoke run reproducibly on CI with reviewable images and approved baselines?
+  - Merge gate: all stages and baselines pass; generated stage PNGs/mismatch diagnostics are uploaded as stable artifacts; startup, acknowledgement, capture, completion, and process exit remain distinguishable.
+- [ ] **PR 3 - Python native-result grader pilot**: replace weak native result grading with a Python 3 standard-library grader. — **8 pts**
+  - Review question: can native wx/Unix CI retain individual-result grading with Python 3 and no third-party package?
   - Merge gate: positive/negative grader tests pass, native builds remain green, and upstream disposition records whether Python is accepted.
-- [ ] **PR 3 - wx smoke and CI-owned visual baselines**: add the four-scene/six-stage Python/Pillow smoke and CI-owned PNG baselines. — **13 pts**
-  - Review question: can wx smoke run reproducibly on CI with approved baselines?
-  - Merge gate: all stages and baselines pass; startup, acknowledgement, capture, completion, and process exit remain distinguishable.
 - [ ] **PR 4 - Terminal objects CI**: add an objects-enabled Unix terminal unit-test job. — **5 pts**
   - Review question: can terminal objects CI grade the complete suite individually?
   - Merge gate: fresh build, individual report, literal `<&>` output, and existing wx CI are green.
@@ -233,9 +249,9 @@ xychart-beta
 
 Do not advance past a gate until the maintainer records explicit approval.
 
-1. Approve PR 1 implementation and use upstream disposition to accept or reject Python native tooling.
-2. After Python approval, approve PR 2 makehelp TDD scope and the narrow fixed-buffer correction.
-3. Approve PR 3 wx/Pillow smoke scope and CI-owned baselines.
+1. Approve PR 1 wx/Pillow smoke scope and CI-owned baselines, using upstream disposition to accept or reject native Python/Pillow.
+2. After PR 1 acceptance, approve PR 2 makehelp TDD scope and the narrow fixed-buffer correction.
+3. Approve PR 3 Python native-result grader scope and standard-library-only policy.
 4. Approve PR 4–9 continuation, ASAN scope, PTY scope, and expanded native suite scope.
 5. Approve repository move and generated-artifact policy.
 6. Approve later shared C, WASM, browser, PWA, service-worker, deployment, and release scope.
@@ -243,9 +259,9 @@ Do not advance past a gate until the maintainer records explicit approval.
 
 ## Stop Conditions
 
-- Stop after PR 1 until upstream records acceptance or rejection of Python native tooling.
+- Stop after PR 1 until upstream records acceptance or rejection of native Python/Pillow tooling.
 - Stop after PR 2 for makehelp scope review if red/green evidence or fixed-array bounds are disputed.
-- Stop after PR 3 for Pillow/package and wx-baseline review if upstream approval is unresolved.
+- Stop after PR 3 for Python grader policy review if upstream approval is unresolved.
 - Stop for stale, ambiguous, or unverifiable refs and test artifacts.
 - Stop for setup failures that cannot be distinguished from behavioral failures.
 - Stop for bug-fix, test, or build PR scope containing an unrelated substantive semantic set.

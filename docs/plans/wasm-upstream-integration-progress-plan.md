@@ -38,8 +38,8 @@ Create `docs/plans/wasm-upstream-integration-progress.md` with:
 - Phase 0 tasks are checked because the audit report states the audit is complete.
 - PR #283 is incorporated into approved upstream ASAN work and is not a separate Phase 1 or Phase 2 PR. PR #268 is rejected upstream.
 - The makehelp fix remains approval-gated until exact PR scope and red/green evidence are accepted.
-- PR 1 is the forgiveness-first native Python pilot. It replaces JavaScript/Node native grading with a Python 3 standard-library grader.
-- Stop after PR 1 until upstream explicitly approves continuation with Python for native wx/terminal tooling. PR 2 makehelp and PR 3 wx smoke follow in order; Wasm-only tooling may use JavaScript/Node.
+- PR 1 is the forgiveness-first native Python/Pillow pilot. It adds wx smoke, Pillow visual diffs, CI-owned baselines, and reviewable image artifacts.
+- Stop after PR 1 until upstream explicitly approves continuation with Python/Pillow. PR 2 makehelp and PR 3 Python native grader follow in order; Wasm-only tooling may use JavaScript/Node.
 - The PR-based tracker at `docs/plans/wasm-upstream-integration-pr-tracker.md` is the estimate/checklist view. It assigns 541 total points across the 82 PR/audit tasks and does not duplicate PR 2 in Phase 1 and Phase 2.
 - All later implementation tasks remain unchecked pending authorization.
 - Recalculate the actual baseline and phase burndown whenever a PR is added, removed, or split.
@@ -56,7 +56,7 @@ Create `docs/plans/wasm-upstream-integration-progress.md` with:
 Draft each checklist against the exact numbered stacks:
 
 - **Phase 0:** immutable refs, raw hunk inventory, semantic classification, dependency graph, baseline evidence, convergence ledger, and approval gates.
-- **Phase 1:** PR 1 Python native-grader pilot; PR 3 wx/Pillow smoke; PR 4–9 terminal objects/no-objects, PTY, ASAN, and expanded suite work.
+- **Phase 1:** PR 1 wx/Pillow smoke; PR 3 Python native-grader pilot; PR 4–9 terminal objects/no-objects, PTY, ASAN, and expanded suite work.
 - **Phase 2:** PR 2 makehelp only until additional candidates have setup-valid red evidence.
 - **Phase 3:** PRs 3.1–3.5 for behavior-preserving collection, random ABI, parser prompt, POSIX terminal, and silent build rules.
 - **Phase 4:** PRs 4.1–4.12 for master overlap, build guards, NODE/HTML/GC, evaluator, parser/I/O/printing, terminal, and graphics foundations.

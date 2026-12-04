@@ -79,8 +79,8 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 
 ### Phase 1 - Test, toolchain, CI/CD, and smoke coverage
 
-- [ ] **PR 1 - Python native-result grader pilot**: replace native JavaScript/Node grading with Python 3. — **8 pts**
-- [ ] **PR 3 - wx smoke and CI-owned baselines**: add Python/Pillow six-stage visual smoke. — **13 pts**
+- [ ] **PR 1 - wx smoke and CI-owned baselines**: add four-scene/six-stage Python/Pillow visual smoke and reviewable image artifacts. — **13 pts**
+- [ ] **PR 3 - Python native-result grader pilot**: replace weak native JavaScript/Node grading with Python 3. — **8 pts**
 - [ ] **PR 4 - terminal objects CI**: run and grade the complete objects-enabled unit suite. — **5 pts**
 - [ ] **PR 5 - terminal no-objects CI**: establish setup-valid no-objects suite invocation. — **5 pts**
 - [ ] **PR 6 - native PTY smoke CI**: add approved Python PTY coverage. — **8 pts**
@@ -226,9 +226,9 @@ xychart-beta
 
 Do not advance past a gate until the maintainer records explicit approval.
 
-1. Approve PR 1 implementation and let upstream disposition decide Python native tooling.
-2. After Python approval, approve PR 2 makehelp TDD scope and fixed-buffer correction.
-3. Approve PR 3 wx/Pillow smoke scope and CI-owned baselines.
+1. Approve PR 1 wx/Pillow smoke scope, CI-owned baselines, and reviewable screenshot artifacts.
+2. After PR 1 disposition, approve PR 2 makehelp TDD scope and fixed-buffer correction.
+3. Approve PR 3 Python native-result grader scope and standard-library-only policy.
 4. Approve PR 4–9 terminal, PTY, ASAN, and expanded-suite scope.
 5. Approve repository move and generated-artifact policy.
 6. Approve later shared C, WASM, browser, PWA, service-worker, deployment, and release scope.
@@ -238,7 +238,7 @@ Do not advance past a gate until the maintainer records explicit approval.
 
 Stop and report an andon for:
 
-- PR 2 or later native PR implementation before upstream records Python approval;
+- PR 2 or later native PR implementation before upstream records Python/Pillow approval;
 - makehelp fixture or fix scope that adds suite, CI, ASAN/GC, or cleanup changes;
 - Pillow/package or wx-baseline scope without explicit approval;
 - implementation or PR work without explicit authorization;

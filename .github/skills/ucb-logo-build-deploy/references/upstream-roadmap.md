@@ -4,9 +4,9 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 
 ## Priority sequence
 
-1. **Land PR 1: Python native grader pilot.** Replace native JavaScript/Node result grading with a Python 3 standard-library grader.
+1. **Land PR 1: wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for six-stage visual-diff coverage and reviewable screenshot artifacts.
 2. **Land PR 2: makehelp TDD fix.** Reproduce the ASAN overflow, then extend only the overflowing fixed buffers.
-3. **Land PR 3: wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for six-stage visual-diff coverage.
+3. **Land PR 3: Python native grader pilot.** Replace native JavaScript/Node result grading with a Python 3 standard-library grader.
 4. **Land Phase 1 PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite.
 5. **Record ASAN integration disposition.** PR #283 was incorporated into earlier upstream ASAN work that has approval and is expected to merge. PR #268 was rejected upstream.
 6. **Phase 2: backport additional legacy bug fixes.** Add only demonstrated wrong legacy behavior with setup-valid red/green evidence.
@@ -39,9 +39,9 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 - If a test reveals a defect, create a separate Phase 2 implementation PR.
 - Reuse existing suites/jobs where possible and show individual, missing, skipped, timed-out, and failed results explicitly.
 - Obtain approval for exact PTY and wx smoke paths and CI-owned baselines.
-- Native wx and Unix terminal build tooling shall use Python 3 as the proposed scripting language.
-- PR 1 is a forgiveness-first Python acceptance pilot that replaces native JavaScript/Node grading with a Python standard-library grader.
-- Stop after PR 1. Do not implement or submit PR 2 or later until upstream approves continuation with Python.
+- Native wx and Unix terminal build tooling shall use Python 3 and approved system packages as proposed scripting.
+- PR 1 is the forgiveness-first Python/Pillow acceptance pilot: wx smoke, Pillow visual diffs, CI-owned baselines, and reviewable screenshot artifacts.
+- Stop after PR 1. Do not implement or submit PR 2 or later until upstream approves continuation with Python/Pillow.
 - Wasm-only tooling may use JavaScript/Node; the Python policy does not apply to Wasm-only tooling.
 
 ## Numbered PR stacks
