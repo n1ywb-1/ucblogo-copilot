@@ -4,7 +4,7 @@
 
 Finish and publish a repository C memory-safety skill for writing, editing, and reviewing C code. The skill will complement, rather than replace, the UCBLogo GC instructions.
 
-The current draft is [c-footgun-guardrails-SKILL-draft.md](../skills/c-footgun-guardrails/SKILL.md).
+The current draft is [the C footgun guardrails skill draft](../skills/c-footgun-guardrails/SKILL.md).
 
 ## Scope
 
