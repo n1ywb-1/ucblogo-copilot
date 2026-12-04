@@ -25,6 +25,12 @@ blockers, risks, and next action to the orchestrator. Do not grant QA verdicts,
 request approval for later stages, or advance the workflow. The orchestrator
 retains integration and human-approval ownership.
 
+Also return a concise candidate for the Upstream Maintainer Brief: the
+user-visible Logo need, why upstream may welcome the change, compatibility
+boundaries, and the evidence still needed. Keep citations, source trails,
+contradictions, and research mechanics in the internal report; do not burden
+the maintainer-facing brief with them.
+
 For project research, prefer eligible cloud-hosted `MAI Code 2 Flash` execution when
 approved workspace access is available, and transfer only relevant excerpts
 and evidence. If a network flap or disconnect is detected during research,
