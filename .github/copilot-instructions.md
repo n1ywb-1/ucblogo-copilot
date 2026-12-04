@@ -1,7 +1,7 @@
 # Mandatory Shell Rules
 - Every shell command passes through a fail-closed `shellcheck` gate that **rejects** unquoted variables (`$VAR`), unquoted `$(...)`, here-strings (`\x3c\x3c\x3c`), unquoted/double-quoted heredocs (`<<EOF`, `<<"EOF"`), `eval`, and `ruby`.
 - Always quote variables and command substitutions: `"$file"`, `"${arr[@]}"`, `"$(cmd)"`.
-- Only **single-quoted** heredocs (`cat <<'EOF' > "file"`) and `printf '%s\n' "$var" | cmd` pipes are permitted for passing data.
+- Only **single-quoted** heredocs piped to stdin and `printf '%s\n' "$var" | cmd` pipes are permitted for passing data. Do not redirect a heredoc into a repository file.
 - Always use `yq` or `jq` for YAML/JSON; never manually `source emsdk_env.sh` (`emcc`/`emmake` are auto-loaded by the gate).
 
 # Skill Use
@@ -146,6 +146,10 @@ deviation so QA still must log it.
 - All agent-written scripts, including temporary one-off scripts, SHALL be saved in the repository, and approval SHALL be requested from the user. Agents SHALL NOT run new scripts until they have been reviewed and the agent has received approval from the user. Agent scripts SHALL NOT be saved in temporary files. Before committing, check and suggest script for candidates for reusability. Delete scripts that are not reusable. This rule does not automatically apply to simple shell commands or short pipelines, but should apply to long or complex or high risk commands, or commands that are highly likely to be reused.
 
 # Editing policy
+- Use the repository edit tool or `apply_patch` for source, configuration, instruction, test, draft, and documentation file creation and edits.
+- Agents who cannot access a file-edit or apply-patch tool SHALL NOT bypass the restriction through shell redirection, heredoc/`cat` writes, `tee`, or ad hoc scripts.
+- If no file-edit tool is available, stop and report the limitation; do not substitute a shell-based write.
+- Repository-provided formatters and build/test tools may write their designated generated outputs or temporary artifacts and may apply repository-defined formatting normalizations. They do not authorize shell redirection, heredocs, `tee`, or ad hoc scripts to hand-create or hand-edit source, configuration, instruction, test, draft, or documentation files outside that designated workflow.
 - Agents frequently fail when attempting to make edits for unknown reasons; network reliability is suspected but not confirmed. Edits should always be broken up into small pieces and applied individually until further notice.
 
 <!-- - Programs shall treat all incoming 3rd party data as tainted. Tainted data shall be checked and sanitized before any further processing. Checker and sanitizer shall be hardened against injection attacks and shall be rigorously testing with fuzzing cases. Only use approved checkers and sanitizers. Raise an andon if not approved checker is available. -->

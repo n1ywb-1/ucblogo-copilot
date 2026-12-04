@@ -5,7 +5,7 @@ description: Strict, zero-interpolation Bash rules for AI agents building and te
 
 # Safe Bash for UCBLogo (Legacy GCC + Emscripten Wasm)
 
-**CRITICAL RULE:** Never embed source code (UCBLogo, C, WAT, JS, HTML, CSS, Python), YAML/JSON payloads, or multi-line strings inside Bash quotes (`"..."` or `'...'`). Always pass code and data via **files** or **unexpanded Heredocs (`<<'EOF'`)**.
+**CRITICAL RULE:** Never embed source code (UCBLogo, C, WAT, JS, HTML, CSS, Python), YAML/JSON payloads, or multi-line strings inside Bash quotes (`"..."` or `'...'`). Pass code and data through the repository edit tool or `apply_patch`, or pipe an **unexpanded heredoc (`<<'EOF'`)** to stdin. Never redirect a heredoc to create or edit a workspace file.
 
 ---
 
@@ -63,24 +63,9 @@ Do not concatenate strings or interpolate variables into `bash -c`, `python3 -c`
 
 * **YAML / JSON:** Use `yq` (YAML) or `jq` (JSON). **NEVER call `ruby` to parse YAML.** If complex logic is needed, pipe a single-quoted Heredoc to `python3 - <<'EOF'` and pass paths via environment variables.
 * **WebAssembly Inspection:** Use `wasm-validate`, `wasm2wat`, and `wasm-opt` directly on quoted `.wasm` files.
-* **Writing Source/Test Files (`.lg`, `.c`, `.h`, `.wat`, `.js`, `.html`, `.css`):** Always use a single-quoted Heredoc (`cat <<'EOF' > "path/to/file"`).
+* **Writing Source/Test/Draft/Documentation Files (`.lg`, `.c`, `.h`, `.wat`, `.js`, `.html`, `.css`, `.md`):** Use the repository edit tool or `apply_patch`. Never use shell redirection, `cat <<'EOF' > "path/to/file"`, `tee`, or ad hoc scripts to create or edit them. If no file-edit/apply-patch tool is available, stop and report the limitation instead of bypassing it with Bash.
 
 ```bash
-# GOOD: Zero escaping needed for JS, HTML, WAT, or UCBLogo syntax
-cat <<'EOF' > "tests/wasm_bridge_test.js"
-import { Selector } from 'testcafe';
-
-fixture('UCBLogo Wasm REPL')
-    .page('http://localhost:8080/index.html');
-
-test('Evaluates quoted words and nested brackets', async t => {
-    const prompt = Selector('#logo-input');
-    await t
-        .typeText(prompt, 'print [hello "world [1 2]]')
-        .pressKey('enter');
-});
-EOF
-
 # GOOD: Parse YAML safely with yq
 yq -r '.builds.emscripten.flags[]' -- "$CONFIG_FILE"
 ```

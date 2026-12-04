@@ -72,6 +72,7 @@ Every direct assignment prompt must explicitly include:
 
 1. Role, current approved stage, task ID, goal, orchestrator identity, task-owner/lead identity if distinct, and relevant approved inputs.
 2. Allowed files, worktree/build directory, dependencies, acceptance criteria, focused validation commands, and prohibited actions.
+   Repository file creation and edits require the repository edit tool or `apply_patch`. If neither is available, the assigned agent must stop and report the limitation rather than bypass it with shell redirection, heredoc/`cat` writes, `tee`, or ad hoc scripts.
 3. Commit/integration owner and required return format: summary, evidence, changed files, commands with results, commit IDs or uncommitted status, blockers, risks, and next action.
 4. The path to this contract and relevant repository instructions/skills; do not assume inherited context.
 5. Model `MAI Code 2 Flash` with maximum supported effort (`reasoning-effort: max`). If unavailable, mark the task BLOCKED and do not use a fallback or silently substitute. Repeat exactly: "Use the maximum reasoning effort available. Think deeply and rigorously, examine assumptions and edge cases, and verify your conclusions before reporting."
