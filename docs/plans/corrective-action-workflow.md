@@ -28,6 +28,13 @@ historical workflow defect in one implementation.
 - The agent may create draft PRs for later review. It shall not merge, deploy,
   rewrite pushed history, or modify the WASM source repository.
 
+  The intended execution plane is cloud-first. GitHub Actions or an explicitly
+  approved equivalent cloud runner shall provide an ephemeral checkout and
+  isolated task worktrees for the agent. Local hooks shall perform only
+  deterministic validation and trigger emission; they shall not host the model or
+  edit source files on the agent's behalf. Local agent execution is a documented
+  dry-run or outage fallback, never the preferred automation path.
+
   The agent shall also make evidence-backed recommendations that fall outside the
   low-hanging-fruit queue. Larger, uncertain, cross-cutting, or
   dependency-changing findings shall not be implemented speculatively. The agent
@@ -263,16 +270,22 @@ before an authorized push. The deterministic hook shall verify:
 - explicit residual risks and next action;
 - no unresolved incomplete `BLOCKED_ANDON` NCR.
 
-The hook emits a corrective-action trigger event. It shall not invoke a large
-model, create a PR, or mutate source files itself.
+The local hook emits corrective-action trigger metadata. It shall not invoke a
+large model, create a PR, or mutate source files itself. The cloud workflow may
+also run from scheduled `workflow_dispatch` and post-push events, so a missed
+local trigger does not silently disable the periodic review.
 
 ### PR 9: Corrective-Action Scheduler and PR Runner
 
 After the agent and NCR process pass their focused gates, add periodic and
-event-driven execution.
+event-driven execution on GitHub Actions or an explicitly approved equivalent
+cloud runner.
 
 The runner shall:
 
+- use an ephemeral checkout rather than the user's active workspace;
+- support scheduled, `workflow_dispatch`, and approved post-push triggers;
+- load the pinned host policy, skills, and exact base revision;
 - read complete NCR and retrospective evidence;
 - deduplicate incidents and select only small independent fixes;
 - preserve larger findings as `ucblogo-copilot` issues rather than expanding a
@@ -285,8 +298,12 @@ The runner shall:
 - expose pause and kill-switch controls;
 - record skipped or blocked candidates without inventing success.
 
-Automatic push or PR authority requires a separately reviewed enablement
-configuration and explicit automation approval.
+The cloud token shall have only the repository permissions required to create
+review branches and draft pull requests. It shall not grant merge, release,
+deployment, or `ucblogo-code` access. Corrective branches shall be excluded
+from retriggering the workflow to prevent loops. Automatic push or PR authority
+requires a separately reviewed enablement configuration and explicit
+automation approval.
 
 ## Evidence Sources and Priority
 
@@ -327,6 +344,8 @@ The program is working when:
 - retrospectives are available before authorized pushes or have explicit `N/A`
   evidence;
 - automation produces only small draft PRs for human review;
+- cloud runs use ephemeral state and remain isolated from active local
+  workspaces;
 - larger recommendations appear as issues and receive explicit approval before
   implementation;
 - WASM integration source work remains outside this agent's write boundary.
