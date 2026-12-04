@@ -43,6 +43,7 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 - PR 1 is the forgiveness-first Python/Pillow acceptance pilot: wx smoke, Pillow visual diffs, CI-owned baselines, and reviewable screenshot artifacts.
 - PR 1 shall cover only Text, Graphics, and File I/O: its five captures are `text-before-clear.png`, `text-after-clear.png`, `graphics-shapes.png`, `graphics-background.png`, and `fileio-roundtrip.png`.
 - The historical HTML-string/literal-markup stage is deferred. Restore `htmlstring-markup.png` and the `htmlstring` scene after Phase 4 PR 4.5 establishes the shared NODE/HTML data contract and PR 4.10 establishes target-neutral ordinary/HTML-string printing; require a separate fresh-CI baseline approval.
+- Future Python-authored test suites should consider defining test cases as functions and using explicit registration/decorators to compose suites instead of embedding test bodies as nested declarative data lists. This is an advisory convention, not an enforced requirement; apply it case by case when it improves clarity and reuse. PR 1 retains its existing table because converting it now is optional style work, not a required behavior or safety fix.
 - Stop after PR 1. Do not implement or submit PR 2 or later until upstream approves continuation with Python/Pillow.
 - Wasm-only tooling may use JavaScript/Node; the Python policy does not apply to Wasm-only tooling.
 
