@@ -1,11 +1,12 @@
 # Test Report: WASM Upstream Integration Phase 1 PR 1
 
-**Status:** Local implementation validation complete
+**Status:** Local implementation validation and live fork-CI validation complete
 **Tested:** 2026-12-04 (UTC)
 **Submodule:** `/home/jeff/ucblogo-copilot/ucblogo-code`
 **Branch:** `pr1-wx-smoke`
 **Base:** `9759803a0c0af198a1937c04014b0ee2339ffab5`
-**Implementation commit:** `03e9260b032fa723f7866234a7b4aa9a5a3f405b`
+**Implementation source commit:** `03e9260b032fa723f7866234a7b4aa9a5a3f405b`
+**Approved-baseline commit:** `3d6ad69054561ef89f275b5936eeb33123356009`
 
 ## Scope
 
@@ -30,6 +31,7 @@ is deferred to Phase 4 PR 4.5 and PR 4.10.
 | Focused smoke unit suite | PASS | 19 tests passed |
 | wx UnitTests | PASS | 94 individual result lines were `Ok`; 0 non-Ok lines |
 | Missing-baseline probe | PASS for negative behavior | All five stages captured 1024x768 RGB PNGs; smoke exited 1 and retained missing-baseline results/index |
+| Live fork CI run | PASS | Run `47337958926`, job `145058080103`; build, 94/94 UnitTests, 19 smoke unit tests, and all five smoke stages passed |
 | Independent code review | PASS | Final staged review found no significant issues |
 | Aggregate implementation QA | PASS | Exact commit QA passed with no findings |
 
@@ -47,21 +49,43 @@ The local missing-baseline probe produced:
 - Scene and Xvfb logs
 
 Those probe artifacts were task-generated and cleaned after evidence review.
-No local capture or diagnostic PNG was committed as a baseline.
+No local workstation capture was committed as a baseline.
 
-## Not Run or Pending
+The passing live artifact `15843505006` from run `47337958926` contains:
 
-- No live GitHub Actions run was started.
-- No fresh CI-owned baseline PNG set was approved or committed.
-- No push or pull request was created.
+- Five CI-owned baseline PNGs
+- Five matching 1024x768 RGB captures
+- `results.txt`
+- `artifact-index.md`
+- Application/Xvfb logs
+- Generated scripts and acknowledgement states
+- The 94-result wx UnitTest report
+
+Baseline/capture SHA-256 pairs were identical:
+
+- `text-before-clear.png`: `8e70779628258b4988888d351ef890f50de637ab508d48ed81efdc54fde880df`
+- `text-after-clear.png`: `44bae855a5cd8cd763f4584e84f31e1b43dbfd07ae1a4341c745b2471718ef53`
+- `graphics-shapes.png`: `99a5fad8eb73bcb30411530cee88d6ba776b871f1d66154ac8cfea2b20c42db0`
+- `graphics-background.png`: `e75f305ea8e366e32080e684a6cc4450cc89afe33965b26a1f51ed8d74efc814`
+- `fileio-roundtrip.png`: `2c97a3117569136d3a9ffd654b95c1e7a4fc0aa713a0539a769fea3b99ffef8f`
+
+## Live Evidence and Pending Gate
+
+- Draft fork PR: `https://github.com/n1ywb-1/ucblogo-code/pull/2`
+- Live run: `https://github.com/n1ywb-1/ucblogo-code/actions/runs/47337958926`
+- Live job: `145058080103`
+- Live artifact: `15843505006`
+- Runner: Ubuntu `26.04.1`, image `ubuntu-26.04` version `20261129.15.1`
+- Package evidence: `python3-pil 12.1.1-2ubuntu1.6`, Xvfb
+  `2:21.1.22-1ubuntu1.3`, xauth `1:1.1.2-1.1build1`,
+  x11-apps `7.7+11build4`, x11-utils `7.7+7build1`
+- No upstream PR was created.
 - Upstream disposition of native Python/Pillow tooling remains pending.
-- The CI artifact and live runner geometry require a later human/CI gate.
 
 ## Limits
 
-The local wx build and UnitTests prove the implementation on the current
-host/worktree. They do not prove live GitHub runner package availability,
-Ubuntu runner geometry, or CI artifact behavior. Those checks require the
-approved live-CI stage and human baseline approval.
+The local and fork-CI checks prove this implementation on Ubuntu 26.04.1 and
+the approved CI-owned baselines. They do not prove upstream acceptance,
+future runner-image drift, or upstream PR merge.
 
 <!-- Co-authored by GitHub Copilot. Scope: PR 1 implementation test report. -->

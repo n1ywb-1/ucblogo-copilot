@@ -122,16 +122,14 @@ revision.
 
 ## Repository and Gate Evidence
 
-- Host commit containing the plans and reports:
-  `695682aceef0d7be49f7d1a31fd306b1a8ec2483`
 - Submodule implementation commit:
-  `03e9260b032fa723f7866234a7b4aa9a5a3f405b`
+  `3d6ad69054561ef89f275b5936eeb33123356009`
 - Submodule base:
   `9759803a0c0af198a1937c04014b0ee2339ffab5`
 - Branch:
   `pr1-wx-smoke`
 - Submodule state:
-  clean and one commit ahead of upstream/master
+  clean and two commits ahead of upstream/master
 
 Post-amendment verification:
 
@@ -139,6 +137,9 @@ Post-amendment verification:
 - The original two upstream awk Grade Tests lines are unchanged
 - Focused smoke unit suite: 19 tests passed
 - Submodule status: 0 staged and 0 unstaged changes after cache cleanup
+- Live fork CI run `47337958926`: PASS
+- Five baseline/capture SHA-256 pairs: identical
+- Draft fork PR: `n1ywb-1/ucblogo-code#2`
 
 Evidence deliverables:
 
@@ -148,12 +149,12 @@ Evidence deliverables:
 
 ## Remaining Next Actions
 
-1. Run live CI and collect runner/package evidence.
-2. Obtain five fresh CI-owned baselines.
-3. Record upstream acceptance or rejection of native Python/Pillow tooling.
-4. Obtain push/PR authority only after those gates are resolved.
-5. Proceed to makehelp TDD only after upstream disposition of PR 1.
+1. Record upstream acceptance or rejection of native Python/Pillow tooling.
+2. Decide whether to mark fork PR 2 ready for upstream review.
+3. Obtain upstream PR/push authority before publishing upstream.
+4. Proceed to makehelp TDD only after upstream disposition of PR 1.
 
-No push, pull request, deployment, or release action was performed.
+The fork branch is pushed and draft fork PR 2 exists. No upstream PR,
+upstream push, deployment, or release action was performed.
 
 <!-- Co-authored by GitHub Copilot. Scope: process-focused PR 1 session retrospective. -->
