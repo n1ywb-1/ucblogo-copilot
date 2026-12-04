@@ -16,7 +16,9 @@ This contract is loaded explicitly by the workspace's Development agents. It is 
 
 The required stage order is Research -> Plan -> Test Plan -> Implement Tests -> Implement Changes -> Code Review. Do not skip or merge stages. Parallelize independent tasks only within the current stage, never speculative implementation across an unapproved gate.
 
-Research and Plan are interactive human sessions by default unless the human explicitly requests otherwise. The orchestrator asks focused clarifying questions early whenever answers could alter framing, scope, constraints, alternatives, evidence, design, or acceptance criteria; pause dependent decisions until the human answers. Separate facts, observations, inferences, assumptions, and unknowns, and state the basis for confidence. Surface open questions before stage approval. Research-specialist evidence may inform but never replace this dialogue.
+Research should be mostly automatic but may ask the human questions if need be unless directed otherwise. Large research tasks should be decomposed and distributed over the worker pool for parallel research.
+
+Plan is an interactive human session by default unless the human explicitly requests otherwise. The orchestrator asks focused clarifying questions early whenever answers could alter framing, scope, constraints, alternatives, evidence, design, or acceptance criteria; pause dependent decisions until the human answers. Separate facts, observations, inferences, assumptions, and unknowns, and state the basis for confidence. Surface open questions before stage approval. Research-specialist evidence may inform but never replace this dialogue.
 
 | Stage | Required Deliverable and QA Exit Criteria |
 | --- | --- |
