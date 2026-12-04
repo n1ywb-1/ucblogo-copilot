@@ -27,44 +27,101 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Sequence
+from typing import TypedDict, cast
 
 RESULT = re.compile(r'^\s*(✓|✔|✖) (.+?)(?: \((?:\d|screenshots:).*)?$')
 LOGO = re.compile(r'^([A-Za-z][\w.]*)\.\.\. +(Ok|Failed|Error)\b')
 NOT_TESTS = {'failing tests:', 'failing tests'}
 
 
-def gh(*args):
+class Run(TypedDict):
+    """Completed GitHub Actions run fields used by this report."""
+
+    databaseId: int
+    status: str
+    createdAt: str
+    headSha: str
+    event: str
+
+
+class Step(TypedDict):
+    """GitHub Actions step fields used to detect failures."""
+
+    name: str
+    conclusion: str | None
+
+
+class Job(TypedDict):
+    """GitHub Actions job fields used to summarize steps."""
+
+    name: str
+    steps: list[Step] | None
+
+
+class JobsPayload(TypedDict):
+    """GitHub CLI jobs response shape."""
+
+    jobs: list[Job]
+
+
+def gh(*args: str) -> str:
+    """Run a GitHub CLI command and return its standard output."""
     done = subprocess.run(['gh', *args], capture_output=True, text=True, errors='replace')
     if done.returncode:
         sys.exit(f'gh {" ".join(args[:3])} failed: {done.stderr.strip()[:300]}')
     return done.stdout
 
 
-def origin_repo():
+def origin_repo() -> str:
+    """Return the owner/name pair represented by the origin remote."""
     url = subprocess.run(['git', 'remote', 'get-url', 'origin'], capture_output=True, text=True).stdout
     return re.sub(r'\.git$', '', re.sub(r'.*github\.com[:/]', '', url.strip()))
 
 
-def cache_path(cache_dir, repo, run_id, key):
+def cache_path(cache_dir: str, repo: str, run_id: int | str, key: str) -> str:
+    """Return a stable cache path for one GitHub Actions run artifact."""
     return os.path.join(cache_dir, f'{repo.replace("/", "_")}-{run_id}-{key}')
 
 
-def fetch_cached(path, refresh, args, compress=False):
-    opener = gzip.open if compress else open
+def read_cached(path: str, compress: bool) -> str:
+    """Read cached text, optionally from gzip storage."""
+    if compress:
+        with gzip.open(path, 'rt', errors='replace') as stream:
+            return stream.read()
+    with open(path, encoding='utf-8', errors='replace') as stream:
+        return stream.read()
+
+
+def write_cached(path: str, text: str, compress: bool) -> None:
+    """Write cached text, optionally in gzip format."""
+    if compress:
+        with gzip.open(path, 'wt') as stream:
+            stream.write(text)
+            return
+    with open(path, 'w', encoding='utf-8') as stream:
+        stream.write(text)
+
+
+def fetch_cached(
+    path: str,
+    refresh: bool,
+    args: Sequence[str],
+    compress: bool = False,
+) -> str:
+    """Return cached GitHub CLI output, refreshing it when requested."""
     if not refresh and os.path.exists(path):
-        with opener(path, 'rt', errors='replace') as f:
-            return f.read()
+        return read_cached(path, compress)
     text = gh(*args)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with opener(path + '.tmp', 'wt') as f:
-        f.write(text)
+    write_cached(path + '.tmp', text, compress)
     os.replace(path + '.tmp', path)
     return text
 
 
-def log_results(text):
+def log_results(text: str) -> dict[str, dict[str, bool]]:
     """{job: {test: passed}} from the result lines of every job in a full run log."""
-    out = collections.defaultdict(dict)
+    out: collections.defaultdict[str, dict[str, bool]] = collections.defaultdict(dict)
     for line in text.splitlines():
         parts = line.split('\t', 2)
         if len(parts) < 3:
@@ -83,10 +140,11 @@ def log_results(text):
     return out
 
 
-def step_results(jobs_json):
+def step_results(jobs_json: str) -> dict[str, dict[str, bool]]:
     """{job: {"step: name": passed}} for steps that ran to success or failure."""
-    out = {}
-    for job in json.loads(jobs_json).get('jobs', []):
+    payload = cast(JobsPayload, json.loads(jobs_json))
+    out: dict[str, dict[str, bool]] = {}
+    for job in payload.get('jobs', []):
         steps = out.setdefault(job['name'], {})
         for step in job.get('steps') or []:
             if step.get('conclusion') in ('success', 'failure'):
@@ -94,11 +152,13 @@ def step_results(jobs_json):
     return out
 
 
-def short(job):
+def short(job: str) -> str:
+    """Remove the common CI job prefix for compact table output."""
     return re.sub(r'^Build and Test ', '', job)
 
 
-def main():
+def main() -> None:
+    """Generate per-test failure-rate statistics from GitHub Actions runs."""
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('-R', '--repo', action='append', help='owner/name (repeatable; default origin)')
     ap.add_argument('--limit', type=int, default=30)
@@ -110,18 +170,43 @@ def main():
     ap.add_argument('--no-steps', action='store_true', help='omit step results')
     ap.add_argument('--refresh', action='store_true', help='ignore the cache')
     args = ap.parse_args()
-    repos = args.repo or [origin_repo()]
+    repos = cast(list[str] | None, args.repo) or [origin_repo()]
     cache_dir = os.path.join(os.environ.get('TMPDIR', '/tmp'), 'ci-cache')
-    name_filter = re.compile(args.grep) if args.grep else None
-    job_filter = re.compile(args.job) if args.job else None
+    grep = cast(str | None, args.grep)
+    job = cast(str | None, args.job)
+    workflow = cast(str, args.workflow)
+    name_filter = re.compile(grep) if grep else None
+    job_filter = re.compile(job) if job else None
 
-    seen = collections.defaultdict(collections.Counter)    # (job, test) -> repo -> runs with a result
-    failed = collections.defaultdict(collections.Counter)  # (job, test) -> repo -> runs with a failure
-    run_rows = []
+    seen: collections.defaultdict[
+        tuple[str, str], collections.Counter[str]
+    ] = collections.defaultdict(collections.Counter)
+    failed: collections.defaultdict[
+        tuple[str, str], collections.Counter[str]
+    ] = collections.defaultdict(collections.Counter)
+    run_rows: list[tuple[str, str, str, str, str, list[str]]] = []
     for repo in repos:
-        runs = json.loads(gh('run', 'list', '-R', repo, '--workflow', args.workflow, '--limit', str(args.limit),
-                             '--json', 'databaseId,status,createdAt,headSha,event'))
-        done = sorted((r for r in runs if r['status'] == 'completed'), key=lambda r: r['createdAt'])
+        runs = cast(
+            list[Run],
+            json.loads(
+                gh(
+                    'run',
+                    'list',
+                    '-R',
+                    repo,
+                    '--workflow',
+                    workflow,
+                    '--limit',
+                    str(args.limit),
+                    '--json',
+                    'databaseId,status,createdAt,headSha,event',
+                )
+            ),
+        )
+        done = sorted(
+            (run for run in runs if run['status'] == 'completed'),
+            key=lambda run: run['createdAt'],
+        )
         missing = sum(not os.path.exists(cache_path(cache_dir, repo, r['databaseId'], 'log.gz')) for r in done)
         if missing and not args.refresh:
             print(f'{repo}: downloading {missing} of {len(done)} logs (cached afterwards)', file=sys.stderr)
@@ -130,7 +215,7 @@ def main():
             run_id = str(run['databaseId'])
             log = fetch_cached(cache_path(cache_dir, repo, run_id, 'log.gz'), args.refresh,
                                ['run', 'view', run_id, '-R', repo, '--log'], compress=True)
-            results = collections.defaultdict(dict)
+            results: collections.defaultdict[str, dict[str, bool]] = collections.defaultdict(dict)
             for job, tests in log_results(log).items():
                 results[job].update(tests)
             if not args.no_steps:
