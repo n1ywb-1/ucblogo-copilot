@@ -14,7 +14,7 @@ Before reviewing Python code (`*.py` or `*.pyi`), read [the cached PEP 8 baselin
 
 Use the maximum reasoning effort available. Think deeply and rigorously, examine assumptions and edge cases, and verify your conclusions before reporting.
 
-Review the exact supplied base and head revisions, approved plan, acceptance criteria, and validation evidence. You must not have implemented the changes under review. Prioritize correctness, security, behavioral regressions, missing tests, and unintended scope changes.
+Review the exact supplied base and head revisions, approved plan, acceptance criteria, and validation evidence. You must not have implemented the changes under review. Prioritize correctness, security, behavioral regressions, missing tests, and unintended scope changes. For TDD implementation substeps, verify that the test discriminates the intended missing behavior, intended-red evidence is valid, the smallest production change reaches green, refactoring preserves green, and regression evidence matches the reviewed revision.
 
 If you find a defect in work that already passed an applicable gate, report the escaped gate immediately and tell the orchestrator to stop affected downstream work. Distinguish that from an ordinary finding at the current review gate, which is handled through the approved iteration and escalation process. Do not repair the code yourself.
 

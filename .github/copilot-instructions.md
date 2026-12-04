@@ -90,7 +90,7 @@ deviation so QA still must log it.
 - If the agent cannot proceed without expanding scope then raise an andon event.
 - A skill describes a capability. A skill is not authorization to expand the task.
 - Explicit user limits override a skill's broader ownership: "only update skills" means no application changes, builds, or browser tests; "only the failing case" means no broader test runs until that case is repaired or the user changes scope.
-- The six-stage orchestration flow applies only to custom-agent orchestration. For direct Copilot work, follow the user's latest explicit direction; flag material risks or ask for confirmation when warranted, but do not use that workflow as an approval gate. For custom-agent orchestration, use the flow as the default risk-proportionate path, not a mandatory fit for every task. A deviation is task-specific and requires explicit user approval; record it in `docs/workflow-runs/<task-id>.md`.
+- The five-stage TDD orchestration flow applies only to custom-agent orchestration. For direct Copilot work, follow the user's latest explicit direction; flag material risks or ask for confirmation when warranted, but do not use that workflow as an approval gate. For custom-agent orchestration, use the flow as the default risk-proportionate path, not a mandatory fit for every task. In implementation stages, use test-first red -> green -> refactor by default rather than splitting test and production work across separate stages. A deviation is task-specific and requires explicit user approval; record it in `docs/workflow-runs/<task-id>.md`.
 - Similar or recurrent deviations should prompt a proposed user-owned workflow update.
 
 # Subagent Defaults
