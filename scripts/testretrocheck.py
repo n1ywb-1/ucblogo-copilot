@@ -648,6 +648,88 @@ class RetroCheckTests(unittest.TestCase):
             )
             self.assertEqual(mismatched_schedule, 1)
 
+    def test_pr_body_does_not_bypass_noncanonical_changed_file(self) -> None:
+        """Reject a noncanonical record changed beside a valid PR body."""
+        main = namespace["main"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            register = root / "ncr.md"
+            register.write_text(VALID_RESOLVED_NCR, encoding="utf-8")
+            event_file = root / "event.json"
+            event_file.write_text(
+                json.dumps(
+                    {
+                        "name": "pull_request",
+                        "pull_request": {
+                            "number": 45,
+                            "head": {
+                                "sha": TARGET_SHA,
+                                "ref": "copilot/topic",
+                            },
+                            "base": {"sha": "b" * 40},
+                            "body": (
+                                "<!-- retrocheck-record\n"
+                                + json.dumps(valid_record())
+                                + "\n-->"
+                            ),
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with patch.dict(
+                main.__globals__,
+                {
+                    "_changed_files": (
+                        lambda _root, _base, _head: [
+                            "docs/quality/retrospectives/random.json"
+                        ]
+                    ),
+                },
+            ):
+                result = main(
+                    [
+                        "--event-name",
+                        "pull_request",
+                        "--repository-root",
+                        str(root),
+                        "--event-file",
+                        str(event_file),
+                        "--ncr-register",
+                        str(register),
+                        "--output",
+                        str(root / "coexistence.json"),
+                    ]
+                )
+            self.assertEqual(result, 1)
+
+    def test_rejects_repository_override(self) -> None:
+        """Do not accept evidence for a different repository identity."""
+        main = namespace["main"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            register = root / "ncr.md"
+            register.write_text(VALID_RESOLVED_NCR, encoding="utf-8")
+            result = main(
+                [
+                    "--event-name",
+                    "schedule",
+                    "--repository",
+                    "other/repository",
+                    "--repository-root",
+                    str(root),
+                    "--head-sha",
+                    TARGET_SHA,
+                    "--target-sha",
+                    TARGET_SHA,
+                    "--ncr-register",
+                    str(register),
+                    "--output",
+                    str(root / "repository.json"),
+                ]
+            )
+            self.assertEqual(result, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
