@@ -1,7 +1,8 @@
 # Plan: Host Corrective-Action Workflow
 
-> **Status:** PR 6 and PR 7 implementation plans approved on 2026-12-04;
-> other listed PRs remain proposed. No automation, source change, push, or
+> **Status:** PR 6 and PR 7 implementation plans approved on 2026-12-04.
+> PR 8 is the bounded cloud retrospective/corrective-action trigger
+> implementation. PR 9 remains proposed and disabled. No source push or
 > pull request is authorized by this document alone.
 
 ## Objective
@@ -261,26 +262,48 @@ link prior records as evidence when applicable.
 
 ### PR 8: Cloud Retrospective and Corrective-Action Trigger
 
-Add a cloud workflow that runs for approved `push`, `pull_request`,
-`workflow_dispatch`, and scheduled events. It uses an ephemeral checkout and
-does not depend on local hooks or local network connectivity. The workflow
-shall validate or generate a current revision-bound retrospective, or an
-explicit documented `N/A`, and verify:
+Add one GitHub Actions workflow for approved `push`, `pull_request`,
+`workflow_dispatch`, and `schedule` events. It shall use an ephemeral
+checkout, `GITHUB_EVENT_PATH`, exact repository/ref/HEAD identity, and
+changed files or a supplied exact target. It shall not depend on a local hook,
+model runtime, active workspace, local network, or external credential.
 
-- retrospective artifact and exact target revision;
-- linked QA/review evidence;
-- open NCRs and Andon state;
-- explicit residual risks and next action;
-- no unresolved incomplete `BLOCKED_ANDON` NCR.
+The workflow shall use `scripts/retrocheck.py` to validate exactly one
+canonical retrospective or N/A JSON record and emit a machine-readable trigger
+artifact. A canonical record binds:
 
-For a push that cannot have an installed local hook or was made while the
-maintainer's network was unstable, the cloud workflow remains authoritative
-and continues independently after GitHub receives the event. A required cloud
-check may block merge when retrospective evidence is missing or incomplete.
-The workflow may invoke the Corrective Action Agent in the same ephemeral
-runner to create a draft corrective PR; no local model or active workspace is
-involved. An optional local pre-push helper may improve developer feedback but
-shall never be required for correctness, triggering, or completion.
+- exact repository, artifact, and revision SHA;
+- task/stage;
+- QA/review evidence;
+- open NCR IDs;
+- residual risks;
+- next action;
+- approval state;
+- N/A reason and exact target when applicable.
+
+Forward records live below `docs/quality/retrospectives/`. Historical reports
+and QA logs remain unchanged.
+
+For `pull_request`, the check shall require a changed canonical file or
+supplied PR-body record whose exact revision equals the PR head SHA. Missing,
+stale, malformed, or mismatched evidence shall fail the cloud check.
+
+For `push`, the check shall inspect the exact push head and changed files,
+accept a changed canonical record, or generate an explicit exact-SHA N/A
+without source mutation.
+
+For `workflow_dispatch`, an explicit target SHA requires an explicitly
+supplied or canonical exact-target record. Without an explicit target SHA,
+the runner validates the exact checked-out head and current open NCR queue.
+For `schedule`, it validates the exact scheduled head and current open NCR
+queue; it does not invent a target SHA.
+
+The evidence artifact shall report target event identity, retrospective/N-A
+verdict, open NCR summary, and next corrective-action eligibility. The trigger
+shall not invoke the Corrective Action Agent or a model, mutate source, create
+PRs/issues, merge, deploy, or implement scheduler behavior. An optional local
+pre-push helper may improve feedback but shall never be required for
+correctness or completion.
 
 ### PR 9: Corrective-Action Scheduler and PR Runner
 

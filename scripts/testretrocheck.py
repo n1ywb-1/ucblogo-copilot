@@ -1,0 +1,457 @@
+#!/usr/bin/env python3
+"""Tests for the cloud retrospective and corrective-action trigger helper."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from collections.abc import Callable
+from pathlib import Path
+from runpy import run_path
+from typing import Any, cast
+
+
+namespace = run_path(str(Path(__file__).with_name("retrocheck.py")))
+validate_record = cast(
+    Callable[[object, str, str, list[str]], list[str]],
+    namespace["validate_record"],
+)
+validate_record_flexible = cast(
+    Callable[..., list[str]],
+    namespace["validate_record"],
+)
+extract_pr_record = cast(
+    Callable[[str], dict[str, Any] | None],
+    namespace["extract_pr_record"],
+)
+summarize_ncr_register = cast(
+    Callable[[str], tuple[list[str], list[str], list[str]]],
+    namespace["summarize_ncr_register"],
+)
+
+
+REPOSITORY = "n1ywb-1/ucblogo-copilot"
+TARGET_SHA = "a" * 40
+
+VALID_RESOLVED_NCR = """\
+# Non-Conformance Register
+
+### NCR-2026-12-04-001 — Valid resolved incident
+
+- `NCR ID`: NCR-2026-12-04-001
+- `UTC timestamp`: 2026-12-04T12:00:00Z
+- `Detector`: Development Reviewer
+- `Task/stage`: CA-0006 / Code Review
+- `Repository/worktree`: n1ywb-1/ucblogo-copilot / /tmp/copilot/test
+- `Branch`: copilot/test
+- `Artifact/revision`: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- `Evidence`: Independent review evidence
+- `Observed`: A test defect was observed.
+- `Severity`: Medium
+- `Impact`: The trigger check could accept invalid evidence.
+- `Andon`: No
+- `Containment`: The affected check was stopped.
+- `State`: RESOLVED
+- `Correction owner`: Development Reviewer
+- `Correction`: Added the exact record validation.
+- `Validation`: Focused unittest evidence passed.
+- `Duplicate of`: N/A
+- `Human approval`: Not required
+- `Residual risks`: None identified.
+"""
+
+
+def valid_record(*, disposition: str = "retrospective") -> dict[str, Any]:
+    """Return a complete canonical retrospective or N/A record."""
+    record: dict[str, Any] = {
+        "schema": "ucblogo-copilot-retrospective-n-a/v1",
+        "kind": disposition,
+        "target": {
+            "repository": REPOSITORY,
+            "artifact": f"{REPOSITORY}@{TARGET_SHA}",
+            "revision": TARGET_SHA,
+        },
+        "task": {
+            "id": "CA-0006-CLOUD-RETRO",
+            "stage": "Code Review",
+        },
+        "qa_review_evidence": [
+            "Independent QA validated the exact target record.",
+        ],
+        "open_ncrs": [],
+        "residual_risks": [
+            "Scheduler behavior remains future and disabled.",
+        ],
+        "next_action": "Human review only; do not merge or enable scheduler.",
+        "approval_state": "pending",
+    }
+    if disposition == "N/A":
+        record["approval_state"] = "not_required"
+        record["n_a"] = {
+            "reason": (
+                "No source corrective-action change was requested for this "
+                "exact target."
+            ),
+            "exact_target": TARGET_SHA,
+        }
+    return record
+
+
+class RetroCheckTests(unittest.TestCase):
+    """Validate canonical records and trigger evidence boundaries."""
+
+    def test_workflow_declares_triggers_and_no_mutation(self) -> None:
+        """Keep PR 8 deterministic, cloud-only, and scheduler-disabled."""
+        workflow = (
+            Path(__file__).parents[1]
+            / ".github"
+            / "workflows"
+            / "corrective-actions.yaml"
+        )
+        if not workflow.is_file():
+            self.fail("cloud corrective-action workflow is missing")
+        text = workflow.read_text(encoding="utf-8")
+        for trigger in (
+            "push:",
+            "pull_request:",
+            "workflow_dispatch:",
+            "schedule:",
+        ):
+            self.assertIn(trigger, text)
+        self.assertIn("actions/checkout@v4", text)
+        self.assertIn("scripts/retrocheck.py", text)
+        self.assertIn("actions/upload-artifact@v4", text)
+        prohibited = (
+            "gh pr create",
+            "gh issue",
+            "git push",
+            "git merge",
+            "deploy",
+        )
+        for phrase in prohibited:
+            self.assertNotIn(phrase, text.casefold())
+
+    def test_accepts_complete_retrospective(self) -> None:
+        """Accept a complete exact-target retrospective."""
+        self.assertEqual(
+            validate_record(valid_record(), TARGET_SHA, REPOSITORY, []),
+            [],
+        )
+
+    def test_accepts_complete_na_with_reason_and_exact_target(self) -> None:
+        """Accept N/A only with a reason and exact target."""
+        record = valid_record(disposition="N/A")
+        self.assertEqual(
+            validate_record(record, TARGET_SHA, REPOSITORY, []),
+            [],
+        )
+
+    def test_rejects_stale_or_missing_na_identity(self) -> None:
+        """Reject stale revisions and incomplete N/A identity."""
+        stale = valid_record(disposition="N/A")
+        stale["target"] = dict(cast(dict[str, Any], stale["target"]))
+        cast(dict[str, Any], stale["target"])["revision"] = "b" * 40
+        stale_errors = validate_record(
+            stale,
+            TARGET_SHA,
+            REPOSITORY,
+            [],
+        )
+        self.assertTrue(
+            any("revision" in error for error in stale_errors),
+        )
+
+        missing_na = valid_record(disposition="N/A")
+        del missing_na["n_a"]
+        missing_errors = validate_record(
+            missing_na,
+            TARGET_SHA,
+            REPOSITORY,
+            [],
+        )
+        self.assertTrue(
+            any("N/A" in error for error in missing_errors),
+        )
+
+    def test_rejects_missing_or_mismatched_fields(self) -> None:
+        """Reject incomplete, stale, or wrong-repository records."""
+        missing = valid_record()
+        del missing["next_action"]
+        errors = validate_record(missing, TARGET_SHA, REPOSITORY, [])
+        self.assertTrue(any("next_action" in error for error in errors))
+
+        wrong_repository = valid_record()
+        cast(dict[str, Any], wrong_repository["target"])[
+            "repository"
+        ] = "other/repository"
+        errors = validate_record(
+            wrong_repository,
+            TARGET_SHA,
+            REPOSITORY,
+            [],
+        )
+        self.assertTrue(
+            any("repository" in error for error in errors),
+        )
+
+        wrong_artifact = valid_record()
+        cast(dict[str, Any], wrong_artifact["target"])[
+            "artifact"
+        ] = "unbound-text"
+        errors = validate_record(
+            wrong_artifact,
+            TARGET_SHA,
+            REPOSITORY,
+            [],
+        )
+        self.assertTrue(
+            any("target.artifact" in error for error in errors),
+        )
+
+        wrong_task = valid_record()
+        cast(dict[str, Any], wrong_task["task"])["id"] = "bogus"
+        errors = validate_record(
+            wrong_task,
+            TARGET_SHA,
+            REPOSITORY,
+            [],
+        )
+        self.assertTrue(
+            any("task.id" in error for error in errors),
+        )
+
+    def test_rejects_noncanonical_record_path(self) -> None:
+        """Bind changed-file records to the exact target-SHA filename."""
+        errors = validate_record_flexible(
+            valid_record(),
+            TARGET_SHA,
+            REPOSITORY,
+            [],
+            canonical_path="docs/quality/retrospectives/random.json",
+        )
+        self.assertTrue(
+            any("canonical" in error for error in errors),
+        )
+
+    def test_open_ncr_summary_requires_current_record_ids(self) -> None:
+        """Require the record to name the actual open NCR set."""
+        open_ncr = """\
+# Non-Conformance Register
+
+### NCR-2026-12-04-002 — Open corrective action
+
+- `NCR ID`: NCR-2026-12-04-002
+- `UTC timestamp`: 2026-12-04T12:00:00Z
+- `Detector`: Development QA
+- `Task/stage`: CA-0006 / Cloud trigger
+- `Repository/worktree`: n1ywb-1/ucblogo-copilot / /tmp/copilot/test
+- `Branch`: copilot/test
+- `Artifact/revision`: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- `Evidence`: Cloud trigger test evidence
+- `Observed`: An unresolved trigger defect was found.
+- `Severity`: High
+- `Impact`: The check could make an unsafe correction eligible.
+- `Andon`: No
+- `Containment`: Triggered work is paused.
+- `State`: OPEN
+- `Correction owner`: Development Reviewer
+- `Correction`: Add exact trigger validation.
+- `Validation`: Pending focused validation.
+- `Duplicate of`: N/A
+- `Human approval`: Not required
+- `Residual risks`: Remaining trigger behavior is unverified.
+"""
+        ids, states, andons = summarize_ncr_register(open_ncr)
+        self.assertEqual(ids, ["NCR-2026-12-04-002"])
+        self.assertEqual(states, ["OPEN"])
+        self.assertEqual(andons, ["No"])
+
+        record = valid_record()
+        record["open_ncrs"] = ["NCR-2026-12-04-002"]
+        errors = validate_record(
+            record,
+            TARGET_SHA,
+            REPOSITORY,
+            ["NCR-2026-12-04-002"],
+        )
+        self.assertEqual(errors, [])
+
+    def test_extracts_supplied_pr_record_marker(self) -> None:
+        """Parse an exact PR-body canonical record marker."""
+        record = valid_record()
+        body = (
+            "Draft PR summary\n\n"
+            "<!-- retrocheck-record\n"
+            + json.dumps(record, sort_keys=True)
+            + "\n-->"
+        )
+        extracted = extract_pr_record(body)
+        self.assertIsNotNone(extracted)
+        if extracted is None:
+            self.fail("expected a PR-body retrospective record")
+        self.assertEqual(extracted["schema"], record["schema"])
+
+    def test_cli_writes_valid_evidence_and_rejects_stale_target(self) -> None:
+        """Exercise machine-readable evidence and stale-record failure."""
+        script = Path(__file__).with_name("retrocheck.py")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            record = root / "record.json"
+            ncr_register = root / "ncr.md"
+            valid_output = root / "valid.json"
+            stale_output = root / "stale.json"
+
+            record.write_text(
+                json.dumps(valid_record()),
+                encoding="utf-8",
+            )
+            ncr_register.write_text(
+                VALID_RESOLVED_NCR,
+                encoding="utf-8",
+            )
+
+            valid = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--event-name",
+                    "workflow_dispatch",
+                    "--repository",
+                    REPOSITORY,
+                    "--ref",
+                    "refs/heads/copilot/ca-cloud-retrospective",
+                    "--head-sha",
+                    TARGET_SHA,
+                    "--target-sha",
+                    TARGET_SHA,
+                    "--record",
+                    str(record),
+                    "--repository-root",
+                    str(root),
+                    "--ncr-register",
+                    str(ncr_register),
+                    "--output",
+                    str(valid_output),
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(valid.returncode, 0, valid.stderr)
+            valid_evidence = json.loads(
+                valid_output.read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                valid_evidence["target"]["head_sha"],
+                TARGET_SHA,
+            )
+            self.assertEqual(
+                valid_evidence["retrospective"]["verdict"],
+                "valid",
+            )
+            self.assertEqual(
+                valid_evidence["target"]["target_sha"],
+                TARGET_SHA,
+            )
+            self.assertEqual(
+                valid_evidence["target"]["head_ref"],
+                "refs/heads/copilot/ca-cloud-retrospective",
+            )
+
+            stale_record = valid_record()
+            stale_record["target"] = dict(
+                cast(dict[str, Any], stale_record["target"])
+            )
+            cast(dict[str, Any], stale_record["target"])[
+                "revision"
+            ] = "b" * 40
+            record.write_text(
+                json.dumps(stale_record),
+                encoding="utf-8",
+            )
+            stale = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--event-name",
+                    "workflow_dispatch",
+                    "--repository",
+                    REPOSITORY,
+                    "--ref",
+                    "refs/heads/copilot/ca-cloud-retrospective",
+                    "--head-sha",
+                    TARGET_SHA,
+                    "--target-sha",
+                    TARGET_SHA,
+                    "--record",
+                    str(record),
+                    "--repository-root",
+                    str(root),
+                    "--ncr-register",
+                    str(ncr_register),
+                    "--output",
+                    str(stale_output),
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(stale.returncode, 1)
+            stale_evidence = json.loads(
+                stale_output.read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                stale_evidence["retrospective"]["verdict"],
+                "stale",
+            )
+
+    def test_manual_supplied_path_stays_in_repository(self) -> None:
+        """Reject absolute and parent-escaping supplied record paths."""
+        script = Path(__file__).with_name("retrocheck.py")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            outside = root.parent / "outside-retro.json"
+            outside.write_text(json.dumps(valid_record()), encoding="utf-8")
+            try:
+                for index, supplied in enumerate(
+                    (
+                        str(outside),
+                        "../outside-retro.json",
+                    )
+                ):
+                    result = subprocess.run(
+                        [
+                            sys.executable,
+                            str(script),
+                            "--event-name",
+                            "workflow_dispatch",
+                            "--repository",
+                            REPOSITORY,
+                            "--ref",
+                            "refs/heads/test",
+                            "--head-sha",
+                            TARGET_SHA,
+                            "--target-sha",
+                            TARGET_SHA,
+                            "--record",
+                            supplied,
+                            "--repository-root",
+                            str(root),
+                            "--output",
+                            str(root / f"rejected-{index}.json"),
+                        ],
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("inside the repository root", result.stderr)
+            finally:
+                outside.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
