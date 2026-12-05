@@ -16,6 +16,10 @@ Only the Development Orchestrator creates and assigns bounded tasks. A Lead owns
 
 Any agent may request a scoped deviation, especially to improve the process or resolve a defect; a request is not approval. The human project maintainer must explicitly review and approve the specific rule, scope, rationale, and limits before any action departs from process. Include the default rule, proposed change, evidence, benefits, risks, alternatives, validation/rollback, and affected gates. Agent consensus, urgency, silence, or a generic task request is not approval. During Andon, the stop remains until the user authorizes the scoped resolution and resume stage.
 
+### Who edits files during TDD implementation?
+
+Development Workers investigate, run checks, and produce complete patch proposals, but they may not edit tracked files. The Orchestrator routes each proposal to a Development Reviewer edit gateway. The reviewer either returns `REQUEST REVISION` or applies the accepted patch and reports `APPLIED`; it may not broaden the design or independently claim final approval of a revision it materially changed. A fresh reviewer performs later independent or staged-diff review, and Development QA verifies the complete routing and evidence.
+
 ### What if no agent can answer?
 
 Ask a relevant peer, then escalate through the assigned Lead or supervisor to the Orchestrator. If no available agent can answer the question, raise **ANDON** and stop all work under the contract's full-stop protocol. The user performs triage. If the question is asking for a user-only approval or decision, route it to the user rather than guessing.
