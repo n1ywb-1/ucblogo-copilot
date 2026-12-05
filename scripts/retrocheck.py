@@ -809,16 +809,28 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValidationError(
                     "pull_request event has no exact pull_request.head.sha"
                 )
+            if pr_base_sha is None:
+                raise ValidationError(
+                    "pull_request event has no exact pull_request.base.sha"
+                )
             target_sha = pr_head_sha
             head_sha = pr_head_sha
             base_sha = pr_base_sha
             pr_number = _parse_pr_number(event)
+            if pr_number is None:
+                raise ValidationError(
+                    "pull_request event has no exact PR number"
+                )
             head_ref_value = head.get("ref")
             branch = (
                 head_ref_value
                 if isinstance(head_ref_value, str)
                 else ""
             )
+            if not branch:
+                raise ValidationError(
+                    "pull_request event has no exact pull_request.head.ref"
+                )
             head_ref = branch
             ref = f"refs/pull/{pr_number}/head" if pr_number else (
                 "refs/pull/unknown/head"
@@ -848,6 +860,15 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValidationError(
                     "push event after SHA is not an exact 40-character SHA"
                 )
+            if push_before_sha is None:
+                raise ValidationError(
+                    "push event has no exact push before SHA"
+                )
+            if not HEX_SHA.fullmatch(push_before_sha):
+                raise ValidationError(
+                    "push event before SHA is not an exact "
+                    "40-character SHA"
+                )
             target_sha = push_after_sha
             head_sha = push_after_sha
             base_sha = push_before_sha
@@ -863,15 +884,23 @@ def main(argv: list[str] | None = None) -> int:
                     push_after_sha,
                 )
         else:
+            if (
+                event_name in {"schedule", "workflow_dispatch"}
+                and not HEX_SHA.fullmatch(head_sha)
+            ):
+                raise ValidationError(
+                    f"{event_name} has no exact checkout head SHA"
+                )
             if not target_sha:
                 target_sha = head_sha
             elif (
-                event_name == "schedule"
+                event_name in {"schedule", "workflow_dispatch"}
                 and head_sha
                 and target_sha.casefold() != head_sha.casefold()
             ):
                 raise ValidationError(
-                    "schedule target SHA must equal the exact schedule head"
+                    f"{event_name} target SHA must equal the exact "
+                    "checkout head"
                 )
             if ref.startswith("refs/heads/"):
                 branch = ref[len("refs/heads/"):]
