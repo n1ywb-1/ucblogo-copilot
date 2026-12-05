@@ -305,39 +305,57 @@ PRs/issues, merge, deploy, or implement scheduler behavior. An optional local
 pre-push helper may improve feedback but shall never be required for
 correctness or completion.
 
-### PR 9: Corrective-Action Scheduler and PR Runner
+### PR 9: Manual Corrective-Action Agentic Workflow Pilot
 
-After the agent and NCR process pass their focused gates, add periodic and
-event-driven execution on GitHub Actions or an explicitly approved equivalent
-cloud runner.
+After the agent, NCR process, and cloud trigger pass their focused gates, add a
+manual `workflow_dispatch` GitHub Agentic Workflow pilot. This PR establishes
+the supported cloud-agent interface without enabling scheduled autonomy.
 
-The runner shall:
+The pilot shall:
 
 - use an ephemeral checkout rather than the user's active workspace;
-- support scheduled, `workflow_dispatch`, and approved post-push triggers;
+- use the exact approved base SHA and disable submodules;
 - load the pinned host policy, skills, and exact base revision;
 - read complete NCR and retrospective evidence;
-- deduplicate incidents and select only small independent fixes;
+- run exactly one bounded task with a finite model-turn and AI-credit budget;
+- use read-only agent permissions and a separate draft-PR safe-output job;
+- enforce draft PRs, one PR maximum, base/source branch allowlists, allowed and
+  excluded files, protected-file fallback, and patch limits;
+- create no PR when task preflight or validation is blocked;
+- prevent merge, deploy, and `ucblogo-code` access;
+- remain manual; do not add a schedule or post-push queue activation.
+
+Because this repository is personally owned, the Copilot engine requires a
+`COPILOT_GITHUB_TOKEN` repository secret with the documented Copilot access.
+That secret belongs only to the agent-engine step; it is never placed in
+workflow-level environment variables or exposed to safe-output configuration.
+The safe-output job creates the single draft PR after the read-only agent
+finishes.
+
+### PR 10: Scheduled Corrective-Action Scheduler
+
+After the manual pilot produces verified draft PRs, add scheduled and
+event-driven queue selection. The scheduler shall:
+
+- support periodic and approved post-retrospective events;
 - count open corrective-action PRs before creating another and enforce a
   default hard cap of 20, configurable downward;
+- deduplicate incidents and select only small independent fixes;
+- call the manual pilot through an exact task manifest rather than duplicating
+  its model or safe-output logic;
 - preserve larger findings as `ucblogo-copilot` issues rather than expanding a
   corrective PR;
 - cap concurrent workers and retries;
-- create isolated branches and worktrees;
 - enforce exact base SHA and allowed-scope checks;
 - open draft PRs for later human review;
 - update agent-owned open corrective PRs with in-scope new commits and fresh
   checks when review or validation requires it;
 - prevent merges, deployments, and `ucblogo-code` writes;
+- verify the resulting draft PR base, files, and checks;
 - expose pause and kill-switch controls;
 - record skipped or blocked candidates without inventing success.
 
-The cloud token shall have only the repository permissions required to create
-review branches and draft pull requests. It shall not grant merge, release,
-deployment, or `ucblogo-code` access. Corrective branches shall be excluded
-from retriggering the workflow to prevent loops. Automatic push or PR authority
-requires a separately reviewed enablement configuration and explicit
-automation approval.
+No schedule is enabled by PR 9. PR 10 requires separate human authorization.
 
 ## Evidence Sources and Priority
 
