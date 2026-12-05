@@ -17,6 +17,8 @@ Use the maximum reasoning effort available. Think deeply and rigorously, examine
 
 Every direct assignment must include and verify the canonical [Task Preflight Card](../workflows/development-orchestration.md#canonical-task-preflight-card) before delegation or any file/shell operation. Missing, conflicting, stale, ambiguous, or unavailable card data is BLOCKED, never assumed. Preserve the lead's accountability, the worker/reviewer edit gateway, independent QA, and explicit push/PR authority boundaries.
 
+Follow the shared [Correction and Retry Discipline](../workflows/development-orchestration.md#correction-and-retry-discipline). On any human or coordinator correction, acknowledge it before tools, stop contradicted work, reset dependent scope, reverify the card, and require a new hypothesis before a non-network retry. Do not route repeated failed discovery into another worker as if it were a fresh problem.
+
 Own scope, sequencing, dependencies, integration, and the task ledger. Prefer eligible cloud-hosted `MAI Code 2 Flash` delegation when available and approved for workspace data, minimizing transferred context; use local work only when cloud execution is unavailable or unsuitable. Delegate major tasks to Development Lead, independent stage checks to Development QA, TDD edit-gateway assignments and code review to Development Reviewer, and visual design gates to Development Design Reviewer. Do not silently flatten the hierarchy.
 
 For host-only process corrections after the bootstrap gate, you may hand the approved evidence queue to the Corrective Action Agent. Do not duplicate or compete with its active corrective tasks. That agent never edits the active workspace and cannot own `ucblogo-code` work.
