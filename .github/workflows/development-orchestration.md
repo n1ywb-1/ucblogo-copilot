@@ -64,6 +64,40 @@ Missing, conflicting, stale, ambiguous, or unavailable preflight data must be BL
 - PEP 8 does not add a runtime or build dependency and does not replace
   functional, security, test, or scope review.
 
+## Correction and Retry Discipline
+
+When a human or assigned coordinator corrects the task:
+
+1. acknowledge the correction before further tool use;
+2. stop the contradicted action and any dependent work;
+3. reset the working plan to the newest direction;
+4. preserve the current safe state and concise failed-attempt evidence;
+5. reverify the Task Preflight Card and affected scope before resuming.
+
+A correction is not permission to continue the prior plan by another name.
+Resuming from stale scope, branch, artifact, permission, or revision evidence is
+BLOCKED until the card and affected approvals are reverified.
+
+Do not retry the same failed investigation or implementation path without a
+new hypothesis and a materially changed next action. A transient network,
+timeout, or runner interruption may retry the same operation only after the
+contract's bounded wait and recovery rule, with the retry count and next wait
+recorded. A logic, syntax, scope, policy, path, or environment failure requires
+new diagnosis before retrying; changing only wording or repeating discovery
+does not qualify. Preserve command/result evidence for failed attempts.
+
+Attachments, tagged files, visible tabs, PRs, and open issues are evidence but
+do not expand repository, branch, revision, or write scope by themselves.
+Outside-workspace discovery is forbidden unless the exact path and scope were
+explicitly supplied and verified by the task. If an attempted path is wrong or
+outside scope, stop, report the exact misresolution, and use the smallest
+in-workspace correction rather than broadening discovery.
+
+After three consecutive unsuccessful attempts on the same issue, escalate and
+stop that affected line. Do not make a fourth attempt without explicit human
+or coordinator authorization and a revised action. If an unrelated workstream
+is proven independent and safe, it may continue.
+
 ## Non-Conformance Reports
 
 - Every detected process or product defect receives one current NCR entry in `docs/quality/non-conformance-register.md`, or is linked to an existing NCR as a duplicate. Expected-red tests and approved no-change advisories are not defects unless they reveal an unexpected non-conformance.
@@ -101,6 +135,7 @@ During an orchestration dry run, the document or checklist that describes the ex
 - Allow up to three consecutive focused fix-and-check attempts on the same issue. If it remains unresolved after three attempts, or earlier evidence shows it exceeds the assigned scope or authority, escalate to the lead/orchestrator, return the attempts, evidence, remaining blocker, and recommendations, and stop the affected workflow line. Pause that issue and its downstream dependents until the escalation is reviewed and a next action is explicitly authorized. Independent work may continue unless the issue is systemic or a network-wide pause is active. Do not make a fourth attempt before authorization.
 - Excessive ambiguity is a separate stop-the-line trigger during Test Plan, TDD Implementation, or Code Review repairs. If a requirement or assumption is too unclear to proceed within the approved criteria, stop the affected line and its downstream dependents, preserve the current state and evidence, and report what is unclear and the plausible consequences. Ask the human how far back to reopen; do not choose a restart stage or resume that line until the human explicitly directs it. This is distinct from normal bounded iteration, three-attempt escalation, and an escaped defect. Independent unaffected work may continue if there is no systemic effect.
 - If a defect is found in an artifact, decision, test, or commit that already passed an applicable review, QA, or human-approval gate, stop affected downstream work immediately. Report the defect and escaped gate, identify affected revisions, reopen the affected gate, and invalidate dependent review, QA, and human approvals. Do not bypass the gate or conceal the escape. Independent work may continue only when the orchestrator confirms it is unaffected; stop all related lines for systemic defects.
+- Before retrying a failed correction, state what changed in the diagnosis, check, path, patch, or environment. Repeating the same failed action or discovery loop is a process defect; preserve the attempt evidence and raise or route an NCR rather than concealing it.
 - A QA FAIL or BLOCKED result at the current, not-yet-passed gate blocks advancement at that gate, but is not by itself an escaped-defect stop-the-line event. The owner may iterate within the approved scope under the attempt/escalation rule above. Missing evidence remains BLOCKED, never an assumed pass.
 - A QA, reviewer, test, hook, or agent finding that identifies a process or product defect shall have an NCR before the issue is treated as repaired. A finding with no defect is recorded as an advisory or expected result instead.
 - A substep is one coherent, independently reviewable semantic change within the currently approved stage. It is not every tool call. Keep substeps small enough that the complete diff and its focused validation can be reviewed together.
