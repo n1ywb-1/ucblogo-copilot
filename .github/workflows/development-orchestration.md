@@ -256,6 +256,20 @@ Keep task state under `/tmp/copilot/<task-id>/` unless the human requests a dura
 
 Maintain one current Upstream Maintainer Brief per task in the internal ledger. At each stage update it instead of preserving a growing history; detailed historical evidence remains in the internal records. Before an upstream-facing PR, distill it into a concise title and body with the value proposition, exact behavior change, compatibility position, focused validation, and merge-relevant residual risks. Do not copy internal stage transcripts, agent assignments, QA mechanics, model details, workflow incidents, or repetitive build history into the upstream PR.
 
+### Final Handoff Register
+
+Every final handoff and PR handoff shall explicitly register:
+
+- QA result: the exact PASS, FAIL, BLOCKED, or reasoned N/A verdict for the final revision.
+- Exact revision/artifact: the exact commit, range, branch HEAD, or artifact hash checked.
+- Test report: the applicable report path/artifact or `N/A`.
+- Retrospective: the completed retrospective or `N/A`.
+- Unresolved NCRs: exact NCR IDs or `N/A`.
+- Residual risks: the residual-risk summary or `N/A`.
+- Unresolved/incomplete Andon closure: `None` only when no open or incompletely closed Andon remains; otherwise the handoff is `BLOCKED`.
+
+The Development Orchestrator names exactly one QA appender owner for each out-of-workflow QA/check entry. The appender owner owns serialization and the atomic append; reviewers and QA return the complete structured entry but do not append globally themselves unless explicitly assigned. The appender owner shall validate the entry and target log before appending, preserve all earlier bytes, append one complete entry, and validate the resulting log after appending. Missing or conflicting validation is BLOCKED and the append is not completed.
+
 Finish only after code review, final QA, and human sign-off. Report detailed internal changes, commits, validation and coverage gaps, unresolved risks explicitly accepted by the human, and remaining task-owned artifacts/processes in the internal handoff. Separately provide the concise Upstream Maintainer Brief. No automatic release or deployment is implied.
 
 ## Configuration Checks
@@ -288,7 +302,11 @@ Validate frontmatter with a YAML parser, unique role names, resolvable direct-as
 - Assign one unique, sortable result ID per entry. Use `N/A` only for an explicitly reasoned non-applicability decision.
 - Name exact commit hashes/ranges or SHA-256 artifacts, plus runtime/build identity and browser details when applicable. Missing evidence or unknown targets are `BLOCKED`, never inferred `PASS`.
 - Corrections append a new entry and reference the original through `Supersedes`; preserve both entries. The later result does not erase an earlier `FAIL` or `BLOCKED`.
-- The global log is append-only and manually maintained. It has no parser, lock script, hook, migration, or automation in this change. Keep secrets and unnecessary personal data out of entries.
+- The global log is append-only. `scripts/qahandoff.py` validates and serializes
+  new entries; QA retains a named appender owner and must validate the exact
+  entry before append and the complete log after append. This change does not
+  migrate historical entries or add a hook or autonomous PR scheduler. Keep
+  secrets and unnecessary personal data out of entries.
 - Historical workflow-run records remain unchanged; future records use this format. Reviewers and QA return structured findings to the owner and do not edit reviewed artifacts or result logs themselves.
 
 <!-- Co-authored by GitHub Copilot. Scope: development orchestration agents and contract. Partial measured task wall-clock: 5m06s (19:31:49-19:36:55 EST; excludes initial review). Energy (kWh) and CO2: unavailable; no measured telemetry or defensible estimation inputs. -->

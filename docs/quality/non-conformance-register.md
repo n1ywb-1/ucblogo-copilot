@@ -39,3 +39,26 @@ recorded.
 ## NCR Entries
 
 <!-- Add completed NCR entries below. Do not insert or rewrite historical QA evidence here. -->
+
+### NCR-2026-12-05-001 — QA handoff helper lost append and identity guarantees
+
+- `NCR ID`: NCR-2026-12-05-001
+- `UTC timestamp`: 2026-12-05T03:36:09Z
+- `Detector`: Development Reviewer
+- `Task/stage`: CA-0005 / TDD implementation repair
+- `Repository/worktree`: n1ywb-1/ucblogo-copilot / /tmp/copilot/ca-qa-handoff
+- `Branch`: copilot/ca-qa-handoff
+- `Artifact/revision`: failed commit 89e908f05f7d2805c46d818dd194f6808350dfc4; repair commits 639337dc3158e4efa508ad7b69ca1810d62def34, e2e5069a2e94f1d726ce98db59dcd48cbd842b74, 030a605d70ad9cd9be1a852831986c9a4530bcc4, and final code revision ed16d7a2f860134a8e1fe048de348d0ada8e438f
+- `Evidence`: PR #13 independent review; P1/P2 findings; exact failing probes for vague targets, empty or dangling documents, and concurrent append loss
+- `Observed`: The helper accepted vague single-entry targets, accepted a one-entry dangling Supersedes reference, accepted no-entry documents, lacked serialized append writers, and did not semantically validate the post-append log.
+- `Severity`: High
+- `Impact`: QA PASS evidence could lack exact identity, and concurrent appends could lose a valid QA entry.
+- `Andon`: No
+- `Containment`: PR #13 remained draft; downstream work stopped; the branch was not merged and historical QA evidence was untouched.
+- `State`: RESOLVED
+- `Correction owner`: Task owner / Development Reviewer gateway
+- `Correction`: Added strict identity for new entries, zero-entry and dangling Supersedes checks, a stable lock inode around the full read/replace/verify transaction, UTF-8 and symlink guards, and semantic validation before and after append.
+- `Validation`: 28 full Python tests, strict mypy for all 6 host Python files, existing 18-entry QA-log validation, NCR validation, formatting, git diff, and current CI checks pass; independent Development Reviewer PASS at 2026-12-05T04:28:21Z for code head ed16d7a2f860134a8e1fe048de348d0ada8e438f and metadata head 63038e6814871cf63853c04877d1554e78d7ee48.
+- `Duplicate of`: N/A
+- `Human approval`: Not required
+- `Residual risks`: The stable lock requires POSIX `flock`; directory fsync failures are fatal but occur after replacement and must be treated as uncertain by callers.
