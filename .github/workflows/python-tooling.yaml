@@ -31,3 +31,10 @@ jobs:
           )
           test "${#python_files[@]}" -gt 0
           python -m mypy --strict -- "${python_files[@]}"
+
+      - name: Test host Python tooling
+        run: |
+          python -m unittest discover --start-directory scripts --pattern 'test*.py'
+
+      - name: Validate NCR register
+        run: python scripts/ncrvalidator.py
