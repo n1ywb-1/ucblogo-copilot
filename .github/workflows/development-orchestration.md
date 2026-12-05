@@ -302,7 +302,11 @@ Validate frontmatter with a YAML parser, unique role names, resolvable direct-as
 - Assign one unique, sortable result ID per entry. Use `N/A` only for an explicitly reasoned non-applicability decision.
 - Name exact commit hashes/ranges or SHA-256 artifacts, plus runtime/build identity and browser details when applicable. Missing evidence or unknown targets are `BLOCKED`, never inferred `PASS`.
 - Corrections append a new entry and reference the original through `Supersedes`; preserve both entries. The later result does not erase an earlier `FAIL` or `BLOCKED`.
-- The global log is append-only and manually maintained. It has no parser, lock script, hook, migration, or automation in this change. Keep secrets and unnecessary personal data out of entries.
+- The global log is append-only. `scripts/qahandoff.py` validates and serializes
+  new entries; QA retains a named appender owner and must validate the exact
+  entry before append and the complete log after append. This change does not
+  migrate historical entries or add a hook or autonomous PR scheduler. Keep
+  secrets and unnecessary personal data out of entries.
 - Historical workflow-run records remain unchanged; future records use this format. Reviewers and QA return structured findings to the owner and do not edit reviewed artifacts or result logs themselves.
 
 <!-- Co-authored by GitHub Copilot. Scope: development orchestration agents and contract. Partial measured task wall-clock: 5m06s (19:31:49-19:36:55 EST; excludes initial review). Energy (kWh) and CO2: unavailable; no measured telemetry or defensible estimation inputs. -->

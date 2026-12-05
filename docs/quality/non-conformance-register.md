@@ -39,3 +39,26 @@ recorded.
 ## NCR Entries
 
 <!-- Add completed NCR entries below. Do not insert or rewrite historical QA evidence here. -->
+
+### NCR-2026-12-05-001 — QA handoff helper lost append and identity guarantees
+
+- `NCR ID`: NCR-2026-12-05-001
+- `UTC timestamp`: 2026-12-05T03:36:09Z
+- `Detector`: Development Reviewer
+- `Task/stage`: CA-0005 / TDD implementation repair
+- `Repository/worktree`: n1ywb-1/ucblogo-copilot / /tmp/copilot/ca-qa-handoff
+- `Branch`: copilot/ca-qa-handoff
+- `Artifact/revision`: commit 89e908f05f7d2805c46d818dd194f6808350dfc4 and repair patch pending final commit
+- `Evidence`: PR #13 independent review; P1/P2 findings; exact failing probes for vague targets, empty or dangling documents, and concurrent append loss
+- `Observed`: The helper accepted vague single-entry targets, accepted a one-entry dangling Supersedes reference, accepted no-entry documents, lacked serialized append writers, and did not semantically validate the post-append log.
+- `Severity`: High
+- `Impact`: QA PASS evidence could lack exact identity, and concurrent appends could lose a valid QA entry.
+- `Andon`: No
+- `Containment`: PR #13 remained draft; downstream work stopped; the branch was not merged and historical QA evidence was untouched.
+- `State`: FIXED_PENDING_VERIFY
+- `Correction owner`: Task owner / Development Reviewer gateway
+- `Correction`: Added strict identity for new entries, zero-entry and dangling Supersedes checks, a stable lock inode around the full read/replace/verify transaction, UTF-8 and symlink guards, and semantic validation before and after append.
+- `Validation`: 15 focused qahandoff tests, full strict mypy for all host Python files, existing 18-entry QA-log validation, NCR validation, formatting, and git diff checks pass; fresh independent review is pending.
+- `Duplicate of`: N/A
+- `Human approval`: Not required
+- `Residual risks`: The stable lock requires POSIX `flock`; final independent review and cloud CI evidence are pending.
