@@ -154,6 +154,28 @@ class QAHandOffValidatorTests(unittest.TestCase):
             )
         )
 
+        bare_sha = VALID_ENTRY.replace(
+            "- `Target revision/artifact`: scripts/qahandoff.py at fba3845",
+            (
+                "- `Target revision/artifact`: "
+                "030a605d70ad9cd9be1a852831986c9a4530bcc4"
+            ),
+        )
+        self.assertEqual(validate_markdown(bare_sha), [])
+
+    def test_new_entry_requires_canonical_syntax(self) -> None:
+        """Require canonical syntax for appendable entry files."""
+        legacy = VALID_ENTRY.replace(
+            "### QA-2026-12-04-001 — Valid helper implementation check",
+            "## `QA-2026-12-04-001 — Valid helper implementation check`",
+        )
+        legacy = legacy.replace("- `UTC timestamp`: ", "- `UTC timestamp: ")
+        legacy = legacy.replace("- `Task/session`: ", "- `Task/session: ")
+        _qa_id, errors = namespace["_validate_entry_document"](legacy)
+        self.assertTrue(
+            any("canonical QA/check heading" in error for error in errors)
+        )
+
     def test_rejects_missing_evidence_or_commands(self) -> None:
         """Require command/method and evidence fields."""
         invalid = VALID_ENTRY.replace(
