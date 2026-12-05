@@ -4,6 +4,10 @@ This is a convenience reference for recurring workflow questions. The shared [De
 
 ## Questions
 
+### What must be reported and verified before a delegated task does file or shell work?
+
+The assigning role and receiving role must complete and verify the canonical [Task Preflight Card](../workflows/development-orchestration.md#canonical-task-preflight-card): repository and worktree paths, branch, exact base SHA, dirty state, target artifacts, allowed/excluded files, edit/commit/push/PR permissions, required skills/instructions, and current task/stage/revision. Missing, conflicting, stale, ambiguous, or unavailable data is BLOCKED, never assumed. The card preserves role boundaries and never grants undeclared authority.
+
 ### May I ask another agent a question?
 
 Yes. Any agent may ask any other agent a question at any time through available communication channels. If the host has no direct peer channel, ask the Orchestrator to relay or connect the question. This is consultation only; it does not assign work, change ownership or scope, authorize edits, or approve a gate.
