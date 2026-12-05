@@ -10,6 +10,13 @@
 - In the initial update, name the skills you are using. If none apply, say so. Only claim to use skills you actually load.
 - Before executing any shell command, all agents MUST load and follow the `safe-bash-ucblogo` skill.
 
+# Python Style Guide
+
+- Before writing, editing, reviewing, or QA-checking Python code (`*.py` and `*.pyi`), agents MUST first read the repository-local cached PEP 8 baseline at [docs/pep-0008.rst](../docs/pep-0008.rst).
+- Apply PEP 8 as the baseline Python style guide. Preserve project-specific conventions and compatibility constraints when they are documented and applicable; do not invent or silently expand project-specific exceptions.
+- The cached baseline is policy evidence and the official PEP source: https://peps.python.org/pep-0008/. Keep it as the local-first reference and refresh it only through an explicitly approved policy update.
+- For review and QA, verify the Python diff against PEP 8's layout, imports, whitespace, naming, comments/docstrings, and programming recommendations, as applicable.
+
 # Protecting This File
 
 - Before any future edit to `.github/copilot-instructions.md`, present the exact proposed diff to the user and obtain explicit approval for that diff. A general task request or approval of related work is not sufficient.

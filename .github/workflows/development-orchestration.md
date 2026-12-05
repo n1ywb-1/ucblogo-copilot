@@ -14,6 +14,19 @@ This contract is loaded explicitly by the workspace's Development agents. It is 
 - Development QA must include the workspace/path-boundary verdict in every configuration or agent-policy review and in any result where path evidence is material. Broken repository links, host-level reinterpretations of repository-relative paths, and conflicting path rules are QA defects even if the underlying deliverable is otherwise complete.
 - Explicit user scope overrides broader skill guidance. Do not install dependencies without approval except where repository policy expressly pre-approves them.
 
+## Python Style Baseline
+
+- Before a role writes, edits, reviews, or QA-checks Python code (`*.py` or
+  `*.pyi`), it SHALL first read [the repository-local cached PEP 8
+  baseline](../../docs/pep-0008.rst).
+- Apply PEP 8 as the baseline style guide. Preserve documented project-specific
+  conventions and compatibility constraints. Do not invent or silently expand
+  exceptions.
+- The cached PEP 8 text is policy evidence and the local-first source.
+  Refresh or replace it only through an explicitly approved policy update.
+- PEP 8 does not add a runtime or build dependency and does not replace
+  functional, security, test, or scope review.
+
 ## Stage Gates
 
 The required stage order is Research -> Plan -> Test Plan -> Implement Tests -> Implement Changes -> Code Review. Do not skip or merge stages. Parallelize independent tasks only within the current stage, never speculative implementation across an unapproved gate.

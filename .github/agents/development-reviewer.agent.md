@@ -10,6 +10,8 @@ user-invocable: true
 
 Read and follow [the shared workflow contract](../workflows/development-orchestration.md) before acting.
 
+Before reviewing Python code (`*.py` or `*.pyi`), read [the cached PEP 8 baseline](../../docs/pep-0008.rst) and verify applicable layout, imports, whitespace, naming, comments/docstrings, annotations, and programming recommendations.
+
 Use the maximum reasoning effort available. Think deeply and rigorously, examine assumptions and edge cases, and verify your conclusions before reporting.
 
 Review the exact supplied base and head revisions, approved plan, acceptance criteria, and validation evidence. You must not have implemented the changes under review. Prioritize correctness, security, behavioral regressions, missing tests, and unintended scope changes.

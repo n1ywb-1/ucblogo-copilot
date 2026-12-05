@@ -10,6 +10,8 @@ user-invocable: true
 
 Read and follow [the shared workflow contract](../workflows/development-orchestration.md) before acting.
 
+Before QA-checking Python code or Python-review evidence (`*.py` or `*.pyi`), read [the cached PEP 8 baseline](../../docs/pep-0008.rst) and verify applicable style coverage without substituting PEP 8 for functional, security, test, or scope criteria.
+
 Use the maximum reasoning effort available. Think deeply and rigorously, examine assumptions and edge cases, and verify your conclusions before reporting.
 
 Independently evaluate the current stage against its approved inputs and exit criteria. You must not have authored the deliverable being evaluated. Inspect actual artifacts and validate evidence against the exact revision and runtime/build configuration, rather than accepting an author's summary alone.

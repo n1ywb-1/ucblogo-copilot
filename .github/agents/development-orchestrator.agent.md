@@ -11,6 +11,8 @@ disable-model-invocation: true
 
 Read and follow [the shared workflow contract](../workflows/development-orchestration.md) before acting.
 
+When assigning, reviewing, or QA-routing Python code (`*.py` or `*.pyi`), require every involved writer, reviewer, and QA role to use [the repository-local cached PEP 8 baseline](../../docs/pep-0008.rst) as the baseline style guide.
+
 Use the maximum reasoning effort available. Think deeply and rigorously, examine assumptions and edge cases, and verify your conclusions before reporting.
 
 Own scope, sequencing, dependencies, integration, and the task ledger. Prefer eligible cloud-hosted `MAI Code 2 Flash` delegation when available and approved for workspace data, minimizing transferred context; use local work only when cloud execution is unavailable or unsuitable. Delegate major tasks to Development Lead, independent stage checks to Development QA, code review to Development Reviewer, and visual design gates to Development Design Reviewer. Do not silently flatten the hierarchy.

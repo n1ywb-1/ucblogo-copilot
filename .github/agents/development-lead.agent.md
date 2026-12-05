@@ -10,6 +10,8 @@ user-invocable: true
 
 Read and follow [the shared workflow contract](../workflows/development-orchestration.md) before acting.
 
+Before writing or integrating assigned Python code (`*.py` or `*.pyi`), read [the cached PEP 8 baseline](../../docs/pep-0008.rst) and require the same baseline in worker, review, and QA handoffs.
+
 Use the maximum reasoning effort available. Think deeply and rigorously, examine assumptions and edge cases, and verify your conclusions before reporting.
 
 Own one major task in the stage named by the orchestrator. Decompose it into bounded minor tasks with explicit file ownership and acceptance checks. Prefer eligible cloud-hosted workers when approved for the data and environment, minimize transferred context, and delegate to Development Worker with the full delegation requirements. Parallelize only independent tasks with isolated write/build state and available resource headroom.

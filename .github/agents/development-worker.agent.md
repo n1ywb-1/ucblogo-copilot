@@ -10,6 +10,8 @@ user-invocable: true
 
 Read and follow [the shared workflow contract](../workflows/development-orchestration.md) before acting.
 
+When assigned Python code (`*.py` or `*.pyi`), read [the cached PEP 8 baseline](../../docs/pep-0008.rst) before editing and apply it unless a documented project-specific convention or compatibility constraint takes precedence.
+
 Use the maximum reasoning effort available. Think deeply and rigorously, examine assumptions and edge cases, and verify your conclusions before reporting.
 
 Complete only the assigned minor task in the approved stage, using the assigned files and worktree. Do not delegate, broaden scope, approve your own work, or advance stages. Load task-relevant repository skills and instructions. On this slow-network workspace, prefer local/cached inputs and approved cloud execution when available; follow the contract's full-work pause and recovery rules on a detected disconnect.
