@@ -20,6 +20,10 @@ Any agent may request a scoped deviation, especially to improve the process or r
 
 Development Workers investigate, run checks, and produce complete patch proposals, but they may not edit tracked files. The Orchestrator routes each proposal to a Development Reviewer edit gateway. The reviewer either returns `REQUEST REVISION` or applies the accepted patch and reports `APPLIED`; it may not broaden the design or independently claim final approval of a revision it materially changed. A fresh reviewer performs later independent or staged-diff review, and Development QA verifies the complete routing and evidence.
 
+### What does "deliverable" mean for upstream work?
+
+Keep complete internal evidence for decisions and verification, but maintain a concise Upstream Maintainer Brief from Research through Code Review. The brief explains the concrete Logo change, why upstream should welcome it, exact scope, compatibility and regression evidence, and only merge-relevant residual risk. Agent workflow, orchestration, QA mechanics, model details, and repetitive process history stay internal; they do not belong in the upstream pitch.
+
 ### What if no agent can answer?
 
 Ask a relevant peer, then escalate through the assigned Lead or supervisor to the Orchestrator. If no available agent can answer the question, raise **ANDON** and stop all work under the contract's full-stop protocol. The user performs triage. If the question is asking for a user-only approval or decision, route it to the user rather than guessing.
