@@ -48,7 +48,7 @@ recorded.
 - `Task/stage`: CA-0006 / Cloud retrospective implementation review
 - `Repository/worktree`: n1ywb-1/ucblogo-copilot / /tmp/copilot/ca-cloud-retrospective-v2
 - `Branch`: copilot/ca-cloud-retrospective-v2
-- `Artifact/revision`: failed head 729635e39041d57d53abe215b9f17a08c8424c73; replacement implementation a8b7bfe042e1f80aaf6b11e240239e9f226d5ed7; identity repair e198f1bea0648fdbaff5cd752e5da0ea5337f6b4; metadata/NCR commits 80470d1873c8cb17bc876add4d67938f3284de0b and f2d323c62ecde77a1963eecb138f47d6dcbd56c1; final code revision c9c3296b32b563114c149cdd3e23e177cb8b0bb1
+- `Artifact/revision`: failed head 729635e39041d57d53abe215b9f17a08c8424c73; replacement implementation a8b7bfe042e1f80aaf6b11e240239e9f226d5ed7; identity repairs e198f1bea0648fdbaff5cd752e5da0ea5337f6b4 and c9c3296b32b563114c149cdd3e23e177cb8b0bb1; final event-identity code revision 12265c5e0ff9075a045b867581f67ab1f5bd805c; metadata/NCR commits 80470d1873c8cb17bc876add4d67938f3284de0b, f2d323c62ecde77a1963eecb138f47d6dcbd56c1, and ec3f5a5638375051b49bf182ecbfdd8578d5666e
 - `Evidence`: PR #14 independent review; identity mismatch probes; manual target/ref evidence; supplied-path containment evidence
 - `Observed`: Canonical record identity accepted unbound artifact/task values, manual evidence omitted the explicit target identity, supplied paths could escape the repository, and PR evidence used a merge ref rather than explicit head-ref identity.
 - `Severity`: Critical
@@ -58,7 +58,7 @@ recorded.
 - `State`: FIXED_PENDING_VERIFY
 - `Correction owner`: Task owner / Development Reviewer gateway
 - `Correction`: Bind artifact to repository@SHA, require canonical task IDs and changed-record filenames, contain supplied paths within repository root, emit exact target_sha/head_ref, and add event/path tests.
-- `Validation`: 39 full Python tests, strict mypy for 8 host Python files, QA/NCR validation, workflow YAML parsing, exact scope, whitespace, and git diff checks pass; independent review of final code revision c9c3296b32b563114c149cdd3e23e177cb8b0bb1 is pending.
+- `Validation`: 42 full Python tests, strict mypy for 8 host Python files, QA/NCR validation, workflow YAML parsing, exact scope, whitespace, and git diff checks pass; final independent review of 12265c5e0ff9075a045b867581f67ab1f5bd805c remains pending.
 - `Duplicate of`: N/A
 - `Human approval`: Not required
 - `Residual risks`: final independent replacement review and PR-body metadata refresh remain pending.
