@@ -774,6 +774,10 @@ def main(argv: list[str] | None = None) -> int:
 
     event_name = args.event_name or ""
     repository = args.repository or REPOSITORY
+    if repository != REPOSITORY:
+        errors.append(
+            f"repository must equal exact host identity {REPOSITORY}"
+        )
     ref = args.ref or ""
     branch = ""
     head_sha = args.head_sha or ""
@@ -816,10 +820,9 @@ def main(argv: list[str] | None = None) -> int:
                 else ""
             )
             head_ref = branch
-            if not ref:
-                ref = f"refs/pull/{pr_number}/head" if pr_number else (
-                    "refs/pull/unknown/head"
-                )
+            ref = f"refs/pull/{pr_number}/head" if pr_number else (
+                "refs/pull/unknown/head"
+            )
             if pr_base_sha is not None:
                 changed_files = _changed_files(
                     args.repository_root,
