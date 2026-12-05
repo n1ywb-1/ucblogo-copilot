@@ -46,7 +46,6 @@ ENTRY_HEADING = re.compile(
 FIELD_LINE = re.compile(r"^- `(?P<field>[^`]+)`: (?P<value>.*)$")
 OPEN_STATES = {"OPEN", "CONTAINED", "FIXED_PENDING_VERIFY", "BLOCKED_ANDON"}
 APPROVAL_STATES = {"approved", "pending", "not_required"}
-TASK_ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$")
 
 
 class ValidationError(ValueError):
@@ -157,9 +156,9 @@ def validate_record(
         task_id = task.get("id")
         if not isinstance(task_id, str) or not task_id.strip():
             errors.append("missing required field task.id")
-        elif not TASK_ID_PATTERN.fullmatch(task_id.strip()):
+        elif task_id.strip() != TASK_ID:
             errors.append(
-                "task.id must be an uppercase canonical task ID"
+                f"task.id must equal {TASK_ID}"
             )
         stage = task.get("stage")
         if not isinstance(stage, str) or not stage.strip():
@@ -849,6 +848,7 @@ def main(argv: list[str] | None = None) -> int:
             target_sha = push_after_sha
             head_sha = push_after_sha
             base_sha = push_before_sha
+            head_ref = ref
             if ref.startswith("refs/heads/"):
                 branch = ref[len("refs/heads/"):]
             elif ref:
@@ -896,6 +896,28 @@ def main(argv: list[str] | None = None) -> int:
             register_text
         )
 
+        changed_record_paths = [
+            path
+            for path in changed_files
+            if path.startswith("docs/quality/retrospectives/")
+            and path.endswith(".json")
+        ]
+        if len(changed_record_paths) > 1:
+            raise ValidationError(
+                "pull_request/push changed multiple retrospective "
+                "records; supply exactly one"
+            )
+        if changed_record_paths:
+            changed_record_path = changed_record_paths[0]
+            expected_changed_path = (
+                f"docs/quality/retrospectives/{target_sha}.json"
+            )
+            if changed_record_path != expected_changed_path:
+                raise ValidationError(
+                    "changed retrospective path must equal "
+                    "docs/quality/retrospectives/<target-sha>.json"
+                )
+
         explicit_record: dict[str, Any] | None = None
         explicit_path: str | None = None
         if args.record:
@@ -918,17 +940,6 @@ def main(argv: list[str] | None = None) -> int:
                 else "pull_request_body"
             )
         else:
-            changed_record_paths = [
-                path
-                for path in changed_files
-                if path.startswith("docs/quality/retrospectives/")
-                and path.endswith(".json")
-            ]
-            if len(changed_record_paths) > 1:
-                raise ValidationError(
-                    "pull_request/push changed multiple retrospective "
-                    "records; supply exactly one"
-                )
             if changed_record_paths:
                 record_path = _resolve_repository_path(
                     args.repository_root,
@@ -950,6 +961,14 @@ def main(argv: list[str] | None = None) -> int:
                     open_ids,
                 )
                 record_source = "generated_push_n_a"
+            elif event_name == "schedule":
+                record = _generated_na(
+                    event_name,
+                    target_sha,
+                    repository,
+                    open_ids,
+                )
+                record_source = "generated_schedule_n_a"
             elif args.target_sha:
                 canonical_path = (
                     args.repository_root
