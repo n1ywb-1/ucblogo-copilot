@@ -12,6 +12,14 @@ The assigning role and receiving role must complete and verify the canonical [Ta
 
 Every Plan and delegated implementation, review, or check packet must include the canonical [Scope Guard Card](../workflows/development-orchestration.md#canonical-scope-guard-card). It distinguishes active scope and active/historical evidence, allowed files, excluded files, protected files/hunks, stop conditions, human approval boundaries, and expected staged-diff shape. Historical plans or evidence may inform work but never activate scope by themselves. Attachments, tagged files, tabs, PRs, and open issues are evidence only. Before review, QA, commit, or push, the owner must compare the actual staged file list and relevant hunks with the guard. Scope drift, a protected-hunk change, or an unapproved file is a process defect, requires an NCR, and triggers the existing NCR/Andon stop; unrelated edits are never silently normalized.
 
+### How must Plans and evidence bind to an exact revision?
+
+Every Plan, stage deliverable, review, QA result/report, PR, commit or amendment record, and handoff evidence package must include the canonical [Evidence Identity Card](../workflows/development-orchestration.md#canonical-evidence-identity-card). It binds the exact repository identity, worktree path, branch, artifact or commit/hash, target scope/revision, commands/results, checker/role, verdict, approval state, linked NCR or `N/A`, and timestamp. A machine-verifiable artifact or revision identity is required; narrative summaries, prior PASS text, issue/PR descriptions, or file labels do not replace it.
+
+Changing the target artifact or revision invalidates dependent evidence and approvals until the affected evidence is refreshed for the exact new target or independently reverified. Silence and old PASS evidence cannot survive a material revision change. Refresh commit/amendment metadata, reports, and PR title/body/metadata after changes, and distinguish exact revision identity from narrative summaries. Historical evidence is preserved by superseding or appending current entries, not by rewriting it.
+
+The [Development Orchestrator](development-orchestrator.agent.md), [Development Lead](development-lead.agent.md), [Development Worker](development-worker.agent.md), [Development Reviewer](development-reviewer.agent.md), [Development QA](development-qa.agent.md), and [Corrective Action Agent](corrective-action.agent.md) carry the same Evidence Identity requirement within their role boundaries.
+
 ### What happens when the human corrects the task or a retry fails?
 
 Acknowledge the correction before any further tool call, stop the contradicted
