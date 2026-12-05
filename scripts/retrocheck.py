@@ -862,6 +862,14 @@ def main(argv: list[str] | None = None) -> int:
         else:
             if not target_sha:
                 target_sha = head_sha
+            elif (
+                event_name == "schedule"
+                and head_sha
+                and target_sha.casefold() != head_sha.casefold()
+            ):
+                raise ValidationError(
+                    "schedule target SHA must equal the exact schedule head"
+                )
             if ref.startswith("refs/heads/"):
                 branch = ref[len("refs/heads/"):]
                 head_ref = ref
