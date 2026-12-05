@@ -510,6 +510,26 @@ class RetroCheckTests(unittest.TestCase):
                 push_evidence["target"]["head_ref"],
                 "refs/heads/test",
             )
+            self.assertEqual(
+                push_evidence["target"]["target_sha"],
+                TARGET_SHA,
+            )
+            self.assertEqual(
+                push_evidence["target"]["head_sha"],
+                TARGET_SHA,
+            )
+            self.assertEqual(
+                push_evidence["target"]["base_sha"],
+                "b" * 40,
+            )
+            self.assertEqual(
+                push_evidence["target"]["push_before_sha"],
+                "b" * 40,
+            )
+            self.assertEqual(
+                push_evidence["target"]["push_after_sha"],
+                TARGET_SHA,
+            )
 
             pr_output = root / "pr.json"
             pr_event = root / "pr-event.json"
@@ -563,6 +583,22 @@ class RetroCheckTests(unittest.TestCase):
                 pr_evidence["target"]["head_ref"],
                 "copilot/topic",
             )
+            self.assertEqual(
+                pr_evidence["target"]["ref"],
+                "refs/pull/44/head",
+            )
+            self.assertEqual(
+                pr_evidence["target"]["pr_number"],
+                44,
+            )
+            self.assertEqual(
+                pr_evidence["target"]["pr_base_sha"],
+                "b" * 40,
+            )
+            self.assertEqual(
+                pr_evidence["target"]["pr_head_sha"],
+                TARGET_SHA,
+            )
 
             schedule_output = root / "schedule.json"
             schedule_status = main(
@@ -589,6 +625,28 @@ class RetroCheckTests(unittest.TestCase):
                 schedule_evidence["target"]["target_sha"],
                 TARGET_SHA,
             )
+            self.assertEqual(
+                schedule_evidence["target"]["head_sha"],
+                TARGET_SHA,
+            )
+
+            mismatched_schedule = main(
+                [
+                    "--event-name",
+                    "schedule",
+                    "--repository-root",
+                    str(root),
+                    "--head-sha",
+                    TARGET_SHA,
+                    "--target-sha",
+                    "b" * 40,
+                    "--ncr-register",
+                    str(register),
+                    "--output",
+                    str(root / "schedule-mismatch.json"),
+                ]
+            )
+            self.assertEqual(mismatched_schedule, 1)
 
 
 if __name__ == "__main__":

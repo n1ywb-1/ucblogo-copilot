@@ -27,7 +27,7 @@ One record is one JSON object using
   "kind": "retrospective",
   "target": {
     "repository": "n1ywb-1/ucblogo-copilot",
-    "artifact": "docs/quality/retrospectives/<40-character-head-SHA>.json",
+    "artifact": "n1ywb-1/ucblogo-copilot@<40-character-head-SHA>",
     "revision": "<40-character-head-SHA>"
   },
   "task": {
