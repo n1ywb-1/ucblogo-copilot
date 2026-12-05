@@ -212,6 +212,11 @@ def _has_exact_target_identity(target: str) -> bool:
     normalized = target.casefold()
     if HEX_REVISION.search(target) is None:
         return False
+    stripped = target.strip()
+    if re.fullmatch(r"[0-9A-Fa-f]{40}", stripped):
+        return True
+    if re.fullmatch(r"[0-9A-Fa-f]{64}", stripped):
+        return True
     return any(
         marker in normalized
         for marker in (
@@ -402,6 +407,16 @@ def validate_markdown(markdown: str) -> list[str]:
 def _validate_entry_document(markdown: str) -> tuple[str, list[str]]:
     """Validate that one entry-file Markdown document contains one entry."""
     entries, errors = _parse_entries(markdown)
+    if len(
+        [
+            line
+            for line in markdown.splitlines()
+            if CANONICAL_HEADING.fullmatch(line)
+        ]
+    ) != 1:
+        errors.append(
+            "entry file must use one canonical QA/check heading"
+        )
     if len(entries) != 1:
         errors.append(
             "entry file must contain exactly one QA/check-result entry"
@@ -422,8 +437,6 @@ def _validate_entry_document(markdown: str) -> tuple[str, list[str]]:
     heading_seen = False
     for line in markdown.splitlines():
         heading = CANONICAL_HEADING.fullmatch(line)
-        if heading is None:
-            heading = LEGACY_HEADING.fullmatch(line)
         if heading is not None:
             heading_seen = True
             continue
@@ -435,8 +448,7 @@ def _validate_entry_document(markdown: str) -> tuple[str, list[str]]:
             )
             continue
         canonical_field = FIELD_LINE_CANONICAL.fullmatch(line)
-        legacy_field = FIELD_LINE_LEGACY.fullmatch(line)
-        if canonical_field is None and legacy_field is None:
+        if canonical_field is None:
             errors.append(
                 "entry file contains content outside canonical entry fields"
             )
