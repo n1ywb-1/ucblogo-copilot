@@ -40,6 +40,29 @@ recorded.
 
 <!-- Add completed NCR entries below. Do not insert or rewrite historical QA evidence here. -->
 
+### NCR-2026-12-05-002 — Cloud retrospective target binding was incomplete
+
+- `NCR ID`: NCR-2026-12-05-002
+- `UTC timestamp`: 2026-12-05T05:02:21Z
+- `Detector`: Development Reviewer
+- `Task/stage`: CA-0006 / Cloud retrospective implementation review
+- `Repository/worktree`: n1ywb-1/ucblogo-copilot / /tmp/copilot/ca-cloud-retrospective-v2
+- `Branch`: copilot/ca-cloud-retrospective-v2
+- `Artifact/revision`: failed head 729635e39041d57d53abe215b9f17a08c8424c73; replacement implementation a8b7bfe042e1f80aaf6b11e240239e9f226d5ed7; identity repairs e198f1bea0648fdbaff5cd752e5da0ea5337f6b4, c9c3296b32b563114c149cdd3e23e177cb8b0bb1, and 12265c5e0ff9075a045b867581f67ab1f5bd805c; final dispatch-wiring code revision 9818193678f06b99eb5c8ebf04abd5c37293369d; metadata/NCR commits 80470d1873c8cb17bc876add4d67938f3284de0b, f2d323c62ecde77a1963eecb138f47d6dcbd56c1, ec3f5a5638375051b49bf182ecbfdd8578d5666e, and this exact commit
+- `Evidence`: PR #14 independent review; identity mismatch probes; manual target/ref evidence; supplied-path containment evidence
+- `Observed`: Canonical record identity accepted unbound artifact/task values, manual evidence omitted the explicit target identity, supplied paths could escape the repository, PR evidence used a merge ref rather than explicit head-ref identity, and the workflow did not rerun when the exact-head PR-body retrospective record was added.
+- `Severity`: Critical
+- `Impact`: The cloud trigger could emit a valid verdict for a record not canonically bound to the exact repository, target SHA, or event head.
+- `Andon`: No
+- `Containment`: PR #14 remains draft and the replacement remains the only active candidate; downstream automation is disabled; no source/model/PR creation ran from the trigger.
+- `State`: RESOLVED
+- `Correction owner`: Task owner / Development Reviewer gateway
+- `Correction`: Bind artifact to repository@SHA, require canonical task IDs and changed-record filenames, contain supplied paths within repository root, emit exact target_sha/head_ref, and add event/path tests.
+- `Validation`: prior 42-test and independent review PASS evidence is preserved; independent live pull_request edited run 47512905199 passed at exact head 0a6e27216c796a9ee3f10278709b3082626238fa, and the final independent reviewer recorded PASS at 2026-12-05T06:29:14Z.
+- `Duplicate of`: N/A
+- `Human approval`: Not required
+- `Residual risks`: none unresolved for this cloud-trigger identity incident; the autonomous scheduler remains intentionally disabled.
+
 ### NCR-2026-12-05-001 — QA handoff helper lost append and identity guarantees
 
 - `NCR ID`: NCR-2026-12-05-001
