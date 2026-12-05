@@ -55,13 +55,13 @@ recorded.
 - `Impact`: The cloud trigger could emit a valid verdict for a record not canonically bound to the exact repository, target SHA, or event head.
 - `Andon`: No
 - `Containment`: PR #14 remains draft and the replacement remains the only active candidate; downstream automation is disabled; no source/model/PR creation ran from the trigger.
-- `State`: FIXED_PENDING_VERIFY
+- `State`: RESOLVED
 - `Correction owner`: Task owner / Development Reviewer gateway
 - `Correction`: Bind artifact to repository@SHA, require canonical task IDs and changed-record filenames, contain supplied paths within repository root, emit exact target_sha/head_ref, and add event/path tests.
-- `Validation`: prior 42-test and independent review PASS evidence is preserved; the edited-PR-trigger repair and exact-head live rerun remain pending final cloud and independent review evidence.
+- `Validation`: prior 42-test and independent review PASS evidence is preserved; independent live pull_request edited run 47512905199 passed at exact head 0a6e27216c796a9ee3f10278709b3082626238fa, and the final independent reviewer recorded PASS at 2026-12-05T06:29:14Z.
 - `Duplicate of`: N/A
 - `Human approval`: Not required
-- `Residual risks`: exact-head PR-body edit must trigger and pass the cloud check; final independent review remains pending.
+- `Residual risks`: none unresolved for this cloud-trigger identity incident; the autonomous scheduler remains intentionally disabled.
 
 ### NCR-2026-12-05-001 — QA handoff helper lost append and identity guarantees
 
