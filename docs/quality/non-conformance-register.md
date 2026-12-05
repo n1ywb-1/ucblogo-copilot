@@ -40,6 +40,29 @@ recorded.
 
 <!-- Add completed NCR entries below. Do not insert or rewrite historical QA evidence here. -->
 
+### NCR-2026-12-05-002 — Cloud retrospective target binding was incomplete
+
+- `NCR ID`: NCR-2026-12-05-002
+- `UTC timestamp`: 2026-12-05T05:02:21Z
+- `Detector`: Development Reviewer
+- `Task/stage`: CA-0006 / Cloud retrospective implementation review
+- `Repository/worktree`: n1ywb-1/ucblogo-copilot / /tmp/copilot/ca-cloud-retrospective
+- `Branch`: copilot/ca-cloud-retrospective
+- `Artifact/revision`: failed head 729635e39041d57d53abe215b9f17a08c8424c73; exact replacement revision pending final commit
+- `Evidence`: PR #14 independent review; identity mismatch probes; manual target/ref evidence; supplied-path containment evidence
+- `Observed`: Canonical record identity accepted unbound artifact/task values, manual evidence omitted the explicit target identity, supplied paths could escape the repository, and PR evidence used a merge ref rather than explicit head-ref identity.
+- `Severity`: Critical
+- `Impact`: The cloud trigger could emit a valid verdict for a record not canonically bound to the exact repository, target SHA, or event head.
+- `Andon`: No
+- `Containment`: PR #14 remains draft; downstream automation is disabled; no source/model/PR creation ran from the trigger.
+- `State`: FIXED_PENDING_VERIFY
+- `Correction owner`: Task owner / Development Reviewer gateway
+- `Correction`: Bind artifact to repository@SHA, require canonical task IDs and changed-record filenames, contain supplied paths within repository root, emit exact target_sha/head_ref, and add event/path tests.
+- `Validation`: Focused cloud trigger tests and strict mypy pass; fresh independent review is pending on the exact replacement revision.
+- `Duplicate of`: N/A
+- `Human approval`: Not required
+- `Residual risks`: PR metadata, trailer correction, and final replacement review remain pending.
+
 ### NCR-2026-12-05-001 — QA handoff helper lost append and identity guarantees
 
 - `NCR ID`: NCR-2026-12-05-001
