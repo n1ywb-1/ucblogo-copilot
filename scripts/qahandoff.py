@@ -207,6 +207,28 @@ def _is_substantive(value: str) -> bool:
     return True
 
 
+def _has_exact_target_identity(target: str) -> bool:
+    """Return whether target text includes a recognizable revision identity."""
+    normalized = target.casefold()
+    if HEX_REVISION.search(target) is None:
+        return False
+    return any(
+        marker in normalized
+        for marker in (
+            "/",
+            "\\",
+            " at ",
+            "artifact ",
+            "commit ",
+            "hash ",
+            "head ",
+            "range ",
+            "revision ",
+            "sha ",
+        )
+    )
+
+
 def _validate_entry(
     qa_id: str,
     summary: str,
@@ -288,7 +310,7 @@ def _validate_entry(
         target_is_placeholder
         or (
             strict_target
-            and HEX_REVISION.search(target) is None
+            and not _has_exact_target_identity(target)
         )
         or (
             target_mentions_revision
