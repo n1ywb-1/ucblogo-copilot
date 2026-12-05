@@ -8,6 +8,8 @@
 **Reviewed source revision:** `e8329c40d0c8e289525ea37805a4c1b9f90b6d97`
 **Historical handoff commit:** `49015a8b90e9310635df0f3f2ecdf55e361c7299`
 **Current stage:** Research
+**Handoff kind:** Review re-entry
+**Related future-work input:** [strict write-routing draft](./strict-agent-write-routing.md)
 
 ## Purpose
 
@@ -32,6 +34,7 @@ Required inputs:
 - [PR review defect record](../reports/wasm-pr1-review-defect-report-2026-12-04.md)
 - [draft review-repair plan](./wasm-upstream-pr-1-review-fix-plan.md)
 - [original PR 1 implementation plan](./wasm-upstream-pr-1-wx-smoke.md)
+- [fresh review-repair Research report](../research/wasm-pr1-review-repair-research-2026-12-04.md)
 - the fork PR's current review comments, unresolved threads, general reviews,
   commit range, CI runs, and uploaded artifacts
 - the existing CI-owned baseline PNGs and their hashes
@@ -63,6 +66,9 @@ Required inputs:
     preserve?
 12. Which implementation and negative-path tests are necessary, and which
     deserve a Test Plan gate?
+13. How shall Python tool scripts and tests gain useful docstrings, focused
+    comments, complete practical type annotations, and strict static
+    validation without making mypy a UCBLogo runtime/build dependency?
 
 ## Scope boundaries
 
@@ -108,6 +114,26 @@ The Research agent shall:
     decisions, dependencies, risks, evidence gaps, and reusable research
     samples.
 
+## Research completion direction
+
+The broad feasibility pass is complete enough for final Research QA. Detailed
+annotation refinements, protocol docstrings, fixtures, and red/green tests now
+belong in Test Plan and parallel TDD worker packets rather than additional
+serial Research.
+
+The Research package includes:
+
+- a fresh findings report at
+  `docs/research/wasm-pr1-review-repair-research-2026-12-04.md`;
+- isolated functional sample commit
+  `72f8d60f04f731929a2b3b2b48e85cd218b419dd`;
+- isolated Python typing/documentation sample commit
+  `0fb3a8647bd46fe88b065265847563c6deaee1a0`;
+- strict mypy plus focused-test evidence for the final sample.
+
+Neither sample is implementation authority. They provide verified starting
+points for Planning and worker assignments.
+
 ## Required Research deliverable
 
 Produce a new report using the structure and evidence discipline in
@@ -121,6 +147,8 @@ Produce a new report using the structure and evidence discipline in
   disposition of disposable changes;
 - working sample-code artifacts or compact patches, with validation evidence and
   explicit integration caveats;
+- Python documentation, type, and mypy findings that keep mypy outside the
+  UCBLogo runtime/build dependency graph;
 - security and untrusted-input analysis;
 - options and trade-offs without implementing them;
 - conflicts with the draft repair plan;
@@ -134,18 +162,35 @@ tests, source and test prototypes, disposable fix attempts, and working samples.
 Experiments shall remain isolated and clearly identified as research until Plan
 approval permits integration into the PR repair line.
 
+This Research stage is usable without the proposed runtime task manifest. The
+strict write-routing plan is a future hardening design, not a prerequisite and
+not authorization to change policy or integration topology now. Researchers
+shall follow the current procedural controls: assigned worktree, exact base
+revision, explicit file/build isolation, preserved unrelated changes, scoped
+validation, and complete evidence handoff.
+
+An agent or context takeover during this Research stage is a stage-continuation
+handoff: it resumes the same Research authority and remaining questions. It
+does not change the stage or imply authority to modify the reviewed PR line.
+
 It does not authorize:
 
 - direct repair edits to the PR branch or automatic integration of research
   samples;
-- dependency or package changes outside the applicable project policy and
-  explicit Research authorization;
+- dependency or package changes outside applicable project policy and the
+  Research task assignment;
 - PR-source commits, pushes, rebases, or force-pushes that advance the reviewed
   PR line;
 - PR replies, thread resolution, or reviewer disposition changes;
 - baseline refresh or hash changes;
 - creation of an upstream pull request;
 - treatment of research samples as reviewed production implementation.
+
+Research may use an assigned isolated worktree, disposable branch, build tree,
+temporary fixture, or patch artifact without awaiting runtime-router
+implementation. It may retain commit-capable experimental state only inside
+that isolated Research environment and shall not stage or commit into the
+reviewed PR branch.
 
 After Research, the report must receive independent Research QA and explicit
 human approval before Plan begins. All subsequent implementation work remains
