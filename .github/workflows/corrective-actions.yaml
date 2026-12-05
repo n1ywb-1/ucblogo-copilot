@@ -1,0 +1,80 @@
+name: Cloud Corrective Action Trigger
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: Exact target commit SHA to validate
+        required: false
+        type: string
+      retro_record:
+        description: Inline JSON record or repository-relative record path
+        required: false
+        type: string
+  schedule:
+    - cron: "17 4 * * *"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  validate-trigger:
+    name: Validate cloud trigger evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out exact event target
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || (github.event_name == 'workflow_dispatch' && inputs.target_sha) || github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate retrospective and NCR trigger state
+        env:
+          CA_EVENT_NAME: ${{ github.event_name }}
+          CA_REPOSITORY: ${{ github.repository }}
+          CA_REF: ${{ github.ref }}
+          CA_HEAD_SHA: ${{ github.sha }}
+          CA_TARGET_SHA: ${{ inputs.target_sha }}
+          CA_RECORD: ${{ inputs.retro_record }}
+          CA_OUTPUT: ${{ runner.temp }}/corrective-action-trigger.json
+        shell: bash
+        run: |
+          args=(
+            python3
+            scripts/retrocheck.py
+            --event-name "$CA_EVENT_NAME"
+            --repository "$CA_REPOSITORY"
+            --ref "$CA_REF"
+            --head-sha "$CA_HEAD_SHA"
+            --event-file "$GITHUB_EVENT_PATH"
+            --ncr-register docs/quality/non-conformance-register.md
+            --repository-root "$GITHUB_WORKSPACE"
+            --output "$CA_OUTPUT"
+            --verify-target
+          )
+          if [[ -n "$CA_TARGET_SHA" ]]; then
+            args+=(--target-sha "$CA_TARGET_SHA")
+          fi
+          if [[ -n "$CA_RECORD" ]]; then
+            args+=(--record "$CA_RECORD")
+          fi
+          "${args[@]}"
+
+      - name: Upload trigger evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: corrective-action-trigger
+          path: ${{ runner.temp }}/corrective-action-trigger.json
+          if-no-files-found: error

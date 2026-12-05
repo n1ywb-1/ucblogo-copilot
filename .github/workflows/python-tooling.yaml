@@ -3,6 +3,7 @@ name: Python Tooling
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   mypy:
@@ -35,6 +36,9 @@ jobs:
       - name: Test host Python tooling
         run: |
           python -m unittest discover --start-directory scripts --pattern 'test*.py'
+
+      - name: Validate retrospective trigger helper
+        run: python -m unittest scripts/testretrocheck.py
 
       - name: Validate QA result log
         run: python scripts/qahandoff.py validate docs/qa-result-log.md
