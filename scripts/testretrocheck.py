@@ -122,6 +122,14 @@ class RetroCheckTests(unittest.TestCase):
             "schedule:",
         ):
             self.assertIn(trigger, text)
+        for activity in (
+            "- opened",
+            "- synchronize",
+            "- reopened",
+            "- edited",
+            "- ready_for_review",
+        ):
+            self.assertIn(activity, text)
         self.assertIn("actions/checkout@v4", text)
         self.assertIn("scripts/retrocheck.py", text)
         self.assertIn("actions/upload-artifact@v4", text)
