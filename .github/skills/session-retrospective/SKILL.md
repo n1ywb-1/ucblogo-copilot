@@ -17,6 +17,10 @@ Use read-only evidence from Git, workflow records, QA reports, and the conversat
   - **Observed:** what happened;
   - **Resolution status:** resolved, partially resolved, pending, blocked, or none identified;
   - **Work toward resolution:** evidence, diagnosis, repairs, checks, or remaining next action.
+- **NCR coverage:** link or create an entry in
+  `docs/quality/non-conformance-register.md` for every defect. State `RESOLVED`
+  only with exact correction and validation evidence, or preserve
+  `BLOCKED_ANDON` until the human approves closure and the NCR is complete.
 - **Andon:** process defects remain stop-the-line findings. If a product defect escaped a passed gate, report both the product escape and the process defect that permitted or failed to detect it.
 - **Historical scope:** preserve earlier records unchanged; never retroactively relabel them.
 - **Next state:** remaining work, approvals, push/deployment status, and explicit limits.
