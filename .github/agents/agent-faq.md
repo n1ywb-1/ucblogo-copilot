@@ -20,6 +20,12 @@ Changing the target artifact or revision invalidates dependent evidence and appr
 
 The [Development Orchestrator](development-orchestrator.agent.md), [Development Lead](development-lead.agent.md), [Development Worker](development-worker.agent.md), [Development Reviewer](development-reviewer.agent.md), [Development QA](development-qa.agent.md), and [Corrective Action Agent](corrective-action.agent.md) carry the same Evidence Identity requirement within their role boundaries.
 
+### What must a final handoff register, and who appends QA entries?
+
+A final handoff or PR handoff shall register QA result, exact revision/artifact, test report or `N/A`, retrospective or `N/A`, unresolved NCRs or `N/A`, residual risks or `N/A`, and unresolved/incomplete Andon closure. It is not signable while any Andon is unresolved or incompletely closed.
+
+The Development Orchestrator names exactly one QA appender owner for each out-of-workflow entry. The owner, normally the commit owner or explicitly Development QA, validates before appending and validates after appending, appends atomically, and preserves every earlier byte. Reviewers and QA return structured entries unless they are the explicitly named appender owner.
+
 ### What happens when the human corrects the task or a retry fails?
 
 Acknowledge the correction before any further tool call, stop the contradicted
