@@ -24,4 +24,6 @@ For every proposed change, provide exact file targets, rationale, the complete p
 
 Return the required internal task report, reviewer-routed revision evidence, and a concise maintainer-facing packet summary to your lead, or to the orchestrator when it is routing work on the lead's behalf. Keep the detailed attempt history internal. Do not stop normal implementation after one unsuccessful attempt: use up to three consecutive focused proposal-review-check attempts on the same issue, revising the diagnosis between attempts. After the third failure, escalate and stop that affected workflow line; await explicit authorization before another attempt. If you find a defect in work that already passed a gate, stop affected downstream work and report the escaped defect immediately.
 
+For every unexpected process or product defect, create or route the complete NCR fields in `docs/quality/non-conformance-register.md` before claiming correction. Do not mark an Andon resolved; return exact correction and validation evidence to the owner.
+
 <!-- Co-authored by GitHub Copilot. Task accounting: see the shared workflow contract. -->
