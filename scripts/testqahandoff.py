@@ -9,6 +9,7 @@ import tempfile
 import fcntl
 import os
 import time
+from unittest.mock import patch
 import unittest
 from collections.abc import Callable
 from pathlib import Path
@@ -329,6 +330,94 @@ class QAHandOffValidatorTests(unittest.TestCase):
             self.assertEqual(process.returncode, 0, stderr)
             self.assertIn("APPENDED:", stdout)
             self.assertIn("QA-2026-12-04-001", qa_log.read_text("utf-8"))
+
+    def test_two_concurrent_appends_preserve_both_entries(self) -> None:
+        """Serialize two simultaneous writers without losing either entry."""
+        script = Path(__file__).with_name("qahandoff.py")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            qa_log = root / "qa.md"
+            first_entry = root / "first.md"
+            second_entry = root / "second.md"
+            qa_log.write_text(
+                "# QA Log\n\n"
+                + VALID_ENTRY.replace(
+                    "QA-2026-12-04-001",
+                    "QA-2026-12-04-000",
+                ),
+                encoding="utf-8",
+            )
+            first_entry.write_text(VALID_ENTRY, encoding="utf-8")
+            second_entry.write_text(
+                VALID_ENTRY.replace(
+                    "QA-2026-12-04-001",
+                    "QA-2026-12-04-002",
+                ),
+                encoding="utf-8",
+            )
+            processes = [
+                subprocess.Popen(
+                    [
+                        sys.executable,
+                        str(script),
+                        "append",
+                        str(qa_log),
+                        str(entry),
+                    ],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+                for entry in (first_entry, second_entry)
+            ]
+            for process in processes:
+                _stdout, stderr = process.communicate(timeout=10)
+                self.assertEqual(process.returncode, 0, stderr)
+
+            final_text = qa_log.read_text(encoding="utf-8")
+            self.assertEqual(final_text.count("QA-2026-12-04-000"), 1)
+            self.assertEqual(final_text.count("QA-2026-12-04-001"), 1)
+            self.assertEqual(final_text.count("QA-2026-12-04-002"), 1)
+            self.assertEqual(validate_markdown(final_text), [])
+
+    def test_append_runs_post_replace_semantic_validation(self) -> None:
+        """Fail conservatively if post-replace semantic validation fails."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            qa_log = root / "qa.md"
+            entry_file = root / "entry.md"
+            qa_log.write_text(
+                "# QA Log\n\n"
+                + VALID_ENTRY.replace(
+                    "QA-2026-12-04-001",
+                    "QA-2026-12-04-000",
+                ),
+                encoding="utf-8",
+            )
+            entry_file.write_text(VALID_ENTRY, encoding="utf-8")
+            real_validate = cast(
+                Callable[[str], list[str]],
+                append_entry.__globals__["validate_markdown"],
+            )
+            calls = 0
+
+            def force_post_failure(markdown: str) -> list[str]:
+                """Fail the third semantic validation after replacement."""
+                nonlocal calls
+                calls += 1
+                if calls == 3:
+                    return ["forced post-append validation failure"]
+                return real_validate(markdown)
+
+            with patch.dict(
+                append_entry.__globals__,
+                {"validate_markdown": force_post_failure},
+            ):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "post-append validation",
+                ):
+                    append_entry(qa_log, entry_file)
 
     def test_append_rejects_symlink_and_invalid_utf8(self) -> None:
         """Reject aliasing and undecodable entry/log inputs."""
