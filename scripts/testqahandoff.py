@@ -6,6 +6,9 @@ from __future__ import annotations
 import subprocess
 import sys
 import tempfile
+import fcntl
+import os
+import time
 import unittest
 from collections.abc import Callable
 from pathlib import Path
@@ -117,6 +120,28 @@ class QAHandOffValidatorTests(unittest.TestCase):
             any("exact target/revision" in error for error in errors)
         )
 
+        bare_artifact = VALID_ENTRY.replace(
+            "- `Target revision/artifact`: scripts/qahandoff.py at fba3845",
+            "- `Target revision/artifact`: scripts/qahandoff.py",
+        )
+        self.assertTrue(
+            any(
+                "exact target/revision" in error
+                for error in validate_markdown(bare_artifact)
+            )
+        )
+
+        vague_revision = VALID_ENTRY.replace(
+            "- `Target revision/artifact`: scripts/qahandoff.py at fba3845",
+            "- `Target revision/artifact`: latest commit",
+        )
+        self.assertTrue(
+            any(
+                "exact target/revision" in error
+                for error in validate_markdown(vague_revision)
+            )
+        )
+
     def test_rejects_missing_evidence_or_commands(self) -> None:
         """Require command/method and evidence fields."""
         invalid = VALID_ENTRY.replace(
@@ -147,8 +172,12 @@ class QAHandOffValidatorTests(unittest.TestCase):
             second_entry = root / "second.md"
             duplicate_entry = root / "duplicate.md"
 
+            seed = VALID_ENTRY.replace(
+                "QA-2026-12-04-001",
+                "QA-2026-12-04-000",
+            )
             qa_log.write_text(
-                "# QA and Check Result Log\n\n",
+                "# QA and Check Result Log\n\n" + seed,
                 encoding="utf-8",
             )
             first_entry.write_text(VALID_ENTRY, encoding="utf-8")
@@ -219,7 +248,14 @@ class QAHandOffValidatorTests(unittest.TestCase):
             root = Path(directory)
             qa_log = root / "qa.md"
             entry_file = root / "entry.md"
-            qa_log.write_text("# QA Log\n", encoding="utf-8")
+            qa_log.write_text(
+                "# QA Log\n\n"
+                + VALID_ENTRY.replace(
+                    "QA-2026-12-04-001",
+                    "QA-2026-12-04-000",
+                ),
+                encoding="utf-8",
+            )
             entry_file.write_text(
                 VALID_ENTRY.replace("- `Result`: PASS", "- `Result`: NOPE"),
                 encoding="utf-8",
@@ -228,6 +264,96 @@ class QAHandOffValidatorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 append_entry(qa_log, entry_file)
             self.assertEqual(qa_log.read_bytes(), before)
+
+    def test_rejects_empty_log_and_single_dangling_supersedes(self) -> None:
+        """Require at least one entry and a resolvable predecessor."""
+        self.assertTrue(
+            any("no QA/check-result entries" in error
+                for error in validate_markdown("# QA Log\n"))
+        )
+        dangling = VALID_ENTRY.replace(
+            "- `Supersedes`: None",
+            "- `Supersedes`: QA-2026-12-04-999",
+        )
+        self.assertTrue(
+            any(
+                "does not exist" in error
+                for error in validate_markdown(dangling)
+            )
+        )
+
+    def test_append_serializes_concurrent_writers(self) -> None:
+        """Block a CLI writer until the stable append lock is released."""
+        script = Path(__file__).with_name("qahandoff.py")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            qa_log = root / "qa.md"
+            entry_file = root / "entry.md"
+            lock_path = root / ".qa.md.lock"
+            qa_log.write_text(
+                "# QA Log\n\n"
+                + VALID_ENTRY.replace(
+                    "QA-2026-12-04-001",
+                    "QA-2026-12-04-000",
+                ),
+                encoding="utf-8",
+            )
+            entry_file.write_text(VALID_ENTRY, encoding="utf-8")
+
+            lock_fd = os.open(
+                lock_path,
+                os.O_RDWR | os.O_CREAT,
+                0o600,
+            )
+            try:
+                fcntl.flock(lock_fd, fcntl.LOCK_EX)
+                process = subprocess.Popen(
+                    [
+                        sys.executable,
+                        str(script),
+                        "append",
+                        str(qa_log),
+                        str(entry_file),
+                    ],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+                time.sleep(0.2)
+                self.assertIsNone(process.poll())
+            finally:
+                fcntl.flock(lock_fd, fcntl.LOCK_UN)
+                os.close(lock_fd)
+
+            stdout, stderr = process.communicate(timeout=5)
+            self.assertEqual(process.returncode, 0, stderr)
+            self.assertIn("APPENDED:", stdout)
+            self.assertIn("QA-2026-12-04-001", qa_log.read_text("utf-8"))
+
+    def test_append_rejects_symlink_and_invalid_utf8(self) -> None:
+        """Reject aliasing and undecodable entry/log inputs."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            qa_log = root / "qa.md"
+            qa_link = root / "qa-link.md"
+            entry_file = root / "entry.md"
+            qa_log.write_text(
+                "# QA Log\n\n"
+                + VALID_ENTRY.replace(
+                    "QA-2026-12-04-001",
+                    "QA-2026-12-04-000",
+                ),
+                encoding="utf-8",
+            )
+            qa_link.symlink_to(qa_log)
+            entry_file.write_text(VALID_ENTRY, encoding="utf-8")
+
+            with self.assertRaises(ValueError):
+                append_entry(qa_link, entry_file)
+
+            entry_file.write_bytes(b"\xff")
+            with self.assertRaises(ValueError):
+                append_entry(qa_log, entry_file)
 
 
 class QAHandOffPolicyTests(unittest.TestCase):
