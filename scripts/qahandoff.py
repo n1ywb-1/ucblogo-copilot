@@ -8,11 +8,14 @@ appends one complete entry without rewriting earlier append-only log content.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import os
 import re
 import stat
 import sys
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TypeAlias, cast
@@ -209,6 +212,8 @@ def _validate_entry(
     summary: str,
     line_number: int,
     fields: FieldMap,
+    *,
+    strict_target: bool = False,
 ) -> list[str]:
     """Validate one parsed QA/check-result entry."""
     errors: list[str] = []
@@ -282,6 +287,10 @@ def _validate_entry(
     if (
         target_is_placeholder
         or (
+            strict_target
+            and HEX_REVISION.search(target) is None
+        )
+        or (
             target_mentions_revision
             and HEX_REVISION.search(target) is None
         )
@@ -329,9 +338,12 @@ def _validate_entry(
 def validate_markdown(markdown: str) -> list[str]:
     """Return validation errors for a QA/check-result Markdown document."""
     entries, errors = _parse_entries(markdown)
+    if not entries:
+        errors.append("document contains no QA/check-result entries")
     seen_ids: set[str] = set()
     entry_ids: set[str] = set()
 
+    strict_target = len(entries) == 1
     for qa_id, summary, line_number, fields in entries:
         entry_ids.add(qa_id)
         if qa_id in seen_ids:
@@ -340,19 +352,27 @@ def validate_markdown(markdown: str) -> list[str]:
             )
         seen_ids.add(qa_id)
         errors.extend(
-            _validate_entry(qa_id, summary, line_number, fields)
+            _validate_entry(
+                qa_id,
+                summary,
+                line_number,
+                fields,
+                strict_target=strict_target,
+            )
         )
 
-    if len(entries) > 1:
-        for qa_id, _summary, line_number, fields in entries:
-            supersedes = fields.get("Supersedes")
-            if supersedes is not None and supersedes != "None":
-                if QA_RESULT_ID.fullmatch(supersedes):
-                    if supersedes not in entry_ids:
-                        errors.append(
-                            f"{qa_id} line {line_number}: "
-                            f"Supersedes target {supersedes} does not exist"
-                        )
+    for qa_id, _summary, line_number, fields in entries:
+        supersedes = fields.get("Supersedes")
+        if (
+            supersedes is not None
+            and supersedes != "None"
+            and QA_RESULT_ID.fullmatch(supersedes)
+            and supersedes not in entry_ids
+        ):
+            errors.append(
+                f"{qa_id} line {line_number}: "
+                f"Supersedes target {supersedes} does not exist"
+            )
 
     return errors
 
@@ -368,7 +388,13 @@ def _validate_entry_document(markdown: str) -> tuple[str, list[str]]:
 
     qa_id, summary, line_number, fields = entries[0]
     errors.extend(
-        _validate_entry(qa_id, summary, line_number, fields)
+        _validate_entry(
+            qa_id,
+            summary,
+            line_number,
+            fields,
+            strict_target=True,
+        )
     )
 
     heading_seen = False
@@ -407,6 +433,29 @@ def _entry_separator(original: bytes) -> bytes:
     return b"\n\n"
 
 
+@contextmanager
+def _append_lock(qa_log: Path) -> Iterator[None]:
+    """Serialize appends with one stable lock inode beside the QA log."""
+    lock_path = qa_log.with_name(f".{qa_log.name}.lock")
+    flags = os.O_RDWR | os.O_CREAT
+    if hasattr(os, "O_CLOEXEC"):
+        flags |= os.O_CLOEXEC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    try:
+        lock_fd = os.open(lock_path, flags, 0o600)
+    except OSError as exc:
+        raise HandoffError(f"could not open QA log lock: {exc}") from exc
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            fcntl.flock(lock_fd, fcntl.LOCK_UN)
+        finally:
+            os.close(lock_fd)
+
+
 def append_entry(qa_log: Path, entry_file: Path) -> str:
     """Validate and atomically append one entry to an append-only QA log."""
     if qa_log.is_symlink():
@@ -431,81 +480,101 @@ def append_entry(qa_log: Path, entry_file: Path) -> str:
     if entry_errors:
         raise HandoffError("; ".join(entry_errors))
 
-    try:
-        log_text = qa_log.read_text(encoding="utf-8")
-    except UnicodeDecodeError as exc:
-        raise HandoffError("qa log is not valid UTF-8") from exc
-
-    log_errors = validate_markdown(log_text)
-    if log_errors:
-        raise HandoffError(
-            "qa log is malformed or not appendable: " + "; ".join(log_errors)
-        )
-
-    existing_entries, _errors = _parse_entries(log_text)
-    existing_ids = {entry[0] for entry in existing_entries}
-    if qa_id in existing_ids:
-        raise HandoffError(f"duplicate QA result ID {qa_id}")
-
-    entry_fields = _parse_entries(entry_text)[0][0][3]
-    supersedes = entry_fields["Supersedes"]
-    if supersedes != "None" and supersedes not in existing_ids:
-        raise HandoffError(
-            f"Supersedes target {supersedes} does not exist in the qa log"
-        )
-
-    original = qa_log.read_bytes()
-    entry_bytes = entry_text.strip().encode("utf-8") + b"\n"
-    new_bytes = original + _entry_separator(original) + entry_bytes
-
-    if not new_bytes.startswith(original):
-        raise HandoffError(
-            "append would move or rewrite earlier qa log content"
-        )
-
-    fd = -1
-    temp_name: str | None = None
-    try:
-        fd, temp_name = tempfile.mkstemp(
-            prefix=f".{qa_log.name}.",
-            suffix=".tmp",
-            dir=str(qa_log.parent),
-        )
-        os.fchmod(fd, stat.S_IMODE(qa_log.stat().st_mode))
-        with os.fdopen(fd, "wb") as temp_file:
-            fd = -1
-            temp_file.write(new_bytes)
-            temp_file.flush()
-            os.fsync(temp_file.fileno())
-        os.replace(temp_name, qa_log)
-        temp_name = None
-
+    with _append_lock(qa_log):
         try:
-            directory_fd = os.open(str(qa_log.parent), os.O_RDONLY)
-            try:
-                os.fsync(directory_fd)
-            finally:
-                os.close(directory_fd)
-        except OSError:
-            pass
+            log_text = qa_log.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            raise HandoffError("qa log is not valid UTF-8") from exc
 
-        after = qa_log.read_bytes()
-        if not after.startswith(original):
+        log_errors = validate_markdown(log_text)
+        if log_errors:
             raise HandoffError(
-                "append moved or rewrote earlier qa log content"
+                "qa log is malformed or not appendable: "
+                + "; ".join(log_errors)
             )
-        if after != new_bytes:
+
+        existing_entries, _errors = _parse_entries(log_text)
+        existing_ids = {entry[0] for entry in existing_entries}
+        if qa_id in existing_ids:
+            raise HandoffError(f"duplicate QA result ID {qa_id}")
+
+        entry_fields = _parse_entries(entry_text)[0][0][3]
+        supersedes = entry_fields["Supersedes"]
+        if supersedes != "None" and supersedes not in existing_ids:
             raise HandoffError(
-                "atomic qa log append did not produce a complete entry"
+                f"Supersedes target {supersedes} does not exist in the qa log"
             )
-    finally:
-        if fd >= 0:
-            os.close(fd)
-        if temp_name is not None:
+
+        original = qa_log.read_bytes()
+        entry_bytes = entry_text.strip().encode("utf-8") + b"\n"
+        new_bytes = original + _entry_separator(original) + entry_bytes
+
+        if not new_bytes.startswith(original):
+            raise HandoffError(
+                "append would move or rewrite earlier qa log content"
+            )
+        try:
+            new_text = new_bytes.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise HandoffError("combined QA log is not valid UTF-8") from exc
+        new_errors = validate_markdown(new_text)
+        if new_errors:
+            raise HandoffError(
+                "combined qa log would be invalid: "
+                + "; ".join(new_errors)
+            )
+
+        fd = -1
+        temp_name: str | None = None
+        try:
+            fd, temp_name = tempfile.mkstemp(
+                prefix=f".{qa_log.name}.",
+                suffix=".tmp",
+                dir=str(qa_log.parent),
+            )
+            os.fchmod(fd, stat.S_IMODE(qa_log.stat().st_mode))
+            with os.fdopen(fd, "wb") as temp_file:
+                fd = -1
+                temp_file.write(new_bytes)
+                temp_file.flush()
+                os.fsync(temp_file.fileno())
+            os.replace(temp_name, qa_log)
+            temp_name = None
+
             try:
-                os.unlink(temp_name)
-            except FileNotFoundError:
+                directory_fd = os.open(str(qa_log.parent), os.O_RDONLY)
+                try:
+                    os.fsync(directory_fd)
+                finally:
+                    os.close(directory_fd)
+            except OSError:
                 pass
+
+            after = qa_log.read_bytes()
+            if not after.startswith(original):
+                raise HandoffError(
+                    "append moved or rewrote earlier qa log content"
+                )
+            if after != new_bytes:
+                raise HandoffError(
+                    "atomic qa log append did not produce a complete entry"
+                )
+            final_errors = validate_markdown(
+                after.decode("utf-8", errors="strict")
+            )
+            if final_errors:
+                raise HandoffError(
+                    "qa log failed post-append validation: "
+                    + "; ".join(final_errors)
+                )
+        finally:
+            if fd >= 0:
+                os.close(fd)
+            if temp_name is not None:
+                try:
+                    os.unlink(temp_name)
+                except FileNotFoundError:
+                    pass
 
     return qa_id
 
