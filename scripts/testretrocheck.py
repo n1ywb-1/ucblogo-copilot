@@ -703,6 +703,97 @@ class RetroCheckTests(unittest.TestCase):
                 )
             self.assertEqual(result, 1)
 
+    def test_rejects_incomplete_event_identities(self) -> None:
+        """Require exact push, PR, schedule, and dispatch identity fields."""
+        main = namespace["main"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            register = root / "ncr.md"
+            register.write_text(VALID_RESOLVED_NCR, encoding="utf-8")
+            cases: list[dict[str, Any]] = [
+                {
+                    "name": "push",
+                    "after": TARGET_SHA,
+                },
+                {
+                    "name": "pull_request",
+                    "pull_request": {
+                        "head": {
+                            "sha": TARGET_SHA,
+                            "ref": "copilot/topic",
+                        },
+                        "base": {"sha": "b" * 40},
+                    },
+                },
+                {
+                    "name": "schedule",
+                },
+                {
+                    "name": "workflow_dispatch",
+                },
+            ]
+            for index, event in enumerate(cases):
+                event_file = root / f"event-{index}.json"
+                event_file.write_text(
+                    json.dumps(event),
+                    encoding="utf-8",
+                )
+                arguments = [
+                    "--event-name",
+                    str(event["name"]),
+                    "--repository-root",
+                    str(root),
+                    "--event-file",
+                    str(event_file),
+                    "--ncr-register",
+                    str(register),
+                    "--output",
+                    str(root / f"output-{index}.json"),
+                ]
+                if event["name"] == "workflow_dispatch":
+                    arguments.extend(
+                        [
+                            "--head-sha",
+                            TARGET_SHA,
+                            "--target-sha",
+                            "b" * 40,
+                        ]
+                    )
+                result = main(arguments)
+                self.assertEqual(result, 1)
+
+            missing_ref = root / "missing-ref.json"
+            missing_ref.write_text(
+                json.dumps(
+                    {
+                        "name": "pull_request",
+                        "pull_request": {
+                            "number": 46,
+                            "head": {"sha": TARGET_SHA},
+                            "base": {"sha": "b" * 40},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                main(
+                    [
+                        "--event-name",
+                        "pull_request",
+                        "--repository-root",
+                        str(root),
+                        "--event-file",
+                        str(missing_ref),
+                        "--ncr-register",
+                        str(register),
+                        "--output",
+                        str(root / "missing-ref-output.json"),
+                    ]
+                ),
+                1,
+            )
+
     def test_rejects_repository_override(self) -> None:
         """Do not accept evidence for a different repository identity."""
         main = namespace["main"]
