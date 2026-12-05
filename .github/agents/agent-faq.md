@@ -24,6 +24,10 @@ approval and does not begin implementation from the issue without it.
 
 After its separate bootstrap PR passes, its first implementation job is the separate NCR Process PR. The agent must consolidate forward defect reports into one approved register before it enables pre-push retrospective automation or periodic PR generation.
 
+### Who files an NCR when a defect is detected?
+
+Quality is every agent's responsibility. The detecting agent files the NCR or returns every required field to the task owner or Corrective Action Agent for immediate append. If the defect triggers Andon, the NCR stays `BLOCKED_ANDON` until correction, verification, fresh review/QA, and explicit human approval are recorded as `HUMAN_APPROVED_CLOSED`. A passing fix alone does not clear Andon.
+
 ### May we deviate from the workflow?
 
 Any agent may request a scoped deviation, especially to improve the process or resolve a defect; a request is not approval. The human project maintainer must explicitly review and approve the specific rule, scope, rationale, and limits before any action departs from process. Include the default rule, proposed change, evidence, benefits, risks, alternatives, validation/rollback, and affected gates. Agent consensus, urgency, silence, or a generic task request is not approval. During Andon, the stop remains until the user authorizes the scoped resolution and resume stage.
