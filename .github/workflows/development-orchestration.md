@@ -39,6 +39,30 @@ Missing, conflicting, stale, ambiguous, or unavailable preflight data must be BL
 - Development QA verifies the card before every check and checks the exact revision and artifact. A missing card or conflicting worktree evidence is BLOCKED; QA never edits or approves by assumption.
 - The Corrective Action Agent includes the card in every isolated worker, reviewer, and QA packet and requires exact repository, worktree, branch, base SHA, dirty-state, scope, and permission evidence. It never uses the active workspace or `ucblogo-code`, and push/PR operations remain separately explicit.
 
+### Canonical Scope Guard Card
+
+Every Plan and every delegated implementation, review, or check packet SHALL include and distinguish an active-scope guard. The receiving role must verify the guard against repository facts before work, and it must reverify the guard after any material scope, revision, branch, worktree, permission, or approval change. A stale or ambiguous guard is BLOCKED.
+
+```text
+Scope Guard Card
+- Active scope:
+- Active/historical evidence:
+- Allowed files:
+- Excluded files:
+- Protected files/hunks:
+- Stop conditions:
+- Human approval boundaries:
+- Expected staged-diff shape:
+```
+
+- `Active scope` is the only work currently authorized for the packet. `Active/historical evidence` must separate active approval/evidence for this run from prior plans, results, or records that may inform but cannot silently become active scope.
+- A Plan or packet must name the exact allowed files and excluded files, including protected files and hunks. Attachments, tagged files, tabs, pull requests, and open issues are evidence only; they do not broaden repository, branch, revision, write, commit, or push scope.
+- Protected files/hunks include existing policy, gate, approval, historical evidence, and unrelated work that the packet must not normalize or alter. A task may change a protected hunk only by a separate explicit human approval that names it.
+- The owner of the staged change must compare the actual staged file list and the relevant hunks with the approved guard before review, QA, commit, and push. The staged diff must stay within the allowed files and expected staged-diff shape and must not change a protected hunk.
+- Any scope drift, protected-hunk change, unapproved file, or mismatched staged diff is a process defect: stop the affected line, preserve the revision and evidence, and route/record an NCR under the existing Non-Conformance Reports and NCR/Andon rules. Do not silently normalize unrelated edits or infer missing approval.
+- Historical plans and evidence are inputs, not current authority. Human approval boundaries must name the exact stage, stage deliverable, commit, push remote/destination, and PR authority; silence or earlier approval does not authorize later work.
+- Stop conditions must include ambiguous scope or evidence, work outside the allowed files, protected-hunk drift, unapproved staged files/hunks, revision or worktree mismatch, missing independent review/QA, and any active Andon or unresolved process defect.
+
 - Development Orchestrator owns the workflow, human communication, integration, and ledger.
 - Development Orchestrator owns the task/dependency graph and directly assigns each bounded task to a fresh agent instance. It maintains an active-instance ledger and enforces a hard maximum of eight active agent instances total across all roles and workstreams, including local and cloud instances. Eight is a cap, not a target.
 - The Corrective Action Agent owns the host-only corrective-action queue after its bootstrap gate. It may directly assign isolated bounded corrective tasks to Development Worker, Development Reviewer, and Development QA within the approved [corrective-action plan](../../docs/plans/corrective-action-workflow.md). It shall never edit the active workspace, modify `ucblogo-code`, clear Andon, merge, deploy, or substitute a local draft PR for upstream approval.
