@@ -526,7 +526,17 @@ def append_entry(qa_log: Path, entry_file: Path) -> str:
 
         fd = -1
         temp_name: str | None = None
+        directory_fd = -1
         try:
+            try:
+                directory_fd = os.open(
+                    str(qa_log.parent),
+                    os.O_RDONLY,
+                )
+            except OSError as exc:
+                raise HandoffError(
+                    f"could not open qa log directory for fsync: {exc}"
+                ) from exc
             fd, temp_name = tempfile.mkstemp(
                 prefix=f".{qa_log.name}.",
                 suffix=".tmp",
@@ -542,13 +552,11 @@ def append_entry(qa_log: Path, entry_file: Path) -> str:
             temp_name = None
 
             try:
-                directory_fd = os.open(str(qa_log.parent), os.O_RDONLY)
-                try:
-                    os.fsync(directory_fd)
-                finally:
-                    os.close(directory_fd)
-            except OSError:
-                pass
+                os.fsync(directory_fd)
+            except OSError as exc:
+                raise HandoffError(
+                    f"could not fsync qa log directory: {exc}"
+                ) from exc
 
             after = qa_log.read_bytes()
             if not after.startswith(original):
@@ -570,6 +578,8 @@ def append_entry(qa_log: Path, entry_file: Path) -> str:
         finally:
             if fd >= 0:
                 os.close(fd)
+            if directory_fd >= 0:
+                os.close(directory_fd)
             if temp_name is not None:
                 try:
                     os.unlink(temp_name)

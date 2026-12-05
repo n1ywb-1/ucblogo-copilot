@@ -48,7 +48,7 @@ recorded.
 - `Task/stage`: CA-0005 / TDD implementation repair
 - `Repository/worktree`: n1ywb-1/ucblogo-copilot / /tmp/copilot/ca-qa-handoff
 - `Branch`: copilot/ca-qa-handoff
-- `Artifact/revision`: commit 89e908f05f7d2805c46d818dd194f6808350dfc4 and repair patch pending final commit
+- `Artifact/revision`: failed commit 89e908f05f7d2805c46d818dd194f6808350dfc4; repair commit 639337dc3158e4efa508ad7b69ca1810d62def34; final metadata follow-up pending commit
 - `Evidence`: PR #13 independent review; P1/P2 findings; exact failing probes for vague targets, empty or dangling documents, and concurrent append loss
 - `Observed`: The helper accepted vague single-entry targets, accepted a one-entry dangling Supersedes reference, accepted no-entry documents, lacked serialized append writers, and did not semantically validate the post-append log.
 - `Severity`: High
@@ -58,7 +58,7 @@ recorded.
 - `State`: FIXED_PENDING_VERIFY
 - `Correction owner`: Task owner / Development Reviewer gateway
 - `Correction`: Added strict identity for new entries, zero-entry and dangling Supersedes checks, a stable lock inode around the full read/replace/verify transaction, UTF-8 and symlink guards, and semantic validation before and after append.
-- `Validation`: 15 focused qahandoff tests, full strict mypy for all host Python files, existing 18-entry QA-log validation, NCR validation, formatting, and git diff checks pass; fresh independent review is pending.
+- `Validation`: 24 full Python tests, strict mypy for all 6 host Python files, existing 18-entry QA-log validation, NCR validation, formatting, git diff, and current CI checks pass; a fresh independent re-review passed the P1 repairs and requested metadata/test closure.
 - `Duplicate of`: N/A
 - `Human approval`: Not required
-- `Residual risks`: The stable lock requires POSIX `flock`; final independent review and cloud CI evidence are pending.
+- `Residual risks`: The stable lock requires POSIX `flock`; directory fsync failures are being made fatal in the metadata follow-up; current independent review still has P2/P3 metadata/test findings pending closure.
