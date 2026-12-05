@@ -256,6 +256,20 @@ Keep task state under `/tmp/copilot/<task-id>/` unless the human requests a dura
 
 Maintain one current Upstream Maintainer Brief per task in the internal ledger. At each stage update it instead of preserving a growing history; detailed historical evidence remains in the internal records. Before an upstream-facing PR, distill it into a concise title and body with the value proposition, exact behavior change, compatibility position, focused validation, and merge-relevant residual risks. Do not copy internal stage transcripts, agent assignments, QA mechanics, model details, workflow incidents, or repetitive build history into the upstream PR.
 
+### Final Handoff Register
+
+Every final handoff and PR handoff shall explicitly register:
+
+- QA result: the exact PASS, FAIL, BLOCKED, or reasoned N/A verdict for the final revision.
+- Exact revision/artifact: the exact commit, range, branch HEAD, or artifact hash checked.
+- Test report: the applicable report path/artifact or `N/A`.
+- Retrospective: the completed retrospective or `N/A`.
+- Unresolved NCRs: exact NCR IDs or `N/A`.
+- Residual risks: the residual-risk summary or `N/A`.
+- Unresolved/incomplete Andon closure: `None` only when no open or incompletely closed Andon remains; otherwise the handoff is `BLOCKED`.
+
+The Development Orchestrator names exactly one QA appender owner for each out-of-workflow QA/check entry. The appender owner owns serialization and the atomic append; reviewers and QA return the complete structured entry but do not append globally themselves unless explicitly assigned. The appender owner shall validate the entry and target log before appending, preserve all earlier bytes, append one complete entry, and validate the resulting log after appending. Missing or conflicting validation is BLOCKED and the append is not completed.
+
 Finish only after code review, final QA, and human sign-off. Report detailed internal changes, commits, validation and coverage gaps, unresolved risks explicitly accepted by the human, and remaining task-owned artifacts/processes in the internal handoff. Separately provide the concise Upstream Maintainer Brief. No automatic release or deployment is implied.
 
 ## Configuration Checks

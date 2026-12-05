@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Tests for the QA and Deliverable Handoff Helper."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from collections.abc import Callable
+from pathlib import Path
+from runpy import run_path
+from typing import cast
+
+
+namespace = run_path(str(Path(__file__).with_name("qahandoff.py")))
+validate_markdown = cast(
+    Callable[[str], list[str]],
+    namespace["validate_markdown"],
+)
+append_entry = cast(
+    Callable[[Path, Path], str],
+    namespace["append_entry"],
+)
+
+
+VALID_ENTRY = """\
+### QA-2026-12-04-001 — Valid helper implementation check
+
+- `UTC timestamp`: 2026-12-04T12:00:00Z
+- `Task/session`: CA-0005 / Handoff helper implementation
+- `Stage/scope`: TDD Implementation
+- `Check type`: Independent QA
+- `Owner/checker`: Development QA
+- `Result`: PASS
+- `Target revision/artifact`: scripts/qahandoff.py at fba3845
+- `Commands/method`: python3 scripts/testqahandoff.py
+- `Evidence`: The focused unittest suite passed for the exact helper artifact.
+- `Findings/corrections`: No defects identified.
+- `Residual risks/limits`: Atomic append behavior depends on local filesystems.
+- `Supersedes`: None
+"""
+
+
+class QAHandOffValidatorTests(unittest.TestCase):
+    """Test canonical QA entries and append behavior."""
+
+    def test_accepts_valid_entry(self) -> None:
+        """Accept a complete canonical PASS entry."""
+        self.assertEqual(validate_markdown(VALID_ENTRY), [])
+
+    def test_rejects_incomplete_entry(self) -> None:
+        """Reject missing or empty required fields."""
+        incomplete = VALID_ENTRY.replace(
+            "- `Evidence`: The focused unittest suite passed "
+            "for the exact helper artifact.\n",
+            "",
+        )
+        errors = validate_markdown(incomplete)
+        self.assertTrue(
+            any("missing required field Evidence" in error for error in errors)
+        )
+
+    def test_rejects_duplicate_result_ids(self) -> None:
+        """Reject repeated result IDs in one document."""
+        repeated = VALID_ENTRY + "\n" + VALID_ENTRY
+        errors = validate_markdown(repeated)
+        self.assertTrue(
+            any("duplicate QA result ID" in error for error in errors)
+        )
+
+    def test_accepts_valid_superseding_entry(self) -> None:
+        """Accept a correction that names an earlier result."""
+        correction = VALID_ENTRY.replace(
+            "QA-2026-12-04-001",
+            "QA-2026-12-04-002",
+        ).replace(
+            "- `Result`: PASS",
+            "- `Result`: PASS",
+        ).replace(
+            "- `Supersedes`: None",
+            "- `Supersedes`: QA-2026-12-04-001",
+        )
+        document = VALID_ENTRY + "\n" + correction
+        self.assertEqual(validate_markdown(document), [])
+
+    def test_rejects_malformed_supersedes(self) -> None:
+        """Require None or a canonical QA result ID."""
+        invalid = VALID_ENTRY.replace(
+            "- `Supersedes`: None",
+            "- `Supersedes`: OLD-001",
+        )
+        errors = validate_markdown(invalid)
+        self.assertTrue(
+            any("invalid Supersedes" in error for error in errors)
+        )
+
+    def test_rejects_invalid_result(self) -> None:
+        """Reject results outside the canonical allowed set."""
+        invalid = VALID_ENTRY.replace(
+            "- `Result`: PASS",
+            "- `Result`: OK",
+        )
+        errors = validate_markdown(invalid)
+        self.assertTrue(
+            any("invalid Result" in error for error in errors)
+        )
+
+    def test_rejects_missing_exact_target_or_revision(self) -> None:
+        """Reject vague or placeholder target/revision values."""
+        invalid = VALID_ENTRY.replace(
+            "- `Target revision/artifact`: scripts/qahandoff.py at fba3845",
+            "- `Target revision/artifact`: HEAD",
+        )
+        errors = validate_markdown(invalid)
+        self.assertTrue(
+            any("exact target/revision" in error for error in errors)
+        )
+
+    def test_rejects_missing_evidence_or_commands(self) -> None:
+        """Require command/method and evidence fields."""
+        invalid = VALID_ENTRY.replace(
+            "- `Commands/method`: python3 scripts/testqahandoff.py",
+            "- `Commands/method`: ",
+        ).replace(
+            "- `Evidence`: The focused unittest suite passed "
+            "for the exact helper artifact.",
+            "- `Evidence`: ",
+        )
+        errors = validate_markdown(invalid)
+        self.assertTrue(
+            any("empty required field Commands/method" in error
+                for error in errors)
+        )
+        self.assertTrue(
+            any("empty required field Evidence" in error
+                for error in errors)
+        )
+
+    def test_cli_append_is_append_only_and_duplicate_safe(self) -> None:
+        """Append through the CLI once, preserving the earlier prefix."""
+        script = Path(__file__).with_name("qahandoff.py")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            qa_log = root / "qa-result-log.md"
+            first_entry = root / "first.md"
+            second_entry = root / "second.md"
+            duplicate_entry = root / "duplicate.md"
+
+            qa_log.write_text(
+                "# QA and Check Result Log\n\n",
+                encoding="utf-8",
+            )
+            first_entry.write_text(VALID_ENTRY, encoding="utf-8")
+
+            first_result = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "append",
+                    str(qa_log),
+                    str(first_entry),
+                ],
+                capture_output=True,
+                check=False,
+                text=True,
+            )
+            self.assertEqual(first_result.returncode, 0, first_result.stderr)
+
+            prefix = b"# QA and Check Result Log\n\n"
+            first_bytes = qa_log.read_bytes()
+            self.assertTrue(first_bytes.startswith(prefix))
+
+            correction = VALID_ENTRY.replace(
+                "QA-2026-12-04-001",
+                "QA-2026-12-04-002",
+            ).replace(
+                "- `Supersedes`: None",
+                "- `Supersedes`: QA-2026-12-04-001",
+            )
+            second_entry.write_text(correction, encoding="utf-8")
+            second_result = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "append",
+                    str(qa_log),
+                    str(second_entry),
+                ],
+                capture_output=True,
+                check=False,
+                text=True,
+            )
+            self.assertEqual(second_result.returncode, 0, second_result.stderr)
+
+            second_bytes = qa_log.read_bytes()
+            self.assertTrue(second_bytes.startswith(first_bytes))
+
+            duplicate_entry.write_text(VALID_ENTRY, encoding="utf-8")
+            before_duplicate = qa_log.read_bytes()
+            duplicate_result = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "append",
+                    str(qa_log),
+                    str(duplicate_entry),
+                ],
+                capture_output=True,
+                check=False,
+                text=True,
+            )
+            self.assertNotEqual(duplicate_result.returncode, 0)
+            self.assertEqual(qa_log.read_bytes(), before_duplicate)
+
+    def test_append_api_validates_before_write(self) -> None:
+        """The Python append API must reject invalid entries without writes."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            qa_log = root / "qa.md"
+            entry_file = root / "entry.md"
+            qa_log.write_text("# QA Log\n", encoding="utf-8")
+            entry_file.write_text(
+                VALID_ENTRY.replace("- `Result`: PASS", "- `Result`: NOPE"),
+                encoding="utf-8",
+            )
+            before = qa_log.read_bytes()
+            with self.assertRaises(ValueError):
+                append_entry(qa_log, entry_file)
+            self.assertEqual(qa_log.read_bytes(), before)
+
+
+class QAHandOffPolicyTests(unittest.TestCase):
+    """Test required handoff and appender policy assertions."""
+
+    def test_handoff_register_is_explicit(self) -> None:
+        """Require exact handoff fields and no unresolved Andon closure."""
+        orchestration = Path(
+            ".github/workflows/development-orchestration.md"
+        ).read_text(encoding="utf-8")
+        required = (
+            "QA result",
+            "exact revision/artifact",
+            "test report",
+            "retrospective",
+            "unresolved NCR",
+            "residual risk",
+            "unresolved/incomplete Andon closure",
+        )
+        for item in required:
+            self.assertIn(item.casefold(), orchestration.casefold())
+
+    def test_appender_owner_and_validation_are_explicit(self) -> None:
+        """Require a named appender with before and after validation."""
+        qa_policy = Path(
+            ".github/agents/development-qa.agent.md"
+        ).read_text(encoding="utf-8")
+        orchestrator = Path(
+            ".github/agents/development-orchestrator.agent.md"
+        ).read_text(encoding="utf-8")
+        combined = qa_policy + "\n" + orchestrator
+        self.assertIn("appender owner", combined.casefold())
+        self.assertIn("validate before appending", combined.casefold())
+        self.assertIn("validate after appending", combined.casefold())
+
+
+if __name__ == "__main__":
+    unittest.main()
