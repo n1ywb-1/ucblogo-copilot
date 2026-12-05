@@ -44,7 +44,7 @@ jobs:
           CA_EVENT_NAME: ${{ github.event_name }}
           CA_REPOSITORY: ${{ github.repository }}
           CA_REF: ${{ github.event_name == 'pull_request' && format('refs/heads/{0}', github.event.pull_request.head.ref) || github.ref }}
-          CA_HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          CA_HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || (github.event_name == 'workflow_dispatch' && inputs.target_sha) || github.sha }}
           CA_TARGET_SHA: ${{ inputs.target_sha }}
           CA_RECORD: ${{ inputs.retro_record }}
           CA_OUTPUT: ${{ runner.temp }}/corrective-action-trigger.json

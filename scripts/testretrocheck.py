@@ -125,6 +125,11 @@ class RetroCheckTests(unittest.TestCase):
         self.assertIn("actions/checkout@v4", text)
         self.assertIn("scripts/retrocheck.py", text)
         self.assertIn("actions/upload-artifact@v4", text)
+        self.assertIn(
+            "(github.event_name == 'workflow_dispatch' "
+            "&& inputs.target_sha) || github.sha",
+            text,
+        )
         prohibited = (
             "gh pr create",
             "gh issue",
