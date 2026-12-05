@@ -8,6 +8,10 @@ This is a convenience reference for recurring workflow questions. The shared [De
 
 The assigning role and receiving role must complete and verify the canonical [Task Preflight Card](../workflows/development-orchestration.md#canonical-task-preflight-card): repository and worktree paths, branch, exact base SHA, dirty state, target artifacts, allowed/excluded files, edit/commit/push/PR permissions, required skills/instructions, and current task/stage/revision. Missing, conflicting, stale, ambiguous, or unavailable data is BLOCKED, never assumed. The card preserves role boundaries and never grants undeclared authority.
 
+### How do active scope and protected hunks govern a Plan or packet?
+
+Every Plan and delegated implementation, review, or check packet must include the canonical [Scope Guard Card](../workflows/development-orchestration.md#canonical-scope-guard-card). It distinguishes active scope and active/historical evidence, allowed files, excluded files, protected files/hunks, stop conditions, human approval boundaries, and expected staged-diff shape. Historical plans or evidence may inform work but never activate scope by themselves. Attachments, tagged files, tabs, PRs, and open issues are evidence only. Before review, QA, commit, or push, the owner must compare the actual staged file list and relevant hunks with the guard. Scope drift, a protected-hunk change, or an unapproved file is a process defect, requires an NCR, and triggers the existing NCR/Andon stop; unrelated edits are never silently normalized.
+
 ### What happens when the human corrects the task or a retry fails?
 
 Acknowledge the correction before any further tool call, stop the contradicted
