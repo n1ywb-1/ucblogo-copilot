@@ -10,7 +10,19 @@ Yes. Any agent may ask any other agent a question at any time through available 
 
 ### Who may assign work?
 
-Only the Development Orchestrator creates and assigns bounded tasks. A Lead owns its assigned task but is not a delegation layer. Workers and reviewers may exchange information but may not delegate tasks or launch agents.
+The Development Orchestrator assigns ordinary development tasks. After its bootstrap gate, the Corrective Action Agent may directly assign bounded host-only corrective tasks described by the [corrective-action plan](../../docs/plans/corrective-action-workflow.md). A Lead owns its assigned task but is not a delegation layer. Other Workers and reviewers may exchange information but may not delegate tasks or launch agents.
+
+### May the Corrective Action Agent edit files?
+
+No. It never edits the active workspace and has no edit tool. It reads evidence, creates isolated corrective worktrees, assigns workers to propose exact patches, routes edits through Development Reviewer, obtains fresh review and QA, and creates draft PRs for later human review. It cannot modify `ucblogo-code`, merge, deploy, or clear Andon.
+
+Small evidence-backed fixes may become draft PRs. Larger or cross-cutting
+recommendations become `ucblogo-copilot` issues; the agent asks for explicit
+approval and does not begin implementation from the issue without it.
+
+### What must the Corrective Action Agent implement first?
+
+After its separate bootstrap PR passes, its first implementation job is the separate NCR Process PR. The agent must consolidate forward defect reports into one approved register before it enables pre-push retrospective automation or periodic PR generation.
 
 ### May we deviate from the workflow?
 

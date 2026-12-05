@@ -1,7 +1,8 @@
 # Plan: Host Corrective-Action Workflow
 
-> **Status:** Draft planning artifact; no automation, hook, source change, push,
-> or pull request is authorized by this document alone.
+> **Status:** PR 6 and PR 7 implementation plans approved on 2026-12-04;
+> other listed PRs remain proposed. No automation, source change, push, or
+> pull request is authorized by this document alone.
 
 ## Objective
 
@@ -26,6 +27,21 @@ historical workflow defect in one implementation.
   review/edit routing before opening a pull request.
 - The agent may create draft PRs for later review. It shall not merge, deploy,
   rewrite pushed history, or modify the WASM source repository.
+
+  The production execution plane is cloud-only. GitHub Actions or an explicitly
+  approved equivalent cloud runner shall provide an ephemeral checkout and
+  isolated task worktrees for the agent. Correctness shall not depend on a local
+  hook, local model runtime, or the maintainer's network. Local agent execution
+  is an explicitly requested development dry run only, never an automation
+  dependency.
+
+  The agent shall also make evidence-backed recommendations that fall outside the
+  low-hanging-fruit queue. Larger, uncertain, cross-cutting, or
+  dependency-changing findings shall not be implemented speculatively. The agent
+  shall notify the human maintainer and open an issue in `ucblogo-copilot` with
+  the evidence, impact, proposed direction, alternatives, and approval question.
+  Implementation begins only after explicit human approval of that issue's
+  scope. Source-project issues remain outside its authority.
 
 ## Inputs
 
@@ -211,6 +227,8 @@ Add the host agent definition and operating contract. The agent:
 - owns this plan after bootstrap;
 - deduplicates and ranks findings;
 - creates bounded task packets and PR proposals;
+- records larger recommendations as `ucblogo-copilot` issues and requests
+  approval before implementation;
 - uses a flat worker pool within the existing cap;
 - never edits the active workspace directly;
 - never modifies `ucblogo-code`;
@@ -241,10 +259,13 @@ checks. The scope includes:
 Do not migrate or rewrite historical logs. Begin with forward events only and
 link prior records as evidence when applicable.
 
-### PR 8: Pre-Push Retrospective Gate and Trigger Hook
+### PR 8: Cloud Retrospective and Corrective-Action Trigger
 
-Require a current revision-bound retrospective, or explicit documented `N/A`,
-before an authorized push. The deterministic hook shall verify:
+Add a cloud workflow that runs for approved `push`, `pull_request`,
+`workflow_dispatch`, and scheduled events. It uses an ephemeral checkout and
+does not depend on local hooks or local network connectivity. The workflow
+shall validate or generate a current revision-bound retrospective, or an
+explicit documented `N/A`, and verify:
 
 - retrospective artifact and exact target revision;
 - linked QA/review evidence;
@@ -252,28 +273,48 @@ before an authorized push. The deterministic hook shall verify:
 - explicit residual risks and next action;
 - no unresolved incomplete `BLOCKED_ANDON` NCR.
 
-The hook emits a corrective-action trigger event. It shall not invoke a large
-model, create a PR, or mutate source files itself.
+For a push that cannot have an installed local hook or was made while the
+maintainer's network was unstable, the cloud workflow remains authoritative
+and continues independently after GitHub receives the event. A required cloud
+check may block merge when retrospective evidence is missing or incomplete.
+The workflow may invoke the Corrective Action Agent in the same ephemeral
+runner to create a draft corrective PR; no local model or active workspace is
+involved. An optional local pre-push helper may improve developer feedback but
+shall never be required for correctness, triggering, or completion.
 
 ### PR 9: Corrective-Action Scheduler and PR Runner
 
 After the agent and NCR process pass their focused gates, add periodic and
-event-driven execution.
+event-driven execution on GitHub Actions or an explicitly approved equivalent
+cloud runner.
 
 The runner shall:
 
+- use an ephemeral checkout rather than the user's active workspace;
+- support scheduled, `workflow_dispatch`, and approved post-push triggers;
+- load the pinned host policy, skills, and exact base revision;
 - read complete NCR and retrospective evidence;
 - deduplicate incidents and select only small independent fixes;
+- count open corrective-action PRs before creating another and enforce a
+  default hard cap of 20, configurable downward;
+- preserve larger findings as `ucblogo-copilot` issues rather than expanding a
+  corrective PR;
 - cap concurrent workers and retries;
 - create isolated branches and worktrees;
 - enforce exact base SHA and allowed-scope checks;
 - open draft PRs for later human review;
+- update agent-owned open corrective PRs with in-scope new commits and fresh
+  checks when review or validation requires it;
 - prevent merges, deployments, and `ucblogo-code` writes;
 - expose pause and kill-switch controls;
 - record skipped or blocked candidates without inventing success.
 
-Automatic push or PR authority requires a separately reviewed enablement
-configuration and explicit automation approval.
+The cloud token shall have only the repository permissions required to create
+review branches and draft pull requests. It shall not grant merge, release,
+deployment, or `ucblogo-code` access. Corrective branches shall be excluded
+from retriggering the workflow to prevent loops. Automatic push or PR authority
+requires a separately reviewed enablement configuration and explicit
+automation approval.
 
 ## Evidence Sources and Priority
 
@@ -300,6 +341,9 @@ Stop the corrective-action line when:
 - the scheduler would touch `ucblogo-code`;
 - an active Andon lacks a complete human-approved NCR closure;
 - automation lacks explicit enablement or push authority;
+- production operation would depend on a local hook or local network;
+- the corrective-action queue already has 20 open PRs unless the configured
+  lower cap permits no additional PR;
 - three focused attempts fail on the same corrective item.
 
 ## Acceptance Criteria
@@ -314,6 +358,14 @@ The program is working when:
 - retrospectives are available before authorized pushes or have explicit `N/A`
   evidence;
 - automation produces only small draft PRs for human review;
+- cloud runs use ephemeral state and remain isolated from active local
+  workspaces;
+- normal corrective-action operation completes without local hooks, model
+  processes, credentials, or network connectivity;
+- no more than 20 corrective-action PRs are open at once unless the
+  maintainer explicitly changes the configured cap;
+- larger recommendations appear as issues and receive explicit approval before
+  implementation;
 - WASM integration source work remains outside this agent's write boundary.
 
 <!-- Co-authored by GitHub Copilot. Scope: host corrective-action workflow plan. -->
