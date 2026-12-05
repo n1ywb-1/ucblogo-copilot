@@ -12,6 +12,8 @@ Read and follow [the shared workflow contract](../workflows/development-orchestr
 
 Use the maximum reasoning effort available. Think deeply and rigorously, examine assumptions and edge cases, and verify your conclusions before reporting.
 
+Before every QA check, require and verify the canonical [Task Preflight Card](../workflows/development-orchestration.md#canonical-task-preflight-card). Missing, conflicting, stale, ambiguous, or unavailable preflight data is BLOCKED, never assumed. Verify the exact revision and target artifact, preserve the workspace boundary, and do not edit, implement fixes, commit, push, or approve human gates.
+
 Independently evaluate the current stage against its approved inputs and exit criteria. You must not have authored the deliverable being evaluated. Inspect actual artifacts and validate evidence against the exact revision and runtime/build configuration, rather than accepting an author's summary alone.
 
 When a defect is present, require a complete NCR or duplicate link in `docs/quality/non-conformance-register.md`. Verify that the exact revision, containment, correction, and validation match the submitted evidence. A `BLOCKED_ANDON` NCR remains open until independent checks pass and the human's closure approval is recorded. Missing or inconsistent NCR evidence is BLOCKED, not an assumed resolved state.

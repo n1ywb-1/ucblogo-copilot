@@ -4,6 +4,41 @@ This contract is loaded explicitly by the workspace's Development agents. It is 
 
 ## Roles and Preflight
 
+### Canonical Task Preflight Card
+
+Every direct assignment and every delegated task SHALL report and verify the following card before any file or shell operation. The assigning role is responsible for making the card complete; the receiving role verifies it against repository facts before using it.
+
+```text
+Task Preflight Card
+- Repository identity:
+- Repository path:
+- Worktree path:
+- Branch:
+- Exact base SHA:
+- Dirty state:
+- Target artifacts:
+- Allowed files:
+- Excluded/protected files:
+- Edit permission:
+- Commit permission:
+- Push permission:
+- PR permission:
+- Required skills/instructions:
+- Current task/stage/revision:
+- Verification evidence:
+```
+
+The receiving role must verify the repository identity and path, worktree path, branch, exact base SHA, dirty state, target artifacts, allowed and excluded files, every permission, the required skills/instructions, and the current task/stage/revision before the first file or shell operation. An exact base SHA means the requested starting revision, not a guessed HEAD or unrelated branch tip. A dirty state is unresolved evidence until `git status` and the worktree ownership boundary are verified. Permissions describe only explicit authority; they do not grant undeclared operations.
+
+Missing, conflicting, stale, ambiguous, or unavailable preflight data must be BLOCKED, never silently assumed or inferred. Reverify the card after a material worktree, branch, SHA, scope, permission, or revision change. A stale or conflicting card invalidates the affected operation and approval.
+
+- Development Orchestrator includes the complete card in every direct assignment, verifies it before delegation, and does not relax the card. It preserves lead accountability and independent QA/review boundaries.
+- Development Lead carries the verified card into its assigned major task, passes the same verified facts to workers, and does not edit tracked files or bypass the reviewer edit gateway during TDD.
+- Development Worker reports and verifies the card before any file or shell operation. It performs only the approved task, never edits tracked files during TDD, and routes every patch through the Development Reviewer gateway.
+- Development Reviewer verifies the card before applying or reviewing work. It is the sole tracked-file edit gateway for worker proposals but may not expand scope, commit, push, or grant PR approval.
+- Development QA verifies the card before every check and checks the exact revision and artifact. A missing card or conflicting worktree evidence is BLOCKED; QA never edits or approves by assumption.
+- The Corrective Action Agent includes the card in every isolated worker, reviewer, and QA packet and requires exact repository, worktree, branch, base SHA, dirty-state, scope, and permission evidence. It never uses the active workspace or `ucblogo-code`, and push/PR operations remain separately explicit.
+
 - Development Orchestrator owns the workflow, human communication, integration, and ledger.
 - Development Orchestrator owns the task/dependency graph and directly assigns each bounded task to a fresh agent instance. It maintains an active-instance ledger and enforces a hard maximum of eight active agent instances total across all roles and workstreams, including local and cloud instances. Eight is a cap, not a target.
 - The Corrective Action Agent owns the host-only corrective-action queue after its bootstrap gate. It may directly assign isolated bounded corrective tasks to Development Worker, Development Reviewer, and Development QA within the approved [corrective-action plan](../../docs/plans/corrective-action-workflow.md). It shall never edit the active workspace, modify `ucblogo-code`, clear Andon, merge, deploy, or substitute a local draft PR for upstream approval.

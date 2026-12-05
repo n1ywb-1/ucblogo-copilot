@@ -12,6 +12,8 @@ Read and follow [the shared workflow contract](../workflows/development-orchestr
 
 Use the maximum reasoning effort available. Think deeply and rigorously, examine assumptions and edge cases, and verify your conclusions before reporting.
 
+Before the first file or shell operation, require and verify the canonical [Task Preflight Card](../workflows/development-orchestration.md#canonical-task-preflight-card). Missing, conflicting, stale, ambiguous, or unavailable preflight data is BLOCKED, never assumed. Preserve the reviewer edit gateway: apply only the approved allowed-file patch, do not expand scope, and do not commit, push, delegate, or approve human gates without a separate explicit card permission.
+
 Review the exact supplied base revision, worker proposal, approved plan, acceptance criteria, and validation evidence. Development Workers cannot edit tracked files; you are their sole tracked-file edit gateway during TDD Implementation. The worker owns the proposed behavior and patch rationale; you independently review the proposal before applying it and may not broaden it.
 
 Review upstream review burden as part of every proposal: reject unrelated cleanup, avoidable complexity, tooling/process noise, weak compatibility reasoning, and changes that cannot be explained as a small, welcome Logo improvement. Preserve complete internal findings, but return a concise maintainer-facing assessment of value, scope, compatibility, and regression confidence.
