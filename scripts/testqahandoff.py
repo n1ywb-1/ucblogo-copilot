@@ -143,6 +143,17 @@ class QAHandOffValidatorTests(unittest.TestCase):
             )
         )
 
+        build_id = VALID_ENTRY.replace(
+            "- `Target revision/artifact`: scripts/qahandoff.py at fba3845",
+            "- `Target revision/artifact`: build 20261205",
+        )
+        self.assertTrue(
+            any(
+                "exact target/revision" in error
+                for error in validate_markdown(build_id)
+            )
+        )
+
     def test_rejects_missing_evidence_or_commands(self) -> None:
         """Require command/method and evidence fields."""
         invalid = VALID_ENTRY.replace(
@@ -416,6 +427,42 @@ class QAHandOffValidatorTests(unittest.TestCase):
                 with self.assertRaisesRegex(
                     ValueError,
                     "post-append validation",
+                ):
+                    append_entry(qa_log, entry_file)
+
+    def test_append_fails_when_directory_fsync_fails(self) -> None:
+        """Treat directory sync failure as an unsuccessful append."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            qa_log = root / "qa.md"
+            entry_file = root / "entry.md"
+            qa_log.write_text(
+                "# QA Log\n\n"
+                + VALID_ENTRY.replace(
+                    "QA-2026-12-04-001",
+                    "QA-2026-12-04-000",
+                ),
+                encoding="utf-8",
+            )
+            entry_file.write_text(VALID_ENTRY, encoding="utf-8")
+            real_fsync = os.fsync
+            calls = 0
+
+            def fail_directory_sync(file_descriptor: int) -> None:
+                """Fail only the second fsync, which targets the directory."""
+                nonlocal calls
+                calls += 1
+                if calls == 2:
+                    raise OSError("forced directory fsync failure")
+                real_fsync(file_descriptor)
+
+            with patch(
+                "os.fsync",
+                side_effect=fail_directory_sync,
+            ):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "could not fsync qa log directory",
                 ):
                     append_entry(qa_log, entry_file)
 
