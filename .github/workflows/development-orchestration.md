@@ -63,6 +63,39 @@ Scope Guard Card
 - Historical plans and evidence are inputs, not current authority. Human approval boundaries must name the exact stage, stage deliverable, commit, push remote/destination, and PR authority; silence or earlier approval does not authorize later work.
 - Stop conditions must include ambiguous scope or evidence, work outside the allowed files, protected-hunk drift, unapproved staged files/hunks, revision or worktree mismatch, missing independent review/QA, and any active Andon or unresolved process defect.
 
+### Canonical Evidence Identity Card
+
+Every Plan, stage deliverable, review, QA check or report, formal report, PR, commit or amendment record, and handoff evidence package SHALL bind the package to the exact target by copying this card and completing every applicable field. A package that omits an applicable field is incomplete; an identity mismatch, stale card, or unresolved discrepancy is BLOCKED, not evidence of PASS.
+
+```text
+Evidence Identity Card
+- Repository identity (exact owner/name):
+- Worktree path (exact):
+- Branch (exact):
+- Exact artifact or commit/hash:
+- Target scope (exact files/hunks/stage):
+- Target revision (exact SHA or hash):
+- Commands/results:
+- Checker/role:
+- Verdict:
+- Approval state:
+- Linked NCR or N/A:
+- Timestamp (UTC or named timezone):
+```
+
+The exact artifact/revision value is the identity of the target: use a path plus content hash or exact commit/range for the submitted artifact, and the exact branch HEAD or commit SHA for revision-bound checks. Narrative summaries, PR titles, issue text, file labels, remembered PASS, and prior-stage narratives do not replace exact machine-verifiable identity.
+
+Changing the target artifact or revision—including a tracked-file edit, staged-content change, commit or amendment, rebase, or material patch or fixture change—invalidates every dependent review, QA result, approval, report, and handoff until the affected evidence is refreshed for the exact new target or independently reverified against it. Silence, earlier approval, and an old PASS cannot survive a material revision change. A new revision does not inherit approval merely because the package text did not change.
+
+After a change, refresh commit/amendment metadata, formal and internal reports, and PR title/body/metadata as applicable. The commit or amendment SHALL identify the exact resulting revision and evidence; report and PR metadata SHALL distinguish exact revision identity from narrative summaries and SHALL supersede stale package or approval references rather than retaining ambiguous success. Do not rewrite historical evidence; add a current entry or explicitly mark stale/superseded evidence. Linked NCR or `N/A` SHALL remain current for the exact package.
+
+- Development Orchestrator: include and verify this card in every direct plan, stage deliverable, report, PR, and handoff. It links to the canonical card in [development-orchestrator.agent.md](../agents/development-orchestrator.agent.md).
+- Development Lead: carry the verified card through the assigned task and into each worker handoff. It links to the canonical card in [development-lead.agent.md](../agents/development-lead.agent.md).
+- Development Worker: bind proposed patches and checks to the exact artifact/revision and report the card. It links to the canonical card in [development-worker.agent.md](../agents/development-worker.agent.md).
+- Development Reviewer: verify the card against the exact proposal and resulting revision before `APPLIED` or later review. It links to the canonical card in [development-reviewer.agent.md](../agents/development-reviewer.agent.md).
+- Development QA: verify the card against the exact submitted artifact/revision before every verdict and return BLOCKED for mismatch or missing identity. It links to the canonical card in [development-qa.agent.md](../agents/development-qa.agent.md).
+- The Corrective Action Agent: carry the card through every isolated corrective packet and PR, including exact worktree, base/head, and evidence. It links to the canonical card in [corrective-action.agent.md](../agents/corrective-action.agent.md).
+
 - Development Orchestrator owns the workflow, human communication, integration, and ledger.
 - Development Orchestrator owns the task/dependency graph and directly assigns each bounded task to a fresh agent instance. It maintains an active-instance ledger and enforces a hard maximum of eight active agent instances total across all roles and workstreams, including local and cloud instances. Eight is a cap, not a target.
 - The Corrective Action Agent owns the host-only corrective-action queue after its bootstrap gate. It may directly assign isolated bounded corrective tasks to Development Worker, Development Reviewer, and Development QA within the approved [corrective-action plan](../../docs/plans/corrective-action-workflow.md). It shall never edit the active workspace, modify `ucblogo-code`, clear Andon, merge, deploy, or substitute a local draft PR for upstream approval.
