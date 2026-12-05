@@ -12,6 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 from runpy import run_path
 from typing import Any, cast
+from unittest.mock import patch
 
 
 namespace = run_path(str(Path(__file__).with_name("retrocheck.py")))
@@ -212,7 +213,9 @@ class RetroCheckTests(unittest.TestCase):
         )
 
         wrong_task = valid_record()
-        cast(dict[str, Any], wrong_task["task"])["id"] = "bogus"
+        cast(dict[str, Any], wrong_task["task"])[
+            "id"
+        ] = "CA-9999-OTHER-TASK"
         errors = validate_record(
             wrong_task,
             TARGET_SHA,
@@ -451,6 +454,141 @@ class RetroCheckTests(unittest.TestCase):
                     self.assertIn("inside the repository root", result.stderr)
             finally:
                 outside.unlink(missing_ok=True)
+
+    def test_push_schedule_and_pr_event_identity(self) -> None:
+        """Keep exact event identity distinct for each trigger mode."""
+        main = namespace["main"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            register = root / "ncr.md"
+            register.write_text(VALID_RESOLVED_NCR, encoding="utf-8")
+            changed_file_patcher = patch.dict(
+                main.__globals__,
+                {
+                    "_changed_files": lambda _root, _base, _head: [],
+                    "_push_changed_files": (
+                        lambda _root, _base, _head: []
+                    ),
+                },
+            )
+            changed_file_patcher.start()
+            self.addCleanup(changed_file_patcher.stop)
+
+            push_output = root / "push.json"
+            push_event = root / "push-event.json"
+            push_event.write_text(
+                json.dumps(
+                    {
+                        "name": "push",
+                        "before": "b" * 40,
+                        "after": TARGET_SHA,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            push_status = main(
+                [
+                    "--event-name",
+                    "push",
+                    "--repository-root",
+                    str(root),
+                    "--event-file",
+                    str(push_event),
+                    "--ncr-register",
+                    str(register),
+                    "--ref",
+                    "refs/heads/test",
+                    "--output",
+                    str(push_output),
+                ]
+            )
+            self.assertEqual(push_status, 0)
+            push_evidence = json.loads(
+                push_output.read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                push_evidence["target"]["head_ref"],
+                "refs/heads/test",
+            )
+
+            pr_output = root / "pr.json"
+            pr_event = root / "pr-event.json"
+            record = valid_record()
+            pr_event.write_text(
+                json.dumps(
+                    {
+                        "name": "pull_request",
+                        "pull_request": {
+                            "number": 44,
+                            "head": {
+                                "sha": TARGET_SHA,
+                                "ref": "copilot/topic",
+                            },
+                            "base": {
+                                "sha": "b" * 40,
+                            },
+                            "body": (
+                                "<!-- retrocheck-record\n"
+                                + json.dumps(record)
+                                + "\n-->"
+                            ),
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            pr_status = main(
+                [
+                    "--event-name",
+                    "pull_request",
+                    "--repository-root",
+                    str(root),
+                    "--event-file",
+                    str(pr_event),
+                    "--ncr-register",
+                    str(register),
+                    "--output",
+                    str(pr_output),
+                ]
+            )
+            self.assertEqual(pr_status, 0)
+            pr_evidence = json.loads(
+                pr_output.read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                pr_evidence["target"]["head_sha"],
+                TARGET_SHA,
+            )
+            self.assertEqual(
+                pr_evidence["target"]["head_ref"],
+                "copilot/topic",
+            )
+
+            schedule_output = root / "schedule.json"
+            schedule_status = main(
+                [
+                    "--event-name",
+                    "schedule",
+                    "--repository-root",
+                    str(root),
+                    "--head-sha",
+                    TARGET_SHA,
+                    "--target-sha",
+                    TARGET_SHA,
+                    "--ncr-register",
+                    str(register),
+                    "--output",
+                    str(schedule_output),
+                ]
+            )
+            self.assertEqual(schedule_status, 0)
+            schedule_evidence = json.loads(
+                schedule_output.read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                schedule_evidence["target"]["target_sha"],
+                TARGET_SHA,
+            )
 
 
 if __name__ == "__main__":
