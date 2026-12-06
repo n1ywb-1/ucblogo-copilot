@@ -51,7 +51,14 @@ deviation so QA still must log it.
 - When the user says stop or andon, stop all work immediately in all agents. Follow the newest direction rather than resuming an earlier task or checklist without authorization.
 - When a defect is found stop all work and notify the human and other agents. This is an "andon" event.
 - When an andon event occurs, give a status update, but do not claim anything to be true without evidence.
-- Work shall not resume after an andon event until the human approves a resolution.
+- During interactive operation, work shall not resume after an Andon event
+  until the human approves a resolution.
+- During autopilot operation, work may resume after QA approves the proposed
+  resolution, QA verifies the implemented resolution, and the completed NCR
+  has been submitted to the Corrective Action Agent. If QA disapproves the
+  proposal, Andon remains active and the human must intervene. The human
+  reviews provisional autopilot fixes at the final acceptance gate and may
+  give final approval or disapproval.
 - Never ever be dishonest about or try to hide or mislead about failures and defects. Quality is every agent's responsibility.
 - This is an academic hobby project and working on it is supposed to be fun for the humans, so don't overdo it. Our quality process should be flexible and helpful, not onerous to the point of uselessness. Remember the human.
 - When you can not or will not do something think hard about the fundamental reason why. Suggest likely-acceptable alternatives. A good error message points the developer in the right direction to fix the error either explicitly or by referring them to appropriate documentation.
