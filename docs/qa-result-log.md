@@ -29,6 +29,21 @@ This log is manually maintained. This change creates no parser, lock script, hoo
 - `Residual risks/limits: CI logs and uploaded artifacts were not independently re-executed during this disposition. Whether the report misread checkout, build, upload, or timing evidence remains to be diagnosed later.`
 - `Supersedes: None`
 
+## `QA-2026-12-06-001 — Upstream PR 289 body correction from fork PR 2`
+
+- `UTC timestamp: 2026-12-06T04:49:08Z`
+- `Task/session: Upstream PR maintainer-facing body correction`
+- `Stage/scope: GitHub PR metadata and Markdown body`
+- `Check type: Independent read-only QA`
+- `Owner/checker: GitHub Copilot`
+- `Result: PASS`
+- `Target revision/artifact: jrincayc/ucblogo-code#289, head 1654fc13f398343b218095ad0c4cfec69b0c88c0, base 9759803a0c0af198a1937c04014b0ee2339ffab5`
+- `Commands/method: gh pr view 289 and gh pr view 2; exact body comparison; screenshot URL inventory; gh pr edit body-file replacement`
+- `Evidence: Upstream PR 289 now contains the complete fork PR 2 maintainer-facing body, including five baseline screenshots and two rejected-visual-change screenshots. The content diff is limited to one trailing blank newline. The seven unique raw GitHub PNG URLs are present and were HTTP 200 at verification time.`
+- `Findings/corrections: The defect was caused by publishing a short summary instead of the reviewed fork PR body. It is corrected by replacing PR 289 body with PR 2 body. No source, branch, base, head, thread, or history change occurred.`
+- `Residual risks/limits: Exact trailing-newline representation differs under GitHub's body API; this is not a maintainer-facing content difference. Raw image URL availability is snapshot evidence, not source/build evidence.`
+- `Supersedes: None`
+
 ## `QA-2026-11-23-002 — Commit-native usage report unavailable for 331706c through HEAD`
 
 - `UTC timestamp: 2026-11-23T00:09:42Z`

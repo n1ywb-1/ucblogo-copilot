@@ -62,3 +62,21 @@ recorded.
 - `Duplicate of`: N/A
 - `Human approval`: Not required
 - `Residual risks`: The stable lock requires POSIX `flock`; directory fsync failures are fatal but occur after replacement and must be treated as uncertain by callers.
+
+### NCR-2026-12-06-001 — Upstream PR 289 omitted reviewed fork PR 2 screenshots and maintainer prose
+
+- `Detector: GitHub Copilot`
+- `UTC timestamp: 2026-12-06T04:46:48Z`
+- `Task/worktree/branch: Upstream PR publishing and fork/master recovery`
+- `Repository: jrincayc/ucblogo-code`
+- `Target: PR 289, base master 9759803a0c0af198a1937c04014b0ee2339ffab5, head pr1-wx-smoke 1654fc13f398343b218095ad0c4cfec69b0c88c0`
+- `Evidence: Fork PR n1ywb-1/ucblogo-code#2 body at the same head contains seven PNG constructs and detailed maintainer-facing evidence. Upstream PR 289 initially contained an abbreviated body with zero PNG constructs. Exact body comparison shows only a trailing-newline representation remains after correction.`
+- `Observed: The maintainer-facing PR message was wrong after upstream PR creation: it omitted screenshots, verification detail, scope rationale, and evidence links.`
+- `Severity: Medium`
+- `Andon: No`
+- `Human approval: N/A`
+- `Containment: No source or history operation was performed for the defect; upstream PR 289 body editing was the only corrective action.`
+- `State: RESOLVED`
+- `Work toward resolution: Replaced PR 289 body with the reviewed fork PR 2 body, preserved title/base/head, and verified all seven PNG URLs and the final body content.`
+- `Resolution evidence: Corrected upstream PR URL https://github.com/jrincayc/ucblogo-code/pull/289; fork PR URL https://github.com/n1ywb-1/ucblogo-code/pull/2; independent QA entry QA-2026-12-06-001.`
+- `Residual risks/limits: GitHub JSON may represent the trailing newline differently in client transport. This is not maintainer-facing content loss; rendered screenshot/image and source CI evidence remain separately reviewable.`
