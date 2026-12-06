@@ -1,0 +1,157 @@
+# Session Retrospective: Makehelp PR 2 and Upstream Release
+
+**Status:** Process retrospective for the 2026-12-06 session
+**Retrospective date:** 2026-12-06 (UTC)
+
+## Executive Outcome
+
+The host and source repositories were synchronized, but the wrong makehelp
+patch was published upstream as
+[jrincayc/ucblogo-code#290](https://github.com/jrincayc/ucblogo-code/pull/290).
+The PR was left unchanged after review identified the mismatch.
+
+The session completed host makehelp roadmap coverage, the integration
+linear-history correction, upstream PR publication, and GitHub NCR filing.
+It did not complete the exact fork-PR to upstream-PR identity gate.
+
+## Repository State
+
+Host:
+
+- Repository: `n1ywb-1/ucblogo-copilot`
+- Branch: `main`
+- HEAD: `8bbb79744da5e70adfe5fe8e8aa46111634eec02`
+- Worktree: clean
+- Remote tracking: `origin/main`
+- Recent makehelp/report commits:
+  - `d6f24f8` Move makehelp roadmap tests to host
+  - `b037195` Preserve makehelp PR 2 message
+  - `8bbb797` Track makehelp integration head
+
+Submodule:
+
+- Repository: `n1ywb-1/ucblogo-code`
+- Branch: `integration`
+- HEAD: `1141c2101d9a0a6ecc86eba258a444bdb0eaaaf2`
+- Worktree: clean
+- Remote tracking: `origin/integration`
+- The merge commit `61fea9a2bd7fbee65542bbaf8c30f702dbc45d6e` is
+  preserved only on local backup branch
+  `backup/integration-pre-rebase-61fea9a`
+
+There was no staged or unstaged Git change at the end of evidence capture.
+Unsaved editor-buffer state could not be independently confirmed.
+
+## Outcome
+
+Completed:
+
+- Added host-owned makehelp behavior-roadmap tests and CI/type-check wiring.
+- Preserved the host PR 2 plan and PR-body material.
+- Opened upstream PR 290 on base
+  `9759803a0c0af198a1937c04014b0ee2339ffab5`.
+- Pushed integration and rewrote it to a linear future-master tip.
+- Opened NCR issues #20 through #23 and closed the resolved history issue.
+- Verified that upstream PR 290 and the source branches were not mutated after
+  the escaped-defect disposition.
+
+Not completed:
+
+- The exact approved 1024-byte makehelp patch was not published upstream.
+- The exact fork-PR to upstream-PR release gate was not implemented.
+- A cloud corrective-action handoff was unavailable and produced no
+  implementation deliverable.
+
+## Defects and Decisions
+
+### PR 290 published the wrong makehelp patch
+
+- **Observed:** Live upstream PR 290 head
+  `4e61441f92cadc5849e2c4207ed0b0573b41231f` contains only:
+  - `char name[30]` -> `char name[31]`
+  - `char tocname[20]` -> `char tocname[21]`
+- **Approved patch:** Commit
+  `e512c46062c9ba125729614f596d6ad0343841f7` introduced `BUFSIZE (1024)`
+  for the help-index arrays; test commit
+  `83b064c0c880942420610eaf6c0f06eb43898001` added the narrow ASAN fixture.
+- **Root cause:** The publishing workflow selected an earlier integration-only
+  1-byte patch instead of the approved 1024-byte PR branch and 52-character
+  ASAN scope.
+- **Resolution status:** `BLOCKED_ANDON`
+- **Work toward resolution:** Independent Development QA returned
+  `BLOCKED_ANDON` after exact PR/diff/commit comparison. PR 290 was explicitly
+  left unchanged pending human disposition.
+- **NCR:** [n1ywb-1/ucblogo-copilot#21](https://github.com/n1ywb-1/ucblogo-copilot/issues/21)
+
+### The upstream release process lacked an exact-identity gate
+
+- **Observed:** The process did not enforce one exact approved fork PR number,
+  fork head SHA, title, body, base, merge-base, and upstream patch identity.
+- **Resolution status:** `BLOCKED_ANDON`
+- **Work toward resolution:** The missing gate is documented for correction;
+  no implementation or upstream mutation was performed.
+- **NCR:** [n1ywb-1/ucblogo-copilot#20](https://github.com/n1ywb-1/ucblogo-copilot/issues/20)
+
+### Integration briefly used a merge commit
+
+- **Observed:** `61fea9a2bd7fbee65542bbaf8c30f702dbc45d6e` was a merge commit
+  used before linear rebase/fast-forward integration was restored.
+- **Resolution status:** `RESOLVED`
+- **Work toward resolution:** Integration was rewritten to linear HEAD
+  `1141c2101d9a0a6ecc86eba258a444bdb0eaaaf2` and pushed with lease. The merge
+  commit remains only in local backup branch
+  `backup/integration-pre-rebase-61fea9a`.
+- **NCR:** [n1ywb-1/ucblogo-copilot#22](https://github.com/n1ywb-1/ucblogo-copilot/issues/22)
+
+### The cloud release-gate handoff lost its agent and deliverable
+
+- **Observed:** The background agent assignment was later unavailable; no
+  agent result or implementation work appeared.
+- **Resolution status:** `OPEN`
+- **Work toward resolution:** The remaining work was returned to the active
+  context. No source or upstream mutation occurred due to this handoff failure.
+- **NCR:** [n1ywb-1/ucblogo-copilot#23](https://github.com/n1ywb-1/ucblogo-copilot/issues/23)
+
+## QA and Review
+
+Official independent QA:
+
+- Development QA triage for upstream PR 290 returned `BLOCKED_ANDON`.
+- Target: upstream PR 290 head
+  `4e61441f92cadc5849e2c4207ed0b0573b41231f`.
+- Verdict: the live patch does not match the approved 1024-byte makehelp scope.
+- Evidence was retained in the QA triage return and GitHub NCR issue #21.
+
+No independent QA was available for the later cloud-agent handoff, and no
+release-gate implementation has passed a gate.
+
+## Lessons Learned
+
+1. Integration state is not upstream approval scope. A patch accepted or staged
+   on `integration` must be compared explicitly against the approved upstream
+   PR scope and exact commit identity.
+2. Upstream publication needs a revision-bound gate. Title, body, base, head,
+   fork PR review state, merge-base, and patch identity must be validated
+   before publication and read back after publication.
+3. PR 290 must remain frozen until separate human or maintainer disposition.
+   It is not evidence that the approved 1024-byte patch was submitted.
+4. A merge commit is not needed for integration convergence. Private
+   integration history should stay linear; rewritten shared history requires
+   explicit authorization and force-with-lease verification.
+5. Background-agent disappearance is a handoff defect. A separate NCR and
+   active-context status report are required before the task continues.
+
+## Next State
+
+- PR 290 remains open and unchanged; upstream review or disposition is outside
+  this session's active correction authority.
+- Host and submodule branches are synchronized and clean.
+- No host push or upstream mutation is required as part of this retrospective.
+- Implement the exact-PR release gate only as a separately approved host
+  corrective task.
+- Resolve #20, #21, and #23 before normal upstream publication resumes.
+- Preserve #22 as a resolved historical correction.
+
+## Attribution
+
+Co-authored-by: GitHub Copilot <223556219+Copilot@users.noreply.github.com>
