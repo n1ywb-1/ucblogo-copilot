@@ -3,7 +3,7 @@
 The `corrective-action-pilot` agentic workflow is the manual-only cloud entry
 point for one host corrective-action task. It uses an ephemeral checkout, a
 read-only agent job, and a separate safe-output job that may create one draft
-PR.
+PR or one canonical NCR issue.
 
 ## Required Repository Secret
 
@@ -15,10 +15,11 @@ Agentic Workflows. Keep that secret out of inputs, prompts, logs, and workflow
 environment variables.
 
 The workflow agent itself starts with read permissions. The compiled
-`safe_outputs` job is the only path allowed to create the one draft PR.
+`safe_outputs` job is the only path allowed to create the one draft PR or the
+one canonical NCR issue.
 Framework conclusion/diagnostic jobs retain narrow issue write permission for
-infrastructure failure reporting, but the agent has no `create-issue` tool and
-protected-file failures are blocked rather than converted to issues.
+infrastructure failure reporting. Protected-file failures are blocked rather
+than converted to issues.
 
 ## Manual Dispatch Inputs
 
@@ -28,7 +29,19 @@ Every run requires:
 - bounded objective and evidence links;
 - exact base branch;
 - exact 40-character base SHA;
+- optional exact open NCR issue number;
+- optional downward combined queue cap, defaulting to 10;
 - a bounded objective that fits the workflow's fixed host-tooling allowlist.
+
+If `ncr_issue_number` is supplied, the run must fetch and validate the exact
+issue in `n1ywb-1/ucblogo-copilot`: it must be open, carry the `ncr` label,
+start with `[NCR]`, and contain `<!-- ucblogo-ncr:v1 -->` in its body. Missing,
+closed, mislabeled, malformed, ordinary, or non-canonical issues stop the run
+with no issue or PR output.
+
+Issue discovery is limited to open issues matching
+`repo:n1ywb-1/ucblogo-copilot is:issue is:open label:ncr`, with exact NCR-ID
+deduplication. The workflow never acts on ordinary or malformed issues.
 
 The host starts from the trusted default checkout. Inside the sandbox, the
 agent fetches the exact input SHA, checks out that detached revision, verifies
@@ -38,13 +51,17 @@ editing. Branch-controlled files are not executed by host setup steps.
 ## Safety Limits
 
 - one draft PR maximum per run;
+- one canonical NCR issue maximum per run;
+- issue and PR creation mutually exclusive for the same defect;
+- combined open queue cap of 10 by default, configurable downward;
+- no issue fallback for PR creation;
 - no schedule and no automatic post-event activation;
 - no `ucblogo-code/**`;
 - no protected root instructions;
 - no historical QA, report, or workflow-run changes;
-- no merge, deployment, issue creation, or PR update permission;
-- 30-minute timeout and 40-turn limit;
-- low AI-credit cap;
+- no merge or deployment;
+- no PR update permission;
+- 30-minute timeout, 40-turn limit, and 100-credit cap;
 - exact base-branch allowlist and `ca/*` source-branch policy;
 - submodule checkout disabled.
 
