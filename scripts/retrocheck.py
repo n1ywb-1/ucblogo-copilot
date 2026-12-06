@@ -921,6 +921,14 @@ def main(argv: list[str] | None = None) -> int:
                 f"target SHA does not resolve to a commit: {target_sha}"
             )
 
+        explicit_record: dict[str, Any] | None = None
+        explicit_path: str | None = None
+        if args.record:
+            explicit_record, explicit_path = _load_supplied_record(
+                args.record,
+                args.repository_root,
+            )
+
         try:
             register_text = args.ncr_register.read_text(encoding="utf-8")
         except (OSError, UnicodeError) as error:
@@ -958,14 +966,7 @@ def main(argv: list[str] | None = None) -> int:
                     "docs/quality/retrospectives/<target-sha>.json"
                 )
 
-        explicit_record: dict[str, Any] | None = None
-        explicit_path: str | None = None
-        if args.record:
-            explicit_record, _supplied_path = _load_supplied_record(
-                args.record,
-                args.repository_root,
-            )
-        elif event_name == "pull_request":
+        if event_name == "pull_request" and explicit_record is None:
             pr_body = event.get("pull_request")
             pr_mapping = _mapping(pr_body)
             body = pr_mapping.get("body")
@@ -1039,12 +1040,18 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 record_source = f"generated_{event_name}_n_a"
 
+        record_path_for_validation: str | None = None
+        if record_source.startswith("changed_file:"):
+            record_path_for_validation = explicit_path
+        elif record_source.startswith("canonical:"):
+            record_path_for_validation = explicit_path
+
         record_errors = validate_record(
             record,
             target_sha,
             repository,
             open_ids,
-            canonical_path=explicit_path,
+            canonical_path=record_path_for_validation,
         )
         if record_errors:
             stale_errors = (
