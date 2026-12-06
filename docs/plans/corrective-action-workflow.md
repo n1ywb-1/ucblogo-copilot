@@ -295,8 +295,9 @@ The runner shall:
 - load the pinned host policy, skills, and exact base revision;
 - read complete NCR and retrospective evidence;
 - deduplicate incidents and select only small independent fixes;
-- count open corrective-action PRs before creating another and enforce a
-  default hard cap of 20, configurable downward;
+- count open corrective-action draft PRs and agent-created corrective issues
+  before creating another queue item; enforce a combined default hard cap of
+  10 queue items, configurable downward;
 - preserve larger findings as `ucblogo-copilot` issues rather than expanding a
   corrective PR;
 - cap concurrent workers and retries;
@@ -342,8 +343,9 @@ Stop the corrective-action line when:
 - an active Andon lacks a complete human-approved NCR closure;
 - automation lacks explicit enablement or push authority;
 - production operation would depend on a local hook or local network;
-- the corrective-action queue already has 20 open PRs unless the configured
-  lower cap permits no additional PR;
+- the combined corrective-action queue already has 10 open draft PRs and
+  agent-created corrective issues unless the configured lower cap permits no
+  additional queue item;
 - three focused attempts fail on the same corrective item.
 
 ## Acceptance Criteria
@@ -362,8 +364,9 @@ The program is working when:
   workspaces;
 - normal corrective-action operation completes without local hooks, model
   processes, credentials, or network connectivity;
-- no more than 20 corrective-action PRs are open at once unless the
-  maintainer explicitly changes the configured cap;
+- no more than 10 open corrective-action draft PRs and agent-created
+  corrective issues exist in the combined queue unless the maintainer explicitly
+  changes the configured cap;
 - larger recommendations appear as issues and receive explicit approval before
   implementation;
 - WASM integration source work remains outside this agent's write boundary.
