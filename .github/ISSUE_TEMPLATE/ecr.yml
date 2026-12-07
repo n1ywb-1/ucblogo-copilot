@@ -1,0 +1,146 @@
+name: Engineering Change Request
+description: Request and approve a bounded engineering change before implementation.
+title: "[ECR] ECR-YYYY-MM-DD-NNN: <summary>"
+labels:
+  - "ecr"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        <!-- ucblogo-ecr-v1 -->
+
+        Use this form for a forward Engineering Change Request. Implementation
+        readiness requires an `Approved` human decision, an `Ready` ECR state,
+        and the `ecr-ready` label.
+
+  - type: dropdown
+    id: target_repository
+    attributes:
+      label: Target repository
+      description: Identify the repository or repositories that require the change.
+      options:
+        - n1ywb-1/ucblogo-copilot
+        - n1ywb-1/ucblogo-code
+        - both
+    validations:
+      required: true
+
+  - type: textarea
+    id: deliverable
+    attributes:
+      label: Deliverable
+      description: Describe the bounded artifact, behavior, policy, or implementation to deliver.
+      placeholder: Add the exact deliverable and expected result.
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem_opportunity
+    attributes:
+      label: Problem or opportunity
+      description: Describe the current problem or improvement opportunity.
+      placeholder: State the user-visible or process problem and why it matters.
+    validations:
+      required: true
+
+  - type: textarea
+    id: requested_outcome
+    attributes:
+      label: Requested outcome
+      description: Describe the intended result after the change.
+      placeholder: State the desired end state and affected behavior or policy.
+    validations:
+      required: true
+
+  - type: textarea
+    id: measurable_acceptance
+    attributes:
+      label: Measurable acceptance
+      description: Provide discriminating acceptance criteria that can be checked objectively.
+      placeholder: List test, review, documentation, and approval evidence.
+    validations:
+      required: true
+
+  - type: textarea
+    id: optional_draft_plan
+    attributes:
+      label: Optional draft plan
+      description: Suggest implementation stages, ownership, dependencies, or verification.
+      placeholder: Leave blank if no draft plan is ready.
+    validations:
+      required: false
+
+  - type: textarea
+    id: unresolved_risk_questions
+    attributes:
+      label: Unresolved risk questions
+      description: List unknowns that could change scope, compatibility, effort, or approval.
+      placeholder: State unresolved questions and the evidence needed to answer them.
+    validations:
+      required: false
+
+  - type: textarea
+    id: deviations
+    attributes:
+      label: Deviations
+      description: Record proposed deviations from standard workflow, TDD, review, or QA gates.
+      placeholder: State deviations explicitly, or enter none.
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra_reduced_checks
+    attributes:
+      label: Extra or reduced checks
+      description: Identify checks to add or omit.
+      placeholder: State extra checks or reduced checks and their scope.
+    validations:
+      required: false
+
+  - type: textarea
+    id: reduction_rationale
+    attributes:
+      label: Reduction rationale
+      description: Explain why a reduced check is justified and which residual risk remains.
+      placeholder: Required when any check is reduced.
+    validations:
+      required: false
+
+  - type: textarea
+    id: risk_effort
+    attributes:
+      label: Risk and effort assessment
+      description: Assess likely product/process risk and implementation or validation effort.
+      placeholder: Describe risk, effort, reversibility, and likely review burden.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ecr_state
+    attributes:
+      label: ECR state
+      description: Track the forward lifecycle state of this request.
+      options:
+        - Draft
+        - In review
+        - Ready
+        - Blocked
+        - In implementation
+        - Implemented
+        - Closed
+        - Superseded
+    validations:
+      required: true
+
+  - type: dropdown
+    id: human_approval
+    attributes:
+      label: Human approval
+      description: Implementation readiness requires Approved. Pending or denial states block implementation.
+      options:
+        - Approved
+        - Pending
+        - Explicitly denied
+        - Not applicable by explicit policy
+    validations:
+      required: true

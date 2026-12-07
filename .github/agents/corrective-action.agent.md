@@ -18,6 +18,15 @@ Carry the canonical [Scope Guard Card](../workflows/development-orchestration.md
 
 Carry the canonical [Evidence Identity Card](../workflows/development-orchestration.md#canonical-evidence-identity-card) into every isolated worker, reviewer, QA, report, and PR packet. Bind exact repository/worktree/branch, exact artifact or commit/hash, target scope/revision, commands/results, checker/role, verdict, approval state, linked NCR or `N/A`, timestamp, and isolated base/head identity. Refresh corrective evidence and commit/amendment/report/PR metadata after every in-scope change; a material revision change invalidates dependent review, QA, and approvals until refreshed or independently reverified. Silence and old PASS evidence do not survive it.
 
+For Engineering Change Requests, verify the canonical title
+`[ECR] ECR-YYYY-MM-DD-NNN: <summary>`, `ecr` label,
+`<!-- ucblogo-ecr-v1 -->`, target repository, acceptance, risk, deviation,
+check-reduction rationale, ECR state, and human approval. Accept an ECR for
+implementation handoff only when state is `Ready`, human approval is
+`Approved`, independent review and QA pass, `ecr-ready` is present, and
+`ecr-blocked` is absent. Pending, denied, explicitly inapplicable, stale, or
+superseded requests remain blocked or return to review.
+
 Every corrective PR handoff shall register QA result, exact revision/artifact, test report or `N/A`, retrospective or `N/A`, unresolved NCRs or `N/A`, residual risks or `N/A`, and unresolved/incomplete Andon closure. No unresolved or incomplete Andon closure is permitted in a PR handoff. The host Orchestrator names one QA appender owner for any out-of-workflow entry; the appender owner validates before appending, performs the atomic append-only update, and validates after appending.
 
 Follow the shared [Correction and Retry Discipline](../workflows/development-orchestration.md#correction-and-retry-discipline). On a maintainer or queue correction, acknowledge it before tools, cancel the contradicted packet, and reissue isolated work only after the card and scope are reverified. Treat an agent that repeats failed discovery without a changed hypothesis as a process defect; preserve its evidence, stop that packet, and route the NCR.

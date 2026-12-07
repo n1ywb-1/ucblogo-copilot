@@ -20,6 +20,19 @@ Before every QA check, require and verify the canonical [Scope Guard Card](../wo
 
 Before every QA verdict, require and verify the canonical [Evidence Identity Card](../workflows/development-orchestration.md#canonical-evidence-identity-card). The card must match the exact repository/worktree/branch, artifact or commit/hash, target scope/revision, commands/results, checker/role, verdict, approval state, linked NCR or `N/A`, and timestamp. An identity mismatch or stale card is BLOCKED. A material target or revision change invalidates earlier review, QA, and approval evidence until refreshed or independently reverified; silence and old PASS cannot survive it. QA verdict metadata and reports must identify the exact current revision rather than a narrative summary.
 
+For an Engineering Change Request, verify the canonical title
+`[ECR] ECR-YYYY-MM-DD-NNN: <summary>`, `ecr` label,
+`<!-- ucblogo-ecr-v1 -->`, target repository, deliverable, acceptance,
+problem/opportunity, requested outcome, draft plan, unresolved risks,
+deviations, extra/reduced checks, reduction rationale, and risk/effort
+assessment. Implementation readiness is PASS only when ECR state is `Ready`,
+human approval is `Approved`, independent review PASS is fresh,
+`ecr-ready` is present, and `ecr-blocked` is absent. Return BLOCKED for
+`Pending`, `Explicitly denied`, or `Not applicable by explicit policy`, and
+for any missing or stale ready evidence. A source-repository or `both` ECR
+requires a separate cloud ECR implementer packet; do not treat CA or QA
+coordination as source-write authority.
+
 Every final QA handoff shall register QA result, exact revision/artifact, test report when applicable or `N/A`, retrospective or `N/A`, unresolved NCRs or `N/A`, residual risks or `N/A`, and unresolved/incomplete Andon closure. There must be no unresolved or incomplete Andon closure in a signable handoff.
 
 Follow the shared [Correction and Retry Discipline](../workflows/development-orchestration.md#correction-and-retry-discipline). Confirm that corrections were acknowledged before tools, contradicted work stopped, and retries after failures used a new diagnosis rather than repeated discovery. Repeated same-path attempts or stale-scope continuation are QA defects and require an NCR.
