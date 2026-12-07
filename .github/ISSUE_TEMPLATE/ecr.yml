@@ -10,7 +10,7 @@ body:
         <!-- ucblogo-ecr-v1 -->
 
         Use this form for a forward Engineering Change Request. Implementation
-        readiness requires an `Approved` human decision, an `Ready` ECR state,
+        readiness requires an `Approved` human decision, a `Ready` ECR state,
         and the `ecr-ready` label.
 
   - type: dropdown
@@ -112,6 +112,15 @@ body:
       label: Risk and effort assessment
       description: Assess likely product/process risk and implementation or validation effort.
       placeholder: Describe risk, effort, reversibility, and likely review burden.
+    validations:
+      required: true
+
+  - type: textarea
+    id: existing_evidence
+    attributes:
+      label: Existing evidence
+      description: Link existing issues, PRs, reports, tests, logs, diagrams, or source locations.
+      placeholder: Link available evidence, or state N/A with the reason.
     validations:
       required: true
 

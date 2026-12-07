@@ -37,13 +37,13 @@ Required fields:
 The issue may use:
 
 - `Draft`
-- `Ready for QA and Code Review`
-- `Ready for orchestration`
+- `In review`
+- `Ready`
 - `Blocked`
-- `Implementing`
-- `Deliverable ready for human review`
-- `Accepted`
-- `Closed without implementation`
+- `In implementation`
+- `Implemented`
+- `Closed`
+- `Superseded`
 
 The automation SHALL require `ecr-ready`, QA PASS, Code Review PASS, and explicit
 human approval before implementation. It SHALL preserve and validate any
