@@ -64,23 +64,31 @@ Not completed:
 
 ## Defects and Decisions
 
-### PR 290 published the wrong makehelp patch
+### PR 290 initially received the wrong makehelp patch
 
-- **Observed:** Live upstream PR 290 head
-  `4e61441f92cadc5849e2c4207ed0b0573b41231f` contains only:
+- **Observed:** The initial publication head
+  `4e61441f92cadc5849e2c4207ed0b0573b41231f` contained only:
   - `char name[30]` -> `char name[31]`
   - `char tocname[20]` -> `char tocname[21]`
-- **Approved patch:** Commit
+- **Approved patch evidence:** Commit
   `e512c46062c9ba125729614f596d6ad0343841f7` introduced `BUFSIZE (1024)`
   for the help-index arrays; test commit
   `83b064c0c880942420610eaf6c0f06eb43898001` added the narrow ASAN fixture.
-- **Root cause:** The publishing workflow selected an earlier integration-only
-  1-byte patch instead of the approved 1024-byte PR branch and 52-character
-  ASAN scope.
-- **Resolution status:** `BLOCKED_ANDON`
-- **Work toward resolution:** Independent Development QA returned
-  `BLOCKED_ANDON` after exact PR/diff/commit comparison. PR 290 was explicitly
-  left unchanged pending human disposition.
+- **Measured evidence:** For upstream master
+  `9759803a0c0af198a1937c04014b0ee2339ffab5`, ASan produced
+  `global-buffer-overflow` in 100/100 runs and exited nonzero in 100/100;
+  the normal build exited successfully in 100/100 runs.
+- **Upstream correction:** Upstream maintainers edited PR 290. The current
+  head is `eef2553c0d75bcc3cca07b8594b463b6255122f3`; the current diff replaces
+  the fixed declarations with `LONGEST_TOCNAME`, derived `name` sizes, and
+  comments. The PR remains open and has no review decision.
+- **Disposition:** The PR is not approved and not rejected; it is pending
+  upstream merge with the maintainer edits.
+- **Resolution status:** `PENDING_UPSTREAM_MERGE`
+- **Work toward resolution:** Independent Development QA identified the
+  initial patch-substitution defect. After upstream editing, the corrective
+  work is to wait for merge and then pull/rebase integration from the fresh
+  upstream master.
 - **NCR:** [n1ywb-1/ucblogo-copilot#21](https://github.com/n1ywb-1/ucblogo-copilot/issues/21)
 
 ### The upstream release process lacked an exact-identity gate
@@ -117,9 +125,12 @@ Not completed:
 Official independent QA:
 
 - Development QA triage for upstream PR 290 returned `BLOCKED_ANDON`.
-- Target: upstream PR 290 head
-  `4e61441f92cadc5849e2c4207ed0b0573b41231f`.
-- Verdict: the live patch does not match the approved 1024-byte makehelp scope.
+- Target: the initial PR 290 head
+  `4e61441f92cadc5849e2c4207ed0b0573b41231f`, which did not match the
+  approved 1024-byte makehelp scope.
+- Upstream status change: the maintainers subsequently edited the PR to current
+  head `eef2553c0d75bcc3cca07b8594b463b6255122f3`; the PR is open with no
+  review decision and has not been approved or rejected.
 - Evidence was retained in the QA triage return and GitHub NCR issue #21.
 
 No independent QA was available for the later cloud-agent handoff, and no
@@ -140,11 +151,21 @@ release-gate implementation has passed a gate.
    explicit authorization and force-with-lease verification.
 5. Background-agent disappearance is a handoff defect. A separate NCR and
    active-context status report are required before the task continues.
+6. Maintainer-facing PR evidence should lead with the failing input, old
+   buffer sizes, ASan location, normal-build effect, exact fix, and measured
+   ASan/normal results. A short PR summary is not a replacement for the
+   concise diagnosis.
+7. The user will personally create upstream PRs until the exact
+   fork-PR-to-upstream-PR identity gate exists. This interim control prevents
+   an agent from substituting a branch or diagnostic leftover after approval.
 
 ## Next State
 
-- PR 290 remains open and unchanged; upstream review or disposition is outside
-  this session's active correction authority.
+- PR 290 remains open with upstream-edited head
+  `eef2553c0d75bcc3cca07b8594b463b6255122f3`. It is not yet approved or
+  rejected.
+- When upstream merges the edited PR, fetch/pull the fresh upstream master,
+  rebase `integration`, and update the host submodule gitlink.
 - Host and submodule branches are synchronized and clean.
 - No host push or upstream mutation is required as part of this retrospective.
 - Implement the exact-PR release gate only as a separately approved host
