@@ -13,6 +13,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -24,14 +26,39 @@ jobs:
       - name: Install host development requirements
         run: python -m pip install --requirement requirements-dev.txt
 
-      - name: Check tracked host Python files
+      - name: Check tracked host and source Python files
         shell: bash
         run: |
-          mapfile -d '' -t python_files < <(
+          mapfile -d '' -t host_python_files < <(
             git ls-files -z -- '*.py' ':!ucblogo-code/**'
           )
-          test "${#python_files[@]}" -gt 0
-          python -m mypy --strict -- "${python_files[@]}"
+          if [[ ! -f "ucblogo-code/tests/native/wx_smoke.py" ]]; then
+            printf '%s\n' \
+              'Pinned submodule lacks tests/native/wx_smoke.py; skipping its host wrapper test.'
+            retained_host_python_files=()
+            for file in "${host_python_files[@]}"; do
+              if [[ "$file" != "tests/native/test_wx_smoke.py" ]]; then
+                retained_host_python_files+=("$file")
+              fi
+            done
+            host_python_files=("${retained_host_python_files[@]}")
+          fi
+          test "${#host_python_files[@]}" -gt 0
+          MYPYPATH="ucblogo-code/tests/native" \
+            python -m mypy --strict -- "${host_python_files[@]}"
+
+          mapfile -d '' -t source_python_files < <(
+            git -C "ucblogo-code" ls-files -z -- '*.py'
+          )
+          if [[ "${#source_python_files[@]}" -gt 0 ]]; then
+            (
+              cd "ucblogo-code" || exit 1
+              python -m mypy --strict -- "${source_python_files[@]}"
+            )
+          else
+            printf '%s\n' \
+              'Pinned ucblogo-code commit contains no tracked Python files.'
+          fi
 
       - name: Test host Python tooling
         run: |
