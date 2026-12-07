@@ -185,6 +185,12 @@ release-gate implementation has passed a gate.
 7. The user will personally create upstream PRs until the exact
    fork-PR-to-upstream-PR identity gate exists. This interim control prevents
    an agent from substituting a branch or diagnostic leftover after approval.
+8. An investigation issue is not sufficient by itself. The upstream PR must
+   link the issue and derive a consistent maintainer-facing summary from it.
+   Issue 286 contained the full `INTERNATIONALIZATION` diagnosis and
+   ASan/normal-build evidence, but PR 290 did not link or summarize it. The
+   title/body, approved patch artifact, and detailed issue record must be
+   reviewed together before publication.
 
 ## Next State
 
