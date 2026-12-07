@@ -2,6 +2,30 @@
 
 **Status:** Process retrospective for the 2026-12-06 session
 **Retrospective date:** 2026-12-06 (UTC)
+**Update evidence:** 2026-12-07 UTC
+
+## Current Disposition Update
+
+- Upstream PR 290 remains open; it has not been approved or rejected and has
+  no review decision.
+- The current upstream-edited head is
+  `eef2553c0d75bcc3cca07b8594b463b6255122f3`. It supersedes the initial
+  wrong head and is not evidence that upstream master has merged the fix.
+- The maintainer reported that the approved 1024-byte patch and the 1-byte
+  diagnostic leftover should not be conflated. The upstream-edited patch is
+  pending merge/disposition, not an approved replacement of the original
+  approved scope.
+- When upstream merges PR 290, the next integration step is to fetch the
+  fresh upstream master and rebase `integration`; do not infer merge from an
+  open PR head or a fork branch.
+- Host `main` now has local retrospective commit `d074a9d` and is ahead of
+  `origin/main` while the remote remains ahead; the worktree has one unrelated
+  modification in
+  [wasm-upstream-integration-pr-tracker.md](/home/jeff/ucblogo-copilot/docs/plans/wasm-upstream-integration-pr-tracker.md).
+  Preserve that file and do not include it in retrospective commits.
+- Submodule `integration` remains at
+  `1141c2101d9a0a6ecc86eba258a444bdb0eaaaf2`, clean and tracking
+  `origin/integration`.
 
 ## Executive Outcome
 
@@ -155,6 +179,9 @@ release-gate implementation has passed a gate.
    buffer sizes, ASan location, normal-build effect, exact fix, and measured
    ASan/normal results. A short PR summary is not a replacement for the
    concise diagnosis.
+   The makehelp diagnosis should include the `INTERNATIONALIZATION` heading,
+   `tocname[20]`/`name[30]` overflow, ASan 100/100 nonzero runs, and normal
+   build 100/100 successful runs.
 7. The user will personally create upstream PRs until the exact
    fork-PR-to-upstream-PR identity gate exists. This interim control prevents
    an agent from substituting a branch or diagnostic leftover after approval.
