@@ -82,11 +82,12 @@ detected. Quality is every agent's responsibility: the detecting agent is
 responsible for reporting enough information for the NCR to be actionable,
 even when another role is assigned to repair the issue.
 
-The forward source of truth shall be one append-only consolidated document at
-`docs/quality/non-conformance-register.md`. Each incident receives one
-uniquely identified entry in that document. Historical QA logs, reviews,
-retrospectives, and workflow records remain evidence sources and are linked
-from the NCR entry rather than edited or replaced.
+The forward source of truth shall be one canonical GitHub issue labeled `ncr`
+for each incident. The issue title shall use
+`[NCR] NCR-YYYY-MM-DD-NNN: <symptom>` and the body shall include marker
+`<!-- ucblogo-ncr-v1 -->`. Historical QA logs, retrospectives, reviews, and workflow records remain
+evidence sources and are linked from the issue rather than rewritten or
+extended.
 
 ### Minimum NCR Entry
 
@@ -242,22 +243,23 @@ No corrective-action automation is enabled by this PR.
 
 This is the bootstrapped agent's first implementation job.
 
-Implement the consolidated forward NCR register and supporting deterministic
+Implement canonical GitHub-issue NCR intake and supporting deterministic
 checks. The scope includes:
 
-- register format and unique IDs;
-- required fields and allowed states;
+- issue label `ncr` and title/body canonical format;
+- unique sortable NCR IDs;
+- required fields and allowed issue states;
 - duplicate-source linking;
 - immediate-resolution path;
 - `BLOCKED_ANDON` clearance path;
-- a validator for completeness and allowed transitions;
-- role/agent policy requiring every detecting agent to file or route an NCR;
+- issue safe-output creation and exact issue-number intake;
+- role/agent policy requiring every detecting agent to create or route an NCR;
 - integration with QA, retrospective, and workflow-result handoffs;
 - tests for complete, incomplete, duplicate, resolved, blocked, and
-  human-approved NCRs.
+  human-approved NCR issues.
 
-Do not migrate or rewrite historical logs. Begin with forward events only and
-link prior records as evidence when applicable.
+The issue is the only forward NCR authority. Link prior historical records,
+retrospectives, QA results, and evidence from canonical issues instead.
 
 ### PR 8: Cloud Retrospective and Corrective-Action Trigger
 

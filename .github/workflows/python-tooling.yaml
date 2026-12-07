@@ -38,6 +38,3 @@ jobs:
 
       - name: Validate QA result log
         run: python scripts/qahandoff.py validate docs/qa-result-log.md
-
-      - name: Validate NCR register
-        run: python scripts/ncrvalidator.py
