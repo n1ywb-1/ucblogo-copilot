@@ -153,7 +153,9 @@ post-steps:
 
       NCR_COUNT="$(
         gh search issues \
-          'repo:n1ywb-1/ucblogo-copilot is:issue is:open label:ncr' \
+          --repo 'n1ywb-1/ucblogo-copilot' \
+          --state open \
+          --label ncr \
           --json number,title,body,labels --limit 100 |
           jq '[.[] | select((.title | test("^\\[NCR\\] NCR-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}: .+$")) and (((.body // "") | startswith("<!-- ucblogo-ncr-v1 -->"))))] | length'
       )"
