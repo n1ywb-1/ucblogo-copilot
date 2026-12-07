@@ -328,41 +328,42 @@ The `COPILOT_GITHUB_TOKEN` secret belongs only to the agent engine and shall
 not be placed in workflow-level environment variables or exposed to safe
 outputs. Push and draft-PR authority remain explicit and separately approved.
 
-### PR 10: Scheduled Corrective-Action Scheduler and PR Runner
+### PR 10: Manual Corrective-Action Queue Scheduler
 
-After the manual pilot produces verified draft PRs, add periodic and
-event-driven execution on GitHub Actions or an explicitly approved equivalent
-cloud runner.
+After the manual pilot proves exact cloud execution, add a deterministic
+manual-only queue scheduler. Scheduling remains disabled: the workflow has
+`workflow_dispatch` only, and `dispatch_pilot` defaults to `false`.
 
-The runner shall:
+The manual scheduler:
 
-- support scheduled, `workflow_dispatch`, and approved post-push triggers;
-- load the pinned host policy, skills, and exact base revision;
-- read complete NCR issue and retrospective evidence;
+- verifies the exact approved base branch and SHA;
+- reads canonical open NCR issues and open draft corrective PRs;
 - deduplicate incidents and select only small independent fixes;
-- count open corrective-action draft PRs and open NCR issues before creating
-  another queue item; enforce a combined default hard cap of 10 queue items,
-  configurable downward;
-- preserve larger findings as `ucblogo-copilot` issues rather than expanding a
-  corrective PR;
-- cap concurrent workers and retries;
-- create isolated branches and worktrees;
-- enforce exact base SHA and allowed-scope checks;
-- open draft PRs for later human review;
-- update agent-owned open corrective PRs with in-scope new commits and fresh
-  checks when review or validation requires it;
-- prevent merges, deployments, and `ucblogo-code` writes;
-- expose pause and kill-switch controls;
-- record skipped or blocked candidates without inventing success.
+- skips source-repository, blocked, incomplete, or already-linked candidates;
+- enforces a combined default hard cap of 10 queue items, configurable
+  downward;
+- records skipped candidates and a stable stop reason without inventing
+  success;
+- uploads one deterministic queue-plan artifact;
+- dispatches at most one existing manual pilot run only when the human sets
+  `dispatch_pilot` to `true`;
+- never grants issue, content, PR, merge, deployment, or `ucblogo-code` write
+  authority to the scheduler.
 
-The cloud token shall have only the repository permissions required to create
-review branches and draft pull requests. It shall not grant merge, release,
-deployment, or `ucblogo-code` access. Corrective branches shall be excluded
-from retriggering the workflow to prevent loops. Automatic push or PR authority
-requires a separately reviewed enablement configuration and explicit
-automation approval.
+The scheduler uses the Actions token only for read operations and workflow
+dispatch. The pilot retains its separate engine secret and draft-PR safe-output
+contract.
 
-### PR 10: Engineering Change Request Issue Form and Lifecycle
+### Future: Scheduled and Event-Driven Enablement
+
+A later PR may add `schedule`, post-event activation, and automatic dispatch
+defaults only after one successful queue selection and one successful pilot
+implementation run. That PR shall add an exact trigger-event identity,
+overlap/concurrency limit, failure budget, queue starvation handling, kill
+switch, and explicit human enablement approval. It shall not be implemented by
+the manual scheduler PR.
+
+### PR 11: Engineering Change Request Issue Form and Lifecycle
 
 Add the forward Engineering Change Request issue form and host lifecycle
 contract. The scope includes:
@@ -386,7 +387,7 @@ This PR is host-only. It SHALL NOT implement source behavior, edit
 `ucblogo-code`, migrate or rewrite historical records, merge, deploy, or
 enable the scheduler.
 
-### PR 11: ECR Cloud Implementer and CA Coordination
+### PR 12: ECR Cloud Implementer and CA Coordination
 
 Add a future separate cloud ECR implementer contract while keeping the
 Corrective Action Agent coordinator-only. The scope includes:

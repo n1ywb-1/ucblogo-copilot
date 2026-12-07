@@ -80,5 +80,7 @@ After a run, inspect:
 4. required checks and independent review;
 5. the linked NCR and unresolved-risk state.
 
-A scheduler is intentionally absent. It is a later, separately reviewed
-enablement.
+The deterministic corrective-action scheduler now exists as a separate
+manual-only workflow. Its default plan mode reads and validates the queue but
+does not dispatch the pilot. It has no `schedule` or post-push trigger.
+Automatic scheduler enablement remains a later, separately reviewed change.

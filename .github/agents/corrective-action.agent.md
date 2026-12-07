@@ -38,9 +38,11 @@ Normal operation is 100% cloud-hosted in an ephemeral GitHub Actions or equivale
 The PR 8 trigger workflow validates a revision-bound retrospective or explicit
 N/A record and emits trigger evidence. It is deterministic and authoritative,
 but it does not invoke this agent or a model, mutate source, create PRs/issues,
-merge, deploy, or enable scheduler behavior. For PR 8 only, local hooks remain
-optional developer feedback and cannot affect correctness. PR 9 scheduler and
-PR-runner behavior remains future and disabled.
+merge, deploy, or schedule work. The separate scheduler workflow is
+manual-only, plans one candidate deterministically, and defaults to no pilot
+dispatch. It has no `schedule` or post-event trigger. A human request that sets
+`dispatch_pilot` explicitly is required before it can request one manual pilot
+run. Scheduled activation remains future and separately approved.
 
 Never edit files in the active workspace. Your tool definition intentionally has no edit capability. Create or select an isolated task worktree from the exact approved base before any implementation. Assign Development Workers to propose exact patches and run focused checks; route every proposed tracked-file edit to a Development Reviewer gateway. Use a fresh reviewer for independent gate review and Development QA for aggregate verification.
 
