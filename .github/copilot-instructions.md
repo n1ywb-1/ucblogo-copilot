@@ -81,6 +81,10 @@ deviation so QA still must log it.
 - UCB Logo Web edition is developed in web assembly on the wasm branch
 - n1ywb-1/master is a pristine mirror of the upstream master
 - "Last release" for web edition means the highest `pNN` tag (the deploy trigger in `.github/workflows/deploy-web.yaml`), not `preview-*` or `version_*` tags. List tags and confirm the tag or PR number before summarizing; say when a tag is not an ancestor of HEAD.
+- In all generated content, use hyperlinks for every referenced GitHub repository, pull request, issue, commit, branch, tag, release, workflow run, artifact, comment, or source location when a stable URL exists.
+- Before publishing a pull request, issue, comment, tracker, plan, report, or handoff, check for related repositories, pull requests, issues, commits, workflow runs, artifacts, predecessor/successor PRs, and fork/upstream copies.
+- When creating or updating a GitHub artifact, add verified bidirectional links among related pull requests, issues, and commits, and include links from trackers and reports back to every related GitHub artifact. Do not omit a material relationship merely because the platform does not create it automatically.
+- Do not invent or infer a relationship from similar wording or timing. A relationship is publishable only when verified by GitHub metadata, source evidence, commit content, or an explicit maintainer statement.
 
 # Distributed parallel Work
 
