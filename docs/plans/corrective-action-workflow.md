@@ -1,7 +1,8 @@
 # Plan: Host Corrective-Action Workflow
 
-> **Status:** PR 6 and PR 7 implementation plans approved on 2026-12-04;
-> other listed PRs remain proposed. No automation, source change, push, or
+> **Status:** PR 6 and PR 7 implementation plans approved on 2026-12-04.
+> PR 8 is the bounded cloud retrospective/corrective-action trigger
+> implementation. PR 9 remains proposed and disabled. No source push or
 > pull request is authorized by this document alone.
 
 ## Objective
@@ -82,11 +83,12 @@ detected. Quality is every agent's responsibility: the detecting agent is
 responsible for reporting enough information for the NCR to be actionable,
 even when another role is assigned to repair the issue.
 
-The forward source of truth shall be one append-only consolidated document at
-`docs/quality/non-conformance-register.md`. Each incident receives one
-uniquely identified entry in that document. Historical QA logs, reviews,
-retrospectives, and workflow records remain evidence sources and are linked
-from the NCR entry rather than edited or replaced.
+The forward source of truth shall be one canonical GitHub issue labeled `ncr`
+for each incident. The issue title shall use
+`[NCR] NCR-YYYY-MM-DD-NNN: <symptom>` and the body shall include marker
+`<!-- ucblogo-ncr-v1 -->`. Historical QA logs, retrospectives, reviews, and workflow records remain
+evidence sources and are linked from the issue rather than rewritten or
+extended.
 
 ### Minimum NCR Entry
 
@@ -242,62 +244,105 @@ No corrective-action automation is enabled by this PR.
 
 This is the bootstrapped agent's first implementation job.
 
-Implement the consolidated forward NCR register and supporting deterministic
+Implement canonical GitHub-issue NCR intake and supporting deterministic
 checks. The scope includes:
 
-- register format and unique IDs;
-- required fields and allowed states;
+- issue label `ncr` and title/body canonical format;
+- unique sortable NCR IDs;
+- required fields and allowed issue states;
 - duplicate-source linking;
 - immediate-resolution path;
 - `BLOCKED_ANDON` clearance path;
-- a validator for completeness and allowed transitions;
-- role/agent policy requiring every detecting agent to file or route an NCR;
+- issue safe-output creation and exact issue-number intake;
+- role/agent policy requiring every detecting agent to create or route an NCR;
 - integration with QA, retrospective, and workflow-result handoffs;
 - tests for complete, incomplete, duplicate, resolved, blocked, and
-  human-approved NCRs.
+  human-approved NCR issues.
 
-Do not migrate or rewrite historical logs. Begin with forward events only and
-link prior records as evidence when applicable.
+The issue is the only forward NCR authority. Link prior historical records,
+retrospectives, QA results, and evidence from canonical issues instead.
 
 ### PR 8: Cloud Retrospective and Corrective-Action Trigger
 
-Add a cloud workflow that runs for approved `push`, `pull_request`,
-`workflow_dispatch`, and scheduled events. It uses an ephemeral checkout and
-does not depend on local hooks or local network connectivity. The workflow
-shall validate or generate a current revision-bound retrospective, or an
-explicit documented `N/A`, and verify:
+Add one GitHub Actions workflow for approved `push`, `pull_request`,
+`workflow_dispatch`, and `schedule` events. It shall use an ephemeral
+checkout, `GITHUB_EVENT_PATH`, exact repository/ref/HEAD identity, and
+changed files or a supplied exact target. It shall not depend on a local hook,
+model runtime, active workspace, local network, or external credential.
 
-- retrospective artifact and exact target revision;
-- linked QA/review evidence;
-- open NCRs and Andon state;
-- explicit residual risks and next action;
-- no unresolved incomplete `BLOCKED_ANDON` NCR.
+The workflow shall use `scripts/retrocheck.py` to validate exactly one
+canonical retrospective or N/A JSON record and emit a machine-readable trigger
+artifact. A canonical record binds:
 
-For a push that cannot have an installed local hook or was made while the
-maintainer's network was unstable, the cloud workflow remains authoritative
-and continues independently after GitHub receives the event. A required cloud
-check may block merge when retrospective evidence is missing or incomplete.
-The workflow may invoke the Corrective Action Agent in the same ephemeral
-runner to create a draft corrective PR; no local model or active workspace is
-involved. An optional local pre-push helper may improve developer feedback but
-shall never be required for correctness, triggering, or completion.
+- exact repository, artifact, and revision SHA;
+- task/stage;
+- QA/review evidence;
+- open NCR IDs;
+- residual risks;
+- next action;
+- approval state;
+- N/A reason and exact target when applicable.
 
-### PR 9: Corrective-Action Scheduler and PR Runner
+Forward records live below `docs/quality/retrospectives/`. Historical reports
+and QA logs remain unchanged.
 
-After the agent and NCR process pass their focused gates, add periodic and
+For `pull_request`, the check shall require a changed canonical file or
+supplied PR-body record whose exact revision equals the PR head SHA. Missing,
+stale, malformed, or mismatched evidence shall fail the cloud check.
+
+For `push`, the check shall inspect the exact push head and changed files,
+accept a changed canonical record, or generate an explicit exact-SHA N/A
+without source mutation.
+
+For `workflow_dispatch`, an explicit target SHA requires an explicitly
+supplied or canonical exact-target record. Without an explicit target SHA,
+the runner validates the exact checked-out head and current open NCR queue.
+For `schedule`, it validates the exact scheduled head and current open NCR
+queue; it does not invent a target SHA.
+
+The evidence artifact shall report target event identity, retrospective/N-A
+verdict, open NCR summary, and next corrective-action eligibility. The trigger
+shall not invoke the Corrective Action Agent or a model, mutate source, create
+PRs/issues, merge, deploy, or implement scheduler behavior. An optional local
+pre-push helper may improve feedback but shall never be required for
+correctness or completion.
+
+### PR 9: Manual Corrective-Action Agentic Workflow Pilot
+
+After the agent, NCR issue process, and cloud trigger pass their focused gates,
+add a manual `workflow_dispatch` GitHub Agentic Workflow pilot. The pilot shall:
+
+- run from an ephemeral checkout rather than the user's active workspace;
+- use the exact approved base SHA and disable submodules;
+- load the pinned host policy, skills, agent definition, and exact base revision;
+- read complete canonical NCR issue and retrospective evidence;
+- run exactly one bounded task with finite turn and credit limits;
+- use read-only agent permissions and a separate draft-PR safe-output job;
+- enforce one draft PR maximum and host-only path allowlists;
+- require exact base SHA, base/source branch, allowed-files, and patch limits;
+- create no PR when task preflight or validation is blocked;
+- prevent merge, deployment, and `ucblogo-code` access;
+- remain manual; do not add a schedule or post-push queue activation.
+
+The `COPILOT_GITHUB_TOKEN` secret belongs only to the agent engine and shall
+not be placed in workflow-level environment variables or exposed to safe
+outputs. Push and draft-PR authority remain explicit and separately approved.
+
+### PR 10: Scheduled Corrective-Action Scheduler and PR Runner
+
+After the manual pilot produces verified draft PRs, add periodic and
 event-driven execution on GitHub Actions or an explicitly approved equivalent
 cloud runner.
 
 The runner shall:
 
-- use an ephemeral checkout rather than the user's active workspace;
 - support scheduled, `workflow_dispatch`, and approved post-push triggers;
 - load the pinned host policy, skills, and exact base revision;
-- read complete NCR and retrospective evidence;
+- read complete NCR issue and retrospective evidence;
 - deduplicate incidents and select only small independent fixes;
-- count open corrective-action draft PRs and agent-created corrective issues
-  before creating another queue item; enforce a combined default hard cap of
-  10 queue items, configurable downward;
+- count open corrective-action draft PRs and open NCR issues before creating
+  another queue item; enforce a combined default hard cap of 10 queue items,
+  configurable downward;
 - preserve larger findings as `ucblogo-copilot` issues rather than expanding a
   corrective PR;
 - cap concurrent workers and retries;
