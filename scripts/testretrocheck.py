@@ -28,41 +28,38 @@ extract_pr_record = cast(
     Callable[[str], dict[str, Any] | None],
     namespace["extract_pr_record"],
 )
-summarize_ncr_register = cast(
-    Callable[[str], tuple[list[str], list[str], list[str]]],
-    namespace["summarize_ncr_register"],
+summarize_ncr_issues = cast(
+    Callable[
+        [list[dict[str, Any]]],
+        tuple[list[str], list[str], list[str]],
+    ],
+    namespace["summarize_ncr_issues"],
 )
 
 
 REPOSITORY = "n1ywb-1/ucblogo-copilot"
 TARGET_SHA = "a" * 40
 
-VALID_RESOLVED_NCR = """\
-# Non-Conformance Register
-
-### NCR-2026-12-04-001 — Valid resolved incident
-
-- `NCR ID`: NCR-2026-12-04-001
-- `UTC timestamp`: 2026-12-04T12:00:00Z
-- `Detector`: Development Reviewer
-- `Task/stage`: CA-0006 / Code Review
-- `Repository/worktree`: n1ywb-1/ucblogo-copilot / /tmp/copilot/test
-- `Branch`: copilot/test
-- `Artifact/revision`: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-- `Evidence`: Independent review evidence
-- `Observed`: A test defect was observed.
-- `Severity`: Medium
-- `Impact`: The trigger check could accept invalid evidence.
-- `Andon`: No
-- `Containment`: The affected check was stopped.
-- `State`: RESOLVED
-- `Correction owner`: Development Reviewer
-- `Correction`: Added the exact record validation.
-- `Validation`: Focused unittest evidence passed.
-- `Duplicate of`: N/A
-- `Human approval`: Not required
-- `Residual risks`: None identified.
-"""
+def valid_ncr_issue(
+    ncr_id: str = "NCR-2026-12-04-001",
+    *,
+    state: str = "OPEN",
+    andon: str = "No",
+) -> dict[str, Any]:
+    """Return a canonical open NCR issue fixture."""
+    return {
+        "number": 44,
+        "title": f"[NCR] {ncr_id}: Valid incident",
+        "state": "OPEN",
+        "body": (
+            "<!-- ucblogo-ncr-v1 -->\n\n"
+            "### NCR state\n\n"
+            f"{state}\n\n"
+            "### Andon\n\n"
+            f"{andon}\n"
+        ),
+        "labels": [{"name": "ncr"}],
+    }
 
 
 def valid_record(*, disposition: str = "retrospective") -> dict[str, Any]:
@@ -132,6 +129,9 @@ class RetroCheckTests(unittest.TestCase):
             self.assertIn(activity, text)
         self.assertIn("actions/checkout@v4", text)
         self.assertIn("scripts/retrocheck.py", text)
+        self.assertIn("gh issue list", text)
+        self.assertIn("--ncr-issues", text)
+        self.assertIn("issues: read", text)
         self.assertIn("actions/upload-artifact@v4", text)
         self.assertIn(
             "(github.event_name == 'workflow_dispatch' "
@@ -140,7 +140,9 @@ class RetroCheckTests(unittest.TestCase):
         )
         prohibited = (
             "gh pr create",
-            "gh issue",
+            "gh issue create",
+            "gh issue edit",
+            "gh issue close",
             "git push",
             "git merge",
             "deploy",
@@ -254,33 +256,14 @@ class RetroCheckTests(unittest.TestCase):
 
     def test_open_ncr_summary_requires_current_record_ids(self) -> None:
         """Require the record to name the actual open NCR set."""
-        open_ncr = """\
-# Non-Conformance Register
-
-### NCR-2026-12-04-002 — Open corrective action
-
-- `NCR ID`: NCR-2026-12-04-002
-- `UTC timestamp`: 2026-12-04T12:00:00Z
-- `Detector`: Development QA
-- `Task/stage`: CA-0006 / Cloud trigger
-- `Repository/worktree`: n1ywb-1/ucblogo-copilot / /tmp/copilot/test
-- `Branch`: copilot/test
-- `Artifact/revision`: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-- `Evidence`: Cloud trigger test evidence
-- `Observed`: An unresolved trigger defect was found.
-- `Severity`: High
-- `Impact`: The check could make an unsafe correction eligible.
-- `Andon`: No
-- `Containment`: Triggered work is paused.
-- `State`: OPEN
-- `Correction owner`: Development Reviewer
-- `Correction`: Add exact trigger validation.
-- `Validation`: Pending focused validation.
-- `Duplicate of`: N/A
-- `Human approval`: Not required
-- `Residual risks`: Remaining trigger behavior is unverified.
-"""
-        ids, states, andons = summarize_ncr_register(open_ncr)
+        open_ncr = [
+            valid_ncr_issue(
+                "NCR-2026-12-04-002",
+                state="OPEN",
+                andon="No",
+            )
+        ]
+        ids, states, andons = summarize_ncr_issues(open_ncr)
         self.assertEqual(ids, ["NCR-2026-12-04-002"])
         self.assertEqual(states, ["OPEN"])
         self.assertEqual(andons, ["No"])
@@ -294,6 +277,29 @@ class RetroCheckTests(unittest.TestCase):
             ["NCR-2026-12-04-002"],
         )
         self.assertEqual(errors, [])
+
+    def test_summarizes_live_issue_status_shapes(self) -> None:
+        """Accept canonical titles and legacy/issue-form status bodies."""
+        legacy = valid_ncr_issue("NCR-2026-12-05-001")
+        legacy["body"] = "# NCR\n\n- **Status:** OPEN\n- **Andon:** No"
+        blocked = valid_ncr_issue("NCR-2026-12-06-001")
+        blocked["body"] = "# NCR\n\n- **Status:** BLOCKED_ANDON"
+        pending = valid_ncr_issue("NCR-2026-12-06-002")
+        pending["body"] = "# NCR\n\n- **Status:** PENDING_UPSTREAM_MERGE"
+
+        ids, states, andons = summarize_ncr_issues(
+            [blocked, legacy, pending]
+        )
+        self.assertEqual(
+            ids,
+            [
+                "NCR-2026-12-05-001",
+                "NCR-2026-12-06-001",
+                "NCR-2026-12-06-002",
+            ],
+        )
+        self.assertEqual(states, ["OPEN", "BLOCKED_ANDON", "OPEN"])
+        self.assertEqual(andons, ["No", "Yes", "No"])
 
     def test_extracts_supplied_pr_record_marker(self) -> None:
         """Parse an exact PR-body canonical record marker."""
@@ -316,7 +322,7 @@ class RetroCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             record = root / "record.json"
-            ncr_register = root / "ncr.md"
+            ncr_issues = root / "ncr-issues.json"
             valid_output = root / "valid.json"
             stale_output = root / "stale.json"
 
@@ -324,8 +330,8 @@ class RetroCheckTests(unittest.TestCase):
                 json.dumps(valid_record()),
                 encoding="utf-8",
             )
-            ncr_register.write_text(
-                VALID_RESOLVED_NCR,
+            ncr_issues.write_text(
+                json.dumps([]),
                 encoding="utf-8",
             )
 
@@ -347,8 +353,8 @@ class RetroCheckTests(unittest.TestCase):
                     str(record),
                     "--repository-root",
                     str(root),
-                    "--ncr-register",
-                    str(ncr_register),
+                    "--ncr-issues",
+                    str(ncr_issues),
                     "--output",
                     str(valid_output),
                 ],
@@ -406,8 +412,8 @@ class RetroCheckTests(unittest.TestCase):
                     str(record),
                     "--repository-root",
                     str(root),
-                    "--ncr-register",
-                    str(ncr_register),
+                    "--ncr-issues",
+                    str(ncr_issues),
                     "--output",
                     str(stale_output),
                 ],
@@ -473,8 +479,8 @@ class RetroCheckTests(unittest.TestCase):
         main = namespace["main"]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            register = root / "ncr.md"
-            register.write_text(VALID_RESOLVED_NCR, encoding="utf-8")
+            ncr_issues = root / "ncr-issues.json"
+            ncr_issues.write_text(json.dumps([]), encoding="utf-8")
             changed_file_patcher = patch.dict(
                 main.__globals__,
                 {
@@ -507,8 +513,8 @@ class RetroCheckTests(unittest.TestCase):
                     str(root),
                     "--event-file",
                     str(push_event),
-                    "--ncr-register",
-                    str(register),
+                    "--ncr-issues",
+                    str(ncr_issues),
                     "--ref",
                     "refs/heads/test",
                     "--output",
@@ -578,8 +584,8 @@ class RetroCheckTests(unittest.TestCase):
                     str(root),
                     "--event-file",
                     str(pr_event),
-                    "--ncr-register",
-                    str(register),
+                    "--ncr-issues",
+                    str(ncr_issues),
                     "--output",
                     str(pr_output),
                 ]
@@ -624,8 +630,8 @@ class RetroCheckTests(unittest.TestCase):
                     TARGET_SHA,
                     "--target-sha",
                     TARGET_SHA,
-                    "--ncr-register",
-                    str(register),
+                    "--ncr-issues",
+                    str(ncr_issues),
                     "--output",
                     str(schedule_output),
                 ]
@@ -653,8 +659,8 @@ class RetroCheckTests(unittest.TestCase):
                     TARGET_SHA,
                     "--target-sha",
                     "b" * 40,
-                    "--ncr-register",
-                    str(register),
+                    "--ncr-issues",
+                    str(ncr_issues),
                     "--output",
                     str(root / "schedule-mismatch.json"),
                 ]
@@ -666,8 +672,8 @@ class RetroCheckTests(unittest.TestCase):
         main = namespace["main"]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            register = root / "ncr.md"
-            register.write_text(VALID_RESOLVED_NCR, encoding="utf-8")
+            ncr_issues = root / "ncr-issues.json"
+            ncr_issues.write_text(json.dumps([]), encoding="utf-8")
             event_file = root / "event.json"
             event_file.write_text(
                 json.dumps(
@@ -708,8 +714,8 @@ class RetroCheckTests(unittest.TestCase):
                         str(root),
                         "--event-file",
                         str(event_file),
-                        "--ncr-register",
-                        str(register),
+                        "--ncr-issues",
+                        str(ncr_issues),
                         "--output",
                         str(root / "coexistence.json"),
                     ]
@@ -721,8 +727,8 @@ class RetroCheckTests(unittest.TestCase):
         main = namespace["main"]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            register = root / "ncr.md"
-            register.write_text(VALID_RESOLVED_NCR, encoding="utf-8")
+            ncr_issues = root / "ncr-issues.json"
+            ncr_issues.write_text(json.dumps([]), encoding="utf-8")
             cases: list[dict[str, Any]] = [
                 {
                     "name": "push",
@@ -758,8 +764,8 @@ class RetroCheckTests(unittest.TestCase):
                     str(root),
                     "--event-file",
                     str(event_file),
-                    "--ncr-register",
-                    str(register),
+                    "--ncr-issues",
+                    str(ncr_issues),
                     "--output",
                     str(root / f"output-{index}.json"),
                 ]
@@ -798,8 +804,8 @@ class RetroCheckTests(unittest.TestCase):
                         str(root),
                         "--event-file",
                         str(missing_ref),
-                        "--ncr-register",
-                        str(register),
+                        "--ncr-issues",
+                        str(ncr_issues),
                         "--output",
                         str(root / "missing-ref-output.json"),
                     ]
@@ -812,8 +818,8 @@ class RetroCheckTests(unittest.TestCase):
         main = namespace["main"]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            register = root / "ncr.md"
-            register.write_text(VALID_RESOLVED_NCR, encoding="utf-8")
+            ncr_issues = root / "ncr-issues.json"
+            ncr_issues.write_text(json.dumps([]), encoding="utf-8")
             result = main(
                 [
                     "--event-name",
@@ -826,8 +832,8 @@ class RetroCheckTests(unittest.TestCase):
                     TARGET_SHA,
                     "--target-sha",
                     TARGET_SHA,
-                    "--ncr-register",
-                    str(register),
+                    "--ncr-issues",
+                    str(ncr_issues),
                     "--output",
                     str(root / "repository.json"),
                 ]
