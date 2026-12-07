@@ -1,0 +1,159 @@
+name: Corrective Action Scheduler
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_branch:
+        description: Exact approved base branch
+        default: main
+        required: true
+        type: string
+      base_sha:
+        description: Exact approved 40-character base SHA
+        required: true
+        type: string
+      combined_queue_cap:
+        description: Downward configurable combined queue cap
+        default: "10"
+        required: true
+        type: string
+      dispatch_pilot:
+        description: Dispatch one verified pilot run after planning
+        default: false
+        required: true
+        type: boolean
+
+permissions:
+  actions: write
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: corrective-action-scheduler
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan one corrective-action dispatch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_BRANCH: ${{ inputs.base_branch }}
+      BASE_SHA: ${{ inputs.base_sha }}
+      COMBINED_QUEUE_CAP: ${{ inputs.combined_queue_cap }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Check out exact base revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.base_sha }}
+          submodules: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify exact scheduler identity
+        shell: bash
+        run: |
+          test "$BASE_BRANCH" = "main"
+          printf '%s\n' "$BASE_SHA" | grep -Eq '^[0-9a-fA-F]{40}$'
+          git cat-file -e "${BASE_SHA}^{commit}"
+          test "$(git rev-parse HEAD)" = "$BASE_SHA"
+          git rev-parse --verify "refs/remotes/origin/${BASE_BRANCH}^{commit}"
+          git merge-base --is-ancestor "$BASE_SHA" \
+            "refs/remotes/origin/${BASE_BRANCH}"
+
+      - name: Read open corrective queue
+        shell: bash
+        run: |
+          gh issue list \
+            --repo "$GITHUB_REPOSITORY" \
+            --state open \
+            --label ncr \
+            --json number,state,title,body,labels,createdAt \
+            --limit 100 \
+            > "$RUNNER_TEMP/open-ncr-issues.json"
+          gh pr list \
+            --repo "$GITHUB_REPOSITORY" \
+            --state open \
+            --draft \
+            --json number,state,isDraft,headRefName,title,body,labels,createdAt \
+            --limit 100 \
+            > "$RUNNER_TEMP/open-draft-pull-requests.json"
+
+      - name: Select one corrective task
+        id: plan
+        env:
+          DISPATCH_REQUESTED: ${{ inputs.dispatch_pilot }}
+        shell: bash
+        run: |
+          python3 scripts/caqueue.py \
+            --issues "$RUNNER_TEMP/open-ncr-issues.json" \
+            --pull-requests "$RUNNER_TEMP/open-draft-pull-requests.json" \
+            --cap "$COMBINED_QUEUE_CAP" \
+            --output "$RUNNER_TEMP/corrective-action-queue-plan.json"
+
+          selection="$(
+            jq -r '.selection.issue_number // empty' \
+              "$RUNNER_TEMP/corrective-action-queue-plan.json"
+          )"
+          dispatch_allowed="$(
+            jq -r '.dispatch_allowed' \
+              "$RUNNER_TEMP/corrective-action-queue-plan.json"
+          )"
+          printf 'selection=%s\n' "$selection" >> "$GITHUB_OUTPUT"
+          printf 'dispatch_allowed=%s\n' "$dispatch_allowed" \
+            >> "$GITHUB_OUTPUT"
+
+          {
+            printf '## Corrective Action Scheduler\n\n'
+            printf -- '- Base branch: %s\n' "$BASE_BRANCH"
+            printf -- '- Base SHA: %s\n' "$BASE_SHA"
+            printf -- '- Queue cap: %s\n' "$COMBINED_QUEUE_CAP"
+            printf -- '- Dispatch requested: %s\n\n' "$DISPATCH_REQUESTED"
+            jq -r \
+              '"- Canonical NCRs: `\(.queue.canonical_ncr_count)`",
+               "- Corrective draft PRs: `\(.queue.corrective_draft_pr_count)`",
+               "- Combined queue: `\(.queue.combined_count)`",
+               "- Remaining capacity: `\(.queue.remaining_capacity)`",
+               "- Selection: `\(.selection.issue_number // "none")`",
+               "- Stop reason: `\(.stop_reason)`"' \
+              "$RUNNER_TEMP/corrective-action-queue-plan.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dispatch one manual pilot run
+        if: inputs.dispatch_pilot && steps.plan.outputs.dispatch_allowed == 'true'
+        env:
+          SELECTION: ${{ steps.plan.outputs.selection }}
+        shell: bash
+        run: |
+          # shellcheck disable=SC2153
+          selection="$SELECTION"
+          test -n "$selection"
+          task_id="CA-SCHED-${GITHUB_RUN_ID}"
+          gh workflow run corrective-action-pilot.lock.yml \
+            --repo "$GITHUB_REPOSITORY" \
+            --ref "$BASE_BRANCH" \
+            --field "base_branch=$BASE_BRANCH" \
+            --field "base_sha=$BASE_SHA" \
+            --field "combined_queue_cap=$COMBINED_QUEUE_CAP" \
+            --field "ncr_issue_number=$selection" \
+            --field "task_id=$task_id" \
+            --field \
+            'task=Implement the selected canonical NCR issue through the verified manual pilot contract. Use its exact bounded host-only scope and checks; do not edit ucblogo-code, merge, or deploy.'
+          printf 'Dispatched one pilot run for NCR issue %s.\n' \
+            "$selection" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload queue plan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: corrective-action-queue-plan
+          path: ${{ runner.temp }}/corrective-action-queue-plan.json
+          if-no-files-found: error
