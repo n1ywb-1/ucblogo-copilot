@@ -1,20 +1,21 @@
 # WASM Upstream Integration PR Tracker
 
-> **Status:** Phase 0 complete. Implementation is proposed and blocked on maintainer authorization.
+> **Status:** Phase 0 complete. Planned PR 1 and PR 2 are open upstream and awaiting merge/disposition; later implementation remains blocked on upstream decisions.
 >
-> **Python stop condition:** PR 1 is the forgiveness-first native Python/Pillow wx smoke pilot. PR 2 and later PRs shall not be implemented or submitted until upstream disposition of PR 1 explicitly approves continuation with Python/Pillow. Wasm-only tooling may use JavaScript/Node.
+> **Python stop condition:** PR 1 is the forgiveness-first native Python/Pillow wx smoke pilot. Upstream [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is the decision gate. The existing open [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) does not demonstrate approval of native Python/Pillow, and no later native PR shall be implemented or submitted before upstream disposition. Wasm-only tooling may use JavaScript/Node.
 
-**As of:** 2026-12-03
+**As of:** 2026-12-07 01:11 UTC
 
 | Field | Value |
 | --- | --- |
 | Integration target | [jrincayc/ucblogo-code:master](https://github.com/jrincayc/ucblogo-code) |
 | Frozen source snapshot | `7bb80bbda33063ef69383e5d5e4bff5957c72b7f` |
-| Master baseline | `9759803a0c0af198a1937c04014b0ee2339ffab5` |
+| Current master baseline | `9759803a0c0af198a1937c04014b0ee2339ffab5` (freshly verified; no change from Phase 0) |
 | Merge base | `f0ca245e5215f39de7e24252fd2b1946c321c772` |
 | Overall progress | 79 of 541 estimated Fibonacci points complete |
 | Remaining | 462 estimated Fibonacci points |
-| Authorization boundary | No branch operation, implementation, rebase, commit, PR, push, release, or deployment is authorized by this tracker |
+| Open upstream queue | 3 PRs awaiting upstream merge: [#212](https://github.com/jrincayc/ucblogo-code/pull/212), [#289](https://github.com/jrincayc/ucblogo-code/pull/289), and [#290](https://github.com/jrincayc/ucblogo-code/pull/290) |
+| Authorization boundary | This tracker does not authorize any further branch operation, implementation, rebase, commit, PR, push, release, or deployment |
 
 ## PR sequence
 
@@ -32,6 +33,29 @@ PR numbers are implementation order, not upstream PR numbers.
 | 8 | 1 | ASAN wx CI | 8 |
 | 9 | 1 | expanded native suite tranche | 13 |
 
+## Upstream PR registry
+
+### Current integration PRs
+
+Open status, passing checks, and mergeability describe where the workflow is;
+they do not establish upstream acceptance or tracker completion.
+
+| Upstream PR | Short summary | Workflow status | Where it is now |
+| --- | --- | --- | --- |
+| [jrincayc/ucblogo-code#289](https://github.com/jrincayc/ucblogo-code/pull/289) | Phase 1 PR 1: adds reproducible native wx smoke captures, CI-owned PNG baselines, visual diffs, and diagnostics without interpreter behavior changes. | **WAITING FOR UPSTREAM MERGE** | Open, mergeable/`CLEAN`, required CI passed, head `1654fc13f398343b218095ad0c4cfec69b0c88c0`; upstream review must also decide native Python/Pillow policy. |
+| [jrincayc/ucblogo-code#290](https://github.com/jrincayc/ucblogo-code/pull/290) | Phase 2 PR 2: fixes makehelp fixed-buffer overflow with a narrow `makehelp.c` change. | **WAITING FOR UPSTREAM MERGE** | Open, mergeable/`CLEAN`, required CI passed, head `eef2553c0d75bcc3cca07b8594b463b6255122f3`; the upstream owner edited the live patch, which is pending merge with no formal approval/rejection decision. |
+| [jrincayc/ucblogo-code#212](https://github.com/jrincayc/ucblogo-code/pull/212) | Historical ASAN prerequisite: integrates AddressSanitizer and GC fake-stack handling; incorporates closed PR 283. | **WAITING FOR UPSTREAM MERGE** | Open, mergeable/`CLEAN`, required CI passed, head `fa3ed7a97021e5993c2749f505ee25df5a3c15f2`; the owner commented that there was no objection, but no formal approval decision is recorded. |
+
+### Historical integration PRs
+
+| Upstream PR | Short summary | Workflow status | Disposition |
+| --- | --- | --- | --- |
+| [jrincayc/ucblogo-code#268](https://github.com/jrincayc/ucblogo-code/pull/268) | Original broad Web Edition/WASM-target submission. | **CLOSED — REJECTED, UNMERGED** | Not an active merge target; the frozen `wasm` snapshot is instead reconciled through the numbered incremental PR plan. |
+| [jrincayc/ucblogo-code#269](https://github.com/jrincayc/ucblogo-code/pull/269) | Review artifact for legacy-file changes from the Web Edition work. | **CLOSED — UNMERGED REVIEW ARTIFACT** | Historical comparison only; not waiting for merge and not in the implementation sequence. |
+| [jrincayc/ucblogo-code#283](https://github.com/jrincayc/ucblogo-code/pull/283) | Focused ASAN fake-stack GC-root marking fix. | **CLOSED — INCORPORATED INTO PR 212** | Not waiting to merge separately; its work is carried by PR 212. |
+
+The open PRs waiting for upstream merge are **#212, #289, and #290**. Closed PRs
+#268, #269, and #283 are not part of the active merge queue.
 
 ## Source of Truth
 
@@ -45,7 +69,10 @@ PR numbers are implementation order, not upstream PR numbers.
 ## Legend
 
 - `[x]` Complete with repository evidence.
-- `[ ]` Proposed or planned; not started.
+- `[ ]` Proposed, in flight, or planned, with the live sub-status recorded
+  where applicable.
+- **Waiting for upstream merge** means an upstream PR is open and is not a
+  completed tracker item until GitHub records the merge.
 - **Blocked** means a maintainer approval or prerequisite decision is unresolved.
 - **Deferred** means the work is intentionally outside the current phase or awaiting a later decision.
 
@@ -56,8 +83,8 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
 | Phase | Status | PR tasks | Estimated points | Remaining after phase | Approval prerequisite |
 | --- | --- | ---: | ---: | ---: | --- |
 | 0 - Audit | Complete | 11 | 79 | 462 | None; the audit is complete |
-| 1 - Test/CI/CD | Blocked | 8 | 68 | 394 | PR 1 upstream disposition, then Python continuation and PR 3–9 scope |
-| 2 - Legacy bug fixes | Blocked | 1 | 5 | 389 | PR 2 makehelp TDD scope |
+| 1 - Test/CI/CD | In flight | 8 | 68 | 394 | PR 289 upstream disposition and Python/Pillow decision; PR 3–9 scope remains blocked |
+| 2 - Legacy bug fixes | In flight | 1 | 5 | 389 | PR 290 upstream disposition; planned sequence remains PR 289 before PR 290 |
 | 3 - General legacy improvements | Blocked | 5 | 19 | 370 | Backward-compatibility and scope approval |
 | 4 - Shared C/build compatibility | Blocked | 12 | 83 | 287 | Master overlap and build foundation approval |
 | 5 - WebAssembly skeleton | Blocked | 11 | 79 | 208 | Shared/runtime prerequisites and Web scope |
@@ -85,6 +112,8 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
 ### Phase 1 - Test, toolchain, CI/CD, and smoke coverage
 
 - [ ] **PR 1 - wx smoke and CI-owned visual baselines**: add the three-scene/five-stage Python/Pillow smoke and CI-owned PNG baselines. HTML-string/literal-markup coverage remains deferred. — **13 pts**
+  - Live status: [upstream PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is open, mergeable, and CI-green. **Waiting for upstream review and merge.**
+  - Completion rule: retain the unchecked state and 13 points until upstream records the merge.
   - Review question: can wx smoke run reproducibly on CI with reviewable images and approved baselines?
   - Merge gate: all stages and baselines pass; generated stage PNGs/mismatch diagnostics are uploaded as stable artifacts; startup, acknowledgement, capture, completion, and process exit remain distinguishable.
 - [ ] **PR 3 - Python native-result grader pilot**: replace weak native result grading with a Python 3 standard-library grader. — **8 pts**
@@ -112,6 +141,8 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
 ### Phase 2 - Legacy bug fixes
 
 - [ ] **PR 2 - Makehelp ASAN red/green fix**: add a failing ASAN fixture and extend only the overflowing fixed help-index buffers. — **5 pts**
+  - Live status: [upstream PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) is open, mergeable, and CI-green. **Waiting for upstream merge or disposition.**
+  - Revision note: the upstream owner changed the live patch after the retained 2026-12-06 local QA snapshot. The current head must be revalidated against the planned red/green scope before this item can be checked.
   - Review question: can the fixed-buffer overflow be proven under ASAN and fixed by changing only the bounds?
   - Merge gate: red and green use identical setup, generated help output remains correct, and the diff contains no unrelated suite/CI/GC/cleanup hunks.
 - [ ] **Additional bug-fix PRs**: add none until another candidate has setup-valid red evidence and an independent review question. — **Deferred**
@@ -249,8 +280,8 @@ xychart-beta
 
 Do not advance past a gate until the maintainer records explicit approval.
 
-1. Approve PR 1 wx/Pillow smoke scope and CI-owned baselines, using upstream disposition to accept or reject native Python/Pillow.
-2. After PR 1 acceptance, approve PR 2 makehelp TDD scope and the narrow fixed-buffer correction.
+1. Review and merge PR 289 to resolve the PR 1 wx/Pillow scope, CI-owned baselines, and native Python/Pillow decision.
+2. Review and merge or otherwise dispose PR 290 as the PR 2 makehelp scope; do not treat its open status as approval of the original 1024-byte plan or red/green evidence.
 3. Approve PR 3 Python native-result grader scope and standard-library-only policy.
 4. Approve PR 4–9 continuation, ASAN scope, PTY scope, and expanded native suite scope.
 5. Approve repository move and generated-artifact policy.
@@ -273,7 +304,11 @@ Do not advance past a gate until the maintainer records explicit approval.
 - Add repository evidence before checking a PR task.
 - Link the exact PR, commit, command, report, or baseline that completed a task.
 - Recalculate phase totals whenever a PR is added, removed, split, or merged.
-- Preserve merge order and do not mark a PR merged until fresh evidence confirms it.
+- Preserve planned merge order and do not mark a PR merged until fresh GitHub
+  evidence confirms it.
+- Record every open implementation PR in the live upstream queue and label it
+  **waiting for upstream merge** when that description is accurate.
+- Keep an open PR unchecked; submission and passing CI do not complete points.
 - Keep the frozen snapshot immutable and do not reconcile ongoing commits on `wasm`.
 
 <!-- Co-authored by GitHub Copilot. Scope: WASM upstream integration PR-based tracker. -->
