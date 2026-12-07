@@ -66,6 +66,16 @@ for correctness or completion. The trigger emits machine-readable evidence,
 but it does not invoke a model, mutate source, create PRs/issues, merge,
 deploy, or enable the future scheduler.
 
+### Who runs the cloud retrospective trigger, and can a local hook replace it?
+
+The PR 8 GitHub Actions trigger runs in an ephemeral cloud checkout for push,
+pull request, workflow dispatch, and schedule events. It is authoritative:
+missing, stale, or invalid retrospective/N-A evidence fails a required cloud
+check. A local hook or helper is optional feedback only and cannot be required
+for correctness or completion. The trigger emits machine-readable evidence,
+but it does not invoke a model, mutate source, create PRs/issues, merge,
+deploy, or enable the future scheduler.
+
 ### Who files an NCR when a defect is detected?
 
 Quality is every agent's responsibility. The detecting agent creates or routes one canonical GitHub issue labeled `ncr`, titled `[NCR] NCR-YYYY-MM-DD-NNN: <symptom>`, with body marker `<!-- ucblogo-ncr-v1 -->`, or links to an existing duplicate. If the defect triggers Andon, the NCR issue stays `BLOCKED_ANDON` until correction, verification, fresh review/QA, and explicit human approval are recorded as `HUMAN_APPROVED_CLOSED`. A passing fix alone does not clear Andon.

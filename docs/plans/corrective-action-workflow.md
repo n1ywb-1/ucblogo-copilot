@@ -307,22 +307,42 @@ PRs/issues, merge, deploy, or implement scheduler behavior. An optional local
 pre-push helper may improve feedback but shall never be required for
 correctness or completion.
 
-### PR 9: Corrective-Action Scheduler and PR Runner
+### PR 9: Manual Corrective-Action Agentic Workflow Pilot
 
-After the agent and NCR process pass their focused gates, add periodic and
+After the agent, NCR issue process, and cloud trigger pass their focused gates,
+add a manual `workflow_dispatch` GitHub Agentic Workflow pilot. The pilot shall:
+
+- run from an ephemeral checkout rather than the user's active workspace;
+- use the exact approved base SHA and disable submodules;
+- load the pinned host policy, skills, agent definition, and exact base revision;
+- read complete canonical NCR issue and retrospective evidence;
+- run exactly one bounded task with finite turn and credit limits;
+- use read-only agent permissions and a separate draft-PR safe-output job;
+- enforce one draft PR maximum and host-only path allowlists;
+- require exact base SHA, base/source branch, allowed-files, and patch limits;
+- create no PR when task preflight or validation is blocked;
+- prevent merge, deployment, and `ucblogo-code` access;
+- remain manual; do not add a schedule or post-push queue activation.
+
+The `COPILOT_GITHUB_TOKEN` secret belongs only to the agent engine and shall
+not be placed in workflow-level environment variables or exposed to safe
+outputs. Push and draft-PR authority remain explicit and separately approved.
+
+### PR 10: Scheduled Corrective-Action Scheduler and PR Runner
+
+After the manual pilot produces verified draft PRs, add periodic and
 event-driven execution on GitHub Actions or an explicitly approved equivalent
 cloud runner.
 
 The runner shall:
 
-- use an ephemeral checkout rather than the user's active workspace;
 - support scheduled, `workflow_dispatch`, and approved post-push triggers;
 - load the pinned host policy, skills, and exact base revision;
-- read complete NCR and retrospective evidence;
+- read complete NCR issue and retrospective evidence;
 - deduplicate incidents and select only small independent fixes;
-- count open corrective-action draft PRs and agent-created corrective issues
-  before creating another queue item; enforce a combined default hard cap of
-  10 queue items, configurable downward;
+- count open corrective-action draft PRs and open NCR issues before creating
+  another queue item; enforce a combined default hard cap of 10 queue items,
+  configurable downward;
 - preserve larger findings as `ucblogo-copilot` issues rather than expanding a
   corrective PR;
 - cap concurrent workers and retries;
