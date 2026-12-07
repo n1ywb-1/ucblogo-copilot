@@ -107,7 +107,7 @@ jobs:
 labels: ["automation", "corrective-action"]
 max-ai-credits: 100
 max-turns: 40
-model: router/economy
+model: mai-code-2-flash
 post-steps:
   - env:
       BASE_BRANCH: ${{ inputs.base_branch }}
