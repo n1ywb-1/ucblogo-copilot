@@ -362,6 +362,55 @@ from retriggering the workflow to prevent loops. Automatic push or PR authority
 requires a separately reviewed enablement configuration and explicit
 automation approval.
 
+### PR 10: Engineering Change Request Issue Form and Lifecycle
+
+Add the forward Engineering Change Request issue form and host lifecycle
+contract. The scope includes:
+
+- `.github/ISSUE_TEMPLATE/ecr.yml` and
+  `.github/ISSUE_TEMPLATE/config.yml`;
+- title `[ECR] ECR-YYYY-MM-DD-NNN: <summary>`;
+- the `ecr` label and `<!-- ucblogo-ecr-v1 -->` body marker;
+- target repository values for `n1ywb-1/ucblogo-copilot`,
+  `n1ywb-1/ucblogo-code`, and `both`;
+- deliverable, problem/opportunity, outcome, measurable acceptance,
+  optional draft plan, unresolved risks, deviations, extra/reduced checks,
+  reduction rationale, risk/effort, ECR state, and human approval fields;
+- lifecycle states for draft, review, ready, blocked, implementation,
+  implemented, closed, and superseded;
+- `ecr-ready` and `ecr-blocked` label transitions;
+- an implementation gate requiring `Approved` human approval, `Ready` state,
+  independent QA PASS, and `ecr-ready`.
+
+This PR is host-only. It SHALL NOT implement source behavior, edit
+`ucblogo-code`, migrate or rewrite historical records, merge, deploy, or
+enable the scheduler.
+
+### PR 11: ECR Cloud Implementer and CA Coordination
+
+Add a future separate cloud ECR implementer contract while keeping the
+Corrective Action Agent coordinator-only. The scope includes:
+
+- dispatch only after the issue is `Ready`, human approval is `Approved`,
+  independent QA passes, and `ecr-ready` is present;
+- repository-specific packets for `n1ywb-1/ucblogo-copilot`,
+  `n1ywb-1/ucblogo-code`, or separate host/source deliverables for `both`;
+- isolated cloud worktrees and exact revision-bound evidence;
+- source-repository implementation owned exclusively by the future cloud ECR
+  implementer;
+- no active-workspace writes and no `ucblogo-code` writes by the Corrective
+  Action Agent;
+- fresh reviewer and QA evidence for every implementation and material repair;
+- explicit approval for push and draft PR creation; no merge or deployment;
+- no scheduler enablement by this contract alone;
+- explicit blocked and superseded handling for pending or denied approvals.
+
+The CA agent SHALL read, rank, deduplicate, and hand off Ready ECR packets.
+It SHALL create or route host-only corrective packets but SHALL NOT present
+itself as the source implementer. The future implementer SHALL own source
+branches, patches, checks, commits, and draft PR creation only after its
+separate authority and execution plane are approved.
+
 ## Evidence Sources and Priority
 
 The Corrective Action Agent shall rank candidates by:

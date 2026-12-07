@@ -190,6 +190,80 @@ Plan is an interactive human session by default unless the human explicitly requ
 
 At EVERY stage: produce deliverable -> Upstream Maintainer Brief update -> independent QA verdict -> human checkpoint. Present the human with the detailed internal evidence separately from the concise brief, the QA verdict, risks, and a specific approval question. Wait for explicit approval of that stage and revision before advancing. Silence, the initial task request, or an earlier approval is not approval of a later stage. FAIL returns work to its owner; BLOCKED stops advancement. Do not waive QA because it is unavailable. Human changes to scope or acceptance criteria reopen the earliest affected stage and invalidate dependent approvals. Material repairs invalidate affected QA verdicts and require new approval of the revised deliverable.
 
+## Engineering Change Request Lifecycle
+
+### ECR Intake Contract
+
+Every forward Engineering Change Request SHALL use issue title
+`[ECR] ECR-YYYY-MM-DD-NNN: <summary>`, the `ecr` label, and the
+`<!-- ucblogo-ecr-v1 -->` body marker. The issue SHALL identify exactly one
+target repository: `n1ywb-1/ucblogo-copilot`,
+`n1ywb-1/ucblogo-code`, or `both`. It SHALL state the deliverable,
+problem/opportunity, requested outcome, measurable acceptance, optional draft
+plan, unresolved risk questions, deviations, extra or reduced checks,
+reduction rationale, risk and effort, ECR state, and human approval.
+
+The issue form is intake evidence, not implementation approval. Forward
+implementation is not active until all implementation-readiness conditions
+below are satisfied. The `ECR` issue SHALL NOT be used to migrate, rewrite, or
+delete historical NCC or NCR records.
+
+### ECR State and Label Contract
+
+- `Draft` or `In review` means the request is incomplete or under review.
+  The `ecr` label is retained, and neither `ecr-ready` nor `ecr-blocked` is
+  implementation authority.
+- `Ready` means the bounded scope and measurable acceptance are reviewable,
+  independent QA passes, required review evidence is fresh, reduced checks
+  have an explicit rationale, human approval is `Approved`, and the
+  `ecr-ready` label is assigned.
+- `Blocked` means unresolved risk, effort, authority, scope, or review
+  findings prevent readiness. The `ecr-blocked` label SHALL replace
+  `ecr-ready`.
+- `In implementation` means a readiness-gated implementation packet is active.
+  It requires a separate implementation assignment and exact revision-bound
+  evidence.
+- `Implemented` means the implementation artifact has fresh independent review
+  and QA evidence.
+- `Closed` means the human maintainer has accepted the final disposition.
+- `Superseded` means a later ECR replaced this request and no implementation
+  SHALL continue from the superseded issue.
+
+Human approval SHALL use only `Approved`, `Pending`, `Explicitly denied`, or
+`Not applicable by explicit policy`. `Pending`, `Explicitly denied`, and
+`Not applicable by explicit policy` are not implementation authority.
+Implementation readiness SHALL require `Approved` human approval.
+
+The lifecycle SHALL preserve separate labels:
+
+- `ecr`: forward request intake;
+- `ecr-ready`: review and human gates are satisfied for implementation;
+- `ecr-blocked`: unresolved blockers prevent implementation.
+
+Label transitions SHALL remove conflicting readiness labels. `ecr-ready`
+SHALL not coexist with `ecr-blocked`. Material changes to target scope,
+acceptance, risk, approval, target revision, or implementation packet SHALL
+invalidate prior readiness and require fresh review and QA evidence.
+
+Deviation or check-reduction proposals SHALL name the omitted or added check,
+the reason, residual risk, affected gate, and required approver. An omitted
+check SHALL NOT silently become a policy default. Recheck or review failures
+return the ECR to `Blocked` until their exact correction is approved.
+
+### Repository and Implementation Boundary
+
+An ECR targeting `n1ywb-1/ucblogo-copilot` is host-policy work. An ECR
+targeting `n1ywb-1/ucblogo-code` or `both` SHALL assign source-repository
+implementation to a future separate cloud ECR implementer. The Corrective
+Action Agent SHALL remain a coordinator: it SHALL NOT claim direct
+`ucblogo-code` editing, use the active workspace for source writes, merge,
+deploy, or enable source automation.
+
+The CA agent, Orchestrator, QA, and Reviewer SHALL all verify the ready
+contract before dispatch. A source or `both` ECR SHALL be split into explicit
+repository-owned deliverables; host policy SHALL not expand into source work
+without a separate source-repository implementation packet.
+
 ### Dry-Run QA Boundary
 
 During an orchestration dry run, the document or checklist that describes the exercise is scenario input, not a workflow deliverable. Never assign Development QA to that dry-run test plan or issue a QA verdict on it. Do simulate independent QA of the task plan produced during the dry run's Plan stage against the Plan exit criteria. If the simulated Test Plan stage produces its own test specification, QA that deliverable under the normal Test Plan criteria. Label these as simulated verdicts, not actual approvals.

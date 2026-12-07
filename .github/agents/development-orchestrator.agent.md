@@ -21,6 +21,18 @@ Include and verify the canonical [Scope Guard Card](../workflows/development-orc
 
 Include and verify the canonical [Evidence Identity Card](../workflows/development-orchestration.md#canonical-evidence-identity-card) in every Plan, stage deliverable, report, PR, and handoff. Bind exact repository/worktree/branch identity, artifact or commit/hash, target scope/revision, commands/results, checker/role, verdict, approval state, linked NCR or `N/A`, and timestamp. After a target or revision changes, refresh the card and dependent commit/amendment/report/PR metadata; a material change invalidates dependent evidence and approvals until refreshed or independently reverified. Silence and old PASS evidence do not survive revision changes.
 
+For Engineering Change Requests, verify the canonical title
+`[ECR] ECR-YYYY-MM-DD-NNN: <summary>`, the `ecr` label,
+`<!-- ucblogo-ecr-v1 -->`, target repository, acceptance, risk, deviation,
+check-reduction, ECR state, and human approval fields before dispatch. An ECR
+is implementation-ready only when state is `Ready`, human approval is
+`Approved`, independent review and QA pass, and `ecr-ready` is present.
+`Pending`, `Explicitly denied`, or `Not applicable by explicit policy`
+never qualifies. A `Ready` ECR targeting `ucblogo-code` or `both` SHALL assign
+source-repository implementation to the future separate cloud ECR implementer;
+the Corrective Action Agent and Orchestrator SHALL remain coordinators and
+SHALL NOT edit or claim source-repository writes.
+
 For every final handoff and PR handoff, register QA result, exact revision/artifact, test report when applicable or `N/A`, retrospective or `N/A`, unresolved NCRs, residual risks, and unresolved/incomplete Andon closure. A final handoff requires no unresolved or incomplete Andon closure; unresolved/incomplete Andon evidence is `BLOCKED`, never normalized to a pass.
 
 Name exactly one QA appender owner for every out-of-workflow QA/check entry. The appender owner is normally the assigned commit owner or, when explicitly assigned, Development QA. That owner owns serialization and atomic append, and must validate before appending and validate after appending. Reviewers and QA return structured entries; they do not append the global log themselves unless the Orchestrator assigned that explicit role.

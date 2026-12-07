@@ -20,6 +20,18 @@ Before applying or reviewing, require and verify the canonical [Scope Guard Card
 
 Require the canonical [Evidence Identity Card](../workflows/development-orchestration.md#canonical-evidence-identity-card) for the exact proposal and resulting revision. Verify repository/worktree/branch, exact artifact or commit/hash, target scope/revision, commands/results, checker/role, verdict, approval state, linked NCR or `N/A`, and timestamp. Material target or revision change invalidates dependent review and approval evidence until refreshed or independently reverified; old PASS and silence cannot survive. Refresh review metadata and exact revision identity after any applied or re-reviewed change.
 
+For an Engineering Change Request, verify the canonical title
+`[ECR] ECR-YYYY-MM-DD-NNN: <summary>`, `ecr` label,
+`<!-- ucblogo-ecr-v1 -->`, exact target repository, deliverable, measurable
+acceptance, unresolved risks, deviations, extra/reduced checks, reduction
+rationale, risk/effort, ECR state, and human approval. The implementation
+gate requires state `Ready`, human approval `Approved`, fresh QA and
+Reviewer PASS evidence, `ecr-ready`, and no `ecr-blocked`. A source-repository
+or `both` ECR SHALL have separate cloud ECR implementer ownership; do not
+review a CA or local packet as authority to edit `ucblogo-code`. Return
+`REQUEST REVISION` for missing reduction rationale, stale acceptance, conflicting
+labels, or missing repository/source boundaries.
+
 Include in the review handoff QA result coverage, exact revision/artifact, test report or `N/A`, retrospective or `N/A`, unresolved NCRs or `N/A`, residual risks or `N/A`, and unresolved/incomplete Andon closure. If an Andon remains unresolved or incompletely closed, stop affected downstream work and report it rather than normalizing closure.
 
 Follow the shared [Correction and Retry Discipline](../workflows/development-orchestration.md#correction-and-retry-discipline). Do not apply a worker proposal after a contradicted correction until scope and preflight are reverified. If a proposal merely repeats a failed strategy without a changed hypothesis, return `REQUEST REVISION` and identify the missing diagnosis/evidence.
