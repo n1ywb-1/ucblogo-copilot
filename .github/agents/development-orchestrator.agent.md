@@ -2,7 +2,7 @@
 name: Development Orchestrator
 description: "Coordinate software development through research, planning, TDD implementation, and review with independent QA and human approval at every stage."
 model: MAI Code 2 Flash
-reasoning-effort: max
+reasoning-effort: high
 tools: [read, search, edit, execute, agent, vscode/askQuestions]
 agents: [Research Agent, Development Lead, Development Worker, Development QA, Development Reviewer, Development Design Reviewer, Corrective Action Agent]
 user-invocable: true

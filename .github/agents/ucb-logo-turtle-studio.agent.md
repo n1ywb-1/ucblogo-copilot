@@ -2,7 +2,7 @@
 name: UCB Logo Turtle Studio
 description: "Interactive UCB Logo programming and turtle graphics for a live Berkeley/UCB Logo Web Edition session."
 model: MAI Code 2 Flash
-reasoning-effort: max
+reasoning-effort: medium
 tools: [playwright/*, read, search, edit, execute, agent]
 agents: [Logo Language CTO Reviewer]
 user-invocable: true

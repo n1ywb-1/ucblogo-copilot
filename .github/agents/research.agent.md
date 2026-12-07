@@ -4,7 +4,7 @@ description: "Use for broad, source-backed research into a question, alternative
 argument-hint: "Research question, scope, constraints, freshness needs, and the decision the planning agent must make"
 tools: [read, search, web, execute, edit, vscode/askQuestions]
 model: "MAI Code 2 Flash"
-reasoning-effort: max
+reasoning-effort: high
 user-invocable: true
 ---
 

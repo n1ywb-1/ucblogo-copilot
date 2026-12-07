@@ -2,7 +2,7 @@
 name: Development Worker
 description: "Execute one bounded research, planning, test, or implementation task for a development lead without further delegation."
 model: MAI Code 2 Flash
-reasoning-effort: max
+reasoning-effort: high
 tools: [read, search, execute, vscode/askQuestions]
 agents: []
 user-invocable: true
