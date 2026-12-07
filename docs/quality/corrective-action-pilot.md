@@ -29,24 +29,25 @@ Every run requires:
 - bounded objective and evidence links;
 - exact base branch;
 - exact 40-character base SHA;
-- optional exact open NCR issue number;
+- exact open canonical NCR issue number;
 - optional downward combined queue cap, defaulting to 10;
 - a bounded objective that fits the workflow's fixed host-tooling allowlist.
 
-If `ncr_issue_number` is supplied, the run must fetch and validate the exact
-issue in `n1ywb-1/ucblogo-copilot`: it must be open, carry the `ncr` label,
-start with `[NCR]`, and contain `<!-- ucblogo-ncr-v1 -->` in its body. Missing,
-closed, mislabeled, malformed, ordinary, or non-canonical issues stop the run
-with no issue or PR output.
+Every run must fetch and validate the exact issue in
+`n1ywb-1/ucblogo-copilot`: it must be open, carry the `ncr` label, use the
+canonical `[NCR] NCR-YYYY-MM-DD-NNN: <symptom>` title, and contain
+`<!-- ucblogo-ncr-v1 -->` at the start of its body. Missing, closed, mislabeled,
+malformed, ordinary, or non-canonical issues stop the run with no issue or PR
+output.
 
 Issue discovery is limited to open issues matching
 `repo:n1ywb-1/ucblogo-copilot is:issue is:open label:ncr`, with exact NCR-ID
 deduplication. The workflow never acts on ordinary or malformed issues.
 
-The host starts from the trusted default checkout. Inside the sandbox, the
-agent fetches the exact input SHA, checks out that detached revision, verifies
-`HEAD`, and proves it is reachable from the requested base branch before
-editing. Branch-controlled files are not executed by host setup steps.
+The host workflow checks out the exact input SHA before starting the
+credential-free agent sandbox. Inside the sandbox, the agent verifies `HEAD`,
+the exact commit object, and ancestry using local read-only Git commands only.
+Branch-controlled files are not executed by host setup steps.
 
 ## Safety Limits
 
