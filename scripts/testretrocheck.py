@@ -130,6 +130,7 @@ class RetroCheckTests(unittest.TestCase):
         self.assertIn("actions/checkout@v4", text)
         self.assertIn("scripts/retrocheck.py", text)
         self.assertIn("gh issue list", text)
+        self.assertIn("createdAt", text)
         self.assertIn("--ncr-issues", text)
         self.assertIn("issues: read", text)
         self.assertIn("actions/upload-artifact@v4", text)
@@ -280,26 +281,67 @@ class RetroCheckTests(unittest.TestCase):
 
     def test_summarizes_live_issue_status_shapes(self) -> None:
         """Accept canonical titles and legacy/issue-form status bodies."""
-        legacy = valid_ncr_issue("NCR-2026-12-05-001")
-        legacy["body"] = "# NCR\n\n- **Status:** OPEN\n- **Andon:** No"
-        blocked = valid_ncr_issue("NCR-2026-12-06-001")
-        blocked["body"] = "# NCR\n\n- **Status:** BLOCKED_ANDON"
-        pending = valid_ncr_issue("NCR-2026-12-06-002")
-        pending["body"] = "# NCR\n\n- **Status:** PENDING_UPSTREAM_MERGE"
+        legacy = valid_ncr_issue("NCR-2026-12-06-019")
+        legacy.update(
+            {
+                "number": 19,
+                "title": "[NCR] Phase 1 PR 3 review",
+                "createdAt": "2026-12-06T12:00:00Z",
+                "body": "# NCR\n\n- **Status:** OPEN\n- **Andon:** No",
+            }
+        )
+        blocked = valid_ncr_issue("NCR-2026-12-06-020")
+        blocked.update(
+            {
+                "number": 20,
+                "title": "[NCR] Upstream PR release gate",
+                "createdAt": "2026-12-06T12:00:00Z",
+                "body": "# NCR\n\n- **Status:** BLOCKED_ANDON",
+            }
+        )
+        pending = valid_ncr_issue("NCR-2026-12-06-021")
+        pending.update(
+            {
+                "number": 21,
+                "title": "[NCR] Wrong makehelp patch",
+                "createdAt": "2026-12-06T12:00:00Z",
+                "body": (
+                    "# NCR\n\n"
+                    "- **Status:** PENDING_UPSTREAM_MERGE"
+                ),
+            }
+        )
+        explicit = valid_ncr_issue("NCR-2026-12-06-003")
+        explicit.update(
+            {
+                "number": 23,
+                "title": "[NCR] Cloud release-gate handoff",
+                "createdAt": "2026-12-06T12:00:00Z",
+                "body": (
+                    "# NCR\n\n"
+                    "- **Status:** OPEN\n"
+                    "- NCR ID: NCR-2026-12-06-003"
+                ),
+            }
+        )
 
         ids, states, andons = summarize_ncr_issues(
-            [blocked, legacy, pending]
+            [blocked, legacy, pending, explicit]
         )
         self.assertEqual(
             ids,
             [
-                "NCR-2026-12-05-001",
-                "NCR-2026-12-06-001",
-                "NCR-2026-12-06-002",
+                "NCR-2026-12-06-003",
+                "NCR-2026-12-06-019",
+                "NCR-2026-12-06-020",
+                "NCR-2026-12-06-021",
             ],
         )
-        self.assertEqual(states, ["OPEN", "BLOCKED_ANDON", "OPEN"])
-        self.assertEqual(andons, ["No", "Yes", "No"])
+        self.assertEqual(
+            states,
+            ["OPEN", "OPEN", "BLOCKED_ANDON", "OPEN"],
+        )
+        self.assertEqual(andons, ["No", "No", "Yes", "No"])
 
     def test_extracts_supplied_pr_record_marker(self) -> None:
         """Parse an exact PR-body canonical record marker."""

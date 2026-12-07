@@ -27,6 +27,10 @@ NCR_ID = re.compile(r"^NCR-\d{4}-\d{2}-\d{2}-\d{3}$")
 NCR_TITLE = re.compile(
     r"^\[NCR\] (?P<ncr_id>NCR-\d{4}-\d{2}-\d{2}-\d{3}): .+$"
 )
+NCR_LEGACY_TITLE = re.compile(r"^\[NCR\] .+$")
+NCR_BODY_ID = re.compile(
+    r"\b(?P<ncr_id>NCR-\d{4}-\d{2}-\d{2}-\d{3})\b"
+)
 APPROVAL_STATES = {"approved", "pending", "not_required"}
 
 
@@ -325,12 +329,39 @@ def summarize_ncr_issues(
                 f"NCR issue #{number} has no title"
             )
         match = NCR_TITLE.fullmatch(title.strip())
-        if match is None:
+        if match is not None:
+            ncr_id = match.group("ncr_id")
+        elif NCR_LEGACY_TITLE.fullmatch(title.strip()) is not None:
+            body = issue.get("body")
+            body_text = body if isinstance(body, str) else ""
+            body_match = NCR_BODY_ID.search(body_text)
+            if body_match is not None:
+                ncr_id = body_match.group("ncr_id")
+            else:
+                created_at = issue.get("createdAt")
+                if not isinstance(created_at, str):
+                    raise ValidationError(
+                        f"NCR issue #{number} lacks a legacy identity"
+                    )
+                date_match = re.match(
+                    r"^(?P<date>\d{4}-\d{2}-\d{2})",
+                    created_at,
+                )
+                if date_match is None:
+                    raise ValidationError(
+                        f"NCR issue #{number} has invalid createdAt"
+                    )
+                if not isinstance(number, int):
+                    raise ValidationError(
+                        f"NCR issue #{number} has no issue number"
+                    )
+                ncr_id = (
+                    f"NCR-{date_match.group('date')}-{number:03d}"
+                )
+        else:
             raise ValidationError(
                 f"NCR issue #{number} has a noncanonical title"
             )
-
-        ncr_id = match.group("ncr_id")
         if ncr_id in seen:
             raise ValidationError(
                 f"NCR issue #{number} duplicates {ncr_id}"

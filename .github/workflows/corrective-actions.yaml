@@ -55,7 +55,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --state open \
             --label ncr \
-            --json number,title,state,body,labels \
+            --json number,title,state,body,labels,createdAt \
             --limit 100 \
             > "$RUNNER_TEMP/open-ncr-issues.json"
 
