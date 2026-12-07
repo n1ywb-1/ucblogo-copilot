@@ -46,8 +46,12 @@ deduplication. The workflow never acts on ordinary or malformed issues.
 
 The host workflow checks out the exact input SHA before starting the
 credential-free agent sandbox. Inside the sandbox, the agent verifies `HEAD`,
-the exact commit object, and ancestry using local read-only Git commands only.
-Branch-controlled files are not executed by host setup steps.
+the exact commit object, and the
+`refs/remotes/origin/<base-branch>` ancestry using local read-only Git commands
+only. It inspects the `ucblogo-code` gitlink index entry without initializing
+or entering the submodule. Branch-controlled files are not executed by host
+setup steps. A verified no-change health run ends with one `noop` safe output
+and creates no PR or issue.
 
 ## Safety Limits
 

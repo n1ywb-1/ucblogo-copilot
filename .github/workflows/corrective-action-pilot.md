@@ -189,6 +189,7 @@ timeout-minutes: 30
 tools:
   bash:
     - "git cat-file *"
+    - "git ls-files *"
     - "git merge-base *"
     - "git rev-list *"
     - "git rev-parse *"
@@ -229,10 +230,16 @@ Before any edit or command:
    checked it out before the credential-free agent sandbox started. Use only
    local read-only commands to verify `git rev-parse HEAD` equals
    `${{ inputs.base_sha }}`, `git cat-file` resolves the exact commit, and
-   `git merge-base` proves it is an ancestor of the requested
-   `${{ inputs.base_branch }}` lineage. Do not fetch, checkout, commit, or
-   merge; leave `HEAD` exactly at the approved base SHA.
-2. Confirm `ucblogo-code/**` is excluded and not initialized or inspected.
+   `git rev-parse --verify refs/remotes/origin/${{ inputs.base_branch }}^{commit}`
+   resolves the requested branch lineage. Then prove the approved SHA is an
+   ancestor with
+   `git merge-base --is-ancestor ${{ inputs.base_sha }}
+   refs/remotes/origin/${{ inputs.base_branch }}`. Do not use a local `main`
+   branch. Do not fetch, checkout, commit, or merge; leave `HEAD` exactly at
+   the approved base SHA.
+2. Confirm `ucblogo-code/**` is excluded without entering or initializing it.
+   `git ls-files --stage -- ucblogo-code` may inspect only its gitlink index
+   entry; do not run `git submodule`.
 3. Verify the active task, allowed files, excluded files, and edit/PR
    permissions.
 4. Load the Task Preflight Card, Scope Guard Card, correction/retry,
@@ -310,6 +317,11 @@ If and only if the task is complete and validated, call
 - a short maintainer-facing value/compatibility summary;
 - linked NCR and unresolved-risk state;
 - no merge or deployment claim.
+
+For an explicitly no-change smoke/health task that has no defect requiring a
+patch, call `noop` exactly once as the terminal safe output after all required
+checks. Include the exact base SHA, canonical NCR issue number, preflight
+evidence, and confirmation that no files, PR, or issue were created.
 
 If the task is blocked, produce no pull request. Report the exact blocker,
 evidence, and next required human action in the workflow result.
