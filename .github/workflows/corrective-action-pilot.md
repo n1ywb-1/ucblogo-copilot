@@ -17,9 +17,8 @@ on:
         required: false
         type: string
       ncr_issue_number:
-        default: ""
-        description: Optional exact open NCR issue number for this run
-        required: false
+        description: Exact open canonical NCR issue number for this run
+        required: true
         type: string
       task:
         description: Bounded host-only objective and exact evidence links
@@ -91,6 +90,7 @@ safe-outputs:
     create-issue: false
 checkout:
   fetch-depth: 0
+  ref: ${{ inputs.base_sha }}
   submodules: false
 concurrency:
   cancel-in-progress: false
@@ -120,7 +120,6 @@ post-steps:
       set -euo pipefail
 
       printf '%s\n' "$BASE_SHA" | grep -Eq '^[0-9a-fA-F]{40}$'
-      git fetch origin "$BASE_BRANCH" "$BASE_SHA"
       git cat-file -e "${BASE_SHA}^{commit}"
       test "$(git rev-parse HEAD)" = "$BASE_SHA"
       git merge-base --is-ancestor "$BASE_SHA" HEAD
@@ -154,7 +153,9 @@ post-steps:
 
       NCR_COUNT="$(
         gh search issues \
-          'repo:n1ywb-1/ucblogo-copilot is:issue is:open label:ncr' \
+          --repo 'n1ywb-1/ucblogo-copilot' \
+          --state open \
+          --label ncr \
           --json number,title,body,labels --limit 100 |
           jq '[.[] | select((.title | test("^\\[NCR\\] NCR-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}: .+$")) and (((.body // "") | startswith("<!-- ucblogo-ncr-v1 -->"))))] | length'
       )"
@@ -170,30 +171,27 @@ post-steps:
         exit 1
       fi
 
-      if [[ -n "$NCR_ISSUE_NUMBER" ]]; then
-        if [[ ! "$NCR_ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
-          exit 1
-        fi
-        ISSUE_JSON="$(
-          gh issue view "$NCR_ISSUE_NUMBER" \
-            --repo 'n1ywb-1/ucblogo-copilot' \
-            --json state,labels,title,body
-        )"
-        printf '%s\n' "$ISSUE_JSON" |
-          jq -e '
-            (.state == "OPEN")
-            and ([.labels[].name] | index("ncr") != null)
-            and (.title | test("^\\[NCR\\] NCR-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}: .+$"))
-            and ((.body // "") | startswith("<!-- ucblogo-ncr-v1 -->"))
-          ' >/dev/null
+      if [[ ! "$NCR_ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+        exit 1
       fi
+      ISSUE_JSON="$(
+        gh issue view "$NCR_ISSUE_NUMBER" \
+          --repo 'n1ywb-1/ucblogo-copilot' \
+          --json state,labels,title,body
+      )"
+      printf '%s\n' "$ISSUE_JSON" |
+        jq -e '
+          (.state == "OPEN")
+          and ([.labels[].name] | index("ncr") != null)
+          and (.title | test("^\\[NCR\\] NCR-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}: .+$"))
+          and ((.body // "") | startswith("<!-- ucblogo-ncr-v1 -->"))
+        ' >/dev/null
     shell: bash
 timeout-minutes: 30
 tools:
   bash:
-    - "git fetch *"
-    - "git checkout *"
     - "git cat-file *"
+    - "git ls-files *"
     - "git merge-base *"
     - "git rev-list *"
     - "git rev-parse *"
@@ -219,7 +217,7 @@ one pull request.
 - Objective: `${{ inputs.task }}`
 - Approved base branch: `${{ inputs.base_branch }}`
 - Exact base SHA: `${{ inputs.base_sha }}`
-- Optional NCR issue number: `${{ inputs.ncr_issue_number }}`
+- Canonical NCR issue number: `${{ inputs.ncr_issue_number }}`
 - Combined queue cap: `${{ inputs.combined_queue_cap }}`
 - The enforced safe-output allowlist is limited to `.github/agents/**`,
   `.github/instructions/**`, `.github/skills/**`, `.github/workflows/**`,
@@ -230,12 +228,20 @@ one pull request.
 
 Before any edit or command:
 
-1. From the trusted default checkout, run `git fetch origin <exact-base-sha>`
-   and `git checkout --detach <exact-base-sha>` inside the sandbox. Verify
-   `git rev-parse HEAD` equals `${{ inputs.base_sha }}` and that it is an
-   ancestor of the requested `${{ inputs.base_branch }}` lineage. Do not create
-   commits or merge commits; leave `HEAD` exactly at the approved base SHA.
-2. Confirm `ucblogo-code/**` is excluded and not initialized or inspected.
+1. The trusted workflow checkout already resolved `${{ inputs.base_sha }}` and
+   checked it out before the credential-free agent sandbox started. Use only
+   local read-only commands to verify `git rev-parse HEAD` equals
+   `${{ inputs.base_sha }}`, `git cat-file` resolves the exact commit, and
+   `git rev-parse --verify refs/remotes/origin/${{ inputs.base_branch }}^{commit}`
+   resolves the requested branch lineage. Then prove the approved SHA is an
+   ancestor with
+   `git merge-base --is-ancestor ${{ inputs.base_sha }}
+   refs/remotes/origin/${{ inputs.base_branch }}`. Do not use a local `main`
+   branch. Do not fetch, checkout, commit, or merge; leave `HEAD` exactly at
+   the approved base SHA.
+2. Confirm `ucblogo-code/**` is excluded without entering or initializing it.
+   `git ls-files --stage -- ucblogo-code` may inspect only its gitlink index
+   entry; do not run `git submodule`.
 3. Verify the active task, allowed files, excluded files, and edit/PR
    permissions.
 4. Load the Task Preflight Card, Scope Guard Card, correction/retry,
@@ -248,7 +254,7 @@ Before any edit or command:
 
 ## NCR Issue Intake
 
-- Accept `ncr_issue_number` only as an exact positive integer. Before any edit
+- Require `ncr_issue_number` as an exact positive integer. Before any edit
   or safe output, fetch that issue and verify repository
   `n1ywb-1/ucblogo-copilot`, open state, label `ncr`, title prefix `[NCR]`,
   and body marker `<!-- ucblogo-ncr-v1 -->`.
@@ -313,6 +319,11 @@ If and only if the task is complete and validated, call
 - a short maintainer-facing value/compatibility summary;
 - linked NCR and unresolved-risk state;
 - no merge or deployment claim.
+
+For an explicitly no-change smoke/health task that has no defect requiring a
+patch, call `noop` exactly once as the terminal safe output after all required
+checks. Include the exact base SHA, canonical NCR issue number, preflight
+evidence, and confirmation that no files, PR, or issue were created.
 
 If the task is blocked, produce no pull request. Report the exact blocker,
 evidence, and next required human action in the workflow result.
