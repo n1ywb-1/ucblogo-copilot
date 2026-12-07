@@ -8,6 +8,32 @@ Add a setup-valid ASAN regression for an overlong help title and make the smalle
 
 The implementation is a bug fix only. It shall not include suite setup, CI expansion, ASAN/GC implementation, parser changes, or general cleanup.
 
+## Future test scope rule
+
+Keep future test fixtures narrow around the defect that was actually fixed.
+Do not add sorting, suite, output-order, HTML, or unrelated compatibility
+coverage merely because the test harness or build can generate it.
+
+Broader fixture and process coverage is justified when the reviewed change
+creates a security or lifecycle risk, as with the PR 1 framebuffer/smoke
+work's Xauthority, process cleanup, symlink, hostile-path, and report surfaces.
+It is not justified for the makehelp fixed-buffer case unless an observed
+defect demonstrates that risk.
+
+## Test ownership split
+
+Keep only the setup-valid ASAN red/green fixture in upstream `ucblogo-code`.
+The fixture belongs to PR 2 and proves only the demonstrated fixed-buffer
+overflow.
+
+Broad makehelp behavior coverage belongs in `ucblogo-copilot`, in
+`tests/native/test_makehelp.py`. It is a roadmap and acceptance suite for a
+future replacement of `makehelp.c`, not a maintainer-facing suite to merge
+with the upstream buffer fix. The host-owned suite may cover normal help
+generation, first-level and subsection index entries, generated help files,
+special-name handling, and integration behavior that is unrelated to this
+overflow. It shall not be copied into or submitted as part of PR 2.
+
 ## Review Question
 
 Can an overlong help title be proven to overflow the fixed `makehelp.c` arrays and fixed by changing only the fixed help-index bounds?
@@ -27,14 +53,24 @@ On a setup-valid standalone ASAN run:
 ### Files
 
 - `makehelp.c`
-- `tests/native/test_makehelp_asan.py` or the smallest maintainer-approved native test location
+- `ucblogo-code/tests/native/test_makehelp_asan.py` or the smallest
+  maintainer-approved upstream native test location
 - `Makefile.am` or CI wiring only if the test is mechanically required
+
+### Host-owned roadmap coverage
+
+- `ucblogo-copilot/tests/native/test_makehelp.py`
+- The host workflow runs and type-checks this suite with the existing host
+  native-test tooling
+- PR 2 shall not include or depend on this broader suite
 
 ### Excludes
 
 - `mem.c`, GC, ASAN implementation, reserve-tank, poisoned-node, or fake-stack work
 - Unit-suite setup or `UnitTests.lg`
 - PTY, wx smoke, or CI matrix expansion
+- Broad makehelp replacement behavior tests
+- Sorting or output-order assertions
 - Python grader changes beyond use of the already-approved PR 1 tooling
 - General warning, formatting, cleanup, or build-modernization hunks
 
@@ -46,7 +82,9 @@ Create a temporary isolated directory containing:
 2. `helpfiles/`
 3. A minimal `usermanual` fixture whose title is 52 characters
 
-The fixture title shall meet `makehelp.c` parser constraints: uppercase letters, periods, digits, or grave accents before a separator. The simplest fixture is repeated uppercase `A` characters.
+The fixture title shall meet `makehelp.c` parser constraints: uppercase letters,
+periods, digits, or grave accents before a separator. The simplest fixture is
+repeated uppercase `A` characters.
 
 Example structural shape:
 
@@ -57,7 +95,15 @@ Section text
 -
 ```
 
-The exact fixture must use the real parser loop rather than a synthetic direct write. It must also verify that generated `helpfiles/HELPCONTENTS` and `helpfiles/ALL_NAMES` do not contain HTML/entity corruption or partial names.
+The exact fixture must use the real parser loop rather than a synthetic direct
+write. Its only output assertions shall be:
+
+- the exact 52-character title is present in `helpfiles/HELPCONTENTS`;
+- the exact 52-character title is present in `helpfiles/ALL_NAMES`;
+- no truncation or substituted character changes that title.
+
+No sorting, ordering, HTML/entity conversion, suite loading, or unrelated
+help-index result is part of this fixture.
 
 The test shall run with:
 
@@ -100,7 +146,8 @@ Change the fixed help-index declaration block only:
 - Size `name` and `name2` with `BUFSIZE`
 - Size `tocname` and `tocname2` with `BUFSIZE`
 
-The staged commit shall preserve parser loops, filename construction, sorting, and output text.
+The staged commit shall preserve parser loops, filename construction, and
+output text. Sorting and pre-existing index order are outside this fix.
 
 The fix is deliberately not a general fixed-buffer audit: it changes only the declaration block implicated by the setup-valid 52-character title.
 
@@ -116,20 +163,21 @@ Required green evidence:
 - `helpfiles/HELPCONTENTS` is created
 - `helpfiles/ALL_NAMES` is created
 - The overlong title is represented without truncation or HTML entity conversion
-- The generated index can be sorted and consumed normally
+- The exact fixture title appears intact in `HELPCONTENTS`
+- The exact fixture title appears intact in `ALL_NAMES`
 
 ## Native Validation
 
-After the source fix, run:
+After the source fix, the upstream PR 2 validation is limited to:
 
 - The narrow standalone ASAN fixture
-- Fresh terminal objects build
-- Fresh terminal no-objects build
-- Fresh wx objects build
 - `make regenerate-help-index`
-- Relevant Logo unit suite and existing native smoke gates
 
 The ASAN fixture is the red/green gate. Existing normal builds prove that the wider buffers do not break native help generation.
+
+The host wrapper owns the broader makehelp replacement roadmap suite and
+its normal host CI execution. That suite is not a PR 2 gate and shall not be
+added to the upstream branch.
 
 ## Merge Gate
 
@@ -138,10 +186,9 @@ PR 2 may merge only if:
 - Test-only red evidence is setup-valid
 - Identical-fixture green evidence passes
 - `make regenerate-help-index` succeeds
-- Relevant native terminal/wx builds pass
 - `HELPCONTENTS` and `ALL_NAMES` remain usable
 - The raw diff contains only `makehelp.c` plus the narrowly necessary regression fixture/build wiring
-- No test/CI/ASAN/GC/general cleanup hunk is bundled
+- No broad suite, sorting assertion, CI, ASAN/GC, or general cleanup hunk is bundled
 
 ## Attribution
 

@@ -25,6 +25,7 @@ on:
 permissions:
   contents: read
   actions: read
+  issues: read
 
 jobs:
   validate-trigger:
@@ -45,6 +46,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Read open NCR issue set
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh issue list \
+            --repo "$GITHUB_REPOSITORY" \
+            --state open \
+            --label ncr \
+            --json number,title,state,body,labels,createdAt \
+            --limit 100 \
+            > "$RUNNER_TEMP/open-ncr-issues.json"
+
       - name: Validate retrospective and NCR trigger state
         env:
           CA_EVENT_NAME: ${{ github.event_name }}
@@ -64,7 +78,7 @@ jobs:
             --ref "$CA_REF"
             --head-sha "$CA_HEAD_SHA"
             --event-file "$GITHUB_EVENT_PATH"
-            --ncr-register docs/quality/non-conformance-register.md
+            --ncr-issues "$RUNNER_TEMP/open-ncr-issues.json"
             --repository-root "$GITHUB_WORKSPACE"
             --output "$CA_OUTPUT"
             --verify-target

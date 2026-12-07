@@ -3,7 +3,7 @@
 
 The helper is deterministic and standard-library-only. It validates one
 canonical retrospective or explicit N/A record, summarizes the forward NCR
-register, and writes machine-readable trigger evidence. It never invokes a
+issues, and writes machine-readable trigger evidence. It never invokes a
 model, mutates source, creates PRs or issues, merges, deploys, or schedules
 corrective work.
 """
@@ -15,23 +15,8 @@ import json
 import re
 import subprocess
 import sys
-from collections.abc import Callable
 from pathlib import Path
-from runpy import run_path
-from typing import Any, cast
-
-try:
-    from ncrvalidator import validate_markdown as _validate_markdown
-except ModuleNotFoundError:
-    _ncr_namespace = run_path(
-        str(Path(__file__).with_name("ncrvalidator.py"))
-    )
-    validate_markdown = cast(
-        Callable[[str], list[str]],
-        _ncr_namespace["validate_markdown"],
-    )
-else:
-    validate_markdown = _validate_markdown
+from typing import Any
 
 
 REPOSITORY = "n1ywb-1/ucblogo-copilot"
@@ -39,12 +24,13 @@ SCHEMA = "ucblogo-copilot-retrospective-n-a/v1"
 TASK_ID = "CA-0006-CLOUD-RETRO"
 HEX_SHA = re.compile(r"^[0-9A-Fa-f]{40}$")
 NCR_ID = re.compile(r"^NCR-\d{4}-\d{2}-\d{2}-\d{3}$")
-ENTRY_HEADING = re.compile(
-    r"^### (?P<ncr_id>NCR-\d{4}-\d{2}-\d{2}-\d{3}) "
-    r"— (?P<summary>.+)$"
+NCR_TITLE = re.compile(
+    r"^\[NCR\] (?P<ncr_id>NCR-\d{4}-\d{2}-\d{2}-\d{3}): .+$"
 )
-FIELD_LINE = re.compile(r"^- `(?P<field>[^`]+)`: (?P<value>.*)$")
-OPEN_STATES = {"OPEN", "CONTAINED", "FIXED_PENDING_VERIFY", "BLOCKED_ANDON"}
+NCR_LEGACY_TITLE = re.compile(r"^\[NCR\] .+$")
+NCR_BODY_ID = re.compile(
+    r"\b(?P<ncr_id>NCR-\d{4}-\d{2}-\d{2}-\d{3})\b"
+)
 APPROVAL_STATES = {"approved", "pending", "not_required"}
 
 
@@ -230,7 +216,7 @@ def validate_record(
     if set(record_open_ncrs) != set(open_ncr_ids):
         errors.append(
             "open_ncrs is stale or incomplete compared with the "
-            "forward NCR register"
+            "forward NCR issue set"
         )
 
     try:
@@ -311,43 +297,143 @@ def extract_pr_record(body: str) -> dict[str, Any] | None:
     return value
 
 
-def summarize_ncr_register(
-    markdown: str,
+def summarize_ncr_issues(
+    issues: list[dict[str, Any]],
 ) -> tuple[list[str], list[str], list[str]]:
-    """Return open NCR IDs, states, and Andon values."""
-    entries: list[tuple[str, dict[str, str]]] = []
-    current_id: str | None = None
-    current_fields: dict[str, str] = {}
-
-    for line in markdown.splitlines():
-        heading = ENTRY_HEADING.fullmatch(line)
-        if heading is not None:
-            if current_id is not None:
-                entries.append((current_id, current_fields.copy()))
-            current_id = heading.group("ncr_id")
-            current_fields = {}
-            continue
-        if current_id is None:
-            continue
-        field = FIELD_LINE.fullmatch(line)
-        if field is None:
-            continue
-        name = field.group("field")
-        current_fields[name] = field.group("value").strip()
-    if current_id is not None:
-        entries.append((current_id, current_fields.copy()))
-
+    """Return canonical open NCR IDs, states, and Andon values."""
     open_ids: list[str] = []
     open_states: list[str] = []
     open_andons: list[str] = []
-    for ncr_id, fields in entries:
-        state = fields.get("State", "")
-        if state not in OPEN_STATES:
+    seen: set[str] = set()
+
+    for issue in issues:
+        number = issue.get("number")
+        state = issue.get("state")
+        if state != "OPEN":
             continue
+
+        labels = issue.get("labels")
+        if not isinstance(labels, list):
+            continue
+        label_names = {
+            label.get("name")
+            for label in labels
+            if isinstance(label, dict)
+        }
+        if "ncr" not in label_names:
+            continue
+
+        title = issue.get("title")
+        if not isinstance(title, str):
+            raise ValidationError(
+                f"NCR issue #{number} has no title"
+            )
+        match = NCR_TITLE.fullmatch(title.strip())
+        if match is not None:
+            ncr_id = match.group("ncr_id")
+        elif NCR_LEGACY_TITLE.fullmatch(title.strip()) is not None:
+            body = issue.get("body")
+            body_text = body if isinstance(body, str) else ""
+            body_match = NCR_BODY_ID.search(body_text)
+            if body_match is not None:
+                ncr_id = body_match.group("ncr_id")
+            else:
+                created_at = issue.get("createdAt")
+                if not isinstance(created_at, str):
+                    raise ValidationError(
+                        f"NCR issue #{number} lacks a legacy identity"
+                    )
+                date_match = re.match(
+                    r"^(?P<date>\d{4}-\d{2}-\d{2})",
+                    created_at,
+                )
+                if date_match is None:
+                    raise ValidationError(
+                        f"NCR issue #{number} has invalid createdAt"
+                    )
+                if not isinstance(number, int):
+                    raise ValidationError(
+                        f"NCR issue #{number} has no issue number"
+                    )
+                ncr_id = (
+                    f"NCR-{date_match.group('date')}-{number:03d}"
+                )
+        else:
+            raise ValidationError(
+                f"NCR issue #{number} has a noncanonical title"
+            )
+        if ncr_id in seen:
+            raise ValidationError(
+                f"NCR issue #{number} duplicates {ncr_id}"
+            )
+        seen.add(ncr_id)
+
+        body = issue.get("body")
+        body_text = body if isinstance(body, str) else ""
+        ncr_state = "OPEN"
+        state_match = re.search(
+            r"(?im)^(?:[-*]\s*)?(?:\*\*Status:\*\*|Status:|"
+            r"\*\*NCR state:\*\*|NCR state)\s*"
+            r"(BLOCKED_ANDON|CONTAINED|FIXED_PENDING_VERIFY)\s*$",
+            body_text,
+        )
+        if state_match is not None:
+            ncr_state = state_match.group(1)
+        else:
+            form_state_match = re.search(
+                r"(?im)^###\s*NCR state\s*\n+\s*"
+                r"(BLOCKED_ANDON|CONTAINED|FIXED_PENDING_VERIFY)\b",
+                body_text,
+            )
+            if form_state_match is not None:
+                ncr_state = form_state_match.group(1)
+
+        andon = "No"
+        if re.search(
+            r"(?im)(?:Andon:\s*Yes|[-*]\s*\*\*Andon:\*\*\s*Yes)",
+            body_text,
+        ):
+            andon = "Yes"
+        if ncr_state == "BLOCKED_ANDON":
+            andon = "Yes"
+
         open_ids.append(ncr_id)
-        open_states.append(state)
-        open_andons.append(fields.get("Andon", ""))
-    return open_ids, open_states, open_andons
+        open_states.append(ncr_state)
+        open_andons.append(andon)
+
+    order = sorted(range(len(open_ids)), key=lambda index: open_ids[index])
+    return (
+        [open_ids[index] for index in order],
+        [open_states[index] for index in order],
+        [open_andons[index] for index in order],
+    )
+
+
+def _read_ncr_issues(path: Path) -> list[dict[str, Any]]:
+    """Read and validate the open NCR issue JSON array."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        raise ValidationError(
+            f"cannot read NCR issues {path}: {error}"
+        ) from error
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise ValidationError(
+            f"invalid JSON in NCR issue set {path}: {error}"
+        ) from error
+    if not isinstance(value, list):
+        raise ValidationError("NCR issue set must be a JSON array")
+
+    issues: list[dict[str, Any]] = []
+    for item in value:
+        if not isinstance(item, dict):
+            raise ValidationError(
+                "NCR issue set must contain only JSON objects"
+            )
+        issues.append(item)
+    return issues
 
 
 def _read_json_object(path: Path) -> dict[str, Any]:
@@ -561,7 +647,7 @@ def _generated_na(
                 f"GitHub Actions {event_name} payload validated by "
                 f"{TASK_ID} at exact SHA {target_sha}"
             ),
-            "Forward NCR register parsed and validated by retrocheck.",
+            "Forward NCR issues parsed and validated by retrocheck.",
         ],
         "open_ncrs": open_ncr_ids,
         "residual_risks": [
@@ -736,9 +822,9 @@ def _build_parser() -> argparse.ArgumentParser:
         help="GitHub event payload JSON path",
     )
     parser.add_argument(
-        "--ncr-register",
+        "--ncr-issues",
         type=Path,
-        default=Path("docs/quality/non-conformance-register.md"),
+        default=Path("open-ncr-issues.json"),
     )
     parser.add_argument(
         "--output",
@@ -921,19 +1007,17 @@ def main(argv: list[str] | None = None) -> int:
                 f"target SHA does not resolve to a commit: {target_sha}"
             )
 
-        try:
-            register_text = args.ncr_register.read_text(encoding="utf-8")
-        except (OSError, UnicodeError) as error:
-            raise ValidationError(
-                f"cannot read NCR register {args.ncr_register}: {error}"
-            ) from error
-        ncr_errors = validate_markdown(register_text)
-        if ncr_errors:
-            raise ValidationError(
-                "invalid NCR register: " + "; ".join(ncr_errors)
+        explicit_record: dict[str, Any] | None = None
+        explicit_path: str | None = None
+        if args.record:
+            explicit_record, explicit_path = _load_supplied_record(
+                args.record,
+                args.repository_root,
             )
-        open_ids, open_states, open_andons = summarize_ncr_register(
-            register_text
+
+        ncr_issues = _read_ncr_issues(args.ncr_issues)
+        open_ids, open_states, open_andons = summarize_ncr_issues(
+            ncr_issues
         )
 
         changed_record_paths = [
@@ -958,14 +1042,7 @@ def main(argv: list[str] | None = None) -> int:
                     "docs/quality/retrospectives/<target-sha>.json"
                 )
 
-        explicit_record: dict[str, Any] | None = None
-        explicit_path: str | None = None
-        if args.record:
-            explicit_record, _supplied_path = _load_supplied_record(
-                args.record,
-                args.repository_root,
-            )
-        elif event_name == "pull_request":
+        if event_name == "pull_request" and explicit_record is None:
             pr_body = event.get("pull_request")
             pr_mapping = _mapping(pr_body)
             body = pr_mapping.get("body")
@@ -1039,12 +1116,18 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 record_source = f"generated_{event_name}_n_a"
 
+        record_path_for_validation: str | None = None
+        if record_source.startswith("changed_file:"):
+            record_path_for_validation = explicit_path
+        elif record_source.startswith("canonical:"):
+            record_path_for_validation = explicit_path
+
         record_errors = validate_record(
             record,
             target_sha,
             repository,
             open_ids,
-            canonical_path=explicit_path,
+            canonical_path=record_path_for_validation,
         )
         if record_errors:
             stale_errors = (

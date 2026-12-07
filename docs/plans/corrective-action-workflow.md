@@ -83,11 +83,12 @@ detected. Quality is every agent's responsibility: the detecting agent is
 responsible for reporting enough information for the NCR to be actionable,
 even when another role is assigned to repair the issue.
 
-The forward source of truth shall be one append-only consolidated document at
-`docs/quality/non-conformance-register.md`. Each incident receives one
-uniquely identified entry in that document. Historical QA logs, reviews,
-retrospectives, and workflow records remain evidence sources and are linked
-from the NCR entry rather than edited or replaced.
+The forward source of truth shall be one canonical GitHub issue labeled `ncr`
+for each incident. The issue title shall use
+`[NCR] NCR-YYYY-MM-DD-NNN: <symptom>` and the body shall include marker
+`<!-- ucblogo-ncr-v1 -->`. Historical QA logs, retrospectives, reviews, and workflow records remain
+evidence sources and are linked from the issue rather than rewritten or
+extended.
 
 ### Minimum NCR Entry
 
@@ -243,22 +244,23 @@ No corrective-action automation is enabled by this PR.
 
 This is the bootstrapped agent's first implementation job.
 
-Implement the consolidated forward NCR register and supporting deterministic
+Implement canonical GitHub-issue NCR intake and supporting deterministic
 checks. The scope includes:
 
-- register format and unique IDs;
-- required fields and allowed states;
+- issue label `ncr` and title/body canonical format;
+- unique sortable NCR IDs;
+- required fields and allowed issue states;
 - duplicate-source linking;
 - immediate-resolution path;
 - `BLOCKED_ANDON` clearance path;
-- a validator for completeness and allowed transitions;
-- role/agent policy requiring every detecting agent to file or route an NCR;
+- issue safe-output creation and exact issue-number intake;
+- role/agent policy requiring every detecting agent to create or route an NCR;
 - integration with QA, retrospective, and workflow-result handoffs;
 - tests for complete, incomplete, duplicate, resolved, blocked, and
-  human-approved NCRs.
+  human-approved NCR issues.
 
-Do not migrate or rewrite historical logs. Begin with forward events only and
-link prior records as evidence when applicable.
+The issue is the only forward NCR authority. Link prior historical records,
+retrospectives, QA results, and evidence from canonical issues instead.
 
 ### PR 8: Cloud Retrospective and Corrective-Action Trigger
 
@@ -307,56 +309,58 @@ correctness or completion.
 
 ### PR 9: Manual Corrective-Action Agentic Workflow Pilot
 
-After the agent, NCR process, and cloud trigger pass their focused gates, add a
-manual `workflow_dispatch` GitHub Agentic Workflow pilot. This PR establishes
-the supported cloud-agent interface without enabling scheduled autonomy.
+After the agent, NCR issue process, and cloud trigger pass their focused gates,
+add a manual `workflow_dispatch` GitHub Agentic Workflow pilot. The pilot shall:
 
-The pilot shall:
-
-- use an ephemeral checkout rather than the user's active workspace;
+- run from an ephemeral checkout rather than the user's active workspace;
 - use the exact approved base SHA and disable submodules;
-- load the pinned host policy, skills, and exact base revision;
-- read complete NCR and retrospective evidence;
-- run exactly one bounded task with a finite model-turn and AI-credit budget;
+- load the pinned host policy, skills, agent definition, and exact base revision;
+- read complete canonical NCR issue and retrospective evidence;
+- run exactly one bounded task with finite turn and credit limits;
 - use read-only agent permissions and a separate draft-PR safe-output job;
-- enforce draft PRs, one PR maximum, base/source branch allowlists, allowed and
-  excluded files, protected-file fallback, and patch limits;
+- enforce one draft PR maximum and host-only path allowlists;
+- require exact base SHA, base/source branch, allowed-files, and patch limits;
 - create no PR when task preflight or validation is blocked;
-- prevent merge, deploy, and `ucblogo-code` access;
+- prevent merge, deployment, and `ucblogo-code` access;
 - remain manual; do not add a schedule or post-push queue activation.
 
-Because this repository is personally owned, the Copilot engine requires a
-`COPILOT_GITHUB_TOKEN` repository secret with the documented Copilot access.
-That secret belongs only to the agent-engine step; it is never placed in
-workflow-level environment variables or exposed to safe-output configuration.
-The safe-output job creates the single draft PR after the read-only agent
-finishes.
+The `COPILOT_GITHUB_TOKEN` secret belongs only to the agent engine and shall
+not be placed in workflow-level environment variables or exposed to safe
+outputs. Push and draft-PR authority remain explicit and separately approved.
 
-### PR 10: Scheduled Corrective-Action Scheduler
+### PR 10: Scheduled Corrective-Action Scheduler and PR Runner
 
-After the manual pilot produces verified draft PRs, add scheduled and
-event-driven queue selection. The scheduler shall:
+After the manual pilot produces verified draft PRs, add periodic and
+event-driven execution on GitHub Actions or an explicitly approved equivalent
+cloud runner.
 
-- support periodic and approved post-retrospective events;
-- count open corrective-action draft PRs and agent-created corrective issues
-  before creating another queue item; enforce a combined default hard cap of
-  10 queue items, configurable downward;
+The runner shall:
+
+- support scheduled, `workflow_dispatch`, and approved post-push triggers;
+- load the pinned host policy, skills, and exact base revision;
+- read complete NCR issue and retrospective evidence;
 - deduplicate incidents and select only small independent fixes;
-- call the manual pilot through an exact task manifest rather than duplicating
-  its model or safe-output logic;
+- count open corrective-action draft PRs and open NCR issues before creating
+  another queue item; enforce a combined default hard cap of 10 queue items,
+  configurable downward;
 - preserve larger findings as `ucblogo-copilot` issues rather than expanding a
   corrective PR;
 - cap concurrent workers and retries;
+- create isolated branches and worktrees;
 - enforce exact base SHA and allowed-scope checks;
 - open draft PRs for later human review;
 - update agent-owned open corrective PRs with in-scope new commits and fresh
   checks when review or validation requires it;
 - prevent merges, deployments, and `ucblogo-code` writes;
-- verify the resulting draft PR base, files, and checks;
 - expose pause and kill-switch controls;
 - record skipped or blocked candidates without inventing success.
 
-No schedule is enabled by PR 9. PR 10 requires separate human authorization.
+The cloud token shall have only the repository permissions required to create
+review branches and draft pull requests. It shall not grant merge, release,
+deployment, or `ucblogo-code` access. Corrective branches shall be excluded
+from retriggering the workflow to prevent loops. Automatic push or PR authority
+requires a separately reviewed enablement configuration and explicit
+automation approval.
 
 ## Evidence Sources and Priority
 
