@@ -156,7 +156,7 @@ post-steps:
         gh search issues \
           'repo:n1ywb-1/ucblogo-copilot is:issue is:open label:ncr' \
           --json number,title,body,labels --limit 100 |
-          jq '[.[] | select((.title | test("^\\[NCR\\] NCR-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}: .+$")) and (((.body // "") | startswith("<!-- ucblogo-ncr:v1 -->"))))] | length'
+          jq '[.[] | select((.title | test("^\\[NCR\\] NCR-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}: .+$")) and (((.body // "") | startswith("<!-- ucblogo-ncr-v1 -->"))))] | length'
       )"
       PR_COUNT="$(
         gh pr list \
@@ -184,7 +184,7 @@ post-steps:
             (.state == "OPEN")
             and ([.labels[].name] | index("ncr") != null)
             and (.title | test("^\\[NCR\\] NCR-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}: .+$"))
-            and ((.body // "") | startswith("<!-- ucblogo-ncr:v1 -->"))
+            and ((.body // "") | startswith("<!-- ucblogo-ncr-v1 -->"))
           ' >/dev/null
       fi
     shell: bash
@@ -251,7 +251,7 @@ Before any edit or command:
 - Accept `ncr_issue_number` only as an exact positive integer. Before any edit
   or safe output, fetch that issue and verify repository
   `n1ywb-1/ucblogo-copilot`, open state, label `ncr`, title prefix `[NCR]`,
-  and body marker `<!-- ucblogo-ncr:v1 -->`.
+  and body marker `<!-- ucblogo-ncr-v1 -->`.
 - Stop with no issue or PR if the number is missing or closed, the repository
   is not `n1ywb-1/ucblogo-copilot`, or the issue is mislabeled, malformed,
   ordinary, or non-canonical. Never infer an NCR from issue title text alone.
@@ -274,14 +274,13 @@ Before any edit or command:
   `[NCR] NCR-YYYY-MM-DD-NNN: <symptom>`; because the safe output adds
   `title-prefix: "[NCR] "`, emit the remaining title
   `NCR-YYYY-MM-DD-NNN: <symptom>` only.
-- The issue body starts with `<!-- ucblogo-ncr:v1 -->` and mirrors the
-  append-only `docs/quality/non-conformance-register.md` entry. Include:
+- The issue body starts with `<!-- ucblogo-ncr-v1 -->` and is the forward NCR
+  authority. Include:
   exact repository, worktree, and branch; UTC timestamp; detector/role,
   task, and stage; exact artifact/revision; evidence; severity and impact;
   containment; proposed correction, owner, and allowed scope; target checks;
   resolution/revision; validation; residual risk; NCR state; and human
-  approval state. Link the exact register entry or state `N/A` only when no
-  register entry exists.
+  approval state. Do not append or update a consolidated Markdown register.
 - Deduplicate the issue by exact NCR ID. Never act on ordinary or malformed
   issues, and never create a fallback issue for PR creation.
 

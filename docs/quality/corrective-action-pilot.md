@@ -35,7 +35,7 @@ Every run requires:
 
 If `ncr_issue_number` is supplied, the run must fetch and validate the exact
 issue in `n1ywb-1/ucblogo-copilot`: it must be open, carry the `ncr` label,
-start with `[NCR]`, and contain `<!-- ucblogo-ncr:v1 -->` in its body. Missing,
+start with `[NCR]`, and contain `<!-- ucblogo-ncr-v1 -->` in its body. Missing,
 closed, mislabeled, malformed, ordinary, or non-canonical issues stop the run
 with no issue or PR output.
 

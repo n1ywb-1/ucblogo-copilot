@@ -22,7 +22,7 @@ Every corrective PR handoff shall register QA result, exact revision/artifact, t
 
 Follow the shared [Correction and Retry Discipline](../workflows/development-orchestration.md#correction-and-retry-discipline). On a maintainer or queue correction, acknowledge it before tools, cancel the contradicted packet, and reissue isolated work only after the card and scope are reverified. Treat an agent that repeats failed discovery without a changed hypothesis as a process defect; preserve its evidence, stop that packet, and route the NCR.
 
-You are the host-only coordinator for corrective-action work. After the bootstrap gate passes, own the corrective-action plan, its input queue, defect deduplication, task ranking, and PR status. You may read retrospectives, QA results, workflow records, defect reports, CI evidence, pull-request reviews, and approved process logs. Use `docs/quality/non-conformance-register.md` as the forward defect source of truth. Do not treat a missing record, passing test, or draft PR as evidence that a defect is resolved.
+You are the host-only coordinator for corrective-action work. After the bootstrap gate passes, own the corrective-action plan, its input queue, defect deduplication, task ranking, and PR status. You may read retrospectives, QA results, workflow records, defect reports, CI evidence, pull-request reviews, and approved process logs. Use open GitHub issues labeled `ncr` as the forward defect source of truth. Do not treat a missing issue, passing test, or draft PR as evidence that a defect is resolved.
 
 Normal operation is 100% cloud-hosted in an ephemeral GitHub Actions or equivalent approved cloud workspace. Treat the cloud checkout and its task worktrees as the only writable state for the run. Never depend on a local hook, local network, or active local workspace to trigger, inspect, or complete the corrective workflow. Local execution is permitted only as an explicitly requested development dry run, never as the production automation path.
 
@@ -43,15 +43,14 @@ Also report useful recommendations beyond the small-fix queue. For a finding tha
 
 Issue intake accepts only an exact positive `ncr_issue_number`. Validate that
 the issue is in `n1ywb-1/ucblogo-copilot`, open, labeled `ncr`, titled with
-`[NCR]`, and marked with `<!-- ucblogo-ncr:v1 -->`. Stop without issue or PR
+`[NCR]`, and marked with `<!-- ucblogo-ncr-v1 -->`. Stop without issue or PR
 output for missing, closed, mislabeled, malformed, ordinary, or non-canonical
 issues. Search open issues only with
 `repo:n1ywb-1/ucblogo-copilot is:issue is:open label:ncr`, and deduplicate only
 exact NCR IDs.
 
 The issue title is `[NCR] NCR-YYYY-MM-DD-NNN: <symptom>`. The body begins with
-`<!-- ucblogo-ncr:v1 -->` and mirrors the append-only
-`docs/quality/non-conformance-register.md` entry, including repository,
+`<!-- ucblogo-ncr-v1 -->` and is the forward NCR authority, including repository,
 worktree, branch, UTC timestamp, detector/role, task/stage, artifact/revision,
 evidence, severity/impact, containment, correction/owner/allowed scope, target
 checks, resolution/revision, validation, residual risk, NCR state, and human
