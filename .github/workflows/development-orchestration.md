@@ -164,12 +164,13 @@ is proven independent and safe, it may continue.
 
 ## Non-Conformance Reports
 
-- Every detected process or product defect receives one current NCR entry in `docs/quality/non-conformance-register.md`, or is linked to an existing NCR as a duplicate. Expected-red tests and approved no-change advisories are not defects unless they reveal an unexpected non-conformance.
-- Quality is every agent's responsibility. The detecting agent must file the NCR when authorized to edit quality records, or return the complete required NCR data to the task owner/Corrective Action Agent for append. Missing or deferred reporting does not make a defect absent.
-- An immediately corrected defect remains non-conformant until the NCR names the containment, correction, exact revision, focused validation, and final residual risk.
-- If the defect triggers Andon, the NCR state is `BLOCKED_ANDON`. The affected work remains stopped until the correction and exact evidence are complete, independent review and QA pass where applicable, the human explicitly approves closure, and the NCR becomes `HUMAN_APPROVED_CLOSED`.
+- Every detected process or product defect receives one canonical GitHub issue labeled `ncr`, or is linked to an existing canonical NCR issue as a duplicate. The issue is the forward NCR source of truth. Expected-red tests and approved no-change advisories are not defects unless they reveal an unexpected non-conformance.
+- Quality is every agent's responsibility. The detecting agent creates the issue through the approved issue safe output or returns the complete issue data to the task owner/Corrective Action Agent for creation. Missing or deferred reporting does not make a defect absent.
+- A canonical NCR issue uses title `[NCR] NCR-YYYY-MM-DD-NNN: <symptom>`, label `ncr`, and body marker `<!-- ucblogo-ncr-v1 -->`. It includes exact repository/worktree/branch, UTC timestamp, detector/role/task/stage, exact artifact/revision, linked evidence, observed non-conformance, severity/impact, containment, proposed correction/owner/allowed scope, target checks, resolution actions/revision, validation, residual risk, NCR state, and human approval state.
+- An immediately corrected defect remains non-conformant until the NCR issue names the containment, correction, exact revision, focused validation, and final residual risk.
+- If the defect triggers Andon, the NCR issue state is `BLOCKED_ANDON`. The affected work remains stopped until the correction and exact evidence are complete, independent review and QA pass where applicable, the human explicitly approves closure, and the issue is updated or closed to `HUMAN_APPROVED_CLOSED`.
 - A local fix, passing check, commit, push, draft PR, or reviewer suggestion does not clear Andon and does not close an NCR by itself.
-- Validate the register with `python3 scripts/ncrvalidator.py`. Historical QA logs, retrospectives, reviews, and workflow records remain unchanged; the forward NCR links to them as evidence.
+- Historical QA logs, retrospectives, reviews, and workflow records remain unchanged and are linked from the canonical issue. They are evidence, not forward NCR authority.
 
 ## Stage Gates
 

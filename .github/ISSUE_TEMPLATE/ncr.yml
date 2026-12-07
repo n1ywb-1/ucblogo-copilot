@@ -1,0 +1,139 @@
+name: NCR - Non-Conformance Report
+description: Report a forward process or product defect that missed a gate.
+title: "[NCR] NCR-YYYY-MM-DD-NNN: "
+labels:
+  - ncr
+body:
+  - type: markdown
+    attributes:
+      value: |
+        <!-- ucblogo-ncr-v1 -->
+        Use this form for forward defects only. The issue is the NCR source of truth.
+  - type: input
+    id: repository_worktree
+    attributes:
+      label: Repository/worktree
+      description: Exact owner/repository and exact worktree path.
+      placeholder: "n1ywb-1/ucblogo-copilot / /absolute/worktree"
+    validations:
+      required: true
+  - type: input
+    id: branch
+    attributes:
+      label: Branch
+      description: Exact branch name.
+    validations:
+      required: true
+  - type: input
+    id: timestamp
+    attributes:
+      label: UTC timestamp
+      placeholder: "2026-12-06T00:00:00Z"
+    validations:
+      required: true
+  - type: input
+    id: detector_task_stage
+    attributes:
+      label: Detector / role / task / stage
+      placeholder: "Development Reviewer / CA-0000 / Code Review"
+    validations:
+      required: true
+  - type: input
+    id: artifact_revision
+    attributes:
+      label: Artifact/revision
+      description: Exact file content hash or commit/range.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Links or exact commands/results that detected the defect.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed non-conformance
+      description: Factual behavior or missing behavior, without solution language.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Low
+        - Medium
+        - High
+        - Critical
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+    validations:
+      required: true
+  - type: dropdown
+    id: andon
+    attributes:
+      label: Andon
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true
+  - type: textarea
+    id: containment
+    attributes:
+      label: Containment
+      description: Immediate stop, branch protection, or other containment action.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Proposed correction / owner / allowed scope
+    validations:
+      required: true
+  - type: textarea
+    id: target_checks
+    attributes:
+      label: Target checks
+    validations:
+      required: true
+  - type: textarea
+    id: resolution
+    attributes:
+      label: Resolution / revision / validation
+    validations:
+      required: true
+  - type: textarea
+    id: residual_risk
+    attributes:
+      label: Residual risk
+    validations:
+      required: true
+  - type: dropdown
+    id: state
+    attributes:
+      label: NCR state
+      options:
+        - OPEN
+        - CONTAINED
+        - FIXED_PENDING_VERIFY
+        - RESOLVED
+        - BLOCKED_ANDON
+        - HUMAN_APPROVED_CLOSED
+        - DUPLICATE
+    validations:
+      required: true
+  - type: input
+    id: human_approval
+    attributes:
+      label: Human approval
+      placeholder: "Pending / Approved / Not required"
+    validations:
+      required: true
