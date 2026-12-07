@@ -6,25 +6,25 @@
 
 ## Current Disposition Update
 
-- Upstream PR 290 remains open; it has not been approved or rejected and has
-  no review decision.
-- The current upstream-edited head is
-  `eef2553c0d75bcc3cca07b8594b463b6255122f3`. It supersedes the initial
-  wrong head and is not evidence that upstream master has merged the fix.
+- Upstream PR 290 merged as merge commit
+  `24cb7201928635cebcec4aee1833e1f5212e83a0`.
+- The maintainer-edited PR head that was merged superseded the initial wrong
+  head. Fresh upstream master is `24cb7201928635cebcec4aee1833e1f5212e83a0`.
+- Integration was rebased onto fresh upstream master and force-pushed at
+  `399fd59 Comment asan test case`. The rebase skipped local commit `1141c21`
+  as already applied, and no `makehelp.c` diff remains.
+- Host submodule gitlink commit `5d8c53a` tracks rebased integration
+  `399fd59`.
 - The maintainer reported that the approved 1024-byte patch and the 1-byte
   diagnostic leftover should not be conflated. The upstream-edited patch is
-  pending merge/disposition, not an approved replacement of the original
-  approved scope.
-- When upstream merges PR 290, the next integration step is to fetch the
-  fresh upstream master and rebase `integration`; do not infer merge from an
-  open PR head or a fork branch.
+  now merged, not an unverified open-PR head.
 - Host `main` now has local retrospective commit `d074a9d` and is ahead of
   `origin/main` while the remote remains ahead; the worktree has one unrelated
   modification in
   [wasm-upstream-integration-pr-tracker.md](/home/jeff/ucblogo-copilot/docs/plans/wasm-upstream-integration-pr-tracker.md).
   Preserve that file and do not include it in retrospective commits.
 - Submodule `integration` remains at
-  `1141c2101d9a0a6ecc86eba258a444bdb0eaaaf2`, clean and tracking
+  `399fd59`, clean and tracking
   `origin/integration`.
 
 ## Executive Outcome
@@ -32,7 +32,8 @@
 The host and source repositories were synchronized, but the wrong makehelp
 patch was published upstream as
 [jrincayc/ucblogo-code#290](https://github.com/jrincayc/ucblogo-code/pull/290).
-The PR was left unchanged after review identified the mismatch.
+Upstream maintainers later edited the PR, which merged as
+`24cb7201928635cebcec4aee1833e1f5212e83a0`.
 
 The session completed host makehelp roadmap coverage, the integration
 linear-history correction, upstream PR publication, and GitHub NCR filing.
@@ -56,7 +57,7 @@ Submodule:
 
 - Repository: `n1ywb-1/ucblogo-code`
 - Branch: `integration`
-- HEAD: `1141c2101d9a0a6ecc86eba258a444bdb0eaaaf2`
+- HEAD: `399fd59`
 - Worktree: clean
 - Remote tracking: `origin/integration`
 - The merge commit `61fea9a2bd7fbee65542bbaf8c30f702dbc45d6e` is
@@ -102,17 +103,15 @@ Not completed:
   `9759803a0c0af198a1937c04014b0ee2339ffab5`, ASan produced
   `global-buffer-overflow` in 100/100 runs and exited nonzero in 100/100;
   the normal build exited successfully in 100/100 runs.
-- **Upstream correction:** Upstream maintainers edited PR 290. The current
-  head is `eef2553c0d75bcc3cca07b8594b463b6255122f3`; the current diff replaces
-  the fixed declarations with `LONGEST_TOCNAME`, derived `name` sizes, and
-  comments. The PR remains open and has no review decision.
-- **Disposition:** The PR is not approved and not rejected; it is pending
-  upstream merge with the maintainer edits.
-- **Resolution status:** `PENDING_UPSTREAM_MERGE`
+- **Upstream correction:** Upstream maintainers edited PR 290 before merge.
+  The merged diff replaces the fixed declarations with `LONGEST_TOCNAME`,
+  derived `name` sizes, and comments.
+- **Disposition:** PR 290 merged into upstream master
+  `24cb7201928635cebcec4aee1833e1f5212e83a0`.
+- **Resolution status:** `MERGED_POST_REBASE_PENDING_GATE_REVIEW`
 - **Work toward resolution:** Independent Development QA identified the
-  initial patch-substitution defect. After upstream editing, the corrective
-  work is to wait for merge and then pull/rebase integration from the fresh
-  upstream master.
+  initial patch-substitution defect. Integration was rebased onto fresh
+  upstream master and force-pushed at `399fd59`; no `makehelp.c` diff remains.
 - **NCR:** [n1ywb-1/ucblogo-copilot#21](https://github.com/n1ywb-1/ucblogo-copilot/issues/21)
 
 ### The upstream release process lacked an exact-identity gate
@@ -153,8 +152,8 @@ Official independent QA:
   `4e61441f92cadc5849e2c4207ed0b0573b41231f`, which did not match the
   approved 1024-byte makehelp scope.
 - Upstream status change: the maintainers subsequently edited the PR to current
-  head `eef2553c0d75bcc3cca07b8594b463b6255122f3`; the PR is open with no
-  review decision and has not been approved or rejected.
+  head `eef2553c0d75bcc3cca07b8594b463b6255122f3`; PR 290 subsequently merged
+  as `24cb7201928635cebcec4aee1833e1f5212e83a0`.
 - Evidence was retained in the QA triage return and GitHub NCR issue #21.
 
 No independent QA was available for the later cloud-agent handoff, and no
@@ -168,8 +167,8 @@ release-gate implementation has passed a gate.
 2. Upstream publication needs a revision-bound gate. Title, body, base, head,
    fork PR review state, merge-base, and patch identity must be validated
    before publication and read back after publication.
-3. PR 290 must remain frozen until separate human or maintainer disposition.
-   It is not evidence that the approved 1024-byte patch was submitted.
+3. PR 290 must not be treated as open or pending merge after upstream master
+   contains merge commit `24cb7201928635cebcec4aee1833e1f5212e83a0`.
 4. A merge commit is not needed for integration convergence. Private
    integration history should stay linear; rewritten shared history requires
    explicit authorization and force-with-lease verification.
@@ -194,11 +193,10 @@ release-gate implementation has passed a gate.
 
 ## Next State
 
-- PR 290 remains open with upstream-edited head
-  `eef2553c0d75bcc3cca07b8594b463b6255122f3`. It is not yet approved or
-  rejected.
-- When upstream merges the edited PR, fetch/pull the fresh upstream master,
-  rebase `integration`, and update the host submodule gitlink.
+- PR 290 is merged into upstream master
+  `24cb7201928635cebcec4aee1833e1f5212e83a0`.
+- Integration is rebased onto fresh upstream master at `399fd59`; keep the
+  host submodule gitlink synchronized until the next approved source stage.
 - Host and submodule branches are synchronized and clean.
 - No host push or upstream mutation is required as part of this retrospective.
 - Implement the exact-PR release gate only as a separately approved host
