@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Locate and print UCB Logo primitive help from the upstream submodule."""
+"""Locate UCB Logo primitive help in the upstream submodule.
 
-# Co-authored by GitHub Copilot. Scope: repository-local UCB Logo help lookup
-# CLI.
-# Model identity and selected reasoning-effort setting are unavailable; elapsed
+Print the matching help file to standard output.
+"""
+
+# Co-authored by GitHub Copilot. Scope: repository-local UCB Logo
+# help lookup CLI.
+# Model identity and selected reasoning-effort setting are unavailable;
+# elapsed
 # time and environmental accounting are recorded in
 # docs/workflow-runs/UCB-LOGO-HELP-LOOKUP-2026-11-18.md.
 
