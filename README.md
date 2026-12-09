@@ -154,6 +154,26 @@ Windows. Install Git and Node.js from their download pages, or use your
 platform package manager. GitHub Copilot requires signing in to GitHub in VS
 Code.
 
+### Blog publishing tools
+
+The optional Blogger converter requires
+[Pandoc](https://pandoc.org/installing.html). Generate a clean HTML fragment
+without document scaffolding, inline styles, or syntax-highlighter wrappers:
+
+```sh
+python3 scripts/bloggerhtml.py path/to/post.md \
+  --output path/to/post.html
+```
+
+The converter is deterministic. Verify that a generated fragment is current
+without rewriting it:
+
+```sh
+python3 scripts/bloggerhtml.py path/to/post.md \
+  --output path/to/post.html \
+  --check
+```
+
 ### Native terminal tools
 
 The native builds require:
