@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""Locate and print UCB Logo primitive help from the upstream submodule."""
 
 # Co-authored by GitHub Copilot. Scope: repository-local UCB Logo help lookup CLI.
 # Model identity and selected reasoning-effort setting are unavailable; elapsed
@@ -10,6 +11,12 @@ from pathlib import Path
 import sys
 
 
+def help_directory() -> Path:
+    """Return the upstream submodule's helpfiles directory."""
+    repository_root = Path(__file__).resolve().parents[4]
+    return (repository_root / "ucblogo-code" / "helpfiles").resolve()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Print the UCB Logo help file for a word."
@@ -17,8 +24,7 @@ def main() -> int:
     parser.add_argument("logo_word", help="Logo word name")
     args = parser.parse_args()
 
-    help_directory = Path(__file__).resolve().parents[4] / "helpfiles"
-    resolved_help_directory = help_directory.resolve()
+    resolved_help_directory = help_directory()
     logo_word = args.logo_word.casefold()
     if "/" in logo_word or "\\" in logo_word or logo_word in {".", ".."}:
         parser.error("Logo word must be a single name")
