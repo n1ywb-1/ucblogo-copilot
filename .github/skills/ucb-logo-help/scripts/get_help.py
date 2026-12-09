@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Locate and print UCB Logo primitive help from the upstream submodule."""
 
-# Co-authored by GitHub Copilot. Scope: repository-local UCB Logo help lookup CLI.
+# Co-authored by GitHub Copilot. Scope: repository-local UCB Logo help lookup
+# CLI.
 # Model identity and selected reasoning-effort setting are unavailable; elapsed
 # time and environmental accounting are recorded in
 # docs/workflow-runs/UCB-LOGO-HELP-LOOKUP-2026-11-18.md.
@@ -40,7 +41,8 @@ def main() -> int:
         sys.stdout.write(help_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError) as error:
         print(
-            f"Could not read help file for Logo word {args.logo_word}: {error}",
+            f"Could not read help file for Logo word "
+            f"{args.logo_word}: {error}",
             file=sys.stderr,
         )
         return 1

@@ -7,7 +7,14 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / ".github" / "skills" / "ucb-logo-help" / "scripts" / "get_help.py"
+SCRIPT = (
+    ROOT
+    / ".github"
+    / "skills"
+    / "ucb-logo-help"
+    / "scripts"
+    / "get_help.py"
+)
 
 
 class HelpLookupTests(unittest.TestCase):
