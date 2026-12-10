@@ -14,14 +14,24 @@
 - Repository path: `/home/jeff/ucblogo-copilot`
 - Source worktree path: `/home/jeff/ucblogo-copilot/ucblogo-code`
 - Host branch: `main`
+- Host base SHA: `daa17734fd21328377a102cd48d89b1845031738`
+- Host dirty state: source submodule pointer modified; `.worktrees/` remains
+  untracked
+- Source branch: `experiment/pure-logo-test-grader`
 - Source planning SHA: `3eec15e8533dbf57336cceecf6299ed42b33e5c7`
-- Dirty state: source submodule modified; host has an existing submodule
-  gitlink change and untracked `.worktrees/`
+- Source dirty state: clean
+- Target artifacts: this plan and later Stage-2/Stage-3 deliverables only
+- Allowed files: host planning documents and future explicitly approved source
+  packets
+- Excluded/protected files: implementation source is excluded until Test Plan
+  approval; source worktrees, pushes, merges, and PR publication are excluded
 - Edit/commit/push/PR permission: plan commit is authorized; source
   implementation, pushes, and draft PR publication require the continuing
   workflow and explicit stage approval
 - Required skills: build/deploy, interpreter development, safe Bash
 - Current stage/revision: preplan / Phase 3/4 research
+- Verification evidence: host and source SHAs confirmed with `git rev-parse`;
+  live upstream master and PR dispositions confirmed with `gh pr view`
 
 ## Scope Guard Card
 
@@ -30,6 +40,12 @@
   generated artifacts, source edits for speculative cleanup, pushes, merges,
   and PR publication before the applicable stage gates
 - Protected files/hunks: no implementation-specific hunks are pre-approved
+- Historical evidence: frozen snapshot, prior PR heads, and tracker state may
+  inform the plan but do not establish that a change is on live master
+- Human approval boundary: implementation starts only after Plan, Test Plan,
+  and each packet gate receive explicit approval
+- Expected staged-diff shape: one coherent PR scope per packet; no generated
+  artifacts or unrelated cleanup
 - Stop conditions: evidence contradicts the merge assumption, exact source
   base changes, or a planned PR duplicates an upstream predecessor
 
@@ -181,7 +197,7 @@ headers, build inputs, or runtime state.
 
 - Repository: `n1ywb-1/ucblogo-copilot`
 - Host worktree: `/home/jeff/ucblogo-copilot`
-- Host revision: `eea68e83d125cd7c6d327d93fe10a33a408e1338`
+- Host revision: `daa17734fd21328377a102cd48d89b1845031738`
 - Source worktree: `/home/jeff/ucblogo-copilot/ucblogo-code`
 - Source planning revision: `3eec15e8533dbf57336cceecf6299ed42b33e5c7`
 - Live upstream master: `46691a10f38a7598a6df77ed00c0b1a89c6eea76`
@@ -289,6 +305,26 @@ headers, build inputs, or runtime state.
 - Tests: clean native terminal objects/no-objects and wx profiles, normal
   quiet output, and `V=1` full-command output.
 - Acceptance: selected sources and targets remain unchanged.
+
+### Worker-ready P3 handoff
+
+| Packet | Isolated write state | Input | Dependencies | Ready | Focused check | Output contract | Integration owner | Review/commit owner |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P3-1 | Private worktree; only `lists.c` and `tests/UnitTests-Predicates.lg` | Exact live-master base | None | After Plan and Test Plan approval | Predicate list/array/word/substring assertions; native terminal and wx suites | One C cleanup hunk plus focused test additions | Trunk integration lead | Fresh reviewer; packet committer |
+| P3-2 | Private worktree; only `math.c` and `tests/UnitTests-Random.lg` | Exact live-master base | None | After Plan and Test Plan approval | Repeated explicit/default seed sequences and boundary seeds | Unsigned-seed ABI hunk plus rerandom tests | Trunk integration lead | Fresh reviewer; packet committer |
+| P3-3 | Private worktree; only `configure.ac` and `Makefile.am` | Exact live-master base | None | After Plan and Test Plan approval | Quiet and `V=1` native terminal/wx objects/no-objects builds | Silent-rules/build recipe hunks only; no source-selection change | Trunk integration lead | Fresh reviewer; packet committer |
+
+P3 packets may run concurrently because their primary source and test files do
+not overlap. P3-3 must integrate with the trunk before P4-2/P4-3 branch bases
+are accepted.
+
+### P4 worker-readiness boundary
+
+P4-1 through P4-12 are not implementation-worker-ready until exact master
+gaps and hunk ownership are established. P4-1, P4-4, P4-5, P4-6, P4-8, P4-9,
+P4-10, and P4-12 require research or prerequisite evidence before a packet
+owns a file. P4-11 is closed at the reviewed master merge; P4-11 shall not
+create a duplicate work packet unless fresh no-graphics evidence is approved.
 
 ### Phase 4 packet review
 
