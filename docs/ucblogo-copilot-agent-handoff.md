@@ -261,7 +261,10 @@ execution:
 3. A single owner integrates and commits for each worktree.
 4. Concurrent writes to one file require isolated worktrees or explicit patch
    boundaries and conflict integration.
-5. QA, reviewer, and design-review roles have no edit capability.
+5. Reviewer and QA edit authority is role-specific: Development Reviewer is the
+   TDD tracked-file edit gateway; Development QA may edit only an explicitly
+   assigned Plan or Test Plan artifact within its exact scope guard. Design
+   review remains read-only.
 6. Workers without commit ownership return a diff and evidence instead of
    staging or committing.
 7. Generated Web artifacts are protected by instruction and hook.
@@ -335,8 +338,10 @@ semantic units approved for that task.
      isolated worktree when strict routing is required.
 3. Deny by default when lane metadata is absent.
 4. Permit read-only tools across repositories.
-5. Prevent edit-capable subagents from receiving paths owned by QA, review,
-   integration, or another active worker.
+5. When assigning an edit-capable subagent, permit only exact paths in that
+   role's active packet. Prevent implementation edits outside the Reviewer
+   gateway and prevent QA edits outside explicitly assigned Plan/Test Plan
+   files; do not assign other active QA, review, integration, or worker paths.
 6. Store the active lane assignment in machine-readable task state and bind it
    to the worktree/repository root.
 7. Verify branch and required paths before the first write.
