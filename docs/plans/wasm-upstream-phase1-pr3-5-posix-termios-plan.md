@@ -1,6 +1,6 @@
 # Plan: Phase 1 PR 3.5 - POSIX Termios Portability Fix
 
-> **Status:** Proposed implementation plan. This document authorizes no implementation, branch creation, commit, rebase, push, pull request, build, deployment, or release until the approval gates below are satisfied.
+> **Status:** As-built reconciliation complete. Upstream [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301) merged the termios correction at [`46691a10f38a7598a6df77ed00c0b1a89c6eea76`](https://github.com/jrincayc/ucblogo-code/commit/46691a10f38a7598a6df77ed00c0b1a89c6eea76), and superseded [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) was closed. This document is retained as historical evidence and does not authorize a second implementation.
 
 ## Problem
 
@@ -160,7 +160,7 @@ If no PTY fixture is available, do not claim charmode behavior is covered. PR 3.
 
 Documentation reconciliation is a separate first stage. It must occur after plan approval and before PR 3.5 source implementation.
 
-Static reconciliation originally targeted pre-PR-3.5 totals (541 points/82 tasks, 68 Phase 1 points/8 Phase 1 tasks, and 457 remaining points). The later Phase 3 reconciliation is now 534 points/81 tasks: parser/prompt work remains with PR 4.8, and implemented PR 3.5 / upstream PR 293 supersedes the former Phase 3 terminal item. Phase 1 still has 9 tasks/71 points, and Phase 2 is complete through PR 290, leaving 84 completed and 450 remaining points.
+Static reconciliation now has 534 estimated points across 81 tasks: parser/prompt work remains with PR 4.8, merged [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301) supplies Phase 1 PR 3.5, and closed [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) is superseded duplicate work. Phase 1 has 9 tasks/71 points, Phase 2 is complete through PR 290, and the live total is 87 completed points with 447 remaining after PR 301 and PR 290 are counted.
 
 Static updates:
 
@@ -178,10 +178,10 @@ Minimum reconciliation edits:
 1. Add Phase 1 PR 3.5 after Phase 1 PR 3 and before Phase 1 PR 4 in every ordered Phase 1 sequence.
 2. Use the title `Phase 1 PR 3.5: Restore POSIX termios support for native terminal builds`.
 3. Assign an estimate of 3 points.
-4. Record PR 292 as blocked on this prerequisite.
-5. Recalculate the static baseline to 534 estimated points across 81 PR/audit tasks after parser work moved to PR 4.8 and PR 293 superseded the former Phase 3 terminal PR; the intermediate 544/83 and 539/82 states were earlier topology snapshots.
+4. Record PR 292 restacked on PR 291 at `1bdeb3013d0b514fb9ab9ce50ab6408b4dd9bc9a` with no termios commit or PR 293 prerequisite.
+5. Recalculate the static baseline to 534 estimated points across 81 PR/audit tasks after parser work moved to PR 4.8 and merged PR 301 superseded the former Phase 3 terminal PR; closed PR 293 is excluded.
 6. Recalculate Phase 1 to 9 tasks and 71 points.
-7. With the existing PR 290 merge evidence and the Phase 3 as-built reconciliation, show 84 complete points and 450 remaining points.
+7. With the existing PR 290 and PR 301 merge evidence and the Phase 3 as-built reconciliation, show 87 complete points and 447 remaining points.
 8. Add PR 3.5 to the defect/execution boundary as a narrow corrective source exception.
 9. Do not renumber existing PR codes.
 

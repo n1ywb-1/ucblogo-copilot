@@ -7,6 +7,8 @@
 
 > **Advisory status:** This report is evidence for planning only. It is non-binding and does not authorize or prescribe implementation, an upstream PR, a restack, a merge, or a workflow change.
 
+> **Live reconciliation:** This advisory predates the merged implementation. PR 301 merged the termios correction at `46691a10f38a7598a6df77ed00c0b1a89c6eea76`, PR 293 was closed as superseded duplicate work, and PR 292 was restacked without the termios commit or PR 293 dependency.
+
 ## Key Findings
 
 1. **PR 213 is the verified merge that introduced the present `term.c` defect.** Its public PR record is closed and merged, with base `31709330f75206b09a4acc7f0b0326e27cacc550`, head `241ad53d4940d6ac87b43a8eeae95d33ddccbccd`, and merge commit `f0ca245e5215f39de7e24252fd2b1946c321c772`. The PR is titled “Rm win32 sgtty take 2,” and it merged on 2026-10-16. [E1]

@@ -236,9 +236,9 @@ Manifest, Workbox, service worker, offline cache, and installability.
 
 ## As-built reconciliation for later phases
 
-- Phase 1 PR 3.5 / upstream PR 293 now carries the `CORE-NATIVE` terminal
-  header split. The corresponding former Phase 3 candidate is superseded and
-  shall not be backported a second time.
+- Phase 1 PR 3.5 / merged upstream PR 301 carries the `CORE-NATIVE` terminal
+  header split. Closed duplicate PR 293 is not counted, and the corresponding
+  former Phase 3 candidate shall not be backported a second time.
 - Corrected upstream PR 212 carries part of `CORE-GC`. Phase 4 PR 4.6 shall be
   diffed against that predecessor and shall contain only the remaining
   snapshot-only GC/lifetime invariant.

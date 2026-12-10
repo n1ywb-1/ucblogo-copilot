@@ -1,21 +1,21 @@
 # WASM Upstream Integration PR Tracker
 
-> **Status:** Phase 0 and Phase 2 are complete. Planned PR 2 is merged as [upstream PR 290](https://github.com/jrincayc/ucblogo-code/pull/290), and the frozen-snapshot audit found no additional legacy bug-fix PR. The Phase 1 stack and corrected ASAN prerequisite remain open for upstream review: [#289](https://github.com/jrincayc/ucblogo-code/pull/289), [#291](https://github.com/jrincayc/ucblogo-code/pull/291), [#292](https://github.com/jrincayc/ucblogo-code/pull/292), [#293](https://github.com/jrincayc/ucblogo-code/pull/293), and [#212](https://github.com/jrincayc/ucblogo-code/pull/212) are non-draft; [#295](https://github.com/jrincayc/ucblogo-code/pull/295)–[#299](https://github.com/jrincayc/ucblogo-code/pull/299) remain drafts. Phases 3–8 are replanned below against those exact as-built dependencies.
+> **Status:** Phase 0 and Phase 2 are complete. Planned PR 2 is merged as [upstream PR 290](https://github.com/jrincayc/ucblogo-code/pull/290), and the frozen-snapshot audit found no additional legacy bug-fix PR. Merged [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301) supplies Phase 1 PR 3.5, and superseded [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) is closed. The remaining Phase 1 stack and corrected ASAN prerequisite remain open for upstream review: [#289](https://github.com/jrincayc/ucblogo-code/pull/289), [#291](https://github.com/jrincayc/ucblogo-code/pull/291), [#292](https://github.com/jrincayc/ucblogo-code/pull/292), and [#212](https://github.com/jrincayc/ucblogo-code/pull/212) are non-draft; [#295](https://github.com/jrincayc/ucblogo-code/pull/295)–[#299](https://github.com/jrincayc/ucblogo-code/pull/299) remain drafts. Phases 3–8 are replanned below against those exact as-built dependencies.
 >
-> **Python stop condition:** PR 1 is the forgiveness-first native Python/Pillow wx smoke pilot. Upstream [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is the decision gate. Merged [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) does not demonstrate approval of native Python/Pillow. **Recorded deviation (owner-directed, 2026-12-07/08 UTC):** later native PRs were opened upstream ([#291](https://github.com/jrincayc/ucblogo-code/pull/291), [#292](https://github.com/jrincayc/ucblogo-code/pull/292), [#293](https://github.com/jrincayc/ucblogo-code/pull/293) ready for review; [#295](https://github.com/jrincayc/ucblogo-code/pull/295)–[#299](https://github.com/jrincayc/ucblogo-code/pull/299) drafts) ahead of the PR 289 disposition. None is merge-ready until upstream records the Python/Pillow decision. Wasm-only tooling may use JavaScript/Node.
+> **Python stop condition:** PR 1 is the forgiveness-first native Python/Pillow wx smoke pilot. Upstream [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is the decision gate. Merged [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) does not demonstrate approval of native Python/Pillow. **Recorded deviation (owner-directed, 2026-12-07/08 UTC):** later native PRs were opened upstream ([#291](https://github.com/jrincayc/ucblogo-code/pull/291), [#292](https://github.com/jrincayc/ucblogo-code/pull/292) ready for review; [#295](https://github.com/jrincayc/ucblogo-code/pull/295)–[#299](https://github.com/jrincayc/ucblogo-code/pull/299) drafts) ahead of the PR 289 disposition. None is merge-ready until upstream records the Python/Pillow decision. Wasm-only tooling may use JavaScript/Node.
 
-**As of:** 2026-12-10 03:20 UTC
+**As of:** 2026-12-10 13:10 UTC
 
 | Field | Value |
 | --- | --- |
 | Integration target | [jrincayc/ucblogo-code:master](https://github.com/jrincayc/ucblogo-code) |
 | Frozen source snapshot | [`7bb80bbda33063ef69383e5d5e4bff5957c72b7f`](https://github.com/jrincayc/ucblogo-code/commit/7bb80bbda33063ef69383e5d5e4bff5957c72b7f) |
 | Phase 0 master baseline | [`9759803a0c0af198a1937c04014b0ee2339ffab5`](https://github.com/jrincayc/ucblogo-code/commit/9759803a0c0af198a1937c04014b0ee2339ffab5) |
-| Current master baseline | [`3eec15e8533dbf57336cceecf6299ed42b33e5c7`](https://github.com/jrincayc/ucblogo-code/commit/3eec15e8533dbf57336cceecf6299ed42b33e5c7) (includes merged [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290)) |
+| Current master baseline | [`46691a10f38a7598a6df77ed00c0b1a89c6eea76`](https://github.com/jrincayc/ucblogo-code/commit/46691a10f38a7598a6df77ed00c0b1a89c6eea76) (includes merged [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) and [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301)) |
 | Merge base | [`f0ca245e5215f39de7e24252fd2b1946c321c772`](https://github.com/jrincayc/ucblogo-code/commit/f0ca245e5215f39de7e24252fd2b1946c321c772) |
-| Overall progress | 84 of 534 estimated Fibonacci points complete |
-| Remaining | 450 estimated Fibonacci points |
-| Open upstream queue | 10 PRs awaiting upstream review/merge: [#212](https://github.com/jrincayc/ucblogo-code/pull/212), [#289](https://github.com/jrincayc/ucblogo-code/pull/289), [#291](https://github.com/jrincayc/ucblogo-code/pull/291), [#292](https://github.com/jrincayc/ucblogo-code/pull/292), [#293](https://github.com/jrincayc/ucblogo-code/pull/293), [#295](https://github.com/jrincayc/ucblogo-code/pull/295), [#296](https://github.com/jrincayc/ucblogo-code/pull/296), [#297](https://github.com/jrincayc/ucblogo-code/pull/297), [#298](https://github.com/jrincayc/ucblogo-code/pull/298), and [#299](https://github.com/jrincayc/ucblogo-code/pull/299) |
+| Overall progress | 87 of 534 estimated Fibonacci points complete |
+| Remaining | 447 estimated Fibonacci points |
+| Open upstream queue | 9 PRs awaiting upstream review/merge: [#212](https://github.com/jrincayc/ucblogo-code/pull/212), [#289](https://github.com/jrincayc/ucblogo-code/pull/289), [#291](https://github.com/jrincayc/ucblogo-code/pull/291), [#292](https://github.com/jrincayc/ucblogo-code/pull/292), [#295](https://github.com/jrincayc/ucblogo-code/pull/295), [#296](https://github.com/jrincayc/ucblogo-code/pull/296), [#297](https://github.com/jrincayc/ucblogo-code/pull/297), [#298](https://github.com/jrincayc/ucblogo-code/pull/298), and [#299](https://github.com/jrincayc/ucblogo-code/pull/299) |
 | Authorization boundary | This tracker does not authorize any further branch operation, implementation, rebase, commit, PR, push, release, or deployment |
 
 ## PR sequence
@@ -46,8 +46,7 @@ they do not establish upstream acceptance or tracker completion.
 | --- | --- | --- | --- | --- |
 | [jrincayc/ucblogo-code#289](https://github.com/jrincayc/ucblogo-code/pull/289) | Phase 1 PR 1: native wx smoke and CI-owned visual baselines. | **WAITING FOR UPSTREAM REVIEW/MERGE** | Open, mergeable/`CLEAN`, head [`ab28a828b491668970bf53669329fab63dcc7d88`](https://github.com/jrincayc/ucblogo-code/commit/ab28a828b491668970bf53669329fab63dcc7d88); review must decide the native Python/Pillow policy. | [Reviewed fork PR 2](https://github.com/n1ywb-1/ucblogo-code/pull/2); [resolved body-omission NCR](../quality/non-conformance-register.md#ncr-2026-12-06-001--upstream-pr-289-omitted-reviewed-fork-pr-2-screenshots-and-maintainer-prose). |
 | [jrincayc/ucblogo-code#291](https://github.com/jrincayc/ucblogo-code/pull/291) | Phase 1 PR 3: Python native-result grader and grader tests. | **READY FOR REVIEW — WAITING FOR UPSTREAM MERGE** | Open, ready for review, mergeable/`CLEAN`, current head [`5b44384736808dd365d162671dca2384b31922d4`](https://github.com/jrincayc/ucblogo-code/commit/5b44384736808dd365d162671dca2384b31922d4); upstream Python policy remains unresolved. | [Fork PR 4](https://github.com/n1ywb-1/ucblogo-code/pull/4); [PR 289 policy gate](https://github.com/jrincayc/ucblogo-code/pull/289). |
-| [jrincayc/ucblogo-code#292](https://github.com/jrincayc/ucblogo-code/pull/292) | Phase 1 PR 4: terminal objects CI. | **READY FOR REVIEW — WAITING FOR UPSTREAM MERGE** | Open, mergeable/`CLEAN`, current head [`cf2b14722cc9fc635ed4a3f136beff15ed486160`](https://github.com/jrincayc/ucblogo-code/commit/cf2b14722cc9fc635ed4a3f136beff15ed486160), stacked after the current grader and termios work. | [Fork PR 5](https://github.com/n1ywb-1/ucblogo-code/pull/5); [PR 293 prerequisite](https://github.com/jrincayc/ucblogo-code/pull/293); [NCR 39](https://github.com/n1ywb-1/ucblogo-copilot/issues/39). |
-| [jrincayc/ucblogo-code#293](https://github.com/jrincayc/ucblogo-code/pull/293) | Phase 1 PR 3.5: POSIX termios support for native terminal builds. | **READY FOR REVIEW — WAITING FOR UPSTREAM MERGE** | Open, mergeable/`CLEAN`, current head [`f3cac63086d590f85609f7d1a6e6321b92d72e5e`](https://github.com/jrincayc/ucblogo-code/commit/f3cac63086d590f85609f7d1a6e6321b92d72e5e); this is the as-built source that supersedes the former Phase 3 terminal item. | [NCR 39](https://github.com/n1ywb-1/ucblogo-copilot/issues/39); [dependent PR 292](https://github.com/jrincayc/ucblogo-code/pull/292). |
+| [jrincayc/ucblogo-code#292](https://github.com/jrincayc/ucblogo-code/pull/292) | Phase 1 PR 4: terminal objects CI. | **READY FOR REVIEW — WAITING FOR UPSTREAM MERGE** | Open, mergeable/`CLEAN`, restacked head [`1bdeb3013d0b514fb9ab9ce50ab6408b4dd9bc9a`](https://github.com/jrincayc/ucblogo-code/commit/1bdeb3013d0b514fb9ab9ce50ab6408b4dd9bc9a), stacked on PR 291; no termios commit or PR 293 dependency remains. | [Fork PR 5](https://github.com/n1ywb-1/ucblogo-code/pull/5); [merged PR 301](https://github.com/jrincayc/ucblogo-code/pull/301); [NCR 39](https://github.com/n1ywb-1/ucblogo-copilot/issues/39). |
 | [jrincayc/ucblogo-code#295](https://github.com/jrincayc/ucblogo-code/pull/295) | Phase 1 PR 5: terminal no-objects CI. | **DRAFT — WAITING FOR UPSTREAM REVIEW** | Open draft, mergeable/`CLEAN`, current head [`eee0de0dcc1599d379d3d5090a4ac10afc53d629`](https://github.com/jrincayc/ucblogo-code/commit/eee0de0dcc1599d379d3d5090a4ac10afc53d629). | [Fork PR 6](https://github.com/n1ywb-1/ucblogo-code/pull/6). |
 | [jrincayc/ucblogo-code#296](https://github.com/jrincayc/ucblogo-code/pull/296) | Phase 1 PR 6: native PTY smoke. | **DRAFT — WAITING FOR UPSTREAM REVIEW** | Open draft, mergeable/`CLEAN`, current head [`66d4d5a557dea340eb6d05f65a695db941442a3f`](https://github.com/jrincayc/ucblogo-code/commit/66d4d5a557dea340eb6d05f65a695db941442a3f). | [Fork PR 7](https://github.com/n1ywb-1/ucblogo-code/pull/7). |
 | [jrincayc/ucblogo-code#297](https://github.com/jrincayc/ucblogo-code/pull/297) | Phase 1 PR 7: terminal objects/no-objects ASAN CI. | **DRAFT — WAITING FOR UPSTREAM REVIEW** | Open draft, mergeable/`CLEAN`, restacked head [`2a4ae00686b6af2987c49db4b5de6af4036a1e1c`](https://github.com/jrincayc/ucblogo-code/commit/2a4ae00686b6af2987c49db4b5de6af4036a1e1c) on corrected PR 212; live [CI run 48460329820](https://github.com/jrincayc/ucblogo-code/actions/runs/48460329820) passed. | [Fork PR 8](https://github.com/n1ywb-1/ucblogo-code/pull/8); [ASAN restack plan](./asan-pr212-pointer-fix-restack.md). |
@@ -60,6 +59,7 @@ they do not establish upstream acceptance or tracker completion.
 | Upstream PR | Short summary | Workflow status | Merge evidence | Related links |
 | --- | --- | --- | --- | --- |
 | [jrincayc/ucblogo-code#290](https://github.com/jrincayc/ucblogo-code/pull/290) | Phase 2 PR 2: fixes makehelp fixed-buffer overflow with a narrow `makehelp.c` change. | **MERGED** | Merged at 2026-12-07 01:08:53 UTC as [`24cb7201928635cebcec4aee1833e1f5212e83a0`](https://github.com/jrincayc/ucblogo-code/commit/24cb7201928635cebcec4aee1833e1f5212e83a0); required CI passed. | [Merged head](https://github.com/jrincayc/ucblogo-code/commit/eef2553c0d75bcc3cca07b8594b463b6255122f3); [upstream CI run](https://github.com/jrincayc/ucblogo-code/actions/runs/47720526536); [NCR #20](https://github.com/n1ywb-1/ucblogo-copilot/issues/20); [NCR #21](https://github.com/n1ywb-1/ucblogo-copilot/issues/21); [release retrospective](../reports/wasm-pr2-release-retrospective-2026-12-06.md). |
+| [jrincayc/ucblogo-code#301](https://github.com/jrincayc/ucblogo-code/pull/301) | Phase 1 PR 3.5: restores the POSIX termios terminal-state split. | **MERGED** | Merged at 2026-12-10 03:51 UTC as [`46691a10f38a7598a6df77ed00c0b1a89c6eea76`](https://github.com/jrincayc/ucblogo-code/commit/46691a10f38a7598a6df77ed00c0b1a89c6eea76); merge CI passed. | [Merged head](https://github.com/jrincayc/ucblogo-code/commit/7eae8df4c5fcf71bbd28df9329d7ea175b0eb258); [NCR 39](https://github.com/n1ywb-1/ucblogo-copilot/issues/39). |
 
 ### Historical integration PRs
 
@@ -68,6 +68,7 @@ they do not establish upstream acceptance or tracker completion.
 | [jrincayc/ucblogo-code#268](https://github.com/jrincayc/ucblogo-code/pull/268) | Original broad Web Edition/WASM-target submission. | **CLOSED — REJECTED, UNMERGED** | Not an active merge target; the frozen `wasm` snapshot is instead reconciled through the numbered incremental PR plan. | [Frozen snapshot](https://github.com/jrincayc/ucblogo-code/commit/7bb80bbda33063ef69383e5d5e4bff5957c72b7f); [integration plan](./wasm-upstream-integration.md). |
 | [jrincayc/ucblogo-code#269](https://github.com/jrincayc/ucblogo-code/pull/269) | Review artifact for legacy-file changes from the Web Edition work. | **CLOSED — UNMERGED REVIEW ARTIFACT** | Historical comparison only; not waiting for merge and not in the implementation sequence. | [Original Web PR 268](https://github.com/jrincayc/ucblogo-code/pull/268); [Phase 0 report](./wasm-upstream-phase-0-report.md). |
 | [jrincayc/ucblogo-code#283](https://github.com/jrincayc/ucblogo-code/pull/283) | Focused ASAN fake-stack GC-root marking fix. | **CLOSED — INCORPORATED INTO PR 212** | Not waiting to merge separately; its work is carried by [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212). | [Incorporating PR 212](https://github.com/jrincayc/ucblogo-code/pull/212); [closed head](https://github.com/jrincayc/ucblogo-code/commit/2e1ca7f731d4942d3edc1deff5cbd481975696e9). |
+| [jrincayc/ucblogo-code#293](https://github.com/jrincayc/ucblogo-code/pull/293) | Superseded Phase 1 PR 3.5 implementation stack. | **CLOSED — SUPERSEDED** | The termios fix is merged through PR 301; the remaining PR 293 stack is duplicated by PR 291/PR 292 and is not a merge target. | [Merged replacement PR 301](https://github.com/jrincayc/ucblogo-code/pull/301); [restacked PR 292](https://github.com/jrincayc/ucblogo-code/pull/292). |
 
 The open PRs waiting for upstream review or merge are
 [#212](https://github.com/jrincayc/ucblogo-code/pull/212),
@@ -75,7 +76,6 @@ The open PRs waiting for upstream review or merge are
 stack
 [#291](https://github.com/jrincayc/ucblogo-code/pull/291),
 [#292](https://github.com/jrincayc/ucblogo-code/pull/292),
-[#293](https://github.com/jrincayc/ucblogo-code/pull/293),
 [#295](https://github.com/jrincayc/ucblogo-code/pull/295),
 [#296](https://github.com/jrincayc/ucblogo-code/pull/296),
 [#297](https://github.com/jrincayc/ucblogo-code/pull/297),
@@ -116,13 +116,13 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
 | 0 - Audit | Complete | 11 | 79 | 455 | None; the audit is complete |
 | 1 - Test/CI/CD | Awaiting upstream review | 9 | 71 | 384 | [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) upstream disposition and Python/Pillow decision; PR 3, 3.5, and 4 are open upstream ready for review, PR 5–9 are upstream drafts, and all remain blocked on that gate |
 | 2 - Legacy bug fixes | Complete | 1 | 5 | 379 | [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged upstream; the final frozen-snapshot audit found no additional Phase 2 PR |
-| 3 - General legacy improvements | Blocked | 3 | 9 | 370 | Backward-compatibility and scope approval; PR 293 superseded the former terminal PR, and PR 4.8 owns parser/prompt work |
+| 3 - General legacy improvements | Blocked | 3 | 9 | 370 | Backward-compatibility and scope approval; merged PR 301 supplied the former terminal PR, and PR 4.8 owns parser/prompt work |
 | 4 - Shared C/build compatibility | Blocked | 12 | 83 | 287 | Master overlap and build foundation approval |
 | 5 - WebAssembly skeleton | Blocked | 11 | 79 | 208 | Shared/runtime prerequisites and Web scope |
 | 6 - Browser experience | Blocked | 13 | 86 | 122 | Runtime/UI prerequisite and feature scope |
 | 7 - Tooling/PWA/deployment | Blocked | 12 | 78 | 44 | Toolchain, PWA, deployment, and release policy |
 | 8 - Docs/cleanup | Blocked | 9 | 44 | 0 | Final scope and convergence approval |
-| **Total** | 84 complete, 450 remaining | **81** | **534** | 0 |  |
+| **Total** | 87 complete, 447 remaining | **81** | **534** | 0 |  |
 
 ## Detailed PR Checklist
 
@@ -151,12 +151,12 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
   - Live status: [upstream PR 291](https://github.com/jrincayc/ucblogo-code/pull/291) is open for review at [`5b443847`](https://github.com/jrincayc/ucblogo-code/commit/5b44384736808dd365d162671dca2384b31922d4). **Waiting for upstream review and the Python-policy decision.**
   - Review question: can native wx/Unix CI retain individual-result grading with Python 3 and no third-party package?
   - Merge gate: positive/negative grader tests pass, native builds remain green, and upstream disposition records whether Python is accepted.
-- [ ] **PR 3.5 - POSIX termios portability fix**: restore `HAVE_TERMIOS_H`/`HAVE_TERMIO_H` terminal-state branches in `term.c`, correcting the no-wx regression introduced by merged [PR 213](https://github.com/jrincayc/ucblogo-code/pull/213). — **3 pts**
-  - Live status: [upstream PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) is open for review at [`f3cac630`](https://github.com/jrincayc/ucblogo-code/commit/f3cac63086d590f85609f7d1a6e6321b92d72e5e). Tracked by [NCR 39](https://github.com/n1ywb-1/ucblogo-copilot/issues/39). **Waiting for upstream review.**
+- [x] **PR 3.5 - POSIX termios portability fix**: restore `HAVE_TERMIOS_H`/`HAVE_TERMIO_H` terminal-state branches in `term.c`, correcting the no-wx regression introduced by merged [PR 213](https://github.com/jrincayc/ucblogo-code/pull/213). — **3 pts**
+  - Live status: complete through merged [upstream PR 301](https://github.com/jrincayc/ucblogo-code/pull/301) at [`46691a10`](https://github.com/jrincayc/ucblogo-code/commit/46691a10f38a7598a6df77ed00c0b1a89c6eea76). Superseded [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) is closed.
   - Review question: can the no-wx terminal backend compile and operate with POSIX termios where available while retaining the legacy `termio.h` fallback and preserving the Win32/`sgtty` cleanup?
   - Merge gate: the diff stays `term.c`-only; Ubuntu no-wx and wx builds are green with 94/94 individually graded results; [PR 292](https://github.com/jrincayc/ucblogo-code/pull/292) is unblocked.
 - [ ] **PR 4 - Terminal objects CI**: add an objects-enabled Unix terminal unit-test job. — **5 pts**
-  - Live status: [upstream PR 292](https://github.com/jrincayc/ucblogo-code/pull/292) is open for review at current stacked head [`cf2b147`](https://github.com/jrincayc/ucblogo-code/commit/cf2b14722cc9fc635ed4a3f136beff15ed486160). **Waiting for upstream review.**
+  - Live status: [upstream PR 292](https://github.com/jrincayc/ucblogo-code/pull/292) is open for review at restacked head [`1bdeb30`](https://github.com/jrincayc/ucblogo-code/commit/1bdeb3013d0b514fb9ab9ce50ab6408b4dd9bc9a), based on PR 291 with no termios commit or PR 293 dependency. **Waiting for upstream review.**
   - Review question: can terminal objects CI grade the complete suite individually?
   - Merge gate: fresh build, individual report, literal `<&>` output, and existing wx CI are green.
 - [ ] **PR 5 - Terminal no-objects CI**: add setup-valid no-objects suite invocation. — **5 pts**
@@ -196,10 +196,11 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
 - [ ] **PR 3.2 - native `srandom` ABI**: align seed conversion and function-result handling. — **3 pts**
 - [ ] **PR 3.3 - silent native build rules**: enable quiet recipes with `V=1` fallback. — **3 pts**
 
-As-built disposition: [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293)
-now owns the planned POSIX terminal-header split, so former PR 3.4 is removed
-and its 5 points are no longer in the remaining baseline. The original
-parser/prompt candidate remains owned by PR 4.8 rather than being recounted.
+As-built disposition: merged [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301)
+supplies the planned POSIX terminal-header split, and closed [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293)
+is duplicate work. Former PR 3.4 is removed and its 5 points are no longer in
+the remaining baseline. The original parser/prompt candidate remains owned by
+PR 4.8 rather than being recounted.
 
 ### Phase 4 - Shared C, build, and native/Web compatibility
 
@@ -306,7 +307,7 @@ gantt
 The baseline is 534 estimated Fibonacci points, including the corrective
 Phase 1 PR 3.5 insertion and excluding both the withdrawn parser PR 3.3 and the
 superseded terminal PR 3.4. Phase 0 reduced that to 455, and the out-of-order
-PR 290 merge reduced the current actual remaining work to 450. Later values
+merged PR 290 and PR 301 reduced the current actual remaining work to 447. Later values
 are projections after the named milestone.
 
 ```mermaid
@@ -338,7 +339,7 @@ Do not advance past a gate until the maintainer records explicit approval.
 1. Review and merge [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) to resolve the PR 1 wx/Pillow scope, CI-owned baselines, and native Python/Pillow decision.
 2. **Completed:** [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged as the upstream PR 2 makehelp scope. Its merged head is the authority; the original 1024-byte plan was not merged unchanged.
 3. Approve PR 3 Python native-result grader scope and standard-library-only policy ([upstream PR 291](https://github.com/jrincayc/ucblogo-code/pull/291), ready for review).
-4. Approve PR 3.5 and PR 4–9 continuation, ASAN scope, PTY scope, and expanded native suite scope. The PRs are open upstream ([#293](https://github.com/jrincayc/ucblogo-code/pull/293) and [#292](https://github.com/jrincayc/ucblogo-code/pull/292) ready for review; [#295](https://github.com/jrincayc/ucblogo-code/pull/295)–[#299](https://github.com/jrincayc/ucblogo-code/pull/299) drafts) as an owner-directed deviation; none is merge-ready before this gate and gate 3 resolve.
+4. Record PR 3.5 complete through merged [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301), approve PR 4–9 continuation, ASAN scope, PTY scope, and expanded native suite scope. Restacked [PR 292](https://github.com/jrincayc/ucblogo-code/pull/292) remains open for review; [#295](https://github.com/jrincayc/ucblogo-code/pull/295)–[#299](https://github.com/jrincayc/ucblogo-code/pull/299) are drafts. None is merge-ready before this gate and gate 3 resolve.
 5. Approve repository move and generated-artifact policy.
 6. Approve later shared C, WASM, browser, PWA, service-worker, deployment, and release scope.
 7. Approve every push, PR, rebase, force-push, and integration-branch history operation separately.

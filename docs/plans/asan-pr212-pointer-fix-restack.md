@@ -53,7 +53,6 @@ wx check did not compile or exercise the ASAN branch.
 [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289),
 [PR 291](https://github.com/jrincayc/ucblogo-code/pull/291),
 [PR 292](https://github.com/jrincayc/ucblogo-code/pull/292),
-[PR 293](https://github.com/jrincayc/ucblogo-code/pull/293),
 [PR 295](https://github.com/jrincayc/ucblogo-code/pull/295), and
 [PR 296](https://github.com/jrincayc/ucblogo-code/pull/296) do not contain
 `set_bottom_stack()` and need no source change for this defect.
@@ -169,7 +168,7 @@ does not prove that this source branch compiles or runs under ASAN.
 After the PR 212 repair passes independent review and focused ASAN validation,
 the corrected linear dependency chain is:
 
-`PR 1 -> PR 3 -> PR 3.5 -> PR 4 -> PR 5 -> PR 6 -> corrected PR 212 -> PR 297 -> PR 298 -> PR 299`
+`PR 1 -> PR 3 -> completed PR 301/3.5 -> restacked PR 4 -> PR 5 -> PR 6 -> corrected PR 212 -> PR 297 -> PR 298 -> PR 299`
 
 The live PR 297, PR 298, and PR 299 heads are not currently based on PR 212.
 Live ancestry also establishes that PR 298 contains PR 297 and PR 299 contains

@@ -81,7 +81,7 @@
 - Linked NCR: create only if a prior gate failure is found
 - Verification time: 2026-12-10T12:25Z UTC
 - PR 212: open, `CHANGES_REQUESTED`, no merge commit
-- PR 293: open, no merge commit
+- PR 293: closed as superseded duplicate work
 - PR 301: merged into live master at `46691a1`
 - Verification basis: live `gh pr view` and upstream master history
 

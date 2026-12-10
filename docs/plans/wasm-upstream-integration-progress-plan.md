@@ -40,7 +40,7 @@ Create `docs/plans/wasm-upstream-integration-progress.md` with:
 - The makehelp fix is complete through merged upstream PR 290; Phase 2 has no additional frozen-snapshot PR.
 - PR 1 is the forgiveness-first native Python/Pillow pilot. It adds wx smoke, Pillow visual diffs, CI-owned baselines, and reviewable image artifacts.
 - PR 2 makehelp merged as an owner-directed out-of-order exception; Phase 2 is complete. Remaining Phase 1 work still follows the Python/Pillow disposition; Wasm-only tooling may use JavaScript/Node.
-- The PR-based tracker at `docs/plans/wasm-upstream-integration-pr-tracker.md` is the estimate/checklist view. It assigns 534 total points across 81 PR/audit tasks and does not duplicate PR 2 in Phase 1 and Phase 2. Former parser/prompt work remains owned by PR 4.8, while Phase 1 PR 3.5 / upstream PR 293 supersedes the former Phase 3 terminal PR.
+- The PR-based tracker at `docs/plans/wasm-upstream-integration-pr-tracker.md` is the estimate/checklist view. It assigns 534 total points across 81 PR/audit tasks and does not duplicate PR 2 in Phase 1 and Phase 2. Former parser/prompt work remains owned by PR 4.8, while Phase 1 PR 3.5 / merged upstream PR 301 supersedes the former Phase 3 terminal PR and closed PR 293 is not counted again.
 - Phase 0 and Phase 2 are checked; all future implementation tasks remain unchecked pending authorization.
 - Recalculate the actual baseline and phase burndown whenever a PR is added, removed, or split.
 
@@ -59,7 +59,7 @@ Draft each checklist against the exact numbered stacks:
 - **Phase 1:** PR 1 wx/Pillow smoke; PR 3 Python native-grader pilot; PR 4–9 terminal objects/no-objects, PTY, ASAN, and expanded suite work.
   PR 1 currently covers only Text, Graphics, and File I/O (five captures). Restore HTML-string/literal-markup after Phase 4 PR 4.5 and PR 4.10.
 - **Phase 2:** complete with merged PR 2 makehelp; the final frozen-snapshot audit found no additional legacy bug-fix PR.
-- **Phase 3:** PRs 3.1–3.3 for behavior-preserving collection, random ABI, and silent build rules. PR 4.8 owns parser/prompt work, and Phase 1 PR 3.5 owns the implemented POSIX terminal-header repair.
+- **Phase 3:** PRs 3.1–3.3 for behavior-preserving collection, random ABI, and silent build rules. PR 4.8 owns parser/prompt work, and merged upstream PR 301 supplies the implemented POSIX terminal-header repair for Phase 1 PR 3.5.
 - **Phase 4:** PRs 4.1–4.12 for master overlap, build guards, NODE/HTML/GC, evaluator, parser/I/O/printing, terminal, and graphics foundations. PR 4.2 and PR 8.8 split `.gitignore` ownership by introduced build/output behavior; PR 4.6 excludes work already carried by corrected PR 212.
 - **Phase 5:** PRs 5.1–5.11 for browser/Node profiles, startup, Asyncify/bridge, terminal I/O, SVG, IDBFS, and browser/Node smoke gates.
 - **Phase 6:** PRs 6.1–6.13 for terminal, keyboard/touch, editor, autocomplete/help/settings, accessibility, graphics, Web primitives, and demos.

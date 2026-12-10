@@ -4,7 +4,7 @@
 > [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212) will be accepted
 > and merged. Live upstream [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301)
 > is already merged, while [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293)
-> remains open. Implementation remains unauthorized until the normal Plan and
+> is closed as superseded duplicate work. Implementation remains unauthorized until the normal Plan and
 > Test Plan stages pass their gates.
 
 ## Task Preflight Card
@@ -58,9 +58,9 @@ Planning proceeds under the assumption that PR 212 will be accepted and
 merged. PR 212 is the GC/ASAN predecessor for PR 4.6.
 
 Live evidence is different: upstream PR 301 is merged at
-`46691a10f38a7598a6df77ed00c0b1a89c6eea76`, and PR 293 remains open. PR 301
-supplies the merged POSIX terminal-header repair; PR 293 is not a second
-terminal implementation PR to repeat.
+`46691a10f38a7598a6df77ed00c0b1a89c6eea76`, and PR 293 is closed as superseded
+duplicate work. PR 301 supplies the merged POSIX terminal-header repair;
+PR 293 is not a second terminal implementation PR to repeat.
 
 Implementation packets must record exact merge commits before worktrees are
 created. PR 212 is still open with `CHANGES_REQUESTED` and PR 4.6 remains
@@ -217,7 +217,7 @@ headers, build inputs, or runtime state.
 - Linked NCR: required by QA only if this Plan record is found stale or false
 - Live upstream master: `46691a10f38a7598a6df77ed00c0b1a89c6eea76`
 - Live PR 212: open; `CHANGES_REQUESTED`; no merge commit
-- Live PR 293: open; no merge commit
+- Live PR 293: closed as superseded duplicate work
 - Live PR 301: merged as `46691a10f38a7598a6df77ed00c0b1a89c6eea76`
 - Verification time: 2026-12-10 UTC
 - Evidence basis: `gh pr view` and read-only upstream-master history
@@ -270,7 +270,7 @@ headers, build inputs, or runtime state.
 - PR 301 is merged into upstream master at `46691a1`; PR 4.11 is therefore
   already landed and must not be reimplemented unless fresh no-graphics
   evidence establishes a separate gap.
-- PR 293 remains open and is not the merged terminal implementation; do not
+- PR 293 is closed as superseded and is not the merged terminal implementation; do not
   create a second PR or worktree for its scope.
 - PR 212 remains open with `CHANGES_REQUESTED`; PR 4.6 remains blocked pending
   merge or explicit maintainer approval.

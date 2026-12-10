@@ -20,7 +20,7 @@ After audit approval, approved frozen-snapshot changes will be pulled or backpor
 4. **Land PR 3, the Python native grader pilot.** Replace weak native result grading with a Python 3 standard-library grader.
 5. **Land the remaining Phase 1 native PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN, and the expanded native suite.
 6. **Close Phase 2 after PR 290.** The final frozen-snapshot hunk audit found no additional setup-valid legacy bug fix; Phase 2 reopens only for a newly demonstrated native defect with explicit scope approval.
-7. **Backport general improvements in Phase 3.** Add the remaining backward-compatible collection, numeric, and build-improvement PRs separately from defect repair. Phase 1 PR 3.5 supplies the termios-header repair, so it is not counted again.
+7. **Backport general improvements in Phase 3.** Add the remaining backward-compatible collection, numeric, and build-improvement PRs separately from defect repair. Merged upstream PR 301 supplies the Phase 1 PR 3.5 termios-header repair, so it is not counted or reimplemented again.
 8. **Land shared foundations in Phase 4.** Reconcile master overlap, build guards, the remaining post-PR-212 GC/NODE compatibility, parser/I/O, terminal/graphics, and the minimum 4.0.5 Emscripten foundation. Split `.gitignore` exclusions by the phase that introduces each generated output.
 9. **Land the browser/Node skeleton in Phase 5.** Separate build profiles, startup/lifecycle, bridge, terminal I/O, graphics, persistence, and smoke gates are bite-sized PRs.
 10. **Land browser experience in Phase 6.** Terminal, editor/help/settings, accessibility, graphics controls, Web primitives, and demos are feature-sized PRs.

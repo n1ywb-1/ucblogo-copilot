@@ -10,10 +10,10 @@ This is an umbrella issue to track progress on the Web Edition upstream merge.
 | --- | --- |
 | Integration target | [`jrincayc/ucblogo-code:master`](https://github.com/jrincayc/ucblogo-code) |
 | Frozen source snapshot | `7bb80bbda33063ef69383e5d5e4bff5957c72b7f` |
-| Current master baseline | [`3eec15e8533dbf57336cceecf6299ed42b33e5c7`](https://github.com/jrincayc/ucblogo-code/commit/3eec15e8533dbf57336cceecf6299ed42b33e5c7) |
+| Current master baseline | [`46691a10f38a7598a6df77ed00c0b1a89c6eea76`](https://github.com/jrincayc/ucblogo-code/commit/46691a10f38a7598a6df77ed00c0b1a89c6eea76) |
 | Merge base | `f0ca245e5215f39de7e24252fd2b1946c321c772` |
-| Overall progress | 84 of 534 estimated Fibonacci points complete |
-| Remaining | 450 estimated Fibonacci points |
+| Overall progress | 87 of 534 estimated Fibonacci points complete |
+| Remaining | 447 estimated Fibonacci points |
 | Authorization boundary | No branch operation, implementation, rebase, commit, PR, push, release, or deployment is authorized by this tracker |
 
 ## References
@@ -53,13 +53,13 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 | 0 - Audit | Complete | 11 | 79 | 455 | None; the audit is complete |
 | 1 - Test/CI/CD | Awaiting upstream review | 9 | 71 | 384 | PR 1–9 and the corrected ASAN predecessor require upstream review/merge; Python disposition remains open |
 | 2 - Legacy bug fixes | Complete | 1 | 5 | 379 | PR 290 merged; no additional frozen-snapshot Phase 2 PR found |
-| 3 - General legacy improvements | Blocked | 3 | 9 | 370 | PR 293 supersedes the former termios item; parser/prompt work remains with PR 4.8 |
+| 3 - General legacy improvements | Blocked | 3 | 9 | 370 | Merged PR 301 supplies the former termios item; parser/prompt work remains with PR 4.8 |
 | 4 - Shared C/build compatibility | Blocked | 12 | 83 | 287 | Master overlap and build foundation approval |
 | 5 - WebAssembly skeleton | Blocked | 11 | 79 | 208 | Shared/runtime prerequisites and Web scope |
 | 6 - Browser experience | Blocked | 13 | 86 | 122 | Runtime/UI prerequisite and feature scope |
 | 7 - Tooling/PWA/deployment | Blocked | 12 | 78 | 44 | Toolchain, PWA, deployment, and release policy |
 | 8 - Docs/cleanup | Blocked | 9 | 44 | 0 | Final scope and convergence approval |
-| **Total** | 84 complete, 450 remaining | **81** | **534** | 0 |  |
+| **Total** | 87 complete, 447 remaining | **81** | **534** | 0 |  |
 
 ## Detailed Checklist
 
@@ -81,7 +81,7 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 
 - [ ] **PR 1 - wx smoke and CI-owned baselines**: add three-scene/five-stage Python/Pillow visual smoke and reviewable image artifacts. HTML-string/literal-markup remains deferred. — **13 pts**
 - [ ] **PR 3 - Python native-result grader pilot**: replace weak native JavaScript/Node grading with Python 3. — **8 pts**
-- [ ] **PR 3.5 - POSIX termios portability fix**: restore native terminal-state compatibility. — **3 pts**
+- [x] **PR 3.5 - POSIX termios portability fix**: complete through merged upstream [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301); closed [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) was duplicate work. — **3 pts**
 - [ ] **PR 4 - terminal objects CI**: run and grade the complete objects-enabled unit suite. — **5 pts**
 - [ ] **PR 5 - terminal no-objects CI**: establish setup-valid no-objects suite invocation. — **5 pts**
 - [ ] **PR 6 - native PTY smoke CI**: add approved Python PTY coverage. — **8 pts**
@@ -101,7 +101,7 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 - [ ] **PR 3.3** silent native build rules — **3 pts**
 
 Former parser/prompt work remains owned by PR 4.8. The former POSIX terminal
-item is now supplied by Phase 1 [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293)
+item is complete through merged [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301)
 and is removed from the remaining baseline.
 
 ### Phase 4 - Shared C, build, and native/Web compatibility

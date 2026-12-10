@@ -6,6 +6,8 @@
 
 **Scope and assumptions:** This pass used the host wrapper and upstream worktree read-only. It inspected the integration plans and trackers, public upstream PR metadata and CI status, the frozen `wasm` branch, and relevant native C files. It did not launch a build, run a test, add a commit, create or mutate a branch or PR, or implement a fix. The subagent mechanism was not available in this session, so the two requested research tracks were run directly.
 
+> **Live reconciliation:** This report predates the live PR disposition. PR 301 is now merged, PR 293 is closed as superseded duplicate work, and PR 292 is restacked at `1bdeb3013d0b514fb9ab9ce50ab6408b4dd9bc9a` with no termios commit or PR 293 dependency. The source findings and preliminary Phase 2 exclusions remain relevant, but live PR status is governed by the current PR tracker.
+
 ## Key Findings
 
 1. **The as-built Phase 1 stack differs materially from the written stop-gated plan.** The original plan required PR 1 disposition before PR 2 and later PRs. PR 289 remains open, while PR 290 (makehelp) is already merged. PR 291, PR 292, PR 293, and PR 295 through PR 299 are open upstream, with PR 291 and PR 293 reported as ready for review and PR 295 through PR 299 as drafts. PR 289 is mergeable and CI-clean, but no upstream merge or Python/Pillow disposition was found in this pass. [E1-E7]
