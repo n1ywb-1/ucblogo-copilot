@@ -176,7 +176,7 @@ class CorrectiveActionQueueTests(unittest.TestCase):
         self.assertIn("evidence may be incomplete", message)
 
     def test_selects_candidate_above_ten_combined_items(self) -> None:
-        """Select an eligible candidate even when the combined queue exceeds ten."""
+        """Select an eligible candidate when the combined queue exceeds ten."""
         issue = canonical_issue(20, "NCR-2026-12-06-020")
         pull_requests = [
             queue_pr(number)
@@ -326,7 +326,7 @@ class CorrectiveActionQueueTests(unittest.TestCase):
         self.assertNotIn("--cap", text)
 
     def test_pilot_prompt_has_no_queue_cap_wiring(self) -> None:
-        """Keep the pilot prompt free of combined-queue cap inputs and logic."""
+        """Keep the pilot prompt free of queue-cap inputs and logic."""
         pilot = (
             Path(__file__).parents[1]
             / ".github"
