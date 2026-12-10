@@ -188,16 +188,16 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
   - Scope note: the merged PR does not contain the planned ASAN fixture. The 100/100 ASAN red and normal-build green evidence remains in the host [release retrospective](../reports/wasm-pr2-release-retrospective-2026-12-06.md); any separately committed fixture requires a new approved PR.
   - Review question: can the fixed-buffer overflow be proven under ASAN and fixed by changing only the bounds?
   - Merge gate reached: the upstream merge changed only `makehelp.c`, and the retained external evidence records the red/green comparison. No unrelated suite/CI/GC/cleanup hunk was merged.
-- [ ] **Prospective null-reader-prompt fix**: guard `prompt && *prompt` in `parse.c` before dereferencing `*prompt`. — **Deferred**
-  - Snapshot evidence: [`e71059a65cad8ae21d62926ce1c6838a1c0e537f`](https://github.com/jrincayc/ucblogo-code/commit/e71059a65cad8ae21d62926ce1c6838a1c0e537f) changes `if (strm == stdin && *prompt)` to `if (strm == stdin && prompt && *prompt)`.
-  - Status: prospective only; no setup-valid master red reproduction or matching green fixture is recorded. The item becomes a numbered PR only after independent red/green evidence and review scope are established.
+- [ ] **Conditional native null-reader-prompt fix**: establish a complete null-safe reader contract only if current master has a native crashing caller. — **Deferred**
+  - Snapshot evidence: [`e71059a65cad8ae21d62926ce1c6838a1c0e537f`](https://github.com/jrincayc/ucblogo-code/commit/e71059a65cad8ae21d62926ce1c6838a1c0e537f) changes one prompt-print dereference, but leaves earlier `strcmp(prompt, "RW")`/`strcmp(prompt, "RAW")` and later `*prompt` use unguarded. The demonstrated null caller is snapshot Web code.
+  - Status: not a mergeable Phase 2 fix. A setup-valid current-master native red case can keep it in Phase 2; otherwise the complete contract belongs to PR 4.8.
 - [ ] **Additional bug-fix PRs**: add none until another candidate has setup-valid red evidence and an independent review question. — **Deferred**
 
 ### Phase 3 - General legacy improvements
 
 - [ ] **PR 3.1 - unused member-predicate state**: remove unused `val` state from `memberp_help`. — **3 pts**
 - [ ] **PR 3.2 - native `srandom` ABI**: align seed conversion and function-result handling. — **3 pts**
-- [ ] **PR 3.3 - native parser prompt handling**: superseded by the prospective Phase 2 null-prompt fix; no general-improvement implementation claim until reclassified. — **Deferred**
+- [ ] **PR 3.3 - native parser prompt handling**: superseded by the conditional Phase 2/PR 4.8 reader-contract decision; it is not a Phase 3 improvement. — **Deferred**
 - [ ] **PR 3.4 - POSIX terminal state calls**: preserve cooked/CBREAK restoration with `termios`. — **5 pts**
   - Supersession note: the corrective Phase 1 [PR 3.5 / upstream PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) restores the termios/termio split in `term.c`. Reassess this item's remaining scope against the merged PR 293 before implementation; points are unchanged until upstream disposition.
 - [ ] **PR 3.5 - silent native build rules**: enable quiet recipes with `V=1` fallback. — **3 pts**
@@ -211,7 +211,7 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
 - [ ] **PR 4.5 - NODE/HTML data contract**: represent HTML-string identity without native output changes. — **8 pts**
 - [ ] **PR 4.6 - GC stack/lifetime compatibility**: stabilize native/Wasm stack roots and reserve-tank behavior. — **13 pts**
 - [ ] **PR 4.7 - evaluator/control-flow guard**: preserve native evaluator behavior with a narrow guard. — **8 pts**
-- [ ] **PR 4.8 - parser/input contract**: share prompt/EOF reader behavior without async browser input. — **5 pts**
+- [ ] **PR 4.8 - parser/input contract**: share complete prompt/EOF reader behavior without async browser input, including every nullable-prompt dereference only when the nullable contract is approved. — **5 pts**
 - [ ] **PR 4.9 - file/line-key I/O**: preserve native/wx stream precedence and `keyp` behavior. — **5 pts**
 - [ ] **PR 4.10 - terminal-neutral printing**: preserve literal native/wx printing contracts. — **5 pts**
 - [ ] **PR 4.11 - terminal/no-graphics backend**: preserve terminal state and no-graphics builds. — **8 pts**
