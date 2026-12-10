@@ -25,9 +25,9 @@ PR numbers are implementation order, not upstream PR numbers.
 | Order | Phase | PR | Estimate |
 | ---: | --- | --- | ---: |
 | 1 | 1 | wx smoke and CI-owned visual baselines | 13 |
-| 2 | 2 | makehelp ASAN red/green fix | 5 |
+| ~~2~~ | ~~2~~ | ~~makehelp ASAN red/green fix~~ | ~~5~~ |
 | 3 | 1 | Python native-result grader pilot | 8 |
-| 3.5 | 1 | POSIX termios portability fix | 3 |
+| ~~3.5~~ | ~~1~~ | ~~POSIX termios portability fix~~ | ~~3~~ |
 | 4 | 1 | terminal objects CI | 5 |
 | 5 | 1 | terminal no-objects CI | 5 |
 | 6 | 1 | native PTY smoke CI | 8 |
