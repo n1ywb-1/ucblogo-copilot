@@ -2,7 +2,7 @@
 
 > **Status:** Approved planning source of truth, revised 2026-12-03 for numbered PR planning and host-wrapper operation. The `wasm` branch is frozen at an immutable snapshot. This document does not authorize implementation, branch operations, pull requests, rebases, pushes, or releases. Implementation remains deferred pending upstream maintainer approval.
 >
-> **Priority revision:** 2026-12-10. PR #283 was incorporated into an upstream ASAN PR that has approval and is expected to merge. PR #268 was rejected upstream. The numbered test/CI stack in Phase 1 replaces the rejected Web PR approach. The narrow makehelp fix merged as upstream PR 290, and Phase 2 is complete for the frozen snapshot. Master remains the healthy integration baseline.
+> **Priority revision:** 2026-12-10. PR #283 was incorporated into an upstream ASAN PR that has approval and is expected to merge. PR #268 was rejected upstream. The numbered test/CI stack in Phase 1 replaces the rejected Web PR approach. The Phase 1 PR queue remains under upstream review. The narrow makehelp fix merged as upstream PR 290, and Phase 2 is complete for the frozen snapshot. Phases 3–8 are revised here to account for the implemented Phase 1 termios repair, the corrected PR 212 ASAN dependency, the mixed `.gitignore` inventory, and the frozen snapshot's 4.0.5 Emscripten baseline. Master remains the healthy integration baseline.
 
 ## Backport priority and quality rationale
 
@@ -14,7 +14,7 @@ The frozen snapshot is the source inventory for incremental upstream backports. 
 4. **Add the remaining native test/CI PRs.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite as PRs 4–9.
 5. **Dispose of ASAN integration through its accepted upstream form.** PR #283 is not a separate future PR template. Its work was incorporated into an earlier ASAN PR that has upstream approval and is expected to merge.
 6. **Close Phase 2 with the merged makehelp fix.** PR #290 is the only setup-valid legacy bug fix found in the frozen snapshot after the hunk-level audit. No additional `wasm`-inventory Phase 2 PR remains; reopen Phase 2 only for a newly demonstrated native defect with explicit scope approval.
-7. **Backport general legacy improvements in Phase 3.** Keep backward-compatible improvements separate from defect repair.
+7. **Backport general legacy improvements in Phase 3.** Keep backward-compatible improvements separate from defect repair. The Phase 1 termios repair is not counted again.
 8. **Backport shared and Web implementation in later phases.** Land shared C/build compatibility, the WASM skeleton, runtime, UI, persistence, PWA, deployment, documentation, and remaining features in master-based capability phases.
 9. **Complete a convergence ledger.** Account for every frozen-snapshot capability as landed, deferred, or intentionally excluded. The frozen snapshot receives no ongoing commits or reconciliation interval.
 
@@ -125,18 +125,46 @@ Backport only demonstrable bug fixes in legacy C or native behavior.
 
 ## Phase 3 — General improvements to legacy code
 
+### As-built reconciliation
+
+The implementation work already opened upstream changes the later-phase
+inventory in four material ways:
+
+1. [Phase 1 PR 3.5 / upstream PR 293](https://github.com/jrincayc/ucblogo-code/pull/293)
+   restores the `HAVE_TERMIOS_H`/`HAVE_TERMIO_H` split in `term.c`. It
+   supersedes the former Phase 3 termios PR; only a distinct, newly evidenced
+   terminal improvement may reopen that scope.
+2. Corrected [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212) is now
+   the ASAN/fake-stack prerequisite for the Phase 1 ASAN jobs. Phase 4 GC work
+   shall start from that merged or approved predecessor and carry only the
+   remaining snapshot difference, not duplicate pointer typing, poison-node,
+   or fake-stack work.
+3. The frozen snapshot's `.gitignore` delta mixes Web build outputs with
+   host-only editor, AI-accounting, report, and Python-cache paths. Phase 4
+   may add only ignores required by the build it introduces; Phase 7 and Phase
+   8 own the PWA, deployment, report, and final cleanup policy.
+4. The frozen snapshot actually uses the Emscripten 4.0.5 pin. Phase 4 and
+   Phase 5 therefore establish and prove that baseline. A later SDK upgrade is
+   optional, separately approved work rather than a prerequisite implied by
+   the snapshot.
+
+The source inventory remains anchored at
+[`7bb80bb`](https://github.com/jrincayc/ucblogo-code/commit/7bb80bbda33063ef69383e5d5e4bff5957c72b7f).
+Later work on the local `wasm` ref, including the post-audit preview-asset
+commit, is not part of the frozen inventory and is not reconciled implicitly.
+
 ### Ordered PR list
 
 | PR | Review question | Scope | Merge gate |
 | --- | --- | --- | --- |
 | **3.1 Remove unused member-predicate state** | Does removing unused `val` state preserve every member predicate result? | `CORE-COLLECTION`, `lists.c`: remove the unused `val` call while preserving `member/member?/substring?` results. | Focused predicate tests and native terminal/wx object suites remain green. |
 | **3.2 Align native `srandom` call ABI** | Can native `rerandom` use the POSIX seed ABI without changing ordinary seed sequences? | `CORE-MATH`, `math.c`: use `unsigned int` seed conversion and discard the function return consistently. | Native builds compile without signature mismatch; focused `random`/`rerandom` boundary sequences remain stable. |
-| **3.4 Modernize native POSIX terminal state calls** | Can charmode use `termios` while preserving cooked/CBREAK restoration? | `CORE-NATIVE`, `term.c`: use `termios` APIs where available while preserving cooked/CBREAK restoration. | PTY charmode restoration passes on success and error paths; terminal and wx builds remain green. |
-| **3.5 Enable silent native build rules** | Do silent native build rules change no native target or source selection? | `BUILD-FOUND`, `configure.ac`/`Makefile.am`: enable silent recipes and `V=1` full-command fallback. | Clean terminal/wx builds keep the same targets and source selection; quiet and `V=1` modes are verified. |
+| **3.3 Enable silent native build rules** | Do silent native build rules change no native target or source selection? | `BUILD-FOUND`, `configure.ac`/`Makefile.am`: add `AM_V_*`-compatible quiet recipes and `V=1` full-command fallback only where the current native recipes support it. | Clean terminal/wx builds keep the same targets and source selection; quiet and `V=1` modes are verified. |
 
-Former PR 3.3 is withdrawn rather than renumbered. Null-prompt handling is
-owned by the complete Phase 4 parser/input contract; no separate Phase 3
-general-improvement PR remains.
+The former parser/null-prompt PR remains owned by PR 4.8. The former POSIX
+terminal PR is removed because PR 293 now supplies the complete setup-valid
+terminal-header split. Renumbering the remaining silent-build item to 3.3 does
+not change an upstream PR number; it reconciles this planning stack only.
 
 GC/ASAN, Node, inspector, Web runtime/UI, persistence, PWA, and deployment hunks remain excluded. Mixed uncertain hunks in `eval.c`, `print.c`, `files.c`, `wrksp.c`, `graphics.c`, `init.c`, and build files require hunk-level reclassification before PR creation.
 
@@ -156,11 +184,11 @@ Backport backward-compatible improvements that do not claim to repair an existin
 | PR | Review question | Scope | Merge gate |
 | --- | --- | --- | --- |
 | **4.1 Reconcile master/native overlap** | Which master-side native changes must be preserved rather than replaced by snapshot copies? | Reconcile only actual conflict hunks in `.github/workflows/cd.yaml`, `LogoFrame.h`, `README.md`, `inno/ucblogo.iss`, `makefile.msys`, `winbuild.sh`, and `wxTerminal.cpp`. | Raw diff preserves master behavior and adds no snapshot C/Web hunk. |
-| **4.2 Add native-safe Autotools/source selection** | Can native build source/object selection be stabilized before Emscripten support? | Hunk-limited native `configure.ac`, `Makefile.am`, help/logolib Makefiles, and `.gitignore`. | Clean terminal/wx configure, make, and `make check` pass in objects/no-objects configurations. |
+| **4.2 Add native-safe Autotools/source selection** | Can native build source/object selection be stabilized before Emscripten support? | Hunk-limited native `configure.ac`, `Makefile.am`, help/logolib Makefiles, and only the `.gitignore` entries required by this native/build foundation. Do not bulk-copy host, AI-accounting, report, or deployment ignores from the snapshot. | Clean terminal/wx configure, make, and `make check` pass in objects/no-objects configurations; ignored files are owned by an introduced build rule. |
 | **4.3 Add shared target/backend guard macros** | Can native builds receive explicit platform-neutral guards with no Web behavior? | Hunk-limited `logo.h` and `globals.h` native target declarations and no-op native guards. | Native unit suites remain green and Web-specific guards compile as absent native behavior. |
-| **4.4 Add minimum Emscripten compile/link skeleton** | What build profile is sufficient to link a browser/Node target without runtime/UI semantics? | Native-safe hunk-limited `configure.ac`, `Makefile.am`, and `.gitignore` for the pinned 4.0.5 browser/Node profile. | Native matrix remains green; browser and Node artifacts link with exact toolchain identity. |
+| **4.4 Add minimum Emscripten compile/link skeleton** | What build profile is sufficient to link a browser/Node target without runtime/UI semantics? | Native-safe hunk-limited `configure.ac`, `Makefile.am`, and owned Web-output `.gitignore` entries for the snapshot's pinned 4.0.5 browser/Node profile. | Native matrix remains green; browser and Node artifacts link with exact 4.0.5 toolchain identity; no separate SDK upgrade is implied. |
 | **4.5 Add shared NODE/HTML data contract** | Can HTML-string identity survive GC without changing native printing or layout? | Hunk-limited `logo.h`, `globals.h`, `logodata.c`, `init.c`, and HTML sweep in `mem.c`. | HTML node conversion and GC sweep pass focused tests; native output remains literal. |
-| **4.6 Add GC stack/lifetime compatibility** | Can native and future-Wasm stack roots share one stable live-NODE scanning contract? | Hunk-limited `mem.c`, `main.c`, and `globals.h`; native/Wasm stack scanning and reserve-tank behavior. | Live values survive GC and 100k-allocation stress; native and approved ASAN matrices pass. |
+| **4.6 Add remaining GC stack/lifetime compatibility** | After PR 212, what snapshot-only GC/lifetime difference remains necessary for future Wasm use? | Start from the merged or explicitly approved PR 212 state. Backport only the remaining hunk-level `mem.c`, `main.c`, and `globals.h` difference after excluding PR 212's pointer typing, poison-node, and fake-stack work. | PR 212 ancestry is recorded; no carried hunk is duplicated; live values survive GC and 100k-allocation stress; native and approved ASAN matrices pass. Re-estimate or close this PR if the post-PR-212 audit leaves no capability gap. |
 | **4.7 Add evaluator/control-flow guard** | Which native-compatible evaluator guard prevents invalid execution without adding Web state? | Hunk-limited `eval.c` NIL/UNBOUND and native-compatible control corrections. | Existing evaluator suites remain unchanged and pass. |
 | **4.8 Add parser/input contract** | Can native and future Web readers share complete prompt/EOF contracts without async browser input? | Hunk-limited `parse.c` and `globals.h` reader redirection/prompt/EOF behavior. A nullable-prompt implementation must guard every `strcmp` and `*prompt` dereference; snapshot commit `e71059a65cad8ae21d62926ce1c6838a1c0e537f` is incomplete evidence rather than the full patch. | PTY, redirected input, EOF, native non-null prompt, and explicitly approved null-prompt checks pass. |
 | **4.9 Preserve file and line-key I/O contracts** | Can snapshot stream indirection land without regressing wx or file-stream `keyp`? | Hunk-limited `files.c` and `globals.h` native/WX stream precedence. | Native/wx file, `keyp`, EOF, and line suites pass. |
@@ -185,7 +213,7 @@ Backport implementation capabilities that are shared or technically necessary fo
 
 | PR | Review question | Scope | Merge gate |
 | --- | --- | --- | --- |
-| **5.1 Split browser and Node build profiles** | Can browser and Node Wasm artifacts be configured and cleaned independently without changing native targets? | Add independent browser/Node Wasm configuration and output targets, pinned to Emscripten 4.0.5. | Separate clean builds, exact toolchain identity, and unchanged native matrix. |
+| **5.1 Split browser and Node build profiles** | Can browser and Node Wasm artifacts be configured and cleaned independently without changing native targets? | Add independent browser/Node Wasm configuration and output targets on the established Emscripten 4.0.5 baseline. | Separate clean builds, exact 4.0.5 toolchain identity, and unchanged native matrix. |
 | **5.2 Add minimal browser startup/lifecycle shell** | Does a fresh browser session reach interpreter-ready state and report startup failure visibly? | Browser startup/loading hunks in `webmain.c`, `main.c`, `pre.js`, `shell.html`, and link rules. | Real Chrome/Firefox reach ready state and visibly report startup failure. |
 | **5.3 Add minimal Node startup/loader** | Does Node start and execute Logo without browser globals or filesystem assumptions? | Node entry/link hunks in `webmain.c`, `main.c`, `pre.js`, `globals.h`, and `Makefile.am`. | Node runs a tiny Logo script and exits correctly without browser globals. |
 | **5.4 Add Asyncify yields and bounded event queue** | Can evaluator, print, and graphics loops yield/re-enter safely without GC or reentrancy regressions? | Yield/event hunks in `weblib.c`, `liblogo.js`, `eval.c`, `print.c`, `graphics.c`, `main.c`, and `webmain.c`. | Browser/Node yield, stop, resume, and GC stress pass; native matrix remains green. |
@@ -232,7 +260,7 @@ Backport terminal layout/input, mobile input, editor, autocomplete/help, themes/
 | PR | Review question | Scope | Merge gate |
 | --- | --- | --- | --- |
 | **7.1 Pin npm/tooling dependencies** | Can clean `npm ci` reproduce Web tooling without Node `latest` or native CI coupling? | Web/Node-only `package.json`, lockfile, and Wasmer/package metadata. Native wx/terminal Python tooling is governed by PR 1 and the continuation approval gate. | `npm ci`, engine checks, and source tests reproduce on the approved tooling Node floor. |
-| **7.2 Upgrade/pin Emscripten SDK** | Does a verified SDK compile browser/Node targets without Asyncify, GC, native, or wx regressions? | Emscripten pin plus required compatibility fixes in build, runtime, GC, and CI/deploy files. | Exact SDK, browser/Node/GC/Asyncify, native/wx, and full test gates pass; 4.0.5 rollback remains available. |
+| **7.2 Revalidate or upgrade the Emscripten SDK pin** | Does the shipped SDK pin remain reproducible, and is any newer version independently justified? | Revalidate the established 4.0.5 CI/deployment pin. Include an upgrade and compatibility fixes only under a separately approved, demonstrated requirement; otherwise retain 4.0.5. | Exact approved SDK, browser/Node/GC/Asyncify, native/wx, and full test gates pass; a no-upgrade decision records 4.0.5 as authoritative. |
 | **7.3 Add portable TestCafe runner/result grading** | Do runner and Logo graders reject failure, missing/empty, timeout, and pipeline errors? | Web/Node-only shared runner, Logo result graders, Node grader, and runner self-tests. Native wx/terminal Python grading remains in the Phase 1 path. | Failure, missing/empty, timeout, startup, and pipeline cases return useful nonzero results. |
 | **7.4 Add manually triggered capability probes** | Can each supported desktop target report capability or a named blocker? | A separate manual browser/Node workflow and shared runner. | Named desktop targets are observed or have a documented blocker; probes remain nonblocking. |
 | **7.5 Add required browser/Node CI and change filters** | Does each required target fail meaningfully while irrelevant changes receive explicit N/A reporting? | Dedicated Web CI workflow, Node/browser jobs, and result artifacts. | Stable required jobs pass; change filters and branch protection are separately verified on a real PR. |
@@ -261,7 +289,7 @@ Backport npm/toolchain work, browser/Node CI gates, PWA assets, service-worker/W
 | **8.5 Record platform support/build instructions** | Does the repository state exact native/wx/browser/Node/toolchain floors and gaps? | README, platform help, and exact build/toolchain matrix. | CI evidence matches documented floors/limitations; docs-only diff. |
 | **8.6 Move-only R-Logo specification relocation** | Is the R-Logo relocation byte-identical and independent of implementation? | Move `docs/rlogo.md` to the approved research location only after maintainer approval. | 100% Git rename, unchanged content hash, and no stale references. |
 | **8.7 Retire obsolete plan/emscript work** | Are resolved plans archived rather than leaving stale active guidance? | Archive or remove resolved plan/emscript guidance only after decisions close. | No active broken links or source/build behavior changes. |
-| **8.8 Clean generated-artifact policy** | Does `.gitignore` exclude rebuildable outputs without hiding source assets? | `.gitignore` and removal of tracked rebuildable HTML/Wasm/worker/debug outputs where approved. | Clean build leaves rebuildable outputs ignored/untracked and PWA source assets retained. |
+| **8.8 Clean generated-artifact policy** | Does `.gitignore` exclude rebuildable outputs without hiding source assets or importing host-only exclusions? | Reconcile all `.gitignore` ownership after the build, Web, PWA, report, and deployment PRs; remove tracked rebuildable outputs where approved. Exclude `.vscode`, AI-accounting, and host-policy paths unless upstream separately approves them. | Clean build leaves each rebuildable output owned by its source rule and ignored/untracked; PWA source assets and all host-only policy boundaries remain explicit. |
 | **8.9 Final cumulative scope/convergence audit** | Does every stated scope and cumulative diff close as landed, deferred, or excluded? | Refresh ledgers and compare the cumulative diff/commit history against every stated PR scope. | All 260 paths, 439 hunks, 512 commits, and direct master/snapshot inventories close as landed/deferred/excluded; audit-only diff. |
 
 The proposed `web/` subdirectory move remains deferred until Makefile, scripts, tests, CI, and virtual-filesystem references can be handled in separately mergeable PRs.
@@ -280,4 +308,4 @@ Update manuals, examples, demos, platform support, build instructions, repositor
 8. State exact base SHA, source snapshot, commands, targets, individual results, gaps, and upstream-baseline exceptions.
 9. Run final scope-integrity QA against the actual diff and commit history.
 
-<!-- Co-authored by GitHub Copilot. Scope: frozen-WASM Phase 2 closure and roadmap reconciliation. Model: MAI Code 2; reasoning-effort setting unavailable. Elapsed: approximately 8 minutes from 2026-12-10T02:49:34Z. Energy (kWh) and CO2: unavailable. -->
+<!-- Co-authored by GitHub Copilot. Scope: frozen-WASM Phase 3-8 as-built reconciliation. Model and reasoning-effort setting unavailable. Elapsed: 9 minutes, measured from 2026-12-10T03:13Z through 2026-12-10T03:22Z. Energy (kWh) and CO2: unavailable. -->

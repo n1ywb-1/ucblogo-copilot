@@ -234,6 +234,21 @@ Upload/download, local directory, IDBFS persistence, save/load, and storage-stat
 
 Manifest, Workbox, service worker, offline cache, and installability.
 
+## As-built reconciliation for later phases
+
+- Phase 1 PR 3.5 / upstream PR 293 now carries the `CORE-NATIVE` terminal
+  header split. The corresponding former Phase 3 candidate is superseded and
+  shall not be backported a second time.
+- Corrected upstream PR 212 carries part of `CORE-GC`. Phase 4 PR 4.6 shall be
+  diffed against that predecessor and shall contain only the remaining
+  snapshot-only GC/lifetime invariant.
+- The frozen `.gitignore` delta is not one semantic set. Assign Web-output
+  patterns to the PR that introduces the corresponding build rule, PWA, or
+  deployment output. Exclude `.vscode`, AI-accounting, report, and Python-cache
+  paths as host-only unless an upstream maintainer separately approves them.
+- `BUILD-FOUND` and `BUILD-CI` preserve the snapshot's 4.0.5 Emscripten
+  baseline. A later toolchain upgrade is not inferred from the snapshot.
+
 ## Serial and parallel PR guidance
 
 Serial chain:
@@ -278,3 +293,5 @@ The semantic ledger completes path/hunk inventory only after:
 - every mixed-file dependency is recorded;
 - body-level mixed-file and fallback commit review is completed;
 - approval gates are attached to serial/parallel PR candidates.
+
+<!-- Co-authored by GitHub Copilot. Scope: frozen-WASM semantic-set later-phase reconciliation. Model and reasoning-effort setting unavailable. Elapsed: 9 minutes, measured from 2026-12-10T03:13Z through 2026-12-10T03:22Z. Energy (kWh) and CO2: unavailable. -->

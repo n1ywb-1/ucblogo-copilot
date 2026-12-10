@@ -160,7 +160,7 @@ If no PTY fixture is available, do not claim charmode behavior is covered. PR 3.
 
 Documentation reconciliation is a separate first stage. It must occur after plan approval and before PR 3.5 source implementation.
 
-Static reconciliation originally targeted pre-PR-3.5 totals (541 points/82 tasks, 68 Phase 1 points/8 Phase 1 tasks, and 457 remaining points). The current planning state is reconciled to 539 points/82 tasks: former Phase 3 PR 3.3 was withdrawn into PR 4.8. Phase 1 now has 9 tasks/71 points, and Phase 2 is complete through PR 290, leaving 84 completed and 455 remaining points.
+Static reconciliation originally targeted pre-PR-3.5 totals (541 points/82 tasks, 68 Phase 1 points/8 Phase 1 tasks, and 457 remaining points). The later Phase 3 reconciliation is now 534 points/81 tasks: parser/prompt work remains with PR 4.8, and implemented PR 3.5 / upstream PR 293 supersedes the former Phase 3 terminal item. Phase 1 still has 9 tasks/71 points, and Phase 2 is complete through PR 290, leaving 84 completed and 450 remaining points.
 
 Static updates:
 
@@ -179,9 +179,9 @@ Minimum reconciliation edits:
 2. Use the title `Phase 1 PR 3.5: Restore POSIX termios support for native terminal builds`.
 3. Assign an estimate of 3 points.
 4. Record PR 292 as blocked on this prerequisite.
-5. Recalculate the static baseline to 539 estimated points across 82 PR/audit tasks after the later PR 3.3 withdrawal; the intermediate PR 3.5 insertion had produced 544/83 before that closure audit.
+5. Recalculate the static baseline to 534 estimated points across 81 PR/audit tasks after parser work moved to PR 4.8 and PR 293 superseded the former Phase 3 terminal PR; the intermediate 544/83 and 539/82 states were earlier topology snapshots.
 6. Recalculate Phase 1 to 9 tasks and 71 points.
-7. With the existing PR 290 merge evidence and PR 3.3 withdrawal, show 84 complete points and 455 remaining points.
+7. With the existing PR 290 merge evidence and the Phase 3 as-built reconciliation, show 84 complete points and 450 remaining points.
 8. Add PR 3.5 to the defect/execution boundary as a narrow corrective source exception.
 9. Do not renumber existing PR codes.
 
@@ -195,7 +195,7 @@ Live evidence may be added only after exact PR 3.5 and restacked PR 4 heads exis
   - **Owner:** documentation worker.
   - **Depends on:** plan approval and exact no-renumbering scope.
   - **Inputs:** Phase 1 plan, integration plan, summary, tracker, progress plans, and build/deploy roadmap.
-  - **Outputs:** PR 3.5 inserted after PR 3 and before PR 4; 539/82 totals; Phase 1 71/9 totals; 84/455 state; no existing PR code renumbered.
+  - **Outputs:** PR 3.5 inserted after PR 3 and before PR 4; 534/81 totals; Phase 1 71/9 totals; 84/450 state; no existing upstream PR code renumbered.
   - **Readiness:** host worktree state is clean for planning and allowed documentation files are fixed.
   - **Acceptance:** repository-wide grep and Markdown checks pass; independent QA verifies every ordered Phase 1 sequence and estimate table.
   - **Critical path:** source implementation cannot start until this task passes review.
@@ -209,7 +209,7 @@ Live evidence may be added only after exact PR 3.5 and restacked PR 4 heads exis
   - **Isolated state:** read-only review of host files and exact host HEAD.
   - **Serial rationale:** documentation QA must complete before source implementation starts.
   - **Critical path:** yes.
-  - **Acceptance:** stale 541/82/68/8/457 topology and the intermediate 544/83 topology are gone; only the live 539/82 topology is retained, and no live PR SHA is presented as merged unless merge evidence exists.
+  - **Acceptance:** stale 541/82/68/8/457, 544/83, and 539/82 topologies are gone; only the live 534/81 topology is retained, and no live PR SHA is presented as merged unless merge evidence exists.
 
 ### Wave 1 - source red/green fix
 
@@ -343,4 +343,4 @@ Live evidence may be added only after exact PR 3.5 and restacked PR 4 heads exis
 
 These updates belong in host planning before implementation, not as unrelated hunks in the PR 3.5 source PR.
 
-<!-- Co-authored by GitHub Copilot. Scope: Phase 1 PR 3.5 planning and Phase 2 closure total reconciliation. Model: MAI Code 2; reasoning-effort setting unavailable. Elapsed: approximately 8 minutes from 2026-12-10T02:49:34Z. Energy (kWh) and CO2: unavailable. -->
+<!-- Co-authored by GitHub Copilot. Scope: Phase 1 PR 3.5 and Phase 3 as-built total reconciliation. Model and reasoning-effort setting unavailable. Elapsed: 9 minutes, measured from 2026-12-10T03:13Z through 2026-12-10T03:22Z. Energy (kWh) and CO2: unavailable. -->

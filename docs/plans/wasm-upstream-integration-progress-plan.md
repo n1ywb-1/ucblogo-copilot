@@ -40,7 +40,7 @@ Create `docs/plans/wasm-upstream-integration-progress.md` with:
 - The makehelp fix is complete through merged upstream PR 290; Phase 2 has no additional frozen-snapshot PR.
 - PR 1 is the forgiveness-first native Python/Pillow pilot. It adds wx smoke, Pillow visual diffs, CI-owned baselines, and reviewable image artifacts.
 - PR 2 makehelp merged as an owner-directed out-of-order exception; Phase 2 is complete. Remaining Phase 1 work still follows the Python/Pillow disposition; Wasm-only tooling may use JavaScript/Node.
-- The PR-based tracker at `docs/plans/wasm-upstream-integration-pr-tracker.md` is the estimate/checklist view. It assigns 539 total points across 82 PR/audit tasks and does not duplicate PR 2 in Phase 1 and Phase 2. Former Phase 3 PR 3.3 is withdrawn because complete parser/prompt compatibility is already owned by PR 4.8.
+- The PR-based tracker at `docs/plans/wasm-upstream-integration-pr-tracker.md` is the estimate/checklist view. It assigns 534 total points across 81 PR/audit tasks and does not duplicate PR 2 in Phase 1 and Phase 2. Former parser/prompt work remains owned by PR 4.8, while Phase 1 PR 3.5 / upstream PR 293 supersedes the former Phase 3 terminal PR.
 - Phase 0 and Phase 2 are checked; all future implementation tasks remain unchecked pending authorization.
 - Recalculate the actual baseline and phase burndown whenever a PR is added, removed, or split.
 
@@ -59,11 +59,11 @@ Draft each checklist against the exact numbered stacks:
 - **Phase 1:** PR 1 wx/Pillow smoke; PR 3 Python native-grader pilot; PR 4–9 terminal objects/no-objects, PTY, ASAN, and expanded suite work.
   PR 1 currently covers only Text, Graphics, and File I/O (five captures). Restore HTML-string/literal-markup after Phase 4 PR 4.5 and PR 4.10.
 - **Phase 2:** complete with merged PR 2 makehelp; the final frozen-snapshot audit found no additional legacy bug-fix PR.
-- **Phase 3:** PRs 3.1, 3.2, 3.4, and 3.5 for behavior-preserving collection, random ABI, POSIX terminal, and silent build rules. Former PR 3.3 is owned by Phase 4 PR 4.8 and is not counted twice.
-- **Phase 4:** PRs 4.1–4.12 for master overlap, build guards, NODE/HTML/GC, evaluator, parser/I/O/printing, terminal, and graphics foundations.
+- **Phase 3:** PRs 3.1–3.3 for behavior-preserving collection, random ABI, and silent build rules. PR 4.8 owns parser/prompt work, and Phase 1 PR 3.5 owns the implemented POSIX terminal-header repair.
+- **Phase 4:** PRs 4.1–4.12 for master overlap, build guards, NODE/HTML/GC, evaluator, parser/I/O/printing, terminal, and graphics foundations. PR 4.2 and PR 8.8 split `.gitignore` ownership by introduced build/output behavior; PR 4.6 excludes work already carried by corrected PR 212.
 - **Phase 5:** PRs 5.1–5.11 for browser/Node profiles, startup, Asyncify/bridge, terminal I/O, SVG, IDBFS, and browser/Node smoke gates.
 - **Phase 6:** PRs 6.1–6.13 for terminal, keyboard/touch, editor, autocomplete/help/settings, accessibility, graphics, Web primitives, and demos.
-- **Phase 7:** PRs 7.1–7.12 for tooling, SDK, runners, CI, PWA, staging, packaging, publication, and live verification.
+- **Phase 7:** PRs 7.1–7.12 for tooling, SDK, runners, CI, PWA, staging, packaging, publication, and live verification. The as-built 4.0.5 Emscripten pin is the baseline; an upgrade remains optional and separately approved.
 - **Phase 8:** PRs 8.1–8.9 for manual/help/examples/platform docs, move-only/obsolete cleanup, generated-artifact policy, and cumulative audit.
 
 ## Validation
@@ -81,4 +81,4 @@ Draft each checklist against the exact numbered stacks:
 - Reconcile task counts with the Gantt and burndown data.
 - Format and verify the final Markdown diff.
 
-<!-- Co-authored by GitHub Copilot. Scope: WASM upstream progress-plan Phase 2 closure reconciliation. Model: MAI Code 2; reasoning-effort setting unavailable. Elapsed: approximately 8 minutes from 2026-12-10T02:49:34Z. Energy (kWh) and CO2: unavailable. -->
+<!-- Co-authored by GitHub Copilot. Scope: WASM upstream Phase 3-8 progress-plan reconciliation. Model and reasoning-effort setting unavailable. Elapsed: 9 minutes, measured from 2026-12-10T03:13Z through 2026-12-10T03:22Z. Energy (kWh) and CO2: unavailable. -->

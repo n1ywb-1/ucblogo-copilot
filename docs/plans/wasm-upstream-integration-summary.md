@@ -20,11 +20,11 @@ After audit approval, approved frozen-snapshot changes will be pulled or backpor
 4. **Land PR 3, the Python native grader pilot.** Replace weak native result grading with a Python 3 standard-library grader.
 5. **Land the remaining Phase 1 native PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN, and the expanded native suite.
 6. **Close Phase 2 after PR 290.** The final frozen-snapshot hunk audit found no additional setup-valid legacy bug fix; Phase 2 reopens only for a newly demonstrated native defect with explicit scope approval.
-7. **Backport general improvements in Phase 3.** Add backward-compatible native/C improvements separately from defect repair.
-8. **Land shared foundations in Phase 4.** Reconcile master overlap, build guards, GC/NODE compatibility, parser/I/O, terminal/graphics, and the minimum Emscripten foundation.
+7. **Backport general improvements in Phase 3.** Add the remaining backward-compatible collection, numeric, and build-improvement PRs separately from defect repair. Phase 1 PR 3.5 supplies the termios-header repair, so it is not counted again.
+8. **Land shared foundations in Phase 4.** Reconcile master overlap, build guards, the remaining post-PR-212 GC/NODE compatibility, parser/I/O, terminal/graphics, and the minimum 4.0.5 Emscripten foundation. Split `.gitignore` exclusions by the phase that introduces each generated output.
 9. **Land the browser/Node skeleton in Phase 5.** Separate build profiles, startup/lifecycle, bridge, terminal I/O, graphics, persistence, and smoke gates are bite-sized PRs.
 10. **Land browser experience in Phase 6.** Terminal, editor/help/settings, accessibility, graphics controls, Web primitives, and demos are feature-sized PRs.
-11. **Land tooling/PWA/deployment in Phase 7.** Toolchain, CI, PWA, staging, packaging, and publication are separately gated and never publish by merge alone.
+11. **Land tooling/PWA/deployment in Phase 7.** Revalidate the as-built 4.0.5 pin, then gate any toolchain upgrade separately. CI, PWA, staging, packaging, and publication never publish by merge alone.
 12. **Finish docs, organization, and cleanup in Phase 8.** The final PR closes the static convergence ledger against the complete cumulative diff.
 
 ## Approach
@@ -47,11 +47,11 @@ Phase 2 is complete for the frozen snapshot: PR 290 is merged, and no other fix-
 
 ### 4. Phase 3 improves legacy code generally
 
-Backport backward-compatible general improvements only after bug-fix priorities are addressed. These should improve maintainability, platform boundaries, parser/I/O, printing, GC/lifetime, graphics, terminals, build support, or testability without claiming to repair a known wrong behavior.
+Backport backward-compatible general improvements only after the Phase 1 review queue resolves. The as-built termios correction removes the former terminal item from Phase 3, leaving collection cleanup, `srandom` ABI alignment, and silent build rules. Improvements to parser/I/O, printing, GC/lifetime, graphics, and terminals remain in the shared later phases unless new native evidence reopens Phase 2.
 
 ### 5. Later phases backport remaining implementation
 
-The numbered Phase 4–8 stacks are in [the integration source of truth](./wasm-upstream-integration.md). Each later PR has a dependency, exact source scope, merge gate, validation target, and explicit exclusions.
+The numbered Phase 4–8 stacks are in [the integration source of truth](./wasm-upstream-integration.md). Each later PR has a dependency, exact source scope, merge gate, validation target, and explicit exclusions. PR 4.6 starts from the corrected PR 212 state and excludes duplicated ASAN/fake-stack work. `.gitignore` is not copied wholesale from the snapshot because it contains host-only exclusions; each generated-output rule belongs to the PR that introduces it.
 
 ### 6. Preserve scope and rationale
 
@@ -82,11 +82,11 @@ The effort is complete when:
 - accepted ASAN integration is merged;
 - all approved Phase 1 test/CI/CD PRs are merged or explicitly deferred;
 - Phase 2 is closed with one evidence-backed, merged, green PR and no additional frozen-snapshot inventory;
-- Phase 3 general legacy improvements are backward-compatible and independently justified;
+- Phase 3 general legacy improvements are backward-compatible and independently justified, with no duplicated termios work;
 - master contains incremental C, runtime, UI, persistence, tooling, PWA, deployment, and documentation backports;
 - native and Web targets are green;
 - no frozen-snapshot capability remains unexplained;
 - PR #268 remains recorded as upstream-rejected and excluded;
 - master is the canonical integrated source.
 
-<!-- Co-authored by GitHub Copilot. Scope: frozen-WASM executive summary Phase 2 closure. Model: MAI Code 2; reasoning-effort setting unavailable. Elapsed: approximately 8 minutes from 2026-12-10T02:49:34Z. Energy (kWh) and CO2: unavailable. -->
+<!-- Co-authored by GitHub Copilot. Scope: frozen-WASM Phase 3-8 executive reconciliation. Model and reasoning-effort setting unavailable. Elapsed: 9 minutes, measured from 2026-12-10T03:13Z through 2026-12-10T03:22Z. Energy (kWh) and CO2: unavailable. -->

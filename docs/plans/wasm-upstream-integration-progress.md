@@ -2,9 +2,9 @@
 
 This is an umbrella issue to track progress on the Web Edition upstream merge.
 
-> **Status:** Phase 0 and Phase 2 are complete. Phase 1 is in flight; Phases 3–8 remain approval-gated.
+> **Status:** Phase 0 and Phase 2 are complete. Phase 1 is awaiting upstream review; Phases 3–8 remain approval-gated and are revised against the as-built review queue.
 >
-> **As of:** 2026-12-10 02:50 UTC
+> **As of:** 2026-12-10 03:20 UTC
 
 | Field | Value |
 | --- | --- |
@@ -12,8 +12,8 @@ This is an umbrella issue to track progress on the Web Edition upstream merge.
 | Frozen source snapshot | `7bb80bbda33063ef69383e5d5e4bff5957c72b7f` |
 | Current master baseline | [`3eec15e8533dbf57336cceecf6299ed42b33e5c7`](https://github.com/jrincayc/ucblogo-code/commit/3eec15e8533dbf57336cceecf6299ed42b33e5c7) |
 | Merge base | `f0ca245e5215f39de7e24252fd2b1946c321c772` |
-| Overall progress | 84 of 539 estimated Fibonacci points complete |
-| Remaining | 455 estimated Fibonacci points |
+| Overall progress | 84 of 534 estimated Fibonacci points complete |
+| Remaining | 450 estimated Fibonacci points |
 | Authorization boundary | No branch operation, implementation, rebase, commit, PR, push, release, or deployment is authorized by this tracker |
 
 ## References
@@ -50,16 +50,16 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 
 | Phase | Status | Tasks | Estimated points | Remaining after phase | Approval prerequisite |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 - Audit | Complete | 11 | 79 | 460 | None; the audit is complete |
-| 1 - Test/CI/CD | In flight | 9 | 71 | 389 | PR 1–9 implementation and Python disposition |
-| 2 - Legacy bug fixes | Complete | 1 | 5 | 384 | PR 290 merged; no additional frozen-snapshot Phase 2 PR found |
-| 3 - General legacy improvements | Blocked | 4 | 14 | 370 | Backward-compatibility and scope approval; former PR 3.3 is owned by PR 4.8 |
+| 0 - Audit | Complete | 11 | 79 | 455 | None; the audit is complete |
+| 1 - Test/CI/CD | Awaiting upstream review | 9 | 71 | 384 | PR 1–9 and the corrected ASAN predecessor require upstream review/merge; Python disposition remains open |
+| 2 - Legacy bug fixes | Complete | 1 | 5 | 379 | PR 290 merged; no additional frozen-snapshot Phase 2 PR found |
+| 3 - General legacy improvements | Blocked | 3 | 9 | 370 | PR 293 supersedes the former termios item; parser/prompt work remains with PR 4.8 |
 | 4 - Shared C/build compatibility | Blocked | 12 | 83 | 287 | Master overlap and build foundation approval |
 | 5 - WebAssembly skeleton | Blocked | 11 | 79 | 208 | Shared/runtime prerequisites and Web scope |
 | 6 - Browser experience | Blocked | 13 | 86 | 122 | Runtime/UI prerequisite and feature scope |
 | 7 - Tooling/PWA/deployment | Blocked | 12 | 78 | 44 | Toolchain, PWA, deployment, and release policy |
 | 8 - Docs/cleanup | Blocked | 9 | 44 | 0 | Final scope and convergence approval |
-| **Total** | 84 complete, 455 remaining | **82** | **539** | 0 |  |
+| **Total** | 84 complete, 450 remaining | **81** | **534** | 0 |  |
 
 ## Detailed Checklist
 
@@ -98,11 +98,11 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 
 - [ ] **PR 3.1** unused member-predicate state — **3 pts**
 - [ ] **PR 3.2** native `srandom` ABI — **3 pts**
-- [ ] **PR 3.4** POSIX terminal state calls — **5 pts**
-- [ ] **PR 3.5** silent native build rules — **3 pts**
+- [ ] **PR 3.3** silent native build rules — **3 pts**
 
-Former PR 3.3 is withdrawn. Complete parser/prompt compatibility is owned by
-PR 4.8 and is not counted twice.
+Former parser/prompt work remains owned by PR 4.8. The former POSIX terminal
+item is now supplied by Phase 1 [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293)
+and is removed from the remaining baseline.
 
 ### Phase 4 - Shared C, build, and native/Web compatibility
 
@@ -111,7 +111,7 @@ PR 4.8 and is not counted twice.
 - [ ] **PR 4.3** shared target/backend guards — **5 pts**
 - [ ] **PR 4.4** minimum Emscripten skeleton — **8 pts**
 - [ ] **PR 4.5** NODE/HTML data contract — **8 pts**
-- [ ] **PR 4.6** GC stack/lifetime compatibility — **13 pts**
+- [ ] **PR 4.6** remaining GC/lifetime compatibility after the PR 212 predecessor — **13 pts**
 - [ ] **PR 4.7** evaluator/control-flow guard — **8 pts**
 - [ ] **PR 4.8** parser/input contract — **5 pts**
 - [ ] **PR 4.9** file/line-key I/O — **5 pts**
@@ -152,7 +152,7 @@ PR 4.8 and is not counted twice.
 ### Phase 7 - Tooling, CI/CD, packaging, and deployment
 
 - [ ] **PR 7.1** npm/tooling dependencies — **5 pts**
-- [ ] **PR 7.2** Emscripten SDK pin — **8 pts**
+- [ ] **PR 7.2** Emscripten SDK pin review; retain 4.0.5 unless an upgrade is separately justified — **8 pts**
 - [ ] **PR 7.3** portable runner/grading — **8 pts**
 - [ ] **PR 7.4** capability probes — **5 pts**
 - [ ] **PR 7.5** required browser/Node CI — **8 pts**
@@ -173,7 +173,7 @@ PR 4.8 and is not counted twice.
 - [ ] **PR 8.5** platform/build instructions — **5 pts**
 - [ ] **PR 8.6** R-Logo move-only relocation — **3 pts**
 - [ ] **PR 8.7** obsolete plan/emscript retirement — **3 pts**
-- [ ] **PR 8.8** generated-artifact policy — **5 pts**
+- [ ] **PR 8.8** generated-artifact policy without host-only `.gitignore` exclusions — **5 pts**
 - [ ] **PR 8.9** final convergence audit — **8 pts**
 
 ## Gantt Chart
@@ -192,7 +192,7 @@ gantt
 
   section Proposed
   Phase 1 - Test/CI/CD (71 pts) :p1, 2026-12-07, 7d
-  Phase 3 - General improvements (14 pts) :p3, 2026-12-21, 7d
+  Phase 3 - General improvements (9 pts) :p3, 2026-12-21, 7d
   Phase 4 - Shared C/build compatibility (83 pts) :p4, 2026-12-28, 7d
   Phase 5 - WASM skeleton (79 pts) :p5, 2027-01-04, 7d
   Phase 6 - Browser experience (86 pts) :p6, 2027-01-11, 7d
@@ -202,38 +202,38 @@ gantt
 
 ## Burndown Chart
 
-The baseline is 539 estimated Fibonacci points. Phase 0 and the out-of-order PR
-290 merge leave 455 points remaining. Each later value is measured at the end
+The baseline is 534 estimated Fibonacci points. Phase 0 and the out-of-order PR
+290 merge leave 450 points remaining. Each later value is measured at the end
 of the named phase.
 
 ```mermaid
 xychart-beta
   title "WASM upstream integration burndown"
   x-axis ["Baseline", "P0", "Current", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]
-  y-axis "Points remaining" 0 --> 539
-  line [539, 460, 455, 384, 384, 370, 287, 208, 122, 44, 0]
+  y-axis "Points remaining" 0 --> 534
+  line [534, 455, 450, 379, 379, 370, 287, 208, 122, 44, 0]
 ```
 
 | Milestone | Points remaining | Points completed at milestone |
 | --- | ---: | ---: |
-| Baseline | 539 | 0 |
-| End of Phase 0 | 460 | 79 |
-| Current: PR 290 merged; Phase 2 closed | 455 | 84 |
-| Projected end of Phase 1 | 384 | 155 |
-| End of Phase 2 | 384 | 155 |
-| End of Phase 3 | 370 | 169 |
-| End of Phase 4 | 287 | 252 |
-| End of Phase 5 | 208 | 331 |
-| End of Phase 6 | 122 | 417 |
-| End of Phase 7 | 44 | 495 |
-| End of Phase 8 | 0 | 539 |
+| Baseline | 534 | 0 |
+| End of Phase 0 | 455 | 79 |
+| Current: PR 290 merged; Phase 2 closed | 450 | 84 |
+| Projected end of Phase 1 | 379 | 155 |
+| End of Phase 2 | 379 | 155 |
+| End of Phase 3 | 370 | 164 |
+| End of Phase 4 | 287 | 247 |
+| End of Phase 5 | 208 | 326 |
+| End of Phase 6 | 122 | 412 |
+| End of Phase 7 | 44 | 490 |
+| End of Phase 8 | 0 | 534 |
 
 ## Approval Gates
 
 Do not advance past a gate until the maintainer records explicit approval.
 
 1. Approve PR 1 wx/Pillow smoke scope, CI-owned baselines, and reviewable screenshot artifacts.
-2. After PR 1 disposition, approve PR 2 makehelp TDD scope and fixed-buffer correction.
+2. **Completed:** [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged the makehelp TDD scope and fixed-buffer correction; no additional frozen-snapshot Phase 2 PR is planned.
 3. Approve PR 3 Python native-result grader scope and standard-library-only policy.
 4. Approve PR 4–9 terminal, PTY, ASAN, and expanded-suite scope.
 5. Approve repository move and generated-artifact policy.
@@ -264,4 +264,4 @@ Stop and report an andon for:
 - Preserve the no-overlap schedule unless phases are explicitly replanned.
 - Keep the frozen snapshot immutable and do not create ongoing reconciliation commits on `wasm`.
 
-<!-- Co-authored by GitHub Copilot. Scope: WASM upstream progress tracker Phase 2 closure and 539-point reconciliation. Model: MAI Code 2; reasoning-effort setting unavailable. Elapsed: approximately 8 minutes from 2026-12-10T02:49:34Z. Energy (kWh) and CO2: unavailable. -->
+<!-- Co-authored by GitHub Copilot. Scope: WASM upstream Phase 3-8 progress reconciliation. Model and reasoning-effort setting unavailable. Elapsed: 9 minutes, measured from 2026-12-10T03:13Z through 2026-12-10T03:22Z. Energy (kWh) and CO2: unavailable. -->
