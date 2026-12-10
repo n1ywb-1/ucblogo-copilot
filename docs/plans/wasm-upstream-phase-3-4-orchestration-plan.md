@@ -1,10 +1,11 @@
 # Phase 3/4 Orchestration Plan
 
-> **Status:** Approved trunk-based implementation preplan. This plan assumes
-> upstream [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212) and
-> [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) will be accepted
-> and merged. It does not authorize implementation until the normal research,
-> Plan, and Test Plan stages pass their gates.
+> **Status:** MAI-only implementation preplan. It assumes upstream
+> [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212) will be accepted
+> and merged. Live upstream [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301)
+> is already merged, while [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293)
+> remains open. Implementation remains unauthorized until the normal Plan and
+> Test Plan stages pass their gates.
 
 ## Task Preflight Card
 
@@ -34,14 +35,17 @@
 
 ## Merge Assumption
 
-Planning proceeds under the assumption that PR 212 and PR 293 are accepted and
-merged. PR 212 is the GC/ASAN predecessor for PR 4.6. PR 293 supplies the
-implemented POSIX terminal-header repair and supersedes the former Phase 3
-terminal work.
+Planning proceeds under the assumption that PR 212 will be accepted and
+merged. PR 212 is the GC/ASAN predecessor for PR 4.6.
 
-The assumption is a planning aid, not evidence that the PRs have merged.
-Implementation packets must record the actual merge commits before their
-worktrees are created.
+Live evidence is different: upstream PR 301 is merged at
+`46691a10f38a7598a6df77ed00c0b1a89c6eea76`, and PR 293 remains open. PR 301
+supplies the merged POSIX terminal-header repair; PR 293 is not a second
+terminal implementation PR to repeat.
+
+Implementation packets must record exact merge commits before worktrees are
+created. PR 212 is still open with `CHANGES_REQUESTED` and PR 4.6 remains
+blocked until it merges or receives explicit maintainer approval.
 
 ## Trunk-Based Swimlane Model
 
@@ -58,10 +62,10 @@ worktrees are created.
 
 ## Shared Gates
 
-1. Confirm the final upstream/master revision and PR 212/293 merge commits.
+1. Confirm the final upstream/master revision and PR 212/PR 301 disposition.
 2. Confirm maintainer approval for each numbered PR scope.
 3. Record PR 212 ancestry and exclude duplicated ASAN/fake-stack work.
-4. Record PR 293 ancestry and avoid duplicate terminal-header changes.
+4. Record PR 301 ancestry and avoid duplicate terminal-header changes.
 5. Create one fresh master-based worktree and private branch per coherent PR
    swimlane.
 6. Reserve integration ownership to one lead; PR workers do not integrate
@@ -136,7 +140,7 @@ headers, build inputs, or runtime state.
 - Phase 3.1, 3.2 → Phase 3 trunk integration
 - Phase 3.3 → Phase 4.2/4.4 foundation
 - PR 212 → PR 4.6
-- PR 293 → PR 4.11/terminal precedence, without duplicate work
+- PR 301 → PR 4.11/terminal precedence, without duplicate work
 - 4.1 → 4.2 → 4.3 → 4.4
 - 4.3/4.4 → 4.5/4.7/4.8/4.9/4.10/4.11/4.12
 - 4.5 → 4.6
@@ -168,10 +172,36 @@ headers, build inputs, or runtime state.
 
 - Stop if upstream approval or the exact predecessor merge state contradicts
   this assumption.
-- Stop if a proposed PR duplicates PR 212 or PR 293.
+- Stop if a proposed PR duplicates PR 212 or PR 301.
 - Roll back the PR-level commit range, not peer work.
 - Do not rewrite pushed history without explicit approval.
 - Pause dependent work after an escaped defect or prior-gate failure.
+
+## Evidence Identity Card
+
+- Repository: `n1ywb-1/ucblogo-copilot`
+- Host worktree: `/home/jeff/ucblogo-copilot`
+- Host revision: `eea68e83d125cd7c6d327d93fe10a33a408e1338`
+- Source worktree: `/home/jeff/ucblogo-copilot/ucblogo-code`
+- Source planning revision: `3eec15e8533dbf57336cceecf6299ed42b33e5c7`
+- Live upstream master: `46691a10f38a7598a6df77ed00c0b1a89c6eea76`
+- Live PR 212: open; `CHANGES_REQUESTED`; no merge commit
+- Live PR 293: open; no merge commit
+- Live PR 301: merged as `46691a10f38a7598a6df77ed00c0b1a89c6eea76`
+- Verification time: 2026-12-10 UTC
+- Evidence basis: `gh pr view` and read-only upstream-master history
+
+## Upstream Maintainer Brief
+
+- Behavior: preserve native collection, random, build, parser/I/O, GC,
+  printing, terminal, and graphics semantics.
+- Welcome value: backport the frozen snapshot in small, independently
+  reviewable compatibility increments.
+- Scope: Phase 3 PR 3.1–3.3 plus only proven Phase 4 master gaps.
+- Evidence: native/wx predicate, random, and build regressions; ASAN/GC where
+  applicable; 4.0.5 browser/Node checks when the pinned SDK is available.
+- Risk: PR 212 remains open and PR 4.6 is blocked; PR 301 has already landed
+  the terminal-header repair, so PR 293 and PR 4.11 must not duplicate it.
 
 ## Plan Todos
 
@@ -181,6 +211,108 @@ headers, build inputs, or runtime state.
 - Approve the Test Plan
 - Create short-lived swimlane branches and draft PR task cards
 - Run staged implementation, review, and QA gates
+
+## Implementation Plan
+
+### Packet matrix
+
+| Packet | Owning files or symbols | Ready state | Required dependency |
+| --- | --- | --- | --- |
+| P3-1 | `lists.c`; `memberp_help`; `tests/UnitTests-Predicates.lg` | Ready for Plan/Test Plan approval | Upstream master |
+| P3-2 | `math.c`; `lrerandom`; `tests/UnitTests-Random.lg` | Ready for Plan/Test Plan approval | Upstream master |
+| P3-3 | `configure.ac`; `Makefile.am` | Ready for Plan/Test Plan approval | Upstream master |
+| P4-1 | `.github/workflows/cd.yaml`; `LogoFrame.h`; `README.md`; `inno/ucblogo.iss`; `makefile.msys`; `winbuild.sh`; `wxTerminal.cpp` | Audit first | Master/native hunk inventory |
+| P4-2 | `configure.ac`; `Makefile.am`; help/logolib Makefiles; owned `.gitignore` | Blocked until P3-3 land/result review | P3-3; P4-1 |
+| P4-3 | `logo.h`; `globals.h`; target guards | Ready only after exact guard hunk inventory | P4-2 |
+| P4-4 | `configure.ac`; `Makefile.am`; `.gitignore` | Blocked locally | P4-2/P4-3; pinned Emscripten 4.0.5 |
+| P4-5 | `logo.h`; `globals.h`; `logodata.c`; `init.c`; `mem.c` HTML sweep | Blocked until hunk/GC test evidence | P4-3/P4-4 |
+| P4-6 | `mem.c`; `main.c`; `globals.h`; remaining GC/lifetime delta | Blocked | Merged PR 212 |
+| P4-7 | `eval.c`; native NIL/UNBOUND/control hunks | Blocked until native-only hunk inventory | P4-3 |
+| P4-8 | `parse.c`; `globals.h`; `reader` prompt/EOF contract | Blocked until nullable-prompt approval | P4-3 |
+| P4-9 | `files.c`; `globals.h`; stream precedence and `keyp` | Blocked until native/wx hunk inventory | P4-3 |
+| P4-10 | `print.c`; `logo.h`; `globals.h`; literal printing/dribble | Blocked until HTML/native hunk split | P4-5 |
+| P4-11 | `term.c`; `nographics.c`; backend Makefiles | Closed by merged PR 301 | PR 301 merge at `46691a1` |
+| P4-12 | `graphics.c`; backend Makefile selection | Candidate for re-estimation/closure | Proven native-only gap |
+
+### Live revision gate
+
+- PR 301 is merged into upstream master at `46691a1`; PR 4.11 is therefore
+  already landed and must not be reimplemented unless fresh no-graphics
+  evidence establishes a separate gap.
+- PR 293 remains open and is not the merged terminal implementation; do not
+  create a second PR or worktree for its scope.
+- PR 212 remains open with `CHANGES_REQUESTED`; PR 4.6 remains blocked pending
+  merge or explicit maintainer approval.
+- Worktree creation bases later PRs on the exact resolved upstream-master SHA,
+  not the planning-only frozen snapshot SHA.
+
+### Execution waves
+
+1. Create three private Phase 3 worktrees from live upstream master.
+2. Implement and test PR 3.1, 3.2, and 3.3 in parallel swimlanes.
+3. Integrate reviewed green packets early into one trunk branch.
+4. Recheck the trunk with native terminal and wx/object profiles.
+5. Open independent draft PRs for coherent Phase 3 changes.
+6. Begin only Phase 4 packets whose exact master gap is proven.
+7. Keep PR 4.6 closed while PR 212 is open with unresolved review findings.
+8. Close PR 4.11 as landed through PR 301 unless fresh no-graphics evidence
+   creates a separately approved packet.
+
+### PR packet P3-1: member-predicate cleanup
+
+- Branch: `copilot/phase3-p31-member-predicate`
+- Files: `lists.c`, `tests/UnitTests-Predicates.lg`
+- Change: remove only the unused `val` declaration and assignment in
+  `memberp_help`.
+- Tests: list, array, word, substring, member tail, and aggregate behavior.
+- Acceptance: focused suite and native terminal/wx objects/no-objects suites
+  retain the same predicate results.
+
+### PR packet P3-2: native srandom ABI
+
+- Branch: `copilot/phase3-p32-random-abi`
+- Files: `math.c`, `tests/UnitTests-Random.lg`
+- Change: use `unsigned int` seed conversion and discard the srandom/srand
+  return consistently.
+- Tests: repeated explicit-seed sequences and default-seed repeatability;
+  negative and zero boundary inputs.
+- Acceptance: native builds compile on declared platforms and all existing
+  random tests plus rerandom checks pass.
+- Exclude: `init.c` startup seeding unless separately approved.
+
+### PR packet P3-3: silent native build rules
+
+- Branch: `copilot/phase3-p33-silent-build`
+- Files: `configure.ac`, `Makefile.am`
+- Change: add Automake silent-rules support and wrap native custom recipes
+  with supported silent-rule behavior.
+- Tests: clean native terminal objects/no-objects and wx profiles, normal
+  quiet output, and `V=1` full-command output.
+- Acceptance: selected sources and targets remain unchanged.
+
+### Phase 4 packet review
+
+- PR 4.1: audit before implementation; proceed only after a concrete
+  master/native conflict list is established.
+- PR 4.2 and 4.3: serial build-foundation packets after P3-3.
+- PR 4.4: blocked locally until pinned Emscripten 4.0.5 can be activated and
+  exact toolchain verification is available.
+- PR 4.5: backport only a proven hunk-level HTML/NODE contract with focused
+  GC coverage.
+- PR 4.7/4.8/4.9/4.10: copy only native-compatible hunks; exclude snapshot
+  Web yield/async and mixed-evaluator hunks.
+- PR 4.12: re-estimate or close if no native-only graphics capability gap is
+  proved.
+
+### Integration and PR publication
+
+- The trunk branch is private and cumulative only until ready to publish;
+  peer swimlanes do not merge into each other.
+- Private branches rebase onto trunk revisions before integration.
+- Each draft PR includes maintainer-facing scope, the behavior invariant,
+  exact validation, and a blocker section when incomplete.
+- Review comments record partial work, unresolved merge assumptions, and the
+  exact failed or skipped check.
 
 <!-- Co-authored by GitHub Copilot. Scope: Phase 3/4 orchestration plan.
 Model: MAI Code 2 Flash; reasoning-effort setting unavailable. Energy (kWh)
