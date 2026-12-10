@@ -12,11 +12,6 @@ on:
         description: Exact approved 40-character base SHA
         required: true
         type: string
-      combined_queue_cap:
-        description: Downward configurable combined queue cap
-        default: "10"
-        required: true
-        type: string
       dispatch_pilot:
         description: Dispatch one verified pilot run after planning
         default: false
@@ -41,7 +36,6 @@ jobs:
     env:
       BASE_BRANCH: ${{ inputs.base_branch }}
       BASE_SHA: ${{ inputs.base_sha }}
-      COMBINED_QUEUE_CAP: ${{ inputs.combined_queue_cap }}
       GH_TOKEN: ${{ github.token }}
 
     steps:
@@ -77,15 +71,36 @@ jobs:
             --state open \
             --label ncr \
             --json number,state,title,body,labels,createdAt \
-            --limit 100 \
+            --limit 1000 \
             > "$RUNNER_TEMP/open-ncr-issues.json"
           gh pr list \
             --repo "$GITHUB_REPOSITORY" \
             --state open \
             --draft \
             --json number,state,isDraft,headRefName,title,body,labels,createdAt \
-            --limit 100 \
+            --limit 1000 \
             > "$RUNNER_TEMP/open-draft-pull-requests.json"
+
+          issue_count="$(
+            jq 'length' "$RUNNER_TEMP/open-ncr-issues.json"
+          )"
+          pull_request_count="$(
+            jq 'length' "$RUNNER_TEMP/open-draft-pull-requests.json"
+          )"
+          if (( issue_count >= 1000)); then
+            printf '%s\n' \
+              '::warning::issue fetch limit 1000; evidence may be incomplete'
+            printf '%s\n' \
+              '::error::planning is stopping because issue fetch evidence may be incomplete'
+            exit 1
+          fi
+          if (( pull_request_count >= 1000)); then
+            printf '%s\n' \
+              '::warning::pull-request fetch limit 1000; evidence may be incomplete'
+            printf '%s\n' \
+              '::error::planning is stopping because pull-request fetch evidence may be incomplete'
+            exit 1
+          fi
 
       - name: Select one corrective task
         id: plan
@@ -96,7 +111,6 @@ jobs:
           python3 scripts/caqueue.py \
             --issues "$RUNNER_TEMP/open-ncr-issues.json" \
             --pull-requests "$RUNNER_TEMP/open-draft-pull-requests.json" \
-            --cap "$COMBINED_QUEUE_CAP" \
             --output "$RUNNER_TEMP/corrective-action-queue-plan.json"
 
           selection="$(
@@ -115,13 +129,11 @@ jobs:
             printf '## Corrective Action Scheduler\n\n'
             printf -- '- Base branch: %s\n' "$BASE_BRANCH"
             printf -- '- Base SHA: %s\n' "$BASE_SHA"
-            printf -- '- Queue cap: %s\n' "$COMBINED_QUEUE_CAP"
             printf -- '- Dispatch requested: %s\n\n' "$DISPATCH_REQUESTED"
             jq -r \
               '"- Canonical NCRs: `\(.queue.canonical_ncr_count)`",
                "- Corrective draft PRs: `\(.queue.corrective_draft_pr_count)`",
                "- Combined queue: `\(.queue.combined_count)`",
-               "- Remaining capacity: `\(.queue.remaining_capacity)`",
                "- Selection: `\(.selection.issue_number // "none")`",
                "- Stop reason: `\(.stop_reason)`"' \
               "$RUNNER_TEMP/corrective-action-queue-plan.json"
@@ -142,7 +154,6 @@ jobs:
             --ref "$BASE_BRANCH" \
             --field "base_branch=$BASE_BRANCH" \
             --field "base_sha=$BASE_SHA" \
-            --field "combined_queue_cap=$COMBINED_QUEUE_CAP" \
             --field "ncr_issue_number=$selection" \
             --field "task_id=$task_id" \
             --field \

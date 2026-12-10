@@ -16,7 +16,7 @@ from typing import Any, cast
 
 namespace = run_path(str(Path(__file__).with_name("caqueue.py")))
 QueuePlanner = Callable[
-    [list[dict[str, Any]], list[dict[str, Any]], int],
+    [list[dict[str, Any]], list[dict[str, Any]]],
     dict[str, Any],
 ]
 plan_queue = cast(
@@ -116,7 +116,6 @@ class CorrectiveActionQueueTests(unittest.TestCase):
         plan = plan_queue(
             [blocked, source, open_high, contained_medium],
             [],
-            10,
         )
         selection = cast(dict[str, Any], plan["selection"])
         self.assertEqual(selection["issue_number"], 4)
@@ -131,15 +130,74 @@ class CorrectiveActionQueueTests(unittest.TestCase):
         first = canonical_issue(10, "NCR-2026-12-05-010")
         second = canonical_issue(11, "NCR-2026-12-05-010")
         with self.assertRaises(QueueError):
-            plan_queue([first, second], [], 10)
+            plan_queue([first, second], [])
 
-    def test_stops_at_combined_queue_cap(self) -> None:
-        """Do not select another item once the combined cap is full."""
+    def test_rejects_multiple_recognized_ncr_states(self) -> None:
+        """Fail closed when the NCR state section is ambiguous."""
+        issue = canonical_issue(12, "NCR-2026-12-05-012")
+        issue["body"] += "BLOCKED_ANDON\n"
+        with self.assertRaises(QueueError) as raised:
+            plan_queue([issue], [])
+
+        message = str(raised.exception)
+        self.assertIn("ambiguous NCR state", message)
+
+    def test_rejects_issue_fetch_limit_without_silence(self) -> None:
+        """Reject 1000 fetched issues without silently truncating evidence."""
+        raw_issues = [
+            canonical_issue(
+                1000 + index,
+                f"NCR-2026-12-10-{index:03d}",
+            )
+            for index in range(1000)
+        ]
+        with self.assertRaises(QueueError) as raised:
+            plan_queue(raw_issues, [])
+
+        message = str(raised.exception)
+        self.assertIn("1000", message)
+        self.assertIn("issue fetch limit", message)
+        self.assertIn("evidence may be incomplete", message)
+
+    def test_rejects_pull_request_fetch_limit_without_silence(
+        self,
+    ) -> None:
+        """Reject 1000 fetched PRs without silently truncating evidence."""
+        raw_pull_requests = [
+            queue_pr(number)
+            for number in range(1000, 2000)
+        ]
+        with self.assertRaises(QueueError) as raised:
+            plan_queue([], raw_pull_requests)
+
+        message = str(raised.exception)
+        self.assertIn("1000", message)
+        self.assertIn("pull-request fetch limit", message)
+        self.assertIn("evidence may be incomplete", message)
+
+    def test_selects_candidate_above_ten_combined_items(self) -> None:
+        """Select an eligible candidate even when the combined queue exceeds ten."""
         issue = canonical_issue(20, "NCR-2026-12-06-020")
-        plan = plan_queue([issue], [], 1)
-        self.assertIsNone(plan["selection"])
-        self.assertFalse(plan["dispatch_allowed"])
-        self.assertEqual(plan["stop_reason"], "queue_cap_reached")
+        pull_requests = [
+            queue_pr(number)
+            for number in range(100, 112)
+        ]
+        plan = plan_queue([issue], pull_requests)
+        selection = cast(dict[str, Any], plan["selection"])
+        queue = cast(dict[str, Any], plan["queue"])
+
+        self.assertEqual(selection["ncr_id"], "NCR-2026-12-06-020")
+        self.assertTrue(plan["dispatch_allowed"])
+        self.assertEqual(plan["stop_reason"], "selected")
+        self.assertEqual(queue["combined_count"], 13)
+        self.assertEqual(
+            set(queue),
+            {
+                "canonical_ncr_count",
+                "corrective_draft_pr_count",
+                "combined_count",
+            },
+        )
 
     def test_skips_issue_with_open_draft_pr(self) -> None:
         """Deduplicate a canonical NCR already represented by a draft PR."""
@@ -151,7 +209,7 @@ class CorrectiveActionQueueTests(unittest.TestCase):
                 "https://github.com/n1ywb-1/ucblogo-copilot/issues/30."
             ),
         )
-        plan = plan_queue([issue], [pr], 10)
+        plan = plan_queue([issue], [pr])
         self.assertIsNone(plan["selection"])
         skipped = cast(list[dict[str, Any]], plan["skipped"])
         self.assertTrue(
@@ -169,7 +227,7 @@ class CorrectiveActionQueueTests(unittest.TestCase):
             "NCR-2026-12-07-040",
             marker="<-- wrong -->",
         )
-        plan = plan_queue([issue], [], 10)
+        plan = plan_queue([issue], [])
         self.assertIsNone(plan["selection"])
         self.assertEqual(plan["queue"]["canonical_ncr_count"], 0)
 
@@ -193,8 +251,6 @@ class CorrectiveActionQueueTests(unittest.TestCase):
                     str(issues),
                     "--pull-requests",
                     str(pull_requests),
-                    "--cap",
-                    "10",
                     "--output",
                     str(output),
                 ],
@@ -223,6 +279,9 @@ class CorrectiveActionQueueTests(unittest.TestCase):
         text = workflow.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", text)
         self.assertNotIn("schedule:", text)
+        self.assertNotIn("combined_queue_cap", text)
+        self.assertNotIn("COMBINED_QUEUE_CAP", text)
+        self.assertNotIn("--cap", text)
         self.assertIn("dispatch_pilot:", text)
         self.assertIn("default: false", text)
         self.assertIn("scripts/caqueue.py", text)
@@ -232,6 +291,52 @@ class CorrectiveActionQueueTests(unittest.TestCase):
         )
         self.assertIn("actions: write", text)
         self.assertNotIn("COPILOT_GITHUB_TOKEN", text)
+
+    def test_scheduler_has_loud_1000_item_fetch_guard(self) -> None:
+        """Require unpaginated 1000-item fetches with explicit warnings."""
+        workflow = (
+            Path(__file__).parents[1]
+            / ".github"
+            / "workflows"
+            / "corrective-action-scheduler.yaml"
+        )
+        text = workflow.read_text(encoding="utf-8")
+
+        issue_fetch_start = text.index("gh issue list")
+        pull_request_fetch_start = text.index("gh pr list")
+        selection_start = text.index(
+            "- name: Select one corrective task"
+        )
+        issue_fetch = text[issue_fetch_start:pull_request_fetch_start]
+        pull_request_fetch = text[
+            pull_request_fetch_start:selection_start
+        ]
+
+        self.assertIn("--limit 1000", issue_fetch)
+        self.assertIn("--limit 1000", pull_request_fetch)
+        self.assertEqual(text.count("--limit 1000"), 2)
+        self.assertIn("::error::", text)
+        self.assertIn("issue fetch limit", text)
+        self.assertIn("pull-request fetch limit", text)
+        self.assertIn("evidence may be incomplete", text)
+        self.assertNotIn("--paginate", text)
+        self.assertNotRegex(text, r"--limit[ \t]+100(?:[ \t]|$)")
+        self.assertNotIn("combined_queue_cap", text)
+        self.assertNotIn("COMBINED_QUEUE_CAP", text)
+        self.assertNotIn("--cap", text)
+
+    def test_pilot_prompt_has_no_queue_cap_wiring(self) -> None:
+        """Keep the pilot prompt free of combined-queue cap inputs and logic."""
+        pilot = (
+            Path(__file__).parents[1]
+            / ".github"
+            / "workflows"
+            / "corrective-action-pilot.md"
+        )
+        text = pilot.read_text(encoding="utf-8")
+        self.assertNotIn("combined_queue_cap", text)
+        self.assertNotIn("COMBINED_QUEUE_CAP", text)
+        self.assertNotIn("--cap", text)
 
 
 if __name__ == "__main__":

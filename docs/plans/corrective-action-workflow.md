@@ -340,8 +340,10 @@ The manual scheduler:
 - reads canonical open NCR issues and open draft corrective PRs;
 - deduplicate incidents and select only small independent fixes;
 - skips source-repository, blocked, incomplete, or already-linked candidates;
-- enforces a combined default hard cap of 10 queue items, configurable
-  downward;
+- exactly uses `--limit 1000` for issue and pull-request reads, without a
+  pagination loop;
+- at 1000 items in either fetched list, emits a loud warning and error and
+  stops planning because evidence may be incomplete;
 - records skipped candidates and a stable stop reason without inventing
   success;
 - uploads one deterministic queue-plan artifact;
@@ -438,9 +440,8 @@ Stop the corrective-action line when:
 - an active Andon lacks a complete human-approved NCR closure;
 - automation lacks explicit enablement or push authority;
 - production operation would depend on a local hook or local network;
-- the combined corrective-action queue already has 10 open draft PRs and
-  agent-created corrective issues unless the configured lower cap permits no
-  additional queue item;
+- the scheduler reaches the 1000-item issue or pull-request fetch boundary and
+  stops loudly because evidence may be incomplete;
 - three focused attempts fail on the same corrective item.
 
 ## Acceptance Criteria
@@ -459,9 +460,8 @@ The program is working when:
   workspaces;
 - normal corrective-action operation completes without local hooks, model
   processes, credentials, or network connectivity;
-- no more than 10 open corrective-action draft PRs and agent-created
-  corrective issues exist in the combined queue unless the maintainer explicitly
-  changes the configured cap;
+- queue pressure never suppresses NCR/issues or corrective-PR work; the
+  1000-item fetch boundary produces a loud stop, not silent truncation;
 - larger recommendations appear as issues and receive explicit approval before
   implementation;
 - WASM integration source work remains outside this agent's write boundary.

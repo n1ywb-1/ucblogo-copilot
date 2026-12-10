@@ -2,10 +2,11 @@
 """Plan one deterministic corrective-action scheduler dispatch.
 
 The helper consumes repository issue and pull-request JSON captured by the
-workflow. It validates canonical NCR identities, computes the combined queue
-size, excludes unsupported or already-linked work, and emits one exact queue
-selection. It never calls GitHub, writes repository state, dispatches a
-workflow, or creates an issue or pull request.
+workflow. It protects against incomplete 1000-item fetch evidence, computes
+informational queue counts, and then selects one exact candidate. It validates
+canonical NCR identities and excludes unsupported or already-linked work. It
+never calls GitHub, writes repository state, dispatches a workflow, or creates
+an issue or pull request.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from typing import Any, TypedDict
 
 SCHEMA = "ucblogo-copilot/corrective-action-queue-plan/v1"
 REPOSITORY = "n1ywb-1/ucblogo-copilot"
+QUEUE_FETCH_LIMIT = 1000
 NCR_MARKER = "<!-- ucblogo-ncr-v1 -->"
 NCR_TITLE = re.compile(
     r"^\[NCR\] (?P<ncr_id>NCR-\d{4}-\d{2}-\d{2}-\d{3}): (?P<summary>.+)$"
@@ -72,13 +74,11 @@ class QueueSkip(TypedDict):
 
 
 class QueueSummary(TypedDict):
-    """Combined queue size and configured limit."""
+    """Informational corrective queue counts."""
 
-    cap: int
     canonical_ncr_count: int
     corrective_draft_pr_count: int
     combined_count: int
-    remaining_capacity: int
 
 
 class QueuePlan(TypedDict):
@@ -162,10 +162,16 @@ def _section(body: str, heading: str) -> str:
 def _state(body: str) -> str:
     """Extract one canonical NCR state from the issue body."""
     section = _section(body, "NCR state")
-    for token in VALID_NCR_STATES:
-        if re.search(r"(?<![A-Z_])" + token + r"(?![A-Z_])", section):
-            return token
-    return ""
+    matches = sorted(
+        token
+        for token in VALID_NCR_STATES
+        if re.search(r"(?<![A-Z_])" + token + r"(?![A-Z_])", section)
+    )
+    if not matches:
+        return ""
+    if len(matches) == 1:
+        return matches[0]
+    raise QueueError("ambiguous NCR state: " + ", ".join(matches))
 
 
 def _severity(body: str) -> str:
@@ -328,11 +334,17 @@ def _candidate_skip_reason(
 def plan_queue(
     issues: list[dict[str, Any]],
     pull_requests: list[dict[str, Any]],
-    cap: int,
 ) -> QueuePlan:
     """Return one deterministic queue plan without side effects."""
-    if cap < 1 or cap > 10:
-        raise QueueError("combined queue cap must be in 1..10")
+    if len(issues) >= QUEUE_FETCH_LIMIT:
+        raise QueueError(
+            "issue fetch limit 1000 reached; evidence may be incomplete"
+        )
+    if len(pull_requests) >= QUEUE_FETCH_LIMIT:
+        raise QueueError(
+            "pull-request fetch limit 1000 reached; "
+            "evidence may be incomplete"
+        )
 
     canonical_issues = [
         issue for issue in issues if _is_canonical_issue(issue)
@@ -357,11 +369,9 @@ def plan_queue(
 
     combined_count = len(canonical_issues) + len(queue_prs)
     queue: QueueSummary = {
-        "cap": cap,
         "canonical_ncr_count": len(canonical_issues),
         "corrective_draft_pr_count": len(queue_prs),
         "combined_count": combined_count,
-        "remaining_capacity": max(cap - combined_count, 0),
     }
     skipped: list[QueueSkip] = []
     candidates: list[QueueSelection] = []
@@ -383,13 +393,9 @@ def plan_queue(
             candidate["issue_number"],
         )
     )
-    selection = None if combined_count >= cap or not candidates else (
-        candidates[0]
-    )
+    selection = candidates[0] if candidates else None
     dispatch_allowed = selection is not None
-    if combined_count >= cap:
-        stop_reason = "queue_cap_reached"
-    elif selection is None:
+    if selection is None:
         stop_reason = "no_eligible_canonical_ncr"
     else:
         stop_reason = "selected"
@@ -421,7 +427,6 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--issues", type=Path, required=True)
     parser.add_argument("--pull-requests", type=Path, required=True)
-    parser.add_argument("--cap", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
     return parser
 
@@ -436,7 +441,7 @@ def main(argv: list[str] | None = None) -> int:
             args.pull_requests,
             "pull requests",
         )
-        plan = plan_queue(issues, pull_requests, args.cap)
+        plan = plan_queue(issues, pull_requests)
         _write_plan(args.output, plan)
     except QueueError as error:
         print("ERROR: " + str(error), file=sys.stderr)
