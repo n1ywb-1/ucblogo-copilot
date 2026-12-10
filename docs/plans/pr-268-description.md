@@ -30,7 +30,7 @@ Fourteen shared C files that native builds compile have changed: `coms.c eval.c 
 | `eval.c` | `eval_driver` ignores `NIL`/`UNBOUND`. | Defensive guard only. |
 | `parse.c`, `files.c` | Input goes through a `sysGetC` indirection (`getc` natively, the wx reader under wx). A null prompt is tolerated and stdout is flushed after a prompt. | Same behaviour. |
 | `main.c` | Added `--version`/`-version`. `bottom_stack` is set via `set_bottom_stack()`. | New flag. |
-| Small fixes | `strnzcpy` bound, `makehelp.c` buffers (100 to 1024 bytes), `srandom` cast, `nop` prototype, unused variable in `lists.c`. | Warning and overflow fixes. |
+| Small fixes | `makehelp.c` buffers (100 to 1024 bytes), `srandom` cast, `nop` prototype, unused variable in `lists.c`. | Warning and overflow fixes. |
 | Build system | `configure.ac` and `Makefile.am`. | See open items. |
 | `tests/UnitTests.lg` | Loads suites as `tests/UnitTests-*.lg`. It skips OOP when `kindof` is absent, tracks failures, and prints the error text. | Run it from the repo root. |
 
