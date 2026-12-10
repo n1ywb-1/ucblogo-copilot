@@ -160,16 +160,18 @@ new procedure in `MAKE "Tests.Predicates`:
   - `(MEMBER "b [a b c])` produces `[b c]`.
   - `(MEMBER "x [a b c])` produces the empty list.
 - Word/substring membership:
-  - `(MEMBERP "bc "abc)` produces true.
+  - `(MEMBERP "b "abc)` produces true.
   - `(MEMBERP "x "abc)` produces false.
-  - `(MEMBERP "BC "abc)` produces true after `MAKE "Caseignoredp "True`.
+  - `(MEMBERP "B "abc)` produces true after `MAKE "Caseignoredp "True`.
+  - `(MEMBER? "B "abc)` produces true after `MAKE "Caseignoredp "True`.
   - `(SUBSTRINGP "b "abc)` produces true.
   - `(SUBSTRINGP "z "abc)` produces false.
   - `(SUBSTRING? "BC "AbCd)` produces true after case-insensitive setup.
 - Array membership:
   - `(MEMBERP "b {a b c})` produces true.
   - `(MEMBERP "x {a b c})` produces false.
-  - `(MEMBER "b {a b c})` produces true.
+  - `(MEMBER "b {a b c})` raises `BAD_DATA_UNREC`; the test catches and
+    verifies the error.
 - Aggregate input:
   - `(MEMBERP [a] [a b])` produces false.
   - `(SUBSTRINGP [a] "abc)` produces false.
