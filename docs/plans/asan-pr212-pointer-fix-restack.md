@@ -1,7 +1,8 @@
 # Plan: Repair PR 212 ASAN Pointer Compatibility and Restack Native CI PRs
 
 Status: planned; implementation blocked until source-edit approval is explicit.
-Private branch: `private/asan-pr212-plan`.
+Merged from private branch `private/asan-pr212-plan` into `main` at
+`d27a8ffd56e9725a40ebed63eff5223177ade86d`.
 
 - NCR: [NCR 48: ASAN rejects conservative GC stack scan across native matrix](https://github.com/n1ywb-1/ucblogo-copilot/issues/48)
 - Related package issue: [NCR 49: Ubuntu latest loses native CI package sources](https://github.com/n1ywb-1/ucblogo-copilot/issues/49)
@@ -60,8 +61,9 @@ wx check did not compile or exercise the ASAN branch.
 
 - Host repository: `n1ywb-1/ucblogo-copilot`
 - Host worktree: `/home/jeff/ucblogo-copilot`
-- Host branch: `private/asan-pr212-plan`
-- Live plan revision before this correction: `b7f1fb6c026c4fac511438fdc513e9f09f97acfe`
+- Host branch: `main`
+- Live merged plan revision: `d27a8ffd56e9725a40ebed63eff5223177ade86d`
+- Private plan QA tip: `687579a0b5ddba98bbfc305fd1233bb437e96ea7`
 - Previously published plan revision: `103fa6bf2d2dfb8f2a44713c54d33bcc30f4e8e2`
 - Original host implementation base: `9c278bbdc1127a34ad036ab50609fbcd0fe80509`
 - Source repository: `jrincayc/ucblogo-code`
@@ -79,8 +81,8 @@ Task Preflight Card
 - Repository identity: n1ywb-1/ucblogo-copilot
 - Repository path: /home/jeff/ucblogo-copilot
 - Worktree path: /home/jeff/ucblogo-copilot
-- Branch: private/asan-pr212-plan
-- Exact base SHA: b7f1fb6c026c4fac511438fdc513e9f09f97acfe
+- Branch: main
+- Exact base SHA: d27a8ffd56e9725a40ebed63eff5223177ade86d
 - Dirty state: unrelated submodule and untracked host work remain present
 - Target artifacts: PR 212 source and downstream PR 297, PR 298, PR 299 heads
 - Allowed files: this plan until implementation authority is granted
@@ -88,11 +90,11 @@ Task Preflight Card
   and generated build artifacts
 - Edit permission: plan correction only
 - Commit permission: local plan amendment only
-- Push permission: none; private-branch push requires separate approval
+- Push permission: live plan merge/push complete; no further push is authorized
 - PR permission: none
 - Required skills/instructions: interpreter development, build/deploy,
   safe-bash, and Markdown prose formatting
-- Current task/stage/revision: private plan correction / live private base b7f1fb6
+- Current task/stage/revision: merged plan / live main d27a8ff
 - Verification evidence: live PR/ref/ancestry evidence in this plan
 ```
 
@@ -120,21 +122,20 @@ Scope Guard Card
 Evidence Identity Card
 - Repository identity: n1ywb-1/ucblogo-copilot
 - Worktree path: /home/jeff/ucblogo-copilot
-- Branch: private/asan-pr212-plan
+- Branch: main
 - Exact artifact: docs/plans/asan-pr212-pointer-fix-restack.md
-- Private plan QA tip: aefa39700ef8c80ba7f01738f7ce94b87d2f941f
-- Parent/base revision: b7f1fb6c026c4fac511438fdc513e9f09f97acfe
-- Pre-correction artifact SHA-256:
-  4147d7b0637bf2367388f1846597e744f6e98da231580d0852d6286a7d2c7778
+- Private plan QA tip: 687579a0b5ddba98bbfc305fd1233bb437e96ea7
+- Private plan parent: b7f1fb6c026c4fac511438fdc513e9f09f97acfe
 - Target scope: plan correction and exact live ref/ancestry evidence
 - Commands/results: git ls-remote, GitHub PR/contents/compare queries,
   whitespace formatting, staged diff review
 - Checker/role: Independent QA
-- Verdict: private-plan identity correction awaiting independent re-QA
-- Approval state: private local branch approved; push and upstream mutations require
+- Verdict: private-plan QA passed; live merge and push complete; implementation
+  remains blocked on source-edit approval
+- Approval state: merge/push approved; upstream source edits and PR mutations require
   separate approval
 - Linked NCR: NCR 48 and separate NCR 49
-- Timestamp: 2026-12-10T02:11Z
+- Timestamp: 2026-12-10T02:29Z
 ```
 
 ## Implementation
