@@ -1,6 +1,7 @@
 # Plan: Repair PR 212 ASAN Pointer Compatibility and Restack Native CI PRs
 
-Status: implemented locally; push and PR mutations remain pending exact approval.
+Status: implemented and pushed; live PR heads are CI-green; no PR text mutation
+was performed.
 Merged from private branch `private/asan-pr212-plan` into `main` at
 `d27a8ffd56e9725a40ebed63eff5223177ade86d`.
 
@@ -256,7 +257,13 @@ The PR 299 no-objects package failure is separate. It remains tracked under
   75 passed, 0 failed, 0 error; PTY: 5 checks passed.
 - The available validation compiler was Ubuntu 24.04 GCC 13.3.0; Ubuntu 26.04
   was unavailable locally.
-- No push, force-push, or PR refresh was performed.
+- Pushed with force-with-lease to the existing fork branches `asan`,
+  `pr7-asan-terminal-ci`, `pr8-asan-wx-ci`, and `pr9-expanded-native-suite`.
+- Live CI: [PR 212 run 48460324709](https://github.com/jrincayc/ucblogo-code/actions/runs/48460324709),
+  [PR 297 run 48460329820](https://github.com/jrincayc/ucblogo-code/actions/runs/48460329820),
+  [PR 298 run 48460331811](https://github.com/jrincayc/ucblogo-code/actions/runs/48460331811),
+  and [PR 299 run 48460336868](https://github.com/jrincayc/ucblogo-code/actions/runs/48460336868)
+  all passed.
 
 ## Stop conditions
 
