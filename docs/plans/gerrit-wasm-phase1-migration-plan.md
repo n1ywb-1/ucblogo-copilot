@@ -10,7 +10,8 @@ The fork baseline will be synchronized with the latest `jrincayc/ucblogo-code/ma
 
 - Gerrit SSH access is working for `n1ywb-1@review.gerrithub.io`.
 - GerritHub currently exposes `n1ywb-1/ucblogo-code`; the upstream project name has not yet been verified as a GerritHub project.
-- Current fork `origin/master` is `e0fa9cbe1a2c14c425d54768a35143b07e10cc81`; the current upstream `upstream/master` is `46691a10f38a7598a6df77ed00c0b1a89c6eea76`; their merge base is `9759803a0c0af198a1937c04014b0ee2339ffab5`.
+- Before the Gerrit migration, fork `origin/master` was `e0fa9cbe1a2c14c425d54768a35143b07e10cc81` and upstream `upstream/master` was `46691a10f38a7598a6df77ed00c0b1a89c6eea76`; their merge base was `9759803a0c0af198a1937c04014b0ee2339ffab5`.
+- The fork master was reset to the exact upstream SHA `46691a10f38a7598a6df77ed00c0b1a89c6eea76`. The pre-reset fork tip `e0fa9cbe1a2c14c425d54768a35143b07e10cc81` is retained on [`backup/fork-master-pre-gerrit-2026-12-10`](https://github.com/n1ywb-1/ucblogo-code/tree/backup/fork-master-pre-gerrit-2026-12-10) for rollback and recovery.
 - The existing repository tracker identifies these open migration candidates:
   - Phase 1 PR 1 / upstream PR 289: wx smoke and CI-owned visual baselines.
   - ASAN prerequisite / upstream PR 212: pointer/fake-stack integration work.
