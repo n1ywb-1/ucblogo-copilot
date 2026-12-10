@@ -70,24 +70,6 @@ they do not establish upstream acceptance or tracker completion.
 | [jrincayc/ucblogo-code#283](https://github.com/jrincayc/ucblogo-code/pull/283) | Focused ASAN fake-stack GC-root marking fix. | **CLOSED — INCORPORATED INTO PR 212** | Not waiting to merge separately; its work is carried by [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212). | [Incorporating PR 212](https://github.com/jrincayc/ucblogo-code/pull/212); [closed head](https://github.com/jrincayc/ucblogo-code/commit/2e1ca7f731d4942d3edc1deff5cbd481975696e9). |
 | [jrincayc/ucblogo-code#293](https://github.com/jrincayc/ucblogo-code/pull/293) | Closed Phase 1 PR 3.5 implementation PR. | **CLOSED — CHERRY-PICKED/EFFECTIVELY MERGED** | Upstream cherry-picked the `term.c` fix into master, so the closed PR contributes the implementation without a PR merge commit. [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301) supplies the master merge-commit record. | [Master merge commit](https://github.com/jrincayc/ucblogo-code/commit/46691a10f38a7598a6df77ed00c0b1a89c6eea76); [restacked PR 292](https://github.com/jrincayc/ucblogo-code/pull/292). |
 
-The open PRs waiting for upstream review or merge are
-[#212](https://github.com/jrincayc/ucblogo-code/pull/212),
-[#289](https://github.com/jrincayc/ucblogo-code/pull/289), and the Phase 1
-stack
-[#291](https://github.com/jrincayc/ucblogo-code/pull/291),
-[#292](https://github.com/jrincayc/ucblogo-code/pull/292),
-[#295](https://github.com/jrincayc/ucblogo-code/pull/295),
-[#296](https://github.com/jrincayc/ucblogo-code/pull/296),
-[#297](https://github.com/jrincayc/ucblogo-code/pull/297),
-[#298](https://github.com/jrincayc/ucblogo-code/pull/298), and
-[#299](https://github.com/jrincayc/ucblogo-code/pull/299). Merged
-[#290](https://github.com/jrincayc/ucblogo-code/pull/290) is complete and not in
-the active merge queue. Closed PRs
-[#268](https://github.com/jrincayc/ucblogo-code/pull/268),
-[#269](https://github.com/jrincayc/ucblogo-code/pull/269), and
-[#283](https://github.com/jrincayc/ucblogo-code/pull/283) are not part of the
-active merge queue.
-
 ## Source of Truth
 
 - [WASM upstream integration plan](./wasm-upstream-integration.md)
