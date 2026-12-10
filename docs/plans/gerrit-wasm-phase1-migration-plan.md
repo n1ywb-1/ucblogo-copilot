@@ -159,6 +159,45 @@ Validation evidence:
 - The SHA-256 hashes of the five PR 289 Gerrit commit baselines exactly match the PNG baselines in that CI artifact.
 - Local desktop visual mismatches are environment-dependent pixel/window-decoration drift and are not used as replacements for CI-owned baselines.
 
+## Phase 3 Gerrit experiment
+
+The three closed GitHub draft PRs for Phase 3 are also recreated as a separate
+linear Gerrit experiment on topic `phase3-gerrit-experiment`.
+
+| Phase 3 Change | GitHub upstream PR | Gerrit change | Gerrit patch set |
+| --- | --- | --- | --- |
+| A | [304](https://github.com/jrincayc/ucblogo-code/pull/304) | [1265532](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265532) | 1 |
+| B | [302](https://github.com/jrincayc/ucblogo-code/pull/302) | [1265533](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265533) | 1 |
+| C | [303](https://github.com/jrincayc/ucblogo-code/pull/303) | [1265534](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265534) | 1 |
+
+The experiment uses this parent chain:
+
+```text
+46691a10f38a7598a6df77ed00c0b1a89c6eea76
+  <- 6334f6347e5836ddbfd4a59b68a0837d044b4ee9
+     <- 54bac6fe8471111ce9e617d7322256c98b8c5056
+        <- 486bbbae94c3e7a16afde76df4de5e37da36219e
+```
+
+The isolated scopes are:
+
+- Phase 3 Change A / GitHub upstream PR 304: remove unused member-predicate
+  state and add predicate coverage.
+- Phase 3 Change B / GitHub upstream PR 302: align the native `rerandom` seed ABI
+  and add random-sequence coverage.
+- Phase 3 Change C / GitHub upstream PR 303: enable silent native build recipes.
+
+Validation evidence:
+
+- Patch IDs match the three original GitHub PR diffs exactly.
+- A fresh wx objects build passed with `HAVE_WX 1`.
+- `make check` passed.
+- The native unit report contains 102 `Ok` cases and no `Failed` or `Error` cases.
+- The three Gerrit changes are WIP and show the dependent parent chain in
+  Related Changes and Submitted Together.
+
+The existing GitHub PR 302, 303, and 304 remain closed and untouched.
+
 ## End-to-end replacement workflow
 
 The upstream maintainer never needs to configure Gerrit-to-GitHub synchronization.
