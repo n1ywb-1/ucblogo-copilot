@@ -517,6 +517,23 @@ class QAHandOffValidatorTests(unittest.TestCase):
 class QAHandOffPolicyTests(unittest.TestCase):
     """Test required handoff and appender policy assertions."""
 
+    def test_qa_plan_edit_permission_is_explicit_and_bounded(self) -> None:
+        """Require explicit QA plan editing without implementation writes."""
+        qa_policy = Path(
+            ".github/agents/development-qa.agent.md"
+        ).read_text(encoding="utf-8")
+        tool_line = next(
+            line for line in qa_policy.splitlines()
+            if line.startswith("tools:")
+        )
+        policy = qa_policy.casefold()
+        self.assertIn("edit", tool_line.casefold())
+        self.assertIn("explicitly assigned", policy)
+        self.assertIn("plan or test plan", policy)
+        self.assertIn("do not edit source", policy)
+        self.assertIn("git history", policy)
+        self.assertIn("fresh qa", policy)
+
     def test_handoff_register_is_explicit(self) -> None:
         """Require exact handoff fields and no unresolved Andon closure."""
         orchestration = Path(
