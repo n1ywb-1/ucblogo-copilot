@@ -13,6 +13,10 @@
 - Host branch: `main`
 - Host base SHA:
   `355f930a5d2c0c3d643a69017da6228aae1558da`
+- Current test-plan target SHA: resolved at QA/commit time; the exact
+  committed SHA is recorded by the independent QA entry
+- Reviewed artifact revision: this Test Plan; subsequent correction commits
+  do not change source scope
 - Host dirty state: source submodule pointer modified; `.worktrees/` remains
   untracked
 - Source branch: `experiment/pure-logo-test-grader`
@@ -63,6 +67,9 @@
 - Source worktree: `/home/jeff/ucblogo-copilot/ucblogo-code`
 - Target scope: P3-1/P3-2/P3-3 test specifications
 - Artifact: `docs/plans/wasm-upstream-phase-3-4-test-plan.md`
+- Exact target revision: the commit containing this artifact, recorded by QA
+- Exact blob/SHA-256: recorded by QA externally; not embedded to avoid
+  artifact hash self-reference
 - Artifact verification: blob and SHA-256 are recorded externally at commit
   and QA time; not embedded in this Test Plan
 - Commands/results:
@@ -72,7 +79,7 @@
 - Verdict: pending fresh QA
 - Approval: Test Plan publication not implementation approval
 - Linked NCR: create only if a prior gate failure is found
-- Verification time: 2026-12-10 UTC
+- Verification time: 2026-12-10T12:25Z UTC
 - PR 212: open, `CHANGES_REQUESTED`, no merge commit
 - PR 293: open, no merge commit
 - PR 301: merged into live master at `46691a1`
@@ -304,12 +311,16 @@ target matrix shall pass before the recipe edit and remain green after it.
 
 For each profile, record in the private worktree:
 
+- run `make clean` before the default rebuild;
+- capture the complete default-build log;
+- run `make clean` again before the `make V=1` rebuild;
+- capture the complete `make V=1` log;
 - the configured `ucblogo_SOURCES` expansion;
-- `make -n` output before and after;
+- `make -n` output before and after with the current profile;
 - `config.h` relevant feature macros;
-- SHA-256 and file type of the resulting `ucblogo` binary;
-- the complete default-build log;
-- the complete `make V=1` log.
+- SHA-256 and file type of the resulting `ucblogo` binary from the baseline
+  and corrected builds;
+- the source/object list from the baseline and corrected builds.
 
 Quiet output shall contain no compile command line for routine source
 compilation. `make V=1` output shall contain the compiler and linker command
