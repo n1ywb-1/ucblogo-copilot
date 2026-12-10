@@ -122,16 +122,19 @@ Evidence Identity Card
 - Worktree path: /home/jeff/ucblogo-copilot
 - Branch: private/asan-pr212-plan
 - Exact artifact: docs/plans/asan-pr212-pointer-fix-restack.md
-- Target revision: private branch base b7f1fb6c026c4fac511438fdc513e9f09f97acfe
+- Private plan QA tip: aefa39700ef8c80ba7f01738f7ce94b87d2f941f
+- Parent/base revision: b7f1fb6c026c4fac511438fdc513e9f09f97acfe
+- Pre-correction artifact SHA-256:
+  4147d7b0637bf2367388f1846597e744f6e98da231580d0852d6286a7d2c7778
 - Target scope: plan correction and exact live ref/ancestry evidence
 - Commands/results: git ls-remote, GitHub PR/contents/compare queries,
   whitespace formatting, staged diff review
-- Checker/role: Copilot / independent-plan correction
-- Verdict: private-branch QA corrections complete; independent re-QA in progress
+- Checker/role: Independent QA
+- Verdict: private-plan identity correction awaiting independent re-QA
 - Approval state: private local branch approved; push and upstream mutations require
   separate approval
 - Linked NCR: NCR 48 and separate NCR 49
-- Timestamp: 2026-12-10T02:08Z
+- Timestamp: 2026-12-10T02:11Z
 ```
 
 ## Implementation
