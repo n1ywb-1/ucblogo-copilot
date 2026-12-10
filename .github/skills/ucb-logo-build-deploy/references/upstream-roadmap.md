@@ -5,11 +5,11 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 ## Priority sequence
 
 1. **Land PR 1: wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for three-scene/five-stage visual-diff coverage and reviewable screenshot artifacts. Defer HTML-string/literal-markup coverage until it is restored under Phase 4.
-2. **Land PR 2: makehelp TDD fix.** Reproduce the ASAN overflow, then extend only the overflowing fixed buffers.
+2. **Record PR 2: makehelp TDD fix complete.** Upstream PR 290 merged the narrow fixed-buffer correction with retained red/green evidence.
 3. **Land PR 3: Python native grader pilot.** Replace native JavaScript/Node result grading with a Python 3 standard-library grader.
 4. **Land Phase 1 PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite.
 5. **Record ASAN integration disposition.** PR #283 was incorporated into earlier upstream ASAN work that has approval and is expected to merge. PR #268 was rejected upstream.
-6. **Phase 2: backport additional legacy bug fixes.** Add only demonstrated wrong legacy behavior with setup-valid red/green evidence.
+6. **Phase 2: close with PR 290.** The final frozen-snapshot hunk audit found no additional setup-valid legacy bug fix. Reopen only for a newly demonstrated native defect with explicit scope approval.
 7. **Phase 3: backport general legacy improvements.** Keep backward-compatible improvements separate from defect repair.
 8. **Phase 4: backport shared C and build compatibility.** Land platform guards, GC/lifetime, evaluator, parser/I/O, printing/terminal, graphics, and minimum Emscripten foundation changes.
 9. **Phase 5: backport the Web runtime.** Add the browser/Node skeleton, lifecycle, bridge, graphics, persistence, and runtime paths.
@@ -36,7 +36,7 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 
 - Include tests and the minimum build/toolchain/CI/CD support needed to compile, execute, and grade them.
 - Exclude C behavior fixes and general legacy improvements.
-- If a test reveals a defect, create a separate Phase 2 implementation PR.
+- If a test reveals a newly reproduced native defect, reopen Phase 2 explicitly and create a separate implementation PR.
 - Reuse existing suites/jobs where possible and show individual, missing, skipped, timed-out, and failed results explicitly.
 - Obtain approval for exact PTY and wx smoke paths and CI-owned baselines.
 - Native wx and Unix terminal build tooling shall use Python 3 and approved system packages as proposed scripting.
@@ -56,6 +56,8 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 ## Phase 2 and 3 rules
 
 - Phase 2 bug fixes require setup-valid red evidence and green native evidence, plus the smallest regression test.
+- Phase 2 is complete for the frozen snapshot: makehelp is merged, and no additional Phase 2 PR remains.
+- Web-origin parser/input work belongs in PR 4.8 unless a current-master native caller independently establishes a crash.
 - Phase 3 improvements must be backward-compatible and explicitly distinguish general improvement from defect repair.
 - Do not combine a bug fix with unrelated general cleanup or modernization.
 - Rerun relevant wx, Unix terminal, objects/no-objects, and ASAN/memory gates for C changes.
@@ -75,10 +77,10 @@ Ask for staged agreement:
 
 1. record PR #283 as incorporated into approved upstream ASAN work and PR #268 as rejected upstream;
 2. acceptance of the numbered Phase 1 test/toolchain/CI/CD package;
-3. review of PR 2 makehelp and Phase 2 red-gate requirements;
+3. record PR 2 makehelp and Phase 2 as complete, subject to any separately evidenced future defect reopening;
 4. review of the numbered Phase 3 general-improvement stack;
 5. explicit approval for later shared, Web, PWA/deployment, release, or cleanup work.
 
 This roadmap authorizes no branch, PR, push, release, or implementation. Follow `docs/plans/wasm-upstream-integration.md` as the source of truth.
 
-<!-- Co-authored by GitHub Copilot. Scope: frozen-WASM upstream backport skill roadmap. Model: MAI Code 2 Flash; reasoning-effort setting unavailable. -->
+<!-- Co-authored by GitHub Copilot. Scope: frozen-WASM Phase 2 closure and roadmap reconciliation. Model: MAI Code 2; reasoning-effort setting unavailable. Elapsed: approximately 8 minutes from 2026-12-10T02:49:34Z. Energy (kWh) and CO2: unavailable. -->

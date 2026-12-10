@@ -1,20 +1,20 @@
 # WASM Upstream Integration PR Tracker
 
-> **Status:** Phase 0 complete. Planned PR 2 is merged; planned PR 1 remains open upstream. The full Phase 1 stack (PR 3, 3.5, and 4–9) is now open upstream by owner direction: [#291](https://github.com/jrincayc/ucblogo-code/pull/291), [#293](https://github.com/jrincayc/ucblogo-code/pull/293), and [#292](https://github.com/jrincayc/ucblogo-code/pull/292) are marked ready for review, and [#295](https://github.com/jrincayc/ucblogo-code/pull/295)–[#299](https://github.com/jrincayc/ucblogo-code/pull/299) remain drafts. Merge readiness and later implementation remain blocked on upstream decisions.
+> **Status:** Phase 0 and Phase 2 are complete. Planned PR 2 is merged as [upstream PR 290](https://github.com/jrincayc/ucblogo-code/pull/290), and the frozen-snapshot audit found no additional legacy bug-fix PR. Planned PR 1 remains open upstream. The full Phase 1 stack (PR 3, 3.5, and 4–9) is now open upstream by owner direction: [#291](https://github.com/jrincayc/ucblogo-code/pull/291), [#293](https://github.com/jrincayc/ucblogo-code/pull/293), and [#292](https://github.com/jrincayc/ucblogo-code/pull/292) are marked ready for review, and [#295](https://github.com/jrincayc/ucblogo-code/pull/295)–[#299](https://github.com/jrincayc/ucblogo-code/pull/299) remain drafts. Merge readiness and later implementation remain blocked on upstream decisions.
 >
 > **Python stop condition:** PR 1 is the forgiveness-first native Python/Pillow wx smoke pilot. Upstream [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is the decision gate. Merged [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) does not demonstrate approval of native Python/Pillow. **Recorded deviation (owner-directed, 2026-12-07/08 UTC):** later native PRs were opened upstream ([#291](https://github.com/jrincayc/ucblogo-code/pull/291), [#292](https://github.com/jrincayc/ucblogo-code/pull/292), [#293](https://github.com/jrincayc/ucblogo-code/pull/293) ready for review; [#295](https://github.com/jrincayc/ucblogo-code/pull/295)–[#299](https://github.com/jrincayc/ucblogo-code/pull/299) drafts) ahead of the PR 289 disposition. None is merge-ready until upstream records the Python/Pillow decision. Wasm-only tooling may use JavaScript/Node.
 
-**As of:** 2026-12-08 05:00 UTC
+**As of:** 2026-12-10 02:50 UTC
 
 | Field | Value |
 | --- | --- |
 | Integration target | [jrincayc/ucblogo-code:master](https://github.com/jrincayc/ucblogo-code) |
 | Frozen source snapshot | [`7bb80bbda33063ef69383e5d5e4bff5957c72b7f`](https://github.com/jrincayc/ucblogo-code/commit/7bb80bbda33063ef69383e5d5e4bff5957c72b7f) |
 | Phase 0 master baseline | [`9759803a0c0af198a1937c04014b0ee2339ffab5`](https://github.com/jrincayc/ucblogo-code/commit/9759803a0c0af198a1937c04014b0ee2339ffab5) |
-| Current master baseline | [`24cb7201928635cebcec4aee1833e1f5212e83a0`](https://github.com/jrincayc/ucblogo-code/commit/24cb7201928635cebcec4aee1833e1f5212e83a0) (merged [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290)) |
+| Current master baseline | [`3eec15e8533dbf57336cceecf6299ed42b33e5c7`](https://github.com/jrincayc/ucblogo-code/commit/3eec15e8533dbf57336cceecf6299ed42b33e5c7) (includes merged [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290)) |
 | Merge base | [`f0ca245e5215f39de7e24252fd2b1946c321c772`](https://github.com/jrincayc/ucblogo-code/commit/f0ca245e5215f39de7e24252fd2b1946c321c772) |
-| Overall progress | 84 of 544 estimated Fibonacci points complete |
-| Remaining | 460 estimated Fibonacci points |
+| Overall progress | 84 of 539 estimated Fibonacci points complete |
+| Remaining | 455 estimated Fibonacci points |
 | Open upstream queue | 10 PRs awaiting upstream review/merge: [#212](https://github.com/jrincayc/ucblogo-code/pull/212), [#289](https://github.com/jrincayc/ucblogo-code/pull/289), [#291](https://github.com/jrincayc/ucblogo-code/pull/291), [#292](https://github.com/jrincayc/ucblogo-code/pull/292), [#293](https://github.com/jrincayc/ucblogo-code/pull/293), [#295](https://github.com/jrincayc/ucblogo-code/pull/295), [#296](https://github.com/jrincayc/ucblogo-code/pull/296), [#297](https://github.com/jrincayc/ucblogo-code/pull/297), [#298](https://github.com/jrincayc/ucblogo-code/pull/298), and [#299](https://github.com/jrincayc/ucblogo-code/pull/299) |
 | Authorization boundary | This tracker does not authorize any further branch operation, implementation, rebase, commit, PR, push, release, or deployment |
 
@@ -113,16 +113,16 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
 
 | Phase | Status | PR tasks | Estimated points | Remaining after phase | Approval prerequisite |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 - Audit | Complete | 11 | 79 | 465 | None; the audit is complete |
-| 1 - Test/CI/CD | In flight | 9 | 71 | 394 | [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) upstream disposition and Python/Pillow decision; PR 3, 3.5, and 4 are open upstream ready for review, PR 5–9 are upstream drafts, and all remain blocked on that gate |
-| 2 - Legacy bug fixes | Complete | 1 | 5 | 389 | [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged upstream out of the planned PR order |
-| 3 - General legacy improvements | Blocked | 5 | 19 | 370 | Backward-compatibility and scope approval |
+| 0 - Audit | Complete | 11 | 79 | 460 | None; the audit is complete |
+| 1 - Test/CI/CD | In flight | 9 | 71 | 389 | [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) upstream disposition and Python/Pillow decision; PR 3, 3.5, and 4 are open upstream ready for review, PR 5–9 are upstream drafts, and all remain blocked on that gate |
+| 2 - Legacy bug fixes | Complete | 1 | 5 | 384 | [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged upstream; the final frozen-snapshot audit found no additional Phase 2 PR |
+| 3 - General legacy improvements | Blocked | 4 | 14 | 370 | Backward-compatibility and scope approval; former PR 3.3 is withdrawn and covered by PR 4.8 |
 | 4 - Shared C/build compatibility | Blocked | 12 | 83 | 287 | Master overlap and build foundation approval |
 | 5 - WebAssembly skeleton | Blocked | 11 | 79 | 208 | Shared/runtime prerequisites and Web scope |
 | 6 - Browser experience | Blocked | 13 | 86 | 122 | Runtime/UI prerequisite and feature scope |
 | 7 - Tooling/PWA/deployment | Blocked | 12 | 78 | 44 | Toolchain, PWA, deployment, and release policy |
 | 8 - Docs/cleanup | Blocked | 9 | 44 | 0 | Final scope and convergence approval |
-| **Total** | 84 complete, 460 remaining | **83** | **544** | 0 |  |
+| **Total** | 84 complete, 455 remaining | **82** | **539** | 0 |  |
 
 ## Detailed PR Checklist
 
@@ -188,16 +188,12 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
   - Scope note: the merged PR does not contain the planned ASAN fixture. The 100/100 ASAN red and normal-build green evidence remains in the host [release retrospective](../reports/wasm-pr2-release-retrospective-2026-12-06.md); any separately committed fixture requires a new approved PR.
   - Review question: can the fixed-buffer overflow be proven under ASAN and fixed by changing only the bounds?
   - Merge gate reached: the upstream merge changed only `makehelp.c`, and the retained external evidence records the red/green comparison. No unrelated suite/CI/GC/cleanup hunk was merged.
-- [ ] **Prospective null-reader-prompt fix**: guard `prompt && *prompt` in `parse.c` before dereferencing `*prompt`. — **Deferred**
-  - Snapshot evidence: [`e71059a65cad8ae21d62926ce1c6838a1c0e537f`](https://github.com/jrincayc/ucblogo-code/commit/e71059a65cad8ae21d62926ce1c6838a1c0e537f) changes `if (strm == stdin && *prompt)` to `if (strm == stdin && prompt && *prompt)`.
-  - Status: prospective only; no setup-valid master red reproduction or matching green fixture is recorded. The item becomes a numbered PR only after independent red/green evidence and review scope are established.
-- [ ] **Additional bug-fix PRs**: add none until another candidate has setup-valid red evidence and an independent review question. — **Deferred**
+  - **Phase 2 closure audit:** completed 2026-12-10. All fix-shaped snapshot C hunks were compared with current upstream master. No additional setup-valid legacy-native bug-fix PR remains. ASAN/GC work belongs to Phase 1/PR 212, Web-origin reader fixes belong to PR 4.8, and a newly discovered non-inventory defect requires explicit Phase 2 reopening.
 
 ### Phase 3 - General legacy improvements
 
 - [ ] **PR 3.1 - unused member-predicate state**: remove unused `val` state from `memberp_help`. — **3 pts**
 - [ ] **PR 3.2 - native `srandom` ABI**: align seed conversion and function-result handling. — **3 pts**
-- [ ] **PR 3.3 - native parser prompt handling**: superseded by the prospective Phase 2 null-prompt fix; no general-improvement implementation claim until reclassified. — **Deferred**
 - [ ] **PR 3.4 - POSIX terminal state calls**: preserve cooked/CBREAK restoration with `termios`. — **5 pts**
   - Supersession note: the corrective Phase 1 [PR 3.5 / upstream PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) restores the termios/termio split in `term.c`. Reassess this item's remaining scope against the merged PR 293 before implementation; points are unchanged until upstream disposition.
 - [ ] **PR 3.5 - silent native build rules**: enable quiet recipes with `V=1` fallback. — **3 pts**
@@ -211,7 +207,7 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
 - [ ] **PR 4.5 - NODE/HTML data contract**: represent HTML-string identity without native output changes. — **8 pts**
 - [ ] **PR 4.6 - GC stack/lifetime compatibility**: stabilize native/Wasm stack roots and reserve-tank behavior. — **13 pts**
 - [ ] **PR 4.7 - evaluator/control-flow guard**: preserve native evaluator behavior with a narrow guard. — **8 pts**
-- [ ] **PR 4.8 - parser/input contract**: share prompt/EOF reader behavior without async browser input. — **5 pts**
+- [ ] **PR 4.8 - parser/input contract**: share complete prompt/EOF reader behavior without async browser input, including every nullable-prompt dereference only when the nullable contract is approved. — **5 pts**
 - [ ] **PR 4.9 - file/line-key I/O**: preserve native/wx stream precedence and `keyp` behavior. — **5 pts**
 - [ ] **PR 4.10 - terminal-neutral printing**: preserve literal native/wx printing contracts. — **5 pts**
 - [ ] **PR 4.11 - terminal/no-graphics backend**: preserve terminal state and no-graphics builds. — **8 pts**
@@ -294,7 +290,7 @@ gantt
 
   section Proposed
   Phase 1 - Test/CI/CD (71 pts) :p1, 2026-12-07, 7d
-  Phase 3 - General improvements (19 pts) :p3, 2026-12-21, 7d
+  Phase 3 - General improvements (14 pts) :p3, 2026-12-21, 7d
   Phase 4 - Shared C/build compatibility (83 pts) :p4, 2026-12-28, 7d
   Phase 5 - WASM skeleton (79 pts) :p5, 2027-01-04, 7d
   Phase 6 - Browser experience (86 pts) :p6, 2027-01-11, 7d
@@ -304,32 +300,33 @@ gantt
 
 ## Burndown Chart
 
-The baseline is 544 estimated Fibonacci points, including the corrective
-Phase 1 PR 3.5 insertion. Phase 0 reduced that to 465, and the out-of-order
-PR 290 merge reduced the current actual remaining work to 460. Later values
+The baseline is 539 estimated Fibonacci points, including the corrective
+Phase 1 PR 3.5 insertion and excluding withdrawn former PR 3.3. Phase 0 reduced
+that to 460, and the out-of-order PR 290 merge reduced the current actual
+remaining work to 455. Later values
 are projections after the named milestone.
 
 ```mermaid
 xychart-beta
   title "WASM upstream integration PR burndown"
   x-axis ["Baseline", "P0", "Current", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]
-  y-axis "Points remaining" 0 --> 544
-  line [544, 465, 460, 389, 389, 370, 287, 208, 122, 44, 0]
+  y-axis "Points remaining" 0 --> 539
+  line [539, 460, 455, 384, 384, 370, 287, 208, 122, 44, 0]
 ```
 
 | Milestone | Points remaining | Points completed |
 | --- | ---: | ---: |
-| Baseline | 544 | 0 |
-| End of Phase 0 | 465 | 79 |
-| Current: PR 290 merged | 460 | 84 |
-| Projected end of Phase 1 | 389 | 155 |
-| End of Phase 2 | 389 | 155 |
-| End of Phase 3 | 370 | 174 |
-| End of Phase 4 | 287 | 257 |
-| End of Phase 5 | 208 | 336 |
-| End of Phase 6 | 122 | 422 |
-| End of Phase 7 | 44 | 500 |
-| End of Phase 8 | 0 | 544 |
+| Baseline | 539 | 0 |
+| End of Phase 0 | 460 | 79 |
+| Current: PR 290 merged; Phase 2 closed | 455 | 84 |
+| Projected end of Phase 1 | 384 | 155 |
+| End of Phase 2 | 384 | 155 |
+| End of Phase 3 | 370 | 169 |
+| End of Phase 4 | 287 | 252 |
+| End of Phase 5 | 208 | 331 |
+| End of Phase 6 | 122 | 417 |
+| End of Phase 7 | 44 | 495 |
+| End of Phase 8 | 0 | 539 |
 
 ## Approval Gates
 
@@ -374,4 +371,4 @@ Do not advance past a gate until the maintainer records explicit approval.
 - Keep an open PR unchecked; submission and passing CI do not complete points.
 - Keep the frozen snapshot immutable and do not reconcile ongoing commits on `wasm`.
 
-<!-- Co-authored by GitHub Copilot. Scope: WASM upstream integration PR-based tracker, including the 2026-12-08 Phase 1 PR 3.5 reconciliation and upstream PR-stack status update. Model: Claude Fable 5; reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs. -->
+<!-- Co-authored by GitHub Copilot. Scope: WASM upstream tracker Phase 2 closure, PR 3.3 withdrawal, and 539-point reconciliation. Model: MAI Code 2; reasoning-effort setting unavailable. Elapsed: approximately 8 minutes from 2026-12-10T02:49:34Z. Energy (kWh) and CO2: unavailable. -->
