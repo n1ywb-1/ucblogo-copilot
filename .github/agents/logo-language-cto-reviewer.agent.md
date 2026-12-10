@@ -3,7 +3,7 @@ name: Logo Language CTO Reviewer
 description: "Research and answer UCB Logo language questions, advise on improvements, and review committed language changes against the documented dialect and Brian Harvey's public work; this is not Brian Harvey or his endorsement."
 model: MAI Code 2
 reasoning-effort: max
-tools: [read, search, web, execute, vscode/askQuestions]
+tools: [read, search, web, execute, ask_user]
 agents: []
 user-invocable: true
 disable-model-invocation: true

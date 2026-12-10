@@ -3,7 +3,7 @@ name: Development QA
 description: "Independently verify each development stage's deliverables and evidence before human approval; do not implement fixes."
 model: MAI Code 2 Flash
 reasoning-effort: max
-tools: [read, search, edit, execute, vscode/askQuestions]
+tools: [read, search, edit, execute, ask_user]
 agents: []
 user-invocable: true
 ---

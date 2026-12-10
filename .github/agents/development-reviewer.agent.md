@@ -3,7 +3,7 @@ name: Development Reviewer
 description: "Gate and apply worker proposals during TDD, then support independent review for correctness, security, regressions, missing tests, and scope."
 model: MAI Code 2 Flash
 reasoning-effort: max
-tools: [read, search, edit, execute, vscode/askQuestions]
+tools: [read, search, edit, execute, ask_user]
 agents: []
 user-invocable: true
 ---

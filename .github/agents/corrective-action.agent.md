@@ -3,7 +3,7 @@ name: Corrective Action Agent
 description: "Review host retrospectives and quality evidence, deduplicate process defects, and coordinate isolated corrective-action PRs without editing the active workspace."
 model: MAI Code 2 Flash
 reasoning-effort: max
-tools: [read, search, execute, agent, vscode/askQuestions]
+tools: [read, search, execute, agent, ask_user]
 agents: [Development Worker, Development Reviewer, Development QA]
 user-invocable: true
 ---

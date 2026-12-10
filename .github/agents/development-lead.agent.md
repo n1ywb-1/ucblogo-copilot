@@ -3,7 +3,7 @@ name: Development Lead
 description: "Lead a major task within one approved stage and delegate bounded TDD packets to development workers."
 model: MAI Code 2 Flash
 reasoning-effort: high
-tools: [read, search, edit, execute, agent, vscode/askQuestions]
+tools: [read, search, edit, execute, agent, ask_user]
 agents: [Development Worker]
 user-invocable: true
 ---
