@@ -81,7 +81,7 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 
 - [ ] **PR 1 - wx smoke and CI-owned baselines**: add three-scene/five-stage Python/Pillow visual smoke and reviewable image artifacts. HTML-string/literal-markup remains deferred. — **13 pts**
 - [ ] **PR 3 - Python native-result grader pilot**: replace weak native JavaScript/Node grading with Python 3. — **8 pts**
-- [x] **PR 3.5 - POSIX termios portability fix**: complete through merged upstream [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301); closed [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) was duplicate work. — **3 pts**
+- [x] **PR 3.5 - POSIX termios portability fix**: complete in master; upstream [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) was closed after the `term.c` fix was cherry-picked/effectively merged, and [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301) supplies the merge-commit record. — **3 pts**
 - [ ] **PR 4 - terminal objects CI**: run and grade the complete objects-enabled unit suite. — **5 pts**
 - [ ] **PR 5 - terminal no-objects CI**: establish setup-valid no-objects suite invocation. — **5 pts**
 - [ ] **PR 6 - native PTY smoke CI**: add approved Python PTY coverage. — **8 pts**

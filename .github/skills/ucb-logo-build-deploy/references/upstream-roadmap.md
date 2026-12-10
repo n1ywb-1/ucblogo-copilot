@@ -10,7 +10,7 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 4. **Land Phase 1 PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite.
 5. **Record ASAN integration disposition.** PR #283 was incorporated into earlier upstream ASAN work that has approval and is expected to merge. PR #268 was rejected upstream.
 6. **Phase 2: close with PR 290.** The final frozen-snapshot hunk audit found no additional setup-valid legacy bug fix. Reopen only for a newly demonstrated native defect with explicit scope approval.
-7. **Phase 3: backport the remaining general legacy improvements.** Keep backward-compatible collection, numeric ABI, and silent-build work separate from defect repair. Merged upstream PR 301 supplies the Phase 1 PR 3.5 termios-header correction; closed PR 293 is not a second implementation task.
+7. **Phase 3: backport the remaining general legacy improvements.** Keep backward-compatible collection, numeric ABI, and silent-build work separate from defect repair. The Phase 1 PR 3.5 termios-header correction is complete in master: upstream PR 293 was closed after its fix was cherry-picked/effectively merged, and PR 301 supplies the merge-commit record.
 8. **Phase 4: backport shared C and build compatibility.** Start GC work from corrected PR 212, carry only the remaining hunk difference, and land platform guards, evaluator, parser/I/O, printing/terminal, graphics, and the minimum pinned-4.0.5 Emscripten foundation.
 9. **Phase 5: backport the Web runtime.** Add the browser/Node skeleton, lifecycle, bridge, graphics, persistence, and runtime paths.
 10. **Phase 6: backport the browser experience.** Add terminal/editor/help/settings, mobile input, accessibility, demos, controls, and Web primitives.
@@ -59,7 +59,7 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 - Phase 2 is complete for the frozen snapshot: makehelp is merged, and no additional Phase 2 PR remains.
 - Web-origin parser/input work belongs in PR 4.8 unless a current-master native caller independently establishes a crash.
 - Phase 3 improvements must be backward-compatible and explicitly distinguish general improvement from defect repair.
-- Merged upstream PR 301 / Phase 1 PR 3.5 supersedes the former Phase 3 termios item. Closed PR 293 is superseded duplicate work; do not count, reimplement, or reopen it without a distinct fresh invariant and evidence.
+- Phase 1 PR 3.5 is complete in master. PR 293 was closed after upstream cherry-picked/effectively merged the fix, and PR 301 supplies the merge-commit record; do not count, reimplement, or reopen it without a distinct fresh invariant and evidence.
 - Do not combine a bug fix with unrelated general cleanup or modernization.
 - Rerun relevant wx, Unix terminal, objects/no-objects, and ASAN/memory gates for C changes.
 - Phase 4 GC work starts from corrected PR 212 and excludes pointer typing, poison-node, and fake-stack hunks already carried by that predecessor.

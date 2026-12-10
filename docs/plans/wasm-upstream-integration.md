@@ -130,10 +130,12 @@ Backport only demonstrable bug fixes in legacy C or native behavior.
 The implementation work already opened upstream changes the later-phase
 inventory in four material ways:
 
-1. [Phase 1 PR 3.5 / merged upstream PR 301](https://github.com/jrincayc/ucblogo-code/pull/301)
-   restores the `HAVE_TERMIOS_H`/`HAVE_TERMIO_H` split in `term.c`. It supersedes
-   the former Phase 3 termios PR and closed duplicate PR 293; only a distinct,
-   newly evidenced terminal improvement may reopen that scope.
+1. [Phase 1 PR 3.5](https://github.com/jrincayc/ucblogo-code/pull/293)
+   restores the `HAVE_TERMIOS_H`/`HAVE_TERMIO_H` split in `term.c`. PR 293 was
+   closed after upstream cherry-picked/effectively merged the fix; upstream
+   [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301) supplies the master
+   merge-commit record. Only a distinct, newly evidenced terminal improvement
+   may reopen this scope.
 2. Corrected [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212) is now
    the ASAN/fake-stack prerequisite for the Phase 1 ASAN jobs. Phase 4 GC work
    shall start from that merged or approved predecessor and carry only the
@@ -162,8 +164,9 @@ commit, is not part of the frozen inventory and is not reconciled implicitly.
 | **3.3 Enable silent native build rules** | Do silent native build rules change no native target or source selection? | `BUILD-FOUND`, `configure.ac`/`Makefile.am`: add `AM_V_*`-compatible quiet recipes and `V=1` full-command fallback only where the current native recipes support it. | Clean terminal/wx builds keep the same targets and source selection; quiet and `V=1` modes are verified. |
 
 The former parser/null-prompt PR remains owned by PR 4.8. The former POSIX
-terminal PR is removed because merged PR 301 supplies the complete setup-valid
-terminal-header split and superseded PR 293 was closed. Renumbering the remaining
+terminal PR is removed because the fix is complete in master: PR 293 was closed
+after upstream cherry-picked/effectively merged it, while PR 301 supplies the
+merge-commit record. Renumbering the remaining
 silent-build item to 3.3 does not change an upstream PR number; it reconciles
 this planning stack only.
 
