@@ -64,6 +64,33 @@ Official Gerrit rules to follow:
 - [Change-Id and patch-set behavior](https://gerrit-review.googlesource.com/Documentation/intro-user.html)
 - [Topics group related changes](https://gerrit-review.googlesource.com/Documentation/intro-user.html#topics)
 
+## Pilot result
+
+The first two pilot changes are pushed to GerritHub as WIP changes on topic `wasm-phase1-gerrit-migration`, with `46691a10f38a7598a6df77ed00c0b1a89c6eea76` as the base master state:
+
+- [Change 1265480: Phase 1 PR 1: Add native wx smoke and CI-owned visual baselines](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265480) — Gerrit patch-set commit `c8e14a1d97a246c566cbce702a14eaf48bdaf950`, with `Change-Id` `I0f793d12ee73cb873a0208c9ec4b2a654e9509f2`.
+- [Change 1265481: Phase 1 PR 3: Replace native AWK result grading with Python](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265481) — Gerrit patch-set commit `54a316e9fcd25d91c7e703354413007860d2e3c0`, with `Change-Id` `Ifdf7333a49c098b825793421112d066618cfae6f`.
+
+The parent chain is linear:
+
+```text
+46691a10f38a7598a6df77ed00c0b1a89c6eea76
+  <- c8e14a1d97a246c566cbce702a14eaf48bdaf950
+     <- 54a316e9fcd25d91c7e703354413007860d2e3c0
+```
+
+Gerrit reports both changes as WIP, open, and on the same topic. Its related-change and submitted-together views show PR 289 as the parent of PR 291.
+
+Validation evidence:
+
+- PR 291's 25 Python grader tests pass.
+- Strict `mypy --strict` passes for the three recreated Python source/test files.
+- A fresh wx objects build passes with `HAVE_WX 1`.
+- The local native unit report grades 94 passed, zero failed, and zero error.
+- The CI baselines in upstream PR 289's [GitHub Actions run 48443898745](https://github.com/jrincayc/ucblogo-code/actions/runs/48443898745) pass all five smoke stages with 0.000000% mismatch.
+- The SHA-256 hashes of the five PR 289 Gerrit commit baselines exactly match the PNG baselines in that CI artifact.
+- Local desktop visual mismatches are environment-dependent pixel/window-decoration drift and are not used as replacements for CI-owned baselines.
+
 ## Proposed phases
 
 ### 1. Synchronize the fork and lock a migration baseline
