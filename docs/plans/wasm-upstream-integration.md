@@ -2,7 +2,7 @@
 
 > **Status:** Approved planning source of truth, revised 2026-12-03 for numbered PR planning and host-wrapper operation. The `wasm` branch is frozen at an immutable snapshot. This document does not authorize implementation, branch operations, pull requests, rebases, pushes, or releases. Implementation remains deferred pending upstream maintainer approval.
 >
-> **Priority revision:** 2026-12-03. PR #283 was incorporated into an upstream ASAN PR that has approval and is expected to merge. PR #268 was rejected upstream. The numbered test/CI stack in Phase 1 replaces the rejected Web PR approach. A severe, narrow makehelp fix may still land early. Master remains the healthy integration baseline.
+> **Priority revision:** 2026-12-10. PR #283 was incorporated into an upstream ASAN PR that has approval and is expected to merge. PR #268 was rejected upstream. The numbered test/CI stack in Phase 1 replaces the rejected Web PR approach. The narrow makehelp fix merged as upstream PR 290, and Phase 2 is complete for the frozen snapshot. Master remains the healthy integration baseline.
 
 ## Backport priority and quality rationale
 
@@ -13,7 +13,7 @@ The frozen snapshot is the source inventory for incremental upstream backports. 
 3. **Land PR 3 Python native grader pilot.** Replace weak native JavaScript/Node result grading with a Python 3 standard-library grader.
 4. **Add the remaining native test/CI PRs.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite as PRs 4–9.
 5. **Dispose of ASAN integration through its accepted upstream form.** PR #283 is not a separate future PR template. Its work was incorporated into an earlier ASAN PR that has upstream approval and is expected to merge.
-6. **Backport additional legacy bug fixes in Phase 2.** Only demonstrated wrong legacy behavior with setup-valid red/green evidence enters this phase.
+6. **Close Phase 2 with the merged makehelp fix.** PR #290 is the only setup-valid legacy bug fix found in the frozen snapshot after the hunk-level audit. No additional `wasm`-inventory Phase 2 PR remains; reopen Phase 2 only for a newly demonstrated native defect with explicit scope approval.
 7. **Backport general legacy improvements in Phase 3.** Keep backward-compatible improvements separate from defect repair.
 8. **Backport shared and Web implementation in later phases.** Land shared C/build compatibility, the WASM skeleton, runtime, UI, persistence, PWA, deployment, documentation, and remaining features in master-based capability phases.
 9. **Complete a convergence ledger.** Account for every frozen-snapshot capability as landed, deferred, or intentionally excluded. The frozen snapshot receives no ongoing commits or reconciliation interval.
@@ -95,14 +95,23 @@ A test that reveals a defect does not become an implementation PR here. The defe
 
 ## Phase 2 — Legacy bug fixes
 
+**Status:** Complete for the frozen `wasm` inventory. Upstream PR
+[#290](https://github.com/jrincayc/ucblogo-code/pull/290) merged the makehelp
+fix. The final hunk audit found no other setup-valid legacy-native bug fix in
+the snapshot.
+
 ### Ordered PR list
 
 | PR | Review question | Scope | Red/green evidence | Merge gate |
 | --- | --- | --- | --- | --- |
 | **PR 2 Fix makehelp fixed-array buffer overflow** | Can an overlong help title be proven to overflow `tocname` and fixed by changing only the fixed help-index bounds? | Change only `makehelp.c` fixed array/`BUFSIZE` declarations for the demonstrated global-buffer-overflow. | Setup-valid master ASAN red: a 52-character entry and 1024-byte fixture overflowed `tocname` at `makehelp.c:40`. The snapshot and integration fix exit successfully on the identical setup. | Red and green use the identical standalone ASAN fixture; fresh terminal objects/no-objects and wx objects builds pass; the staged diff contains no suite, CI, ASAN/GC, or general cleanup hunks. |
-| **Conditional prospective PR Fix native null-prompt dereference in reader** | Does a current-master native path actually pass a null `prompt` to `reader()`, and can a complete fix guard every dereference? | Audit `parse.c` as one reader contract. Snapshot commit [`e71059a65cad8ae21d62926ce1c6838a1c0e537f`](https://github.com/jrincayc/ucblogo-code/commit/e71059a65cad8ae21d62926ce1c6838a1c0e537f) changes `if (strm == stdin && *prompt)` to `if (strm == stdin && prompt && *prompt)`, but the snapshot still calls `strcmp(prompt, "RW")`, `strcmp(prompt, "RAW")`, and later `*prompt` without a complete null contract. The demonstrated null caller is snapshot Web code, not a current-master native path. | **Not yet established.** No setup-valid master-native red reproduction exists. The one-line snapshot hunk is incomplete and must not be treated as green evidence. | Establish a master-native caller and a setup-valid crash first. Then fix every null dereference in the same reader contract and rerun the identical fixture plus terminal objects/no-objects and wx objects. If the nullable prompt exists only for future Web input, move the work to PR 4.8 and do not merge it as a Phase 2 legacy fix. |
 
-No legacy bug-fix PR beyond makehelp is established yet. The null-prompt item is conditional: the snapshot hunk is Web-origin and incomplete, so it enters Phase 2 only after a setup-valid current-master native red case is found. Otherwise it belongs to the Phase 4 reader/input contract. Other fixed-buffer and evaluator findings remain deferred until they produce setup-valid red evidence. P0-OOP-1 and P0-WXVIS-1 are test/setup findings, not legacy bug-fix PRs.
+Phase 2 is closed. The only remaining reader-null evidence came from a
+snapshot Web caller and an incomplete one-condition hunk; it belongs to the
+complete Phase 4 parser/input contract unless a new current-master native
+caller produces setup-valid red evidence. P0-OOP-1 and P0-WXVIS-1 are
+test/setup findings, not legacy bug-fix PRs. Future defects outside the frozen
+snapshot require explicit Phase 2 reopening rather than inferred scope.
 
 Backport only demonstrable bug fixes in legacy C or native behavior.
 
@@ -122,9 +131,12 @@ Backport only demonstrable bug fixes in legacy C or native behavior.
 | --- | --- | --- | --- |
 | **3.1 Remove unused member-predicate state** | Does removing unused `val` state preserve every member predicate result? | `CORE-COLLECTION`, `lists.c`: remove the unused `val` call while preserving `member/member?/substring?` results. | Focused predicate tests and native terminal/wx object suites remain green. |
 | **3.2 Align native `srandom` call ABI** | Can native `rerandom` use the POSIX seed ABI without changing ordinary seed sequences? | `CORE-MATH`, `math.c`: use `unsigned int` seed conversion and discard the function return consistently. | Native builds compile without signature mismatch; focused `random`/`rerandom` boundary sequences remain stable. |
-| **3.3 Superseded by Phase 2/4 reader-contract decision** | Null-prompt handling is not a behavior-preserving general improvement: it either repairs a proven native defect in Phase 2 or is a prerequisite for future Web input in Phase 4. | `CORE-PARSER`, `parse.c`: no separate Phase 3 implementation until the red/caller evidence assigns the invariant. | Reclassification gate only; no implementation or merge readiness is asserted. |
 | **3.4 Modernize native POSIX terminal state calls** | Can charmode use `termios` while preserving cooked/CBREAK restoration? | `CORE-NATIVE`, `term.c`: use `termios` APIs where available while preserving cooked/CBREAK restoration. | PTY charmode restoration passes on success and error paths; terminal and wx builds remain green. |
 | **3.5 Enable silent native build rules** | Do silent native build rules change no native target or source selection? | `BUILD-FOUND`, `configure.ac`/`Makefile.am`: enable silent recipes and `V=1` full-command fallback. | Clean terminal/wx builds keep the same targets and source selection; quiet and `V=1` modes are verified. |
+
+Former PR 3.3 is withdrawn rather than renumbered. Null-prompt handling is
+owned by the complete Phase 4 parser/input contract; no separate Phase 3
+general-improvement PR remains.
 
 GC/ASAN, Node, inspector, Web runtime/UI, persistence, PWA, and deployment hunks remain excluded. Mixed uncertain hunks in `eval.c`, `print.c`, `files.c`, `wrksp.c`, `graphics.c`, `init.c`, and build files require hunk-level reclassification before PR creation.
 
@@ -268,4 +280,4 @@ Update manuals, examples, demos, platform support, build instructions, repositor
 8. State exact base SHA, source snapshot, commands, targets, individual results, gaps, and upstream-baseline exceptions.
 9. Run final scope-integrity QA against the actual diff and commit history.
 
-<!-- Co-authored by GitHub Copilot. Scope: frozen-WASM upstream backport roadmap. Model: MAI Code 2 Flash; reasoning-effort setting unavailable. -->
+<!-- Co-authored by GitHub Copilot. Scope: frozen-WASM Phase 2 closure and roadmap reconciliation. Model: MAI Code 2; reasoning-effort setting unavailable. Elapsed: approximately 8 minutes from 2026-12-10T02:49:34Z. Energy (kWh) and CO2: unavailable. -->

@@ -1,6 +1,6 @@
 # Plan: Implement Backport Phase 1 — Tests and CI/CD
 
-> **Status:** Proposed implementation plan, revised 2026-12-03 to put wx/Pillow visual smoke first, makehelp TDD second, and the Python result-grader pilot third. It authorizes no implementation, branch creation, commits, rebases, pushes, pull requests, builds, package installation, or deployment.
+> **Status:** Historical implementation plan, revised 2026-12-03 to put wx/Pillow visual smoke first, makehelp TDD second, and the Python result-grader pilot third. As built, upstream [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged the Phase 2 makehelp fix out of the planned order; Phase 2 is now complete with no additional frozen-snapshot bug-fix PR. This document authorizes no further implementation, branch creation, commits, rebases, pushes, pull requests, builds, package installation, or deployment.
 >
 > **Scope revision:** 2026-12-01, with Phase 0 findings incorporated 2026-12-03. Phase 1 contains tests and necessary toolchain/CI/CD infrastructure only. C and Web implementation backports are later phases. The `wasm` branch is frozen.
 
@@ -12,13 +12,13 @@ Phase 1 is complete when approved test coverage and CI/CD gates pass on master o
 
 Native wx and Unix terminal tooling shall use Python 3 and system packages as proposed build/CI scripting. PR 1 introduces the wx smoke harness and `python3-pil`/Pillow, making that upstream PR the first forgiveness-first Python/Pillow acceptance pilot.
 
-No PR 2 or later shall be implemented or submitted until upstream disposition of PR 1 records acceptance or rejection of native Python/Pillow tooling. PR 2 makehelp TDD follows first, PR 3 replaces JavaScript/Node native result grading with Python, and PR 4–9 follow in order.
+The original plan required no PR 2 or later implementation until upstream disposition of PR 1. That gate did not remain operative for the makehelp PR: owner direction and upstream review allowed [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) to merge first. The remaining Phase 1 sequence is PR 3, PR 3.5, and PR 4–9, subject to the still-open Python/Pillow disposition and exact predecessor identities.
 
 Wasm-only tooling may continue to use JavaScript/Node; Python/Pillow policy applies only to native wx and Unix terminal builds.
 
 If upstream rejects Python/Pillow for native tooling, rework PR 1 and later native scripts to the maintainer-approved alternative before continuing.
 
-The upstream hardening work is intentionally separated from the makehelp bug-fix PR and from the historical PR #268/PR #283 work. The overall ordered stack begins with PR 1 wx smoke and CI-owned visual baselines, then PR 2 makehelp TDD, then PR 3 the Python native-result grader pilot. PR 2 is a Phase 2 bug fix that occurs after the PR 1 Python/Pillow disposition. The remaining native PRs follow as PRs 4–9.
+The upstream hardening work is intentionally separated from the makehelp bug-fix PR and from the historical PR #268/PR #283 work. The planned stack originally began with PR 1 wx smoke, then PR 2 makehelp, then PR 3. As built, PR 2 merged independently and Phase 2 is closed; the remaining native Phase 1 PRs are PR 3, PR 3.5, and PR 4–9.
 
 ## Ordered Phase 1 PR stack
 
@@ -27,7 +27,7 @@ Phase 1 shall be submitted as a short sequence of master-based PRs. The sequence
 | PR | Review question | Scope | Main inputs | Merge gate |
 | --- | --- | --- | --- | --- |
 | **1. Add wx smoke and CI-owned visual baselines** | Can the wx three-scene/five-stage smoke run reproducibly on CI with Pillow and approved CI-owned baselines, with generated images easy for humans to review? | Add the approved wx smoke harness, Xvfb and system `python3-pil`/Pillow dependency, five-stage visual-diff coverage for Text, Graphics, and File I/O, stable screenshot names, and GitHub Actions artifact upload. Defer HTML-string/literal-markup coverage until it is explicitly restored after the Phase 4 NODE/HTML and printing contracts. Copy approved snapshots only from a fresh CI run and preserve smoke diagnostics on failure. | `tests/native/wx_smoke.py`, `tests/native/wx-smoke-baseline/README.md`, five approved PNG baselines, `.github/workflows/ci.yaml`, Python 3 and `python3-pil`/Pillow | Three scenes and all five approved stages run successfully; every CI-owned baseline comparison passes; generated stage PNGs and mismatch diagnostics are uploaded under stable names; startup, acknowledgement, capture, script completion, and process exit remain distinguishable; existing wx unit tests remain green. |
-| **2. Makehelp ASAN red/green fix** | Can an overlong help title be proven to overflow the fixed `makehelp.c` arrays and fixed by changing only those bounds? | Phase 2 bug fix after PR 1. Add a TDD fixture that forces an overlong help title through `makehelp.c` and demonstrates overflow under ASAN, then extend only the fixed help-index buffers to a reasonable bound and rerun the identical fixture. | `makehelp.c`, narrow ASAN test target/fixture, generated help-index output checks | Before the fix, the fixture fails setup-valid with a global-buffer-overflow. After the fix, it exits 0 with no sanitizer report and still regenerates `HELPCONTENTS`/`ALL_NAMES` correctly; no parser, suite, CI, ASAN/GC, or general cleanup hunk is included. |
+| **2. Makehelp ASAN red/green fix — complete** | Can an overlong help title be proven to overflow the fixed `makehelp.c` arrays and fixed by changing only those bounds? | Completed as upstream [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290); the merged source scope is authoritative. | `makehelp.c`, retained red/green evidence and generated help-index checks | Setup-valid ASAN red and narrow green validation were recorded; the upstream merge is complete, and Phase 2 has no additional frozen-snapshot PR. |
 | **3. Python native-result grader pilot** | Can native wx/Unix CI replace JavaScript/Node result grading with a Python 3 standard-library tool without weakening individual-result grading? | Replace weak native result grading with a focused Python implementation and unit tests. Add only the native Python setup needed to run it in existing native jobs. | `scripts/grade-logo-test-results.py`, `scripts/test-grade-logo-test-results.py`, `.github/workflows/ci.yaml`, Python 3 standard library only | Grader positive/negative tests pass; wx and terminal native builds remain green; every individual native unit result is `Ok`; missing, empty, malformed, unknown, failed, error, and timed-out reports fail CI; upstream disposition accepts or rejects the Python native-toolchain pilot. |
 | **4. Add terminal objects CI** | Can a native terminal objects build run and individually grade the complete Logo suite with Python? | Add a native terminal objects build and unit-test job. Verify target macros, run `make regenerate-help-index`, run `tests/UnitTests.lg`, grade with Python, check literal `<&>` output, and retain the report. | `.github/workflows/ci.yaml`, Python grader, minimum terminal build plumbing | Fresh terminal objects build is green; individual unit report is green; literal terminal output is `<&>`; wx CI remains green. |
 | **5. Add setup-valid terminal no-objects CI** | Can terminal no-objects builds load only applicable suites and distinguish setup validity from test failure? | Make suite loading conditional on `kindof` and add a native terminal no-objects job. Grade with Python. | `tests/UnitTests.lg`, `.github/workflows/ci.yaml`, Python grader | OOP tests are visibly skipped; no `unknown kindof` setup failure occurs; every loaded test is `Ok`; earlier native jobs remain green. |
@@ -36,7 +36,7 @@ Phase 1 shall be submitted as a short sequence of master-based PRs. The sequence
 | **8. Add ASAN wx CI** | Can wx ASAN unit/smoke jobs fail on sanitizer/crash evidence while preserving normal wx CI? | Add the ASAN wx objects build/smoke job and use Python for result and smoke reporting. | `.github/workflows/ci.yaml`, ASAN flags/commands, Xvfb, Python grader | ASAN wx unit/smoke results are individually green and normal native CI remains green. |
 | **9. Add the approved expanded native suite tranche** | Which setup-valid native cases can be added as one green, reviewable suite tranche without changing implementation behavior? | Add setup-valid native unit cases already green on master. A first candidate tranche is the native file/literal-I/O cases: `LiteralPrintReadWord`, `LiteralPrintReadList`, `LiteralMultilineReadChars`, `LiteralPrintToBuffer`, `LiteralMultilineToBuffer`, `LiteralConstructors`, `LiteralSaveLoad`, and `LiteralMultilineProcSaveLoad`. Keep HTML-string, Web-only, `LiteralDribble` XFAIL, and any behavior-dependent cases outside this PR unless a separate phase explicitly approves them. | `tests/UnitTests-Files.lg`, suite loader/distribution entries only if needed, CI result paths | Every candidate case is setup-valid and individually green on the approved native terminal and wx targets; a case that fails due a real implementation defect is removed or blocked and moved to a Phase 2 fix PR rather than hidden or bundled here; the complete Phase 1 CI matrix remains green. |
 
-The list is exhaustive for the initial implementation boundary, but PR 9 may be split only after setup evidence identifies independent reviewable suites. PR 2 is a cross-phase bug fix and not a Phase 1 test PR. It shall use TDD and contain no suite, CI, ASAN/GC, or general cleanup work outside the narrow makehelp fix.
+The list is exhaustive for the initial implementation boundary, but PR 9 may be split only after setup evidence identifies independent reviewable suites. PR 2 was a cross-phase bug fix, not a Phase 1 test PR; it is complete and is not an additional open Phase 1 task.
 
 ### Per-PR merge invariant
 
@@ -56,8 +56,8 @@ Every Phase 1 PR SHALL satisfy all of the following before merge:
 - It builds a working native program in every target claimed by the PR and verifies the selected macros/sources.
 - Native wx and Unix terminal jobs shall use Python 3 and approved system packages for build/CI scripting.
 - PR 1 is the upstream acceptance pilot for native Python/Pillow tooling; it shall include Xvfb, Pillow from `python3-pil`, stable screenshot names, and reviewable artifact uploads.
-- No PR 2 or later is implemented or submitted until upstream records acceptance or rejection of Python/Pillow tooling.
-- PR 2 follows with the makehelp TDD fix after PR 1 approval.
+- The original Phase 1 stop rule applied to PR 2 and later, but PR 2 makehelp merged first as an owner-directed exception; Phase 2 is complete.
+- PR 3 and the remaining native Phase 1 PRs remain subject to the upstream Python/Pillow disposition.
 - PR 3 replaces weak native result grading with a Python standard-library grader after the Python policy is accepted.
 - No later PR adds pip-installed Pillow or other third-party Python packages.
 - If upstream rejects Python, native tooling shall be reworked to the maintainer-approved alternative before another native PR is submitted.
@@ -99,9 +99,9 @@ Every Phase 1 PR SHALL satisfy all of the following before merge:
 1. Phase 0 audit is complete.
 2. PR #283 disposition is accepted: it was incorporated into an earlier upstream ASAN PR, has upstream approval, and is expected to merge. Do not reopen or submit it as a separate implementation package.
 3. PR #268 disposition is accepted: it was rejected by upstream. It is excluded, and the incremental backport plan is the replacement approach.
-4. PR 1 wx smoke/Pillow is the first native PR and the Python/Pillow acceptance pilot.
-5. PR 2 makehelp TDD follows only after upstream accepts PR 1. It is a cross-phase bug fix, not Phase 1 test infrastructure.
-6. PR 3 Python native-result grading follows PR 2, using the accepted native Python policy and no third-party package.
+4. PR 1 wx smoke/Pillow is the first Phase 1 native PR and the Python/Pillow acceptance pilot.
+5. PR 2 makehelp was a cross-phase bug fix, not Phase 1 test infrastructure. It merged first as an owner-directed exception, and Phase 2 is complete.
+6. PR 3 Python native-result grading remains a Phase 1 item using the accepted native Python policy and no third-party package; its disposition does not reopen Phase 2.
 7. Exact test surfaces, new paths, baselines, ASAN scope, and CI scope are approved.
 8. Current upstream master is verified in `/home/jeff/ucblogo-copilot/ucblogo-code` from `upstream/master`; no separate `/home/jeff/ucblogo-code` source checkout is used.
 9. Planning stays in `/home/jeff/ucblogo-copilot`; no branch or commit is created there as test infrastructure.
@@ -132,9 +132,9 @@ The master no-objects mismatch is `P0-OOP-1`: a test-infrastructure setup defect
 - Prefer existing suite files and CI jobs.
 - Add only tests and minimum build/CI plumbing necessary to run them.
 - Keep each PR focused on one reviewable test objective.
-- Implement PR 1 first and stop. Submit wx smoke/Pillow as the Python/Pillow acceptance pilot. Record upstream acceptance or rejection before starting PR 2.
-- After acceptance, implement PR 2 as a separate makehelp TDD PR, starting red against the original source and finishing with the narrow fixed-buffer correction.
-- After PR 2, implement PR 3 as the Python native-result grader pilot.
+- The original execution rule was PR 1 first, then PR 2. As built, PR 2 merged first as an owner-directed exception and Phase 2 is now complete.
+- Do not reopen PR 2 or invent another Phase 2 task from the frozen snapshot.
+- Continue remaining Phase 1 work with PR 3 as the Python native-result grader pilot.
 - Continue PR 4–9 as the native test/CI stack.
 - If suite setup is discovered to block valid grading, submit setup and runner repair as the first test-infrastructure PR rather than folding it into ASAN or implementation work.
 
@@ -162,7 +162,7 @@ Approve the exact Phase 1 PR boundary and confirm that makehelp, the accepted AS
 
 PR 1 is the forgiveness-first native Python/Pillow pilot. It shall add wx smoke, Pillow visual diffs, CI-owned baselines, and reviewable screenshot artifacts. It does not ask for permission before implementation; acceptance or rejection is decided from PR 1's upstream disposition.
 
-After PR 1 closes, no PR 2 or later PR may be implemented or submitted until upstream explicitly approves continuation with native Python/Pillow tooling. PR 2 is the makehelp TDD fix and follows immediately after approval. PR 3 then demonstrates the Python standard-library native-result grader. If Python or Pillow is rejected, rework native tooling to the approved alternative before resuming.
+After PR 1 closes, remaining native PR implementation requires upstream disposition of Python/Pillow tooling. PR 2 is already complete as merged upstream PR 290; it is not a pending gate item. If Python or Pillow is rejected, rework remaining native tooling to the approved alternative before resuming.
 
 #### Gate B — Unit-suite setup
 
@@ -190,7 +190,7 @@ A test may reveal a defect, but a defect fix is not permitted inside a Phase 1 t
 
 General improvements discovered while tests are added are not defect fixes and belong in Phase 3 unless they are a minimum necessary test prerequisite.
 
-PR 2 carries the makehelp buffer overflow fix. Phase 0 established setup-valid ASAN red evidence and a staged narrow candidate. PR 2 is a red-first TDD PR: add a fixture that forces the overlong title through `tocname` and `tocname2`, prove the bugged version fails under ASAN, then extend only the fixed help-index buffers to a reasonably large bound such as 1024 and rerun the identical fixture. It may not include suite, CI, ASAN/GC, or general cleanup changes.
+PR 2 carried the makehelp buffer overflow fix and is complete. Phase 0 established the setup-valid ASAN red evidence; upstream PR 290 merged the narrow correction. Phase 2 now has no additional frozen-snapshot bug-fix item. Any future Phase 2 work requires a separately evidenced native defect and an explicit plan reopen.
 
 P0-OOP-1 is distinct from an implementation defect: it is a suite/setup mismatch that Phase 1 may repair as test infrastructure. The repair shall establish setup validity and explicit objects/no-objects result behavior, with no C behavior change.
 
@@ -230,8 +230,8 @@ Before Phase 1 closes:
 - refresh upstream refs and PR states;
 - record PR #283 as incorporated and approved for merge and PR #268 as rejected;
 - record upstream disposition of PR 1's Python/Pillow native-toolchain pilot;
-- do not count PR 2 or later as started until Python continuation approval is recorded;
-- record PR 2 makehelp red/green evidence and confirm its diff contains only the narrow fixed-buffer correction;
+- record the owner-directed PR 2 merge exception and do not infer Python continuation approval from it;
+- record PR 2 makehelp as complete and retain the merged narrow source scope as authoritative;
 - confirm test/CI disposition;
 - confirm every PR is merged or explicitly deferred;
 - verify no implementation behavior or unrelated modernization is hidden in a test PR.
@@ -249,7 +249,7 @@ Stop and report an andon for:
 - an approval-gated new path or baseline without approval;
 - a test setup that cannot distinguish setup failure from behavior failure;
 - an unexplained unrelated hunk.
-- PR 2 or later implementation without upstream approval to continue with Python/Pillow;
+- additional native Phase 1 implementation without upstream disposition of Python/Pillow;
 - makehelp fixture or fix scope that includes parser, suite, ASAN/GC, CI, or general cleanup changes;
 - replacement of the Python pilot with a Node/npm native dependency;
 - an implementation hunk in the makehelp, ASAN/GC, Web, or other later-phase semantic set;
@@ -267,4 +267,4 @@ Stop and report an andon for:
 - `tests/native/pty_terminal.py`, `tests/native/wx_smoke.py`, approved wx baselines — approval-gated smoke coverage;
 - `Makefile.am`, `configure.ac` — only minimum test/build plumbing unless separately authorized.
 
-<!-- Co-authored by GitHub Copilot. Scope: WASM upstream backport Phase 1 test/CI/CD plan. Model: MAI Code 2 Flash; reasoning-effort setting unavailable. -->
+<!-- Co-authored by GitHub Copilot. Scope: WASM upstream Phase 1 plan as-built reconciliation with completed Phase 2. Model: MAI Code 2; reasoning-effort setting unavailable. Elapsed: approximately 8 minutes from 2026-12-10T02:49:34Z. Energy (kWh) and CO2: unavailable. -->

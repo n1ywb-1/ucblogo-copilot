@@ -37,17 +37,17 @@ Create `docs/plans/wasm-upstream-integration-progress.md` with:
 - Phase 0 uses the evidence-based estimates already recorded in the tracker.
 - Phase 0 tasks are checked because the audit report states the audit is complete.
 - PR #283 is incorporated into approved upstream ASAN work and is not a separate Phase 1 or Phase 2 PR. PR #268 is rejected upstream.
-- The makehelp fix remains approval-gated until exact PR scope and red/green evidence are accepted.
+- The makehelp fix is complete through merged upstream PR 290; Phase 2 has no additional frozen-snapshot PR.
 - PR 1 is the forgiveness-first native Python/Pillow pilot. It adds wx smoke, Pillow visual diffs, CI-owned baselines, and reviewable image artifacts.
-- Stop after PR 1 until upstream explicitly approves continuation with Python/Pillow. PR 2 makehelp and PR 3 Python native grader follow in order; Wasm-only tooling may use JavaScript/Node.
-- The PR-based tracker at `docs/plans/wasm-upstream-integration-pr-tracker.md` is the estimate/checklist view. It assigns 541 total points across the 82 PR/audit tasks and does not duplicate PR 2 in Phase 1 and Phase 2.
-- All later implementation tasks remain unchecked pending authorization.
+- PR 2 makehelp merged as an owner-directed out-of-order exception; Phase 2 is complete. Remaining Phase 1 work still follows the Python/Pillow disposition; Wasm-only tooling may use JavaScript/Node.
+- The PR-based tracker at `docs/plans/wasm-upstream-integration-pr-tracker.md` is the estimate/checklist view. It assigns 539 total points across 82 PR/audit tasks and does not duplicate PR 2 in Phase 1 and Phase 2. Former Phase 3 PR 3.3 is withdrawn because complete parser/prompt compatibility is already owned by PR 4.8.
+- Phase 0 and Phase 2 are checked; all future implementation tasks remain unchecked pending authorization.
 - Recalculate the actual baseline and phase burndown whenever a PR is added, removed, or split.
 
 ## Gantt Assumptions
 
 - Use calendar dates beginning Monday 2026-11-30: Phase 0 is 2026-11-30 through 2026-12-06, then Phases 1 through 8 occupy consecutive seven-day periods.
-- Mark Phase 0 done and mark Phase 1 onward as proposed work rather than claiming implementation has started.
+- Mark Phase 0 and Phase 2 done; mark Phase 1 and Phase 3 onward as in-flight, proposed, or blocked according to live evidence.
 - If the repository later adopts a different start date, the relative Week 1 through Week 9 labels in the chart and table remain valid and the exact dates should be updated.
 - PR #283 and PR #268 historical dispositions are recorded, not future Gantt lanes.
 
@@ -58,8 +58,8 @@ Draft each checklist against the exact numbered stacks:
 - **Phase 0:** immutable refs, raw hunk inventory, semantic classification, dependency graph, baseline evidence, convergence ledger, and approval gates.
 - **Phase 1:** PR 1 wx/Pillow smoke; PR 3 Python native-grader pilot; PR 4–9 terminal objects/no-objects, PTY, ASAN, and expanded suite work.
   PR 1 currently covers only Text, Graphics, and File I/O (five captures). Restore HTML-string/literal-markup after Phase 4 PR 4.5 and PR 4.10.
-- **Phase 2:** PR 2 makehelp only until additional candidates have setup-valid red evidence.
-- **Phase 3:** PRs 3.1–3.5 for behavior-preserving collection, random ABI, parser prompt, POSIX terminal, and silent build rules.
+- **Phase 2:** complete with merged PR 2 makehelp; the final frozen-snapshot audit found no additional legacy bug-fix PR.
+- **Phase 3:** PRs 3.1, 3.2, 3.4, and 3.5 for behavior-preserving collection, random ABI, POSIX terminal, and silent build rules. Former PR 3.3 is owned by Phase 4 PR 4.8 and is not counted twice.
 - **Phase 4:** PRs 4.1–4.12 for master overlap, build guards, NODE/HTML/GC, evaluator, parser/I/O/printing, terminal, and graphics foundations.
 - **Phase 5:** PRs 5.1–5.11 for browser/Node profiles, startup, Asyncify/bridge, terminal I/O, SVG, IDBFS, and browser/Node smoke gates.
 - **Phase 6:** PRs 6.1–6.13 for terminal, keyboard/touch, editor, autocomplete/help/settings, accessibility, graphics, Web primitives, and demos.
@@ -81,4 +81,4 @@ Draft each checklist against the exact numbered stacks:
 - Reconcile task counts with the Gantt and burndown data.
 - Format and verify the final Markdown diff.
 
-<!-- Co-authored by GitHub Copilot. Scope: WASM upstream integration progress tracker planning artifact. Model and reasoning-effort setting: unavailable. -->
+<!-- Co-authored by GitHub Copilot. Scope: WASM upstream progress-plan Phase 2 closure reconciliation. Model: MAI Code 2; reasoning-effort setting unavailable. Elapsed: approximately 8 minutes from 2026-12-10T02:49:34Z. Energy (kWh) and CO2: unavailable. -->
