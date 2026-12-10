@@ -11,19 +11,25 @@
 - Repository path: `/home/jeff/ucblogo-copilot`
 - Source worktree path: `/home/jeff/ucblogo-copilot/ucblogo-code`
 - Host branch: `main`
-- Host Plan revision:
-  `434ab5bd7becd4e96de4c2e07c0325702bc485eb`
+- Host base SHA:
+  `355f930a5d2c0c3d643a69017da6228aae1558da`
+- Host dirty state: source submodule pointer modified; `.worktrees/` remains
+  untracked
+- Source branch: `experiment/pure-logo-test-grader`
 - Source planning revision:
   `3eec15e8533dbf57336cceecf6299ed42b33e5c7`
-- Live upstream master:
-  `46691a10f38a7598a6df77ed00c0b1a89c6eea76`
+- Source dirty state: clean
 - Target artifacts: this Test Plan only
 - Allowed files: this host planning document
 - Excluded/protected files: source/test implementation, worktrees, branches,
   build outputs, generated artifacts, pushes, merges, and PRs
+- Live upstream master:
+  `46691a10f38a7598a6df77ed00c0b1a89c6eea76`
 - Edit/commit/push/PR permission: Test Plan document only
 - Required skills: build/deploy, interpreter development, safe Bash
 - Current stage/revision: Test Plan / post-Plan approval
+- Verification evidence: exact host/source SHAs and live upstream/PR state
+  confirmed before drafting this artifact
 
 ## Scope Guard Card
 
@@ -38,8 +44,13 @@
   - Phase 5+
   - Generated Web/WASM artifacts
 - Protected hunks: no source hunks are approved in this stage
+- Historical evidence: frozen snapshot, prior PR heads, and tracker state may
+  inform coverage but do not establish live-master content
 - Human approval boundary: implementation starts only after this Test Plan
   passes QA and receives explicit approval
+- Expected staged-diff shape: no source/test implementation diff in this stage
+- Stop conditions: stale identity, contradictory live PR state, setup failure,
+  or a proposed P3 case duplicating P4/PR scope
 
 ## Evidence Identity Card
 
@@ -48,6 +59,20 @@
 - Plan QA result: PASS at host `434ab5b`
 - Live master:
   `46691a10f38a7598a6df77ed00c0b1a89c6eea76`
+- Host worktree: `/home/jeff/ucblogo-copilot`
+- Source worktree: `/home/jeff/ucblogo-copilot/ucblogo-code`
+- Target scope: P3-1/P3-2/P3-3 test specifications
+- Artifact: `docs/plans/wasm-upstream-phase-3-4-test-plan.md`
+- Artifact verification: blob and SHA-256 are recorded externally at commit
+  and QA time; not embedded in this Test Plan
+- Commands/results:
+  `git rev-parse`, `git status`, `git submodule status`,
+  `gh pr view 212|293|301`, and read-only source/workflow inspection
+- Checker: independent MAI-only Development QA
+- Verdict: pending fresh QA
+- Approval: Test Plan publication not implementation approval
+- Linked NCR: create only if a prior gate failure is found
+- Verification time: 2026-12-10 UTC
 - PR 212: open, `CHANGES_REQUESTED`, no merge commit
 - PR 293: open, no merge commit
 - PR 301: merged into live master at `46691a1`
@@ -91,6 +116,14 @@ make regenerate-help-index
 make
 ```
 
+Each private worktree shall record:
+
+- exact worktree path and `git rev-parse HEAD`;
+- `GITHUB_WORKSPACE` set to the repository root;
+- `LOGOLIB` set to `<repository-root>/logolib`;
+- a private capture directory outside the source tree;
+- `PATH` and compiler versions used for the profile.
+
 ## P3-1: Member-Predicate Behavior
 
 ### Goal
@@ -115,22 +148,28 @@ Add compact assertions to `tests/UnitTests-Predicates.lg`, and register each
 new procedure in `MAKE "Tests.Predicates`:
 
 - List membership:
-  - `MEMBERP "b [a b c]` produces true.
-  - `MEMBERP "x [a b c]` produces false.
-  - `MEMBER "b [a b c]` produces `[b c]`.
-  - `MEMBER "x [a b c]` produces the empty list.
+  - `(MEMBERP "b [a b c])` produces true.
+  - `(MEMBERP "x [a b c])` produces false.
+  - `(MEMBER "b [a b c])` produces `[b c]`.
+  - `(MEMBER "x [a b c])` produces the empty list.
 - Word/substring membership:
-  - `MEMBERP "bc "abc` produces true.
-  - `MEMBERP "x "abc` produces false.
-  - `SUBSTRINGP "b "abc` produces true.
-  - `SUBSTRINGP "z "abc` produces false.
+  - `(MEMBERP "bc "abc)` produces true.
+  - `(MEMBERP "x "abc)` produces false.
+  - `(MEMBERP "BC "abc)` produces true after `MAKE "Caseignoredp "True`.
+  - `(SUBSTRINGP "b "abc)` produces true.
+  - `(SUBSTRINGP "z "abc)` produces false.
+  - `(SUBSTRING? "BC "AbCd)` produces true after case-insensitive setup.
 - Array membership:
-  - `MEMBERP "b {a b c}` produces true.
-  - `MEMBERP "x {a b c}` produces false.
+  - `(MEMBERP "b {a b c})` produces true.
+  - `(MEMBERP "x {a b c})` produces false.
+  - `(MEMBER "b {a b c})` produces true.
 - Aggregate input:
-  - aggregate first input does not crash or change predicate output.
+  - `(MEMBERP [a] [a b])` produces false.
+  - `(SUBSTRINGP [a] "abc)` produces false.
 - Case-insensitive behavior:
-  - repeated positive and negative checks with differing letter case.
+  - set `MAKE "Caseignoredp "True`, then verify `MEMBERP "B "abc`,
+    `MEMBER? "B "abc`, `SUBSTRINGP "BC "AbC`, and `SUBSTRING? "BC "AbC`.
+  - set `MAKE "Caseignoredp "False`, then verify exact-case negative behavior.
 
 Each test procedure shall output one boolean and avoid side effects.
 
@@ -177,17 +216,24 @@ demonstrates a mismatch.
 Add compact assertions to `tests/UnitTests-Random.lg`:
 
 - Explicit-seed repeatability:
-  - reset seed `12345`, collect a small sequence;
-  - reset seed `12345`, collect the same sequence;
-  - compare equal.
+  - call `RERANDOM 12345`;
+  - collect exactly 16 values from `(RANDOM 1000000)` using `REPEAT 16`;
+  - call `RERANDOM 12345` again;
+  - collect another 16-value list;
+  - compare the two lists with `EQUAL?`.
 - Default-seed repeatability:
-  - reset with no input, collect a sequence;
-  - reset with no input, collect the same sequence.
+  - call `RERANDOM`;
+  - collect exactly 16 values;
+  - call `RERANDOM`;
+  - collect exactly 16 values;
+  - compare the two lists with `EQUAL?`.
 - Boundary seeds:
-  - reset with `0`;
-  - reset with `-1`;
-  - reset with a positive value larger than signed 32-bit range, only if
-    FIXNUM/ABI coverage is approved for that platform.
+  - call `RERANDOM 0`, collect 16 values, and verify every value is in
+    `[0,1000000)`;
+  - call `RERANDOM -1`, collect 16 values, and verify every value is in
+    `[0,1000000)`;
+  - do not test larger-than-32-bit seeds unless FIXNUM/ABI coverage is
+    separately approved.
 - Ordinary random ranges:
   - existing monadic/dyadic/negative/bad-range tests remain green.
 
@@ -196,7 +242,14 @@ The test shall compare sequences, not hardcode implementation-specific values.
 ### Validation Commands
 
 Run native terminal objects/no-objects suites and wx objects suite. Add compile
-verification for `HAVE_SRANDOM` with the platform's native toolchain.
+verification for `HAVE_SRANDOM` with the platform's native toolchain:
+
+```sh
+printf '%s\n' '#include <stdlib.h>' 'int main(void) { srandom((unsigned int)12345); return 0; }' | cc -x c - -Werror=implicit-function-declaration -o /tmp/ucblogo-srandom-abi-check
+```
+
+The probe is evidence for declared ABI only. It does not replace reset-sequence
+tests or native suite results.
 
 ### Acceptance
 
@@ -248,6 +301,19 @@ target matrix shall pass before the recipe edit and remain green after it.
 | Terminal objects | `--disable-wasm --disable-wx --disable-x11 --enable-objects --enable-gitid --disable-docs` | Default make | `make V=1` |
 | Terminal no-objects | `--disable-wasm --disable-wx --disable-x11 --disable-objects --disable-gitid --disable-docs` | Default make | `make V=1` |
 | wx objects | `--disable-wasm --enable-wx --enable-objects --enable-gitid --disable-docs` | Default make | `make V=1` |
+
+For each profile, record in the private worktree:
+
+- the configured `ucblogo_SOURCES` expansion;
+- `make -n` output before and after;
+- `config.h` relevant feature macros;
+- SHA-256 and file type of the resulting `ucblogo` binary;
+- the complete default-build log;
+- the complete `make V=1` log.
+
+Quiet output shall contain no compile command line for routine source
+compilation. `make V=1` output shall contain the compiler and linker command
+lines for `lists.c`, `math.c`, `term.c`, and `ucblogo` as applicable.
 
 ### Acceptance
 
