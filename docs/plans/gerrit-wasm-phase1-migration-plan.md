@@ -13,8 +13,8 @@ The fork baseline will be synchronized with the latest `jrincayc/ucblogo-code/ma
 - Before the Gerrit migration, fork `origin/master` was `e0fa9cbe1a2c14c425d54768a35143b07e10cc81` and upstream `upstream/master` was `46691a10f38a7598a6df77ed00c0b1a89c6eea76`; their merge base was `9759803a0c0af198a1937c04014b0ee2339ffab5`.
 - The fork master was reset to the exact upstream SHA `46691a10f38a7598a6df77ed00c0b1a89c6eea76`. The pre-reset fork tip `e0fa9cbe1a2c14c425d54768a35143b07e10cc81` is retained on [`backup/fork-master-pre-gerrit-2026-12-10`](https://github.com/n1ywb-1/ucblogo-code/tree/backup/fork-master-pre-gerrit-2026-12-10) for rollback and recovery.
 - The existing repository tracker identifies these open migration candidates:
+  - Phase 1 PR 0 / upstream PR 212: Address Sanitizer integration.
   - Phase 1 PR 1 / upstream PR 289: wx smoke and CI-owned visual baselines.
-  - ASAN prerequisite / upstream PR 212: pointer/fake-stack integration work.
   - Phase 1 PR 3 / upstream PR 291: Python native-result grader.
   - Phase 1 PR 4 / upstream PR 292: terminal objects CI.
   - Phase 1 PR 5 / upstream PR 295: terminal no-objects CI.
@@ -39,15 +39,15 @@ The implementation therefore needs a cumulative integration branch whose commits
 
 ```text
 fork master
-  <- commit PR 289
-     <- commit PR 291
-        <- commit PR 292
-           <- commit PR 295
-              <- commit PR 296
-                 <- commit PR 212
-                    <- commit PR 297
-                       <- commit PR 298
-                          <- commit PR 299
+  <- commit PR 212 (Phase 1 PR 0)
+     <- commit PR 289 (Phase 1 PR 1)
+        <- commit PR 291 (Phase 1 PR 3)
+           <- commit PR 292 (Phase 1 PR 4)
+              <- commit PR 295 (Phase 1 PR 5)
+                 <- commit PR 296 (Phase 1 PR 6)
+                    <- commit PR 297 (Phase 1 PR 7)
+                       <- commit PR 298 (Phase 1 PR 8)
+                          <- commit PR 299 (Phase 1 PR 9)
 ```
 
 For change N:
@@ -66,20 +66,22 @@ Official Gerrit rules to follow:
 
 ## Pilot result
 
-The first two pilot changes are pushed to GerritHub as WIP changes on topic `wasm-phase1-gerrit-migration`, with `46691a10f38a7598a6df77ed00c0b1a89c6eea76` as the base master state:
+The first three pilot changes are pushed to GerritHub as WIP changes on topic `wasm-phase1-gerrit-migration`, with `46691a10f38a7598a6df77ed00c0b1a89c6eea76` as the base master state:
 
-- [Change 1265480: Phase 1 PR 1: Add native wx smoke and CI-owned visual baselines](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265480) — Gerrit patch-set commit `c8e14a1d97a246c566cbce702a14eaf48bdaf950`, with `Change-Id` `I0f793d12ee73cb873a0208c9ec4b2a654e9509f2`.
-- [Change 1265481: Phase 1 PR 3: Replace native AWK result grading with Python](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265481) — Gerrit patch-set commit `54a316e9fcd25d91c7e703354413007860d2e3c0`, with `Change-Id` `Ifdf7333a49c098b825793421112d066618cfae6f`.
+- [Change 1265483: Phase 1 PR 0: Address Sanitizer integration](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265483) — patch set 1 commit `bea32d2f47ab64832c1752f5dfda8dfea011f137`, with `Change-Id` `I790ddab14029f70ac548c90fe8356fe24355009c`.
+- [Change 1265480: Phase 1 PR 1: Add native wx smoke and CI-owned visual baselines](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265480) — patch set 2 commit `0b29bc55a65edd103834339b98e362c4bb680b98`, with `Change-Id` `I0f793d12ee73cb873a0208c9ec4b2a654e9509f2`.
+- [Change 1265481: Phase 1 PR 3: Replace native AWK result grading with Python](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265481) — patch set 2 commit `e05f983b44513e6cb1cc33f8ec6f4a4d1b6093b0`, with `Change-Id` `Ifdf7333a49c098b825793421112d066618cfae6f`.
 
 The parent chain is linear:
 
 ```text
 46691a10f38a7598a6df77ed00c0b1a89c6eea76
-  <- c8e14a1d97a246c566cbce702a14eaf48bdaf950
-     <- 54a316e9fcd25d91c7e703354413007860d2e3c0
+  <- bea32d2f47ab64832c1752f5dfda8dfea011f137
+     <- 0b29bc55a65edd103834339b98e362c4bb680b98
+        <- e05f983b44513e6cb1cc33f8ec6f4a4d1b6093b0
 ```
 
-Gerrit reports both changes as WIP, open, and on the same topic. Its related-change and submitted-together views show PR 289 as the parent of PR 291.
+Gerrit reports all three changes as WIP, open, and on the same topic. Its related-change and submitted-together views show PR 212 as the parent of PR 289, and PR 289 as the parent of PR 291.
 
 Validation evidence:
 
@@ -87,6 +89,7 @@ Validation evidence:
 - Strict `mypy --strict` passes for the three recreated Python source/test files.
 - A fresh wx objects build passes with `HAVE_WX 1`.
 - The local native unit report grades 94 passed, zero failed, and zero error.
+- Upstream PR 212's [GitHub Actions run 48460324709](https://github.com/jrincayc/ucblogo-code/actions/runs/48460324709) passed terminal objects, terminal no-objects, wx, and PTY jobs.
 - The CI baselines in upstream PR 289's [GitHub Actions run 48443898745](https://github.com/jrincayc/ucblogo-code/actions/runs/48443898745) pass all five smoke stages with 0.000000% mismatch.
 - The SHA-256 hashes of the five PR 289 Gerrit commit baselines exactly match the PNG baselines in that CI artifact.
 - Local desktop visual mismatches are environment-dependent pixel/window-decoration drift and are not used as replacements for CI-owned baselines.
@@ -136,7 +139,7 @@ Do not infer a PR's semantic diff from a PR branch that also contains lower-stac
 
 ### 4. Pilot PR 289 as one Gerrit change
 
-Recreate upstream PR 289 as the first commit on the cumulative branch.
+Recreate upstream PR 212 PR 0 as the first commit on the cumulative branch, then place upstream PR 289 after it.
 
 For the pilot:
 
@@ -161,18 +164,19 @@ Do not publish or circulate a Gerrit link until the isolated diff and CI evidenc
 
 After the pilot passes, recreate the remaining active changes in implementation order:
 
-1. PR 291: Python native-result grader.
-2. PR 292: terminal objects CI.
-3. PR 295: terminal no-objects CI.
-4. PR 296: PTY smoke CI.
-5. PR 212: corrected ASAN/fake-stack prerequisite.
-6. PR 297: terminal ASAN CI.
-7. PR 298: wx ASAN CI.
-8. PR 299: expanded native suite.
+1. PR 212: corrected ASAN/fake-stack prerequisite, already represented by PR 0.
+2. PR 289: wx smoke and CI-owned visual baselines.
+3. PR 291: Python native-result grader.
+4. PR 292: terminal objects CI.
+5. PR 295: terminal no-objects CI.
+6. PR 296: PTY smoke CI.
+7. PR 297: terminal ASAN CI.
+8. PR 298: wx ASAN CI.
+9. PR 299: expanded native suite.
 
 Create one commit and one Gerrit change per PR. Keep each commit parented to the immediately preceding commit. Assign the same topic to the entire chain.
 
-PR 212 should remain a separate PR review even though it incorporates historical PR 283. PR 290 and PR 301 remain predecessor baselines from synchronized master and are not duplicated.
+PR 212 remains a separate PR 0 review even though it incorporates historical PR 283. PR 290 and PR 301 remain predecessor baselines from synchronized master and are not duplicated.
 
 ### 6. Reuse GitHub Actions without touching existing PRs
 
@@ -270,7 +274,7 @@ Stop and raise an andon instead of continuing if:
 1. Synchronize the fork baseline.
 2. Create the isolated worktree and commit-message hook.
 3. Audit and map the active GitHub PR set.
-4. Recreate PR 289 as a WIP Gerrit pilot.
+4. Recreate PR 212 PR 0, then PR 289 PR 1, as WIP Gerrit pilot changes.
 5. Prove GitHub Actions feedback and isolated-change rendering.
 6. Recreate PR 291, PR 292, PR 295, PR 296, PR 212, PR 297, PR 298, and PR 299.
 7. Verify the cumulative stack, topic, relation chain, and isolated diffs.
