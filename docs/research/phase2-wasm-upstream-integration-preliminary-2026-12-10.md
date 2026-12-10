@@ -10,11 +10,11 @@
 
 ## Key Findings
 
-1. **The as-built Phase 1 stack differs materially from the written stop-gated plan.** The original plan required PR 1 disposition before PR 2 and later PRs. PR 289 remains open, while PR 290 (makehelp) is already merged. PR 291, PR 292, PR 293, and PR 295 through PR 299 are open upstream, with PR 291 and PR 293 reported as ready for review and PR 295 through PR 299 as drafts. PR 289 is mergeable and CI-clean, but no upstream merge or Python/Pillow disposition was found in this pass. [E1-E7]
+1. **The as-built Phase 1 stack differs materially from the written stop-gated plan.** The original plan required PR 1 disposition before PR 2 and later PRs. PR 289 remains open, while PR 290 (makehelp) is already merged. PR 291 and PR 292 are open, PR 293 is closed as superseded, PR 301 is merged, and PR 295 through PR 299 remain open drafts. PR 289 is mergeable and CI-clean, but no upstream merge or Python/Pillow disposition was found in this pass. [E1-E7]
 
 2. **Makehelp is complete rather than pending for the Phase 2 ledger.** PR 290 merged as upstream commit 24cb7201928635cebcec4aee1833e1f5212e83a0 after a narrow makehelp fix. It is the only established, merged legacy bug-fix PR in the current tracker. [E2, E8]
 
-3. **Termios restoration belongs to Phase 1, not Phase 2.** PR 292 exposed that master has an unconditional `struct termio` implementation on Ubuntu while the configure system can detect `termios.h` but not `termio.h`, preventing a no-wx build. PR 293 is open and adds a 20-line macro split in `term.c`; it restores `HAVE_TERMIOS_H` and keeps `HAVE_TERMIO_H` as a fallback. Because this defect was discovered and repaired within the Phase 1 native-terminal work, it is already accounted for as a Phase 1 source correction and must not be added to the Phase 2 PR list. [E9-E12]
+3. **Termios restoration belongs to Phase 1, not Phase 2.** PR 292 exposed that master had an unconditional `struct termio` implementation on Ubuntu while the configure system could detect `termios.h` but not `termio.h`, preventing a no-wx build. PR 301 merged the 20-line macro split in `term.c`, restoring `HAVE_TERMIOS_H` and keeping `HAVE_TERMIO_H` as a fallback. PR 293 was closed as superseded duplicate work. Because this defect was discovered and repaired within the Phase 1 native-terminal work, it is already accounted for as a Phase 1 source correction and must not be added to the Phase 2 PR list. [E9-E12]
 
 4. **An ASAN memory defect remains a potential Phase 2 candidate.** PR 297 and PR 298 intentionally add terminal and wx ASAN CI and document a `mem.c:614` stack-buffer-overflow red gate. The source fix is not established as a separate PR by the existing evidence. This candidate is stronger than an audit-only suspicion because the expected red is setup-valid and target-specific, but it is not yet Phase 2-eligible without a source repair and identical red/green fixture. [E13-E14]
 
@@ -22,7 +22,7 @@
 
 6. **Several WASM snapshot fixes are not yet Phase 2 candidates.** The snapshot contains GC/ASAN work, an evaluator poisoned-node guard, keyp/getc fixes, and Web runtime/UI corrections. Their source regions, target effects, and red evidence are mixed. None should enter a legacy bug-fix PR merely because it has a commit subject containing "fix"; it requires hunk-level target and setup-valid evidence. [E17-E20]
 
-7. **The upstream queue and tracker need a freshness reconciliation.** The tracker snapshot is dated 2026-12-08, but public PR metadata as of 2026-12-10 shows new commit/head activity and clean CI. PR 295 through PR 299 remain drafts; PR 293 and PR 291 remain open; PR 289 remains open. [E1-E7]
+7. **The upstream queue and tracker have been reconciled.** The tracker snapshot was dated 2026-12-08, but public PR metadata as of 2026-12-10 shows PR 301 merged, PR 293 closed, PR 292 restacked at `1bdeb3013d0b514fb9ab9ce50ab6408b4dd9bc9a`, PR 295 through PR 299 remaining drafts, PR 291 and PR 289 remaining open, and both PR 292 CI jobs passing. [E1-E7]
 
 ## Preliminary Phase 2 PR Candidates
 
@@ -42,7 +42,7 @@ No additional snapshot `Fix` commit currently qualifies merely from its subject 
 | E2 | PR 290 made the makehelp fix and merged as 24cb7201928635cebcec4aee1833e1f5212e83a0. | Documented fact | High; public merge metadata and commit | [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290), [merge commit](https://github.com/jrincayc/ucblogo-code/commit/24cb7201928635cebcec4aee1833e1f5212e83a0), 2026-12-10 | Makehelp should be accounted for as complete. |
 | E3 | PR 291 is open and mergeable/CLEAN with a Python grader and live green CI. | Documented fact | High; public PR and CI metadata | [PR 291](https://github.com/jrincayc/ucblogo-code/pull/291), checked 2026-12-10 | Python policy remains subordinate to PR 289. |
 | E4 | PR 292 is open and depends on/contains restacking work for the terminal and test stack. | Documented fact | High; public PR metadata | [PR 292](https://github.com/jrincayc/ucblogo-code/pull/292), checked 2026-12-10 | Restack state affects the source-termios defect boundary. |
-| E5 | PR 293 is open and mergeable/CLEAN and adds a separate termios source repair. | Documented fact | High; public PR metadata and live CI | [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293), checked 2026-12-10 | Phase 1 source correction; excluded from the additional Phase 2 PR list. |
+| E5 | PR 293 was closed as superseded; PR 301 merged the termios source repair. | Documented fact | High; public PR metadata and live CI | [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293), [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301), checked 2026-12-10 | Phase 1 source correction; excluded from the additional Phase 2 PR list. |
 | E6 | PR 295 through PR 299 are open drafts. | Documented fact | High; public PR metadata | [PR 295](https://github.com/jrincayc/ucblogo-code/pull/295), [PR 296](https://github.com/jrincayc/ucblogo-code/pull/296), [PR 297](https://github.com/jrincayc/ucblogo-code/pull/297), [PR 298](https://github.com/jrincayc/ucblogo-code/pull/298), [PR 299](https://github.com/jrincayc/ucblogo-code/pull/299), checked 2026-12-10 | Phase 1 stack remains active but not merge-ready. |
 | E7 | PR 212 remains open and CI-clean; it carries historical ASAN and PR 283 work. | Documented fact | High; public PR metadata | [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212), checked 2026-12-10 | ASAN integration disposition is separate from ordinary Phase 2 defects. |
 | E8 | The tracker records makehelp as merged and lists an 84-point complete / 460-point remaining estimate. | Documented fact | High; workspace tracker evidence | [WASM PR tracker](/home/jeff/ucblogo-copilot/docs/plans/wasm-upstream-integration-pr-tracker.md), 2026-12-08 | Planning baseline is stale for PR state as of 2026-12-10. |
@@ -86,7 +86,7 @@ No option is selected by this report.
 ## Unknowns and Unverified Items
 
 - Whether upstream has accepted, rejected, or deferred the native Python/Pillow policy remains unknown.
-- Whether PR 293 is merged directly or requires rebasing/restacking with PR 291/292 remains a Phase 1 disposition question, not a Phase 2 PR question.
+- Whether PR 292 is fully rebased onto merged PR 291/master remains the remaining Phase 1 restack question; PR 293 is closed and is not mergeable work.
 - Whether PR 297/298 red evidence corresponds to the same source line and defect after live restacks remains unknown.
 - Whether the nographics PR 247 reproduces setup-validly on current master and whether `cs()` is the only incomplete write surface remain unknown.
 - Snapshot commit `b2b6943` needs setup-valid legacy reproduction or classification with upstream ASAN/GC work.
