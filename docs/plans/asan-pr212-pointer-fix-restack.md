@@ -1,6 +1,6 @@
 # Plan: Repair PR 212 ASAN Pointer Compatibility and Restack Native CI PRs
 
-Status: planned; implementation blocked until source-edit approval is explicit.
+Status: implemented locally; push and PR mutations remain pending exact approval.
 Merged from private branch `private/asan-pr212-plan` into `main` at
 `d27a8ffd56e9725a40ebed63eff5223177ade86d`.
 
@@ -237,6 +237,26 @@ The PR 299 no-objects package failure is separate. It remains tracked under
   implementation content.
 - Every result is bound to an exact PR head, run ID, compiler/toolchain,
   configuration, and individual test result.
+
+## Implementation evidence
+
+- Corrected PR 212 local tip: `dc1b18e84cde534fc7522e13322172805b7989a2`
+  (`main.c` only).
+- Recreated PR 297 local tip: `2a4ae00686b6af2987c49db4b5de6af4036a1e1c`.
+- Recreated PR 298 local tip: `1a5d1f77dfb409d1033a7ea46b8b2884a5b1254`.
+- Recreated PR 299 local tip: `d625986bf36863f1151f0d9b0533f8d54bea8687`.
+- Corrected PR 212 ASAN objects: 96 passed, 0 failed, 0 error.
+- PR 297 ASAN objects: 96 passed, 0 failed, 0 error; ASAN no-objects:
+  67 passed, 0 failed, 0 error; PTY: 5 checks passed.
+- PR 298 ASAN wx objects with `detect_leaks=0`: 96 passed, 0 failed, 0 error;
+  normal wx objects: 96 passed, 0 failed, 0 error. The first ASAN wx run
+  reached all UnitTests but LeakSanitizer reported external wx/fontconfig/Pango
+  allocations.
+- PR 299 ASAN objects: 104 passed, 0 failed, 0 error; ASAN no-objects:
+  75 passed, 0 failed, 0 error; PTY: 5 checks passed.
+- The available validation compiler was Ubuntu 24.04 GCC 13.3.0; Ubuntu 26.04
+  was unavailable locally.
+- No push, force-push, or PR refresh was performed.
 
 ## Stop conditions
 
