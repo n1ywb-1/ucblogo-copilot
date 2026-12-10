@@ -87,7 +87,7 @@ No option is selected by this report.
 - Whether PR 293 is merged directly or requires rebasing/restacking with PR 291/292 remains a Phase 1 disposition question, not a Phase 2 PR question.
 - Whether PR 297/298 red evidence corresponds to the same source line and defect after live restacks remains unknown.
 - Whether the nographics PR 247 reproduces setup-validly on current master and whether `cs()` is the only incomplete write surface remain unknown.
-- Whether snapshot commits `be73412` and `b2b6943` have setup-valid legacy reproductions, and whether they are already represented by upstream ASAN/GC work, remain unknown.
+- Snapshot commit `b2b6943` needs setup-valid legacy reproduction or classification with upstream ASAN/GC work.
 - No browser, native build, ASAN, or UnitTests run was performed in this research pass.
 
 ## Search Coverage and Limitations
