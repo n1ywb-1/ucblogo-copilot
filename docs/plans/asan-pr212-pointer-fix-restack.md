@@ -1,0 +1,188 @@
+# Plan: Repair PR 212 ASAN Pointer Compatibility and Restack Native CI PRs
+
+Status: planned; implementation blocked until source-edit approval is explicit.
+
+- NCR: [NCR 48: ASAN rejects conservative GC stack scan across native matrix](https://github.com/n1ywb-1/ucblogo-copilot/issues/48)
+- Related package issue: [NCR 49: Ubuntu latest loses native CI package sources](https://github.com/n1ywb-1/ucblogo-copilot/issues/49)
+
+## Objective
+
+Repair the ASAN-specific pointer mismatch in upstream PR 212, carry the corrected
+source through PR 297, PR 298, and PR 299, and verify that the ASAN jobs reach
+UnitTests rather than stopping at `main.c:210`.
+
+The implementation stays limited to pointer typing and ASAN fake-stack
+compatibility. It does not change GC traversal semantics, NODE allocation,
+poisoning, terminal behavior, wx behavior, or upstream `master`.
+
+## Problem
+
+PR 212 defines `set_bottom_stack()` in `main.c`. Its ASAN branch declares
+`void **real_ptr` but assigns the return path to `NODE **bottom_stack`:
+
+```c
+bottom_stack = real_ptr ? real_ptr : bottom;
+```
+
+Ubuntu 26.04 GCC rejects this conditional-expression result because `void **`
+and `NODE **` are incompatible. Ubuntu 24.04 emitted the mismatch as an
+error-adjacent compiler diagnostic.
+
+The existing `mark_stack()` implementation in `mem.c` already declares
+`NODE **real_ptr` and returns a typed fake-stack address. `main.c` should use the
+same representation.
+
+PR 212 visible CI also has no ASAN build or ASAN matrix. Its successful normal
+wx check did not compile or exercise the ASAN branch.
+
+## Branch and PR impact
+
+| Ref | `set_bottom_stack()` present | Required action |
+| --- | --- | --- |
+| Upstream master `3eec15e8533dbf57336cceecf6299ed42b33e5c7` | No | No direct change unless PR 212 is merged later. |
+| Fork master `e0fa9cbe1a2c14c425d54768a35143b07e10cc81` | Yes | Keep source consistent if carrying PR 212 changes. |
+| Fork wasm `7bb80bbda33063ef69383e5d5e4bff5957c72b7f` | Yes | No change absent separate host/fork approval. |
+| [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212), head `fa3ed7a97021e5993c2749f505ee25df5a3c15f2` | Yes | Correct source and add or record ASAN coverage. |
+| [PR 297](https://github.com/jrincayc/ucblogo-code/pull/297), head `b6954e41dd2ed139e75b2717ab8783463f052613` | Yes | Restack after corrected PR 212 or carry the exact fix. |
+| [PR 298](https://github.com/jrincayc/ucblogo-code/pull/298), head `acd232057fd6ae95dca65477139b233a0389b2c9` | Yes | Restack after corrected PR 212 or carry the exact fix. |
+| [PR 299](https://github.com/jrincayc/ucblogo-code/pull/299), head `c792d5a42dc88289703bcdf5b30dab95e9b02de6` | Yes | Restack and retain separate NCR 49 package handling. |
+
+[PR 289](https://github.com/jrincayc/ucblogo-code/pull/289),
+[PR 291](https://github.com/jrincayc/ucblogo-code/pull/291),
+[PR 292](https://github.com/jrincayc/ucblogo-code/pull/292),
+[PR 293](https://github.com/jrincayc/ucblogo-code/pull/293),
+[PR 295](https://github.com/jrincayc/ucblogo-code/pull/295), and
+[PR 296](https://github.com/jrincayc/ucblogo-code/pull/296) do not contain
+`set_bottom_stack()` and need no source change for this defect.
+
+## Preflight
+
+- Host repository: `n1ywb-1/ucblogo-copilot`
+- Host worktree: `/home/jeff/ucblogo-copilot`
+- Host branch and base: `main` at `9c278bbdc1127a34ad036ab50609fbcd0fe80509`
+- Source repository: `jrincayc/ucblogo-code`
+- Source target: PR 212 worktree, exact base and branch chosen only after human
+  implementation approval
+- Existing work: the submodule and other untracked host work remain unrelated
+  and must not be included
+- No push, commit, rebase, force-push, PR update, or source edit is authorized
+  by this plan
+
+## Implementation
+
+1. Create an isolated task-owned worktree for PR 212 head
+   `fa3ed7a97021e5993c2749f505ee25df5a3c15f2`.
+2. Reverify the live PR 212 base, head, branch, and worktree dirty state before
+   editing.
+3. Change `set_bottom_stack()` so `real_ptr` is consistently `NODE **`:
+
+   ```c
+   NODE **real_ptr;
+   real_ptr = (NODE **)__asan_addr_is_in_fake_stack(
+       __asan_get_current_fake_stack(), bottom, NULL, NULL);
+   bottom_stack = real_ptr ? real_ptr : bottom;
+   ```
+
+4. Leave the non-ASAN branch unchanged:
+   `bottom_stack = bottom`.
+5. Do not alter fake-stack scanning, GC traversal, NODE allocation, poisoning,
+   UnitTest behavior, or downstream PR behavior in this patch.
+6. Inspect the staged `main.c` diff and commit one semantic checkpoint only
+   after review and focused validation.
+
+The ASAN CI question must be verified independently. PR 212 visible CI alone
+does not prove that this source branch compiles or runs under ASAN.
+
+## Restack order
+
+After the PR 212 repair passes independent review and focused ASAN validation,
+the corrected dependency chain is:
+
+`PR 1 -> PR 3 -> PR 3.5 -> PR 4 -> PR 5 -> PR 6 -> corrected PR 212 -> PR 297 -> PR 298 -> PR 299`
+
+Apply or restack serially:
+
+1. Correct PR 212.
+2. Rebase PR 297 onto corrected PR 212.
+3. Rebase PR 298 onto corrected PR 212.
+4. Rebase PR 299 onto corrected PR 212.
+5. Resolve PR 299's package issue only under separate NCR 49 authority.
+
+PR 297 and PR 298 do not need independent copies of the pointer fix. PR 299 needs
+the pointer fix exactly once through the restack.
+
+PR 297, PR 298, and PR 299 worktrees may be validated in parallel only after the
+corrected PR 212 prerequisite passes; each must use isolated build objects and
+report exact revision identities.
+
+## Validation matrix
+
+Use fresh worktrees and separate build directories. Never reuse stale configured
+Makefiles or object files.
+
+| Target | Acceptance |
+| --- | --- |
+| Terminal ASAN with objects | Ubuntu 26.04 build succeeds; UnitTests run; no ASAN report or crash |
+| Terminal ASAN without objects | Ubuntu 26.04 build succeeds; UnitTests run; no ASAN report or crash |
+| wx ASAN | Ubuntu 26.04 build succeeds; UnitTests and smoke run; no ASAN report or crash |
+| Terminal objects | Existing UnitTests remain green |
+| Terminal without objects | Existing applicable UnitTests remain green |
+| Terminal PTY | Existing PTY smoke remains green |
+| Normal wx | wx UnitTests and smoke remain green |
+
+Reverify Ubuntu 24.04 where available. Its prior run passed the ASAN jobs, so
+the corrected source should preserve that compatibility.
+
+The PR 299 no-objects package failure is separate. It remains tracked under
+[NCR 49](https://github.com/n1ywb-1/ucblogo-copilot/issues/49).
+
+## Acceptance criteria
+
+- `main.c` uses the same pointer representation in `set_bottom_stack()` and
+  `mem.c`.
+- PR 297, PR 298, and PR 299 ASAN jobs reach UnitTests instead of stopping at
+  `main.c:210`.
+- No ASAN report or crash remains attributable to this pointer mismatch.
+- Normal terminal, PTY, and wx jobs remain green.
+- PR 212 and downstream PR diffs contain no generated output or unrelated
+  implementation content.
+- Every result is bound to an exact PR head, run ID, compiler/toolchain,
+  configuration, and individual test result.
+
+## Stop conditions
+
+Stop and route the result back to NCR 48 if:
+
+- A live PR head or upstream base differs from the refs recorded here.
+- The source change modifies GC or fake-stack behavior rather than pointer
+  compatibility.
+- Ubuntu 26.04 ASAN execution exposes a separate GC defect or crash.
+- PR 299 package resolution is mixed into this source patch without separate
+  NCR 49 authority.
+- A restack or staged diff contains unrelated source, workflow, generated, or
+  upstream `master` content.
+- Any commit, rebase, push, force-push, or PR mutation is attempted without
+  exact human approval.
+
+## Approval gates
+
+1. Human approval of this plan does not authorize source editing.
+2. Source implementation authority must name PR 212, its worktree, branch, and
+   allowed file/hunk.
+3. Independent review and focused ASAN validation must pass before restacking.
+4. Every restack, push, and PR refresh requires separate exact approval.
+5. NCR 48 closes only after a corrected head, complete validation, residual-risk
+   review, and explicit human approval.
+
+## Upstream maintainer brief
+
+- Logo behavior remains unchanged; the patch corrects ASAN fake-stack pointer
+  typing in PR 212.
+- The correction is needed because Ubuntu 26.04 GCC rejects PR 212's ASAN build.
+- Scope is limited to `main.c` pointer typing and downstream restacking.
+- Normal native targets and terminal/wx ASAN targets provide compatibility
+  evidence.
+- Residual risk is limited to ASAN runtime behavior after compilation succeeds;
+  Ubuntu 26.04 package resolution remains separate under NCR 49.
+
+<!-- Co-authored by GitHub Copilot <223556219+Copilot@users.noreply.github.com> -->
