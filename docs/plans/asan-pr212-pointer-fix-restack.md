@@ -1,6 +1,7 @@
 # Plan: Repair PR 212 ASAN Pointer Compatibility and Restack Native CI PRs
 
 Status: planned; implementation blocked until source-edit approval is explicit.
+Private branch: `private/asan-pr212-plan`.
 
 - NCR: [NCR 48: ASAN rejects conservative GC stack scan across native matrix](https://github.com/n1ywb-1/ucblogo-copilot/issues/48)
 - Related package issue: [NCR 49: Ubuntu latest loses native CI package sources](https://github.com/n1ywb-1/ucblogo-copilot/issues/49)
@@ -40,12 +41,12 @@ wx check did not compile or exercise the ASAN branch.
 | Ref | `set_bottom_stack()` present | Required action |
 | --- | --- | --- |
 | Upstream master `3eec15e8533dbf57336cceecf6299ed42b33e5c7` | No | No direct change unless PR 212 is merged later. |
-| Fork master `e0fa9cbe1a2c14c425d54768a35143b07e10cc81` | Yes | Keep source consistent if carrying PR 212 changes. |
+| Fork master `e0fa9cbe1a2c14c425d54768a35143b07e10cc81` | No | No direct change; live fork master does not contain `set_bottom_stack()`. |
 | Fork wasm `7bb80bbda33063ef69383e5d5e4bff5957c72b7f` | Yes | No change absent separate host/fork approval. |
 | [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212), head `fa3ed7a97021e5993c2749f505ee25df5a3c15f2` | Yes | Correct source and add or record ASAN coverage. |
-| [PR 297](https://github.com/jrincayc/ucblogo-code/pull/297), head `b6954e41dd2ed139e75b2717ab8783463f052613` | Yes | Restack after corrected PR 212 or carry the exact fix. |
-| [PR 298](https://github.com/jrincayc/ucblogo-code/pull/298), head `acd232057fd6ae95dca65477139b233a0389b2c9` | Yes | Restack after corrected PR 212 or carry the exact fix. |
-| [PR 299](https://github.com/jrincayc/ucblogo-code/pull/299), head `c792d5a42dc88289703bcdf5b30dab95e9b02de6` | Yes | Restack and retain separate NCR 49 package handling. |
+| [PR 297](https://github.com/jrincayc/ucblogo-code/pull/297), head `b6954e41dd2ed139e75b2717ab8783463f052613` | Yes | Rebase onto corrected PR 212. |
+| [PR 298](https://github.com/jrincayc/ucblogo-code/pull/298), head `acd232057fd6ae95dca65477139b233a0389b2c9` | Yes | Rebase onto corrected PR 297. |
+| [PR 299](https://github.com/jrincayc/ucblogo-code/pull/299), head `c792d5a42dc88289703bcdf5b30dab95e9b02de6` | Yes | Rebase onto corrected PR 298; retain separate NCR 49 package handling. |
 
 [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289),
 [PR 291](https://github.com/jrincayc/ucblogo-code/pull/291),
@@ -59,14 +60,79 @@ wx check did not compile or exercise the ASAN branch.
 
 - Host repository: `n1ywb-1/ucblogo-copilot`
 - Host worktree: `/home/jeff/ucblogo-copilot`
-- Host branch and base: `main` at `9c278bbdc1127a34ad036ab50609fbcd0fe80509`
+- Host branch: `private/asan-pr212-plan`
+- Live plan revision before this correction: `b7f1fb6c026c4fac511438fdc513e9f09f97acfe`
+- Previously published plan revision: `103fa6bf2d2dfb8f2a44713c54d33bcc30f4e8e2`
+- Original host implementation base: `9c278bbdc1127a34ad036ab50609fbcd0fe80509`
 - Source repository: `jrincayc/ucblogo-code`
 - Source target: PR 212 worktree, exact base and branch chosen only after human
   implementation approval
 - Existing work: the submodule and other untracked host work remain unrelated
   and must not be included
-- No push, commit, rebase, force-push, PR update, or source edit is authorized
-  by this plan
+- No upstream push, rebase, force-push, or PR update is authorized by this plan.
+  Source-edit authority is separate and explicit.
+
+### Canonical Task Preflight Card
+
+```text
+Task Preflight Card
+- Repository identity: n1ywb-1/ucblogo-copilot
+- Repository path: /home/jeff/ucblogo-copilot
+- Worktree path: /home/jeff/ucblogo-copilot
+- Branch: private/asan-pr212-plan
+- Exact base SHA: b7f1fb6c026c4fac511438fdc513e9f09f97acfe
+- Dirty state: unrelated submodule and untracked host work remain present
+- Target artifacts: PR 212 source and downstream PR 297, PR 298, PR 299 heads
+- Allowed files: this plan until implementation authority is granted
+- Excluded/protected files: upstream source, workflow files, existing user work,
+  and generated build artifacts
+- Edit permission: plan correction only
+- Commit permission: local plan amendment only
+- Push permission: none; private-branch push requires separate approval
+- PR permission: none
+- Required skills/instructions: interpreter development, build/deploy,
+  safe-bash, and Markdown prose formatting
+- Current task/stage/revision: private plan correction / live private base b7f1fb6
+- Verification evidence: live PR/ref/ancestry evidence in this plan
+```
+
+### Canonical Scope Guard Card
+
+```text
+Scope Guard Card
+- Active scope: correct the plan so it matches live fork and ancestry evidence.
+- Active/historical evidence: live GitHub PR/ref data and the QA 48 findings;
+  historical comments inform but do not broaden scope.
+- Allowed files: docs/plans/asan-pr212-pointer-fix-restack.md
+- Excluded files: main.c, mem.c, ci.yaml, source worktrees, and branch history
+- Protected files/hunks: upstream source, existing user changes, generated
+  artifacts, NCR 49 package handling, and unrelated host commits
+- Stop conditions: stale PR/ref evidence, protected-hunk drift, missing
+  implementation authority, or unapproved push/PR mutation
+- Human approval boundaries: plan correction is approved; source implementation,
+  restacks, and upstream PR mutations remain separately unapproved
+- Expected staged-diff shape: one corrected Markdown plan only
+```
+
+### Canonical Evidence Identity Card
+
+```text
+Evidence Identity Card
+- Repository identity: n1ywb-1/ucblogo-copilot
+- Worktree path: /home/jeff/ucblogo-copilot
+- Branch: private/asan-pr212-plan
+- Exact artifact: docs/plans/asan-pr212-pointer-fix-restack.md
+- Target revision: private branch base b7f1fb6c026c4fac511438fdc513e9f09f97acfe
+- Target scope: plan correction and exact live ref/ancestry evidence
+- Commands/results: git ls-remote, GitHub PR/contents/compare queries,
+  whitespace formatting, staged diff review
+- Checker/role: Copilot / independent-plan correction
+- Verdict: private-branch QA corrections complete; independent re-QA in progress
+- Approval state: private local branch approved; push and upstream mutations require
+  separate approval
+- Linked NCR: NCR 48 and separate NCR 49
+- Timestamp: 2026-12-10T02:08Z
+```
 
 ## Implementation
 
@@ -96,24 +162,43 @@ does not prove that this source branch compiles or runs under ASAN.
 ## Restack order
 
 After the PR 212 repair passes independent review and focused ASAN validation,
-the corrected dependency chain is:
+the corrected linear dependency chain is:
 
 `PR 1 -> PR 3 -> PR 3.5 -> PR 4 -> PR 5 -> PR 6 -> corrected PR 212 -> PR 297 -> PR 298 -> PR 299`
 
-Apply or restack serially:
+The live PR 297, PR 298, and PR 299 heads are not currently based on PR 212.
+Live ancestry also establishes that PR 298 contains PR 297 and PR 299 contains
+PR 298. Recreate the chain rather than rebasing the three PRs onto PR 212
+independently:
 
 1. Correct PR 212.
 2. Rebase PR 297 onto corrected PR 212.
-3. Rebase PR 298 onto corrected PR 212.
-4. Rebase PR 299 onto corrected PR 212.
+3. Rebase PR 298 onto corrected PR 297.
+4. Rebase PR 299 onto corrected PR 298.
 5. Resolve PR 299's package issue only under separate NCR 49 authority.
 
 PR 297 and PR 298 do not need independent copies of the pointer fix. PR 299 needs
-the pointer fix exactly once through the restack.
+the pointer fix exactly once through the corrected linear restack.
 
-PR 297, PR 298, and PR 299 worktrees may be validated in parallel only after the
-corrected PR 212 prerequisite passes; each must use isolated build objects and
-report exact revision identities.
+## Implementation-ready task map
+
+Implementation is serial across the shared prerequisite and restack:
+
+| ID | Owner | Inputs | Dependency | Required output |
+| --- | --- | --- | --- | --- |
+| T0 | Development Lead | PR 212 exact head and isolated worktree | Human source-edit approval | Exact preflight and red evidence |
+| T1 | Development Worker | `main.c` PR 212 head | T0 | A probe or documented setup-valid compile red at `main.c:210` |
+| T2 | Development Lead | T1 red evidence | T1 | Small test and implementation packet |
+| T3 | Development Worker | Approved T2 packet | T2 | Pointer-only patch proposal |
+| T4 | Development Reviewer | T3 proposal | T3 | Sole tracked-file application and staged-diff review |
+| T5 | Development QA | Exact corrected PR 212 head | T4 | Independent build/test verdict |
+| T6 | Integration Lead | Corrected PR 212 and exact PR 297/298/299 heads | T5 | PR 297/298/299 restacked in exact linear order |
+| T7 | Development QA | Restacked heads and isolated build artifacts | T6 | Final ASAN and normal-target evidence |
+
+PR 297, PR 298, and PR 299 do not have independent source implementations.
+The restack remains serial because PR 298 and PR 299 already inherit earlier
+Phase 1 work. Independent QA can cover the final restacked heads in separate
+isolated build trees only after T6.
 
 ## Validation matrix
 
