@@ -188,13 +188,16 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
   - Scope note: the merged PR does not contain the planned ASAN fixture. The 100/100 ASAN red and normal-build green evidence remains in the host [release retrospective](../reports/wasm-pr2-release-retrospective-2026-12-06.md); any separately committed fixture requires a new approved PR.
   - Review question: can the fixed-buffer overflow be proven under ASAN and fixed by changing only the bounds?
   - Merge gate reached: the upstream merge changed only `makehelp.c`, and the retained external evidence records the red/green comparison. No unrelated suite/CI/GC/cleanup hunk was merged.
+- [ ] **Prospective null-reader-prompt fix**: guard `prompt && *prompt` in `parse.c` before dereferencing `*prompt`. — **Deferred**
+  - Snapshot evidence: [`e71059a65cad8ae21d62926ce1c6838a1c0e537f`](https://github.com/jrincayc/ucblogo-code/commit/e71059a65cad8ae21d62926ce1c6838a1c0e537f) changes `if (strm == stdin && *prompt)` to `if (strm == stdin && prompt && *prompt)`.
+  - Status: prospective only; no setup-valid master red reproduction or matching green fixture is recorded. The item becomes a numbered PR only after independent red/green evidence and review scope are established.
 - [ ] **Additional bug-fix PRs**: add none until another candidate has setup-valid red evidence and an independent review question. — **Deferred**
 
 ### Phase 3 - General legacy improvements
 
 - [ ] **PR 3.1 - unused member-predicate state**: remove unused `val` state from `memberp_help`. — **3 pts**
 - [ ] **PR 3.2 - native `srandom` ABI**: align seed conversion and function-result handling. — **3 pts**
-- [ ] **PR 3.3 - native parser prompt handling**: tolerate null prompts and flush prompt text. — **5 pts**
+- [ ] **PR 3.3 - native parser prompt handling**: superseded by the prospective Phase 2 null-prompt fix; no general-improvement implementation claim until reclassified. — **Deferred**
 - [ ] **PR 3.4 - POSIX terminal state calls**: preserve cooked/CBREAK restoration with `termios`. — **5 pts**
   - Supersession note: the corrective Phase 1 [PR 3.5 / upstream PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) restores the termios/termio split in `term.c`. Reassess this item's remaining scope against the merged PR 293 before implementation; points are unchanged until upstream disposition.
 - [ ] **PR 3.5 - silent native build rules**: enable quiet recipes with `V=1` fallback. — **3 pts**
