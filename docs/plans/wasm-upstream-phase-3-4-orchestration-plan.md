@@ -14,7 +14,10 @@
 - Repository path: `/home/jeff/ucblogo-copilot`
 - Source worktree path: `/home/jeff/ucblogo-copilot/ucblogo-code`
 - Host branch: `main`
-- Host base SHA: `daa17734fd21328377a102cd48d89b1845031738`
+- Host base SHA: `28b9063a35e3fcce0431826c627d50fd087cd683`
+- Host base definition: the exact reviewed host HEAD before this correction
+  commit; a subsequent plan commit may advance HEAD without changing source
+  scope
 - Host dirty state: source submodule pointer modified; `.worktrees/` remains
   untracked
 - Source branch: `experiment/pure-logo-test-grader`
@@ -197,9 +200,21 @@ headers, build inputs, or runtime state.
 
 - Repository: `n1ywb-1/ucblogo-copilot`
 - Host worktree: `/home/jeff/ucblogo-copilot`
-- Host revision: `daa17734fd21328377a102cd48d89b1845031738`
+- Host base/reviewed revision:
+  `28b9063a35e3fcce0431826c627d50fd087cd683`
 - Source worktree: `/home/jeff/ucblogo-copilot/ucblogo-code`
 - Source planning revision: `3eec15e8533dbf57336cceecf6299ed42b33e5c7`
+- Target scope: Phase 3/4 orchestration Plan and worker-readiness metadata
+- Artifact: `docs/plans/wasm-upstream-phase-3-4-orchestration-plan.md`
+- Artifact verification: hash and blob recorded at commit/QA time by the
+  independent verifier; not embedded in the file to avoid self-reference
+- Commands/results:
+  `git rev-parse HEAD`, `git status --short --branch`,
+  `git submodule status`, and `gh pr view 212|293|301`
+- Checker: independent MAI-only Development QA
+- Verdict: pending fresh QA; no implementation approval
+- Approval: host planning commit approved; source implementation not approved
+- Linked NCR: required by QA only if this Plan record is found stale or false
 - Live upstream master: `46691a10f38a7598a6df77ed00c0b1a89c6eea76`
 - Live PR 212: open; `CHANGES_REQUESTED`; no merge commit
 - Live PR 293: open; no merge commit
