@@ -46,9 +46,9 @@ Create `docs/plans/wasm-upstream-integration-progress.md` with:
 
 ## Gantt Assumptions
 
-- Use calendar dates beginning Monday 2026-11-30: Phase 0 is 2026-11-30 through 2026-12-06, then Phases 1 through 8 occupy consecutive seven-day periods.
-- Mark Phase 0 and Phase 2 done; mark Phase 1 and Phase 3 onward as in-flight, proposed, or blocked according to live evidence.
-- If the repository later adopts a different start date, the relative Week 1 through Week 9 labels in the chart and table remain valid and the exact dates should be updated.
+- Use calendar dates beginning Monday 2026-11-30: Phase 0 is 2026-11-30 through 2026-12-06, completed Phase 1/2 PR work occupies 2026-12-07 through 2026-12-10, remaining Phase 1 work starts 2026-12-10, and Phases 3 through 8 occupy consecutive seven-day periods.
+- Mark the 87 completed Phase 0 and Phase 1/2 PR points as done; mark remaining Phase 1 and Phases 3 onward as in-flight, proposed, or blocked according to live evidence.
+- If the repository later adopts a different start date, the relative phase labels in the chart and table remain valid and the exact dates should be updated.
 - PR #283 and PR #268 historical dispositions are recorded, not future Gantt lanes.
 
 ## Detailed Phase Checklists

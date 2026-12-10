@@ -259,11 +259,10 @@ PR 4.8 rather than being recounted.
 
 ## Gantt Chart
 
-The forecast remains sequential: one week per phase and no overlap. Actual work
-has one recorded exception: [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290)
-completed Phase 2 before [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289)
-completed Phase 1. Later phases still require maintainer approval and a
-confirmed start date.
+The forecast is condensed: completed audit and PR work is shown as one stream,
+with no separate Phase 2 execution lane. [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290)
+is one completed out-of-phase PR within the combined Phase 1/2 work. Later
+phases still require maintainer approval and a confirmed start date.
 
 ```mermaid
 gantt
@@ -273,16 +272,16 @@ gantt
 
   section Completed
   Phase 0 - Audit (79 pts) :done, p0, 2026-11-30, 7d
-  Phase 2 - Legacy bug fixes (5 pts) :done, p2actual, 2026-12-07, 1d
+  Phase 1/2 completed PRs (8 pts) :done, p1p2actual, 2026-12-07, 4d
 
   section Proposed
-  Phase 1 - Test/CI/CD (71 pts) :p1, 2026-12-07, 7d
-  Phase 3 - General improvements (9 pts) :p3, 2026-12-21, 7d
-  Phase 4 - Shared C/build compatibility (83 pts) :p4, 2026-12-28, 7d
-  Phase 5 - WASM skeleton (79 pts) :p5, 2027-01-04, 7d
-  Phase 6 - Browser experience (86 pts) :p6, 2027-01-11, 7d
-  Phase 7 - Tooling/PWA/deployment (78 pts) :p7, 2027-01-18, 7d
-  Phase 8 - Docs/cleanup (44 pts) :p8, 2027-01-25, 7d
+  Phase 1 - remaining work (68 pts) :p1, 2026-12-10, 7d
+  Phase 3 - General improvements (9 pts) :p3, 2026-12-17, 7d
+  Phase 4 - Shared C/build compatibility (83 pts) :p4, 2026-12-24, 7d
+  Phase 5 - WASM skeleton (79 pts) :p5, 2026-12-31, 7d
+  Phase 6 - Browser experience (86 pts) :p6, 2027-01-07, 7d
+  Phase 7 - Tooling/PWA/deployment (78 pts) :p7, 2027-01-14, 7d
+  Phase 8 - Docs/cleanup (44 pts) :p8, 2027-01-21, 7d
 ```
 
 ## Burndown Chart
@@ -290,24 +289,24 @@ gantt
 The baseline is 534 estimated Fibonacci points, including the corrective
 Phase 1 PR 3.5 insertion and excluding both the withdrawn parser PR 3.3 and the
 superseded terminal PR 3.4. Phase 0 reduced that to 455, and the out-of-order
-merged PR 290 and PR 301 reduced the current actual remaining work to 447. Later values
+merged PR 290 and PR 301 reduced the current actual remaining work to 447. A separate
+Phase 2 milestone is not used in the condensed burndown. Later values
 are projections after the named milestone.
 
 ```mermaid
 xychart-beta
   title "WASM upstream integration PR burndown"
-  x-axis ["Baseline", "P0", "Current", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]
+  x-axis ["Baseline", "P0", "Current", "P1", "P3", "P4", "P5", "P6", "P7", "P8"]
   y-axis "Points remaining" 0 --> 534
-  line [534, 455, 450, 379, 379, 370, 287, 208, 122, 44, 0]
+  line [534, 455, 447, 379, 370, 287, 208, 122, 44, 0]
 ```
 
 | Milestone | Points remaining | Points completed |
 | --- | ---: | ---: |
 | Baseline | 534 | 0 |
 | End of Phase 0 | 455 | 79 |
-| Current: PR 290 merged; Phase 2 closed | 450 | 84 |
+| Current: combined Phase 1/2 completed work | 447 | 87 |
 | Projected end of Phase 1 | 379 | 155 |
-| End of Phase 2 | 379 | 155 |
 | End of Phase 3 | 370 | 164 |
 | End of Phase 4 | 287 | 247 |
 | End of Phase 5 | 208 | 326 |
