@@ -89,9 +89,11 @@
 - Worktree path: `/home/jeff/ucblogo-copilot`
 - Branch: `copilot/evidence-identity-capture`
 - Exact artifact: `docs/plans/pr-review-capability-preflight-plan.md`
-- Plan SHA-256: bind to the exact Plan-stage QA entry for the submitted artifact
+- Submitted Plan commit: `286a5962cc9b995f80465f4c602e7b654e1074b8`
+- Submitted Plan blob SHA: `f2969b7e9bb54d402790d58f13171ac5ad26c548`
+- Plan SHA-256: bound to the submitted Plan blob by exact Git blob identity and external QA entry
 - Target scope: Plan stage for ECR 55, host-only policy and helper
-- Target revision: `d5e173b6d2f76c523d19bc0c6c7db5c9b978f816`
+- Target revision: `286a5962cc9b995f80465f4c602e7b654e1074b8`
 - Commands/results:
   - `git rev-parse HEAD` and `git status` verified the resulting Plan revision
   - `git show --name-status d5e173b` documented the exact commit scope
