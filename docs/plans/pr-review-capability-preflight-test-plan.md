@@ -12,7 +12,7 @@ Task Preflight Card
 - Repository path: /home/jeff/ucblogo-copilot
 - Worktree path: /home/jeff/ucblogo-copilot
 - Branch: copilot/evidence-identity-capture
-- Exact base SHA: 3e2b7c25f64c6b44b78d95dfcaf48b0497879b86
+- Exact base SHA: d2d7a13a8631e6bf580f3bc80fc5e9c053bd5046
 - Dirty state: unrelated staged captureevidence work, deleted/untracked Python bytecode, an unstaged ucblogo-code gitlink change, and untracked worktrees/Gerrit evidence remain outside this Test Plan
 - Target artifact: docs/plans/pr-review-capability-preflight-test-plan.md
 - Allowed files: this Test Plan only
@@ -22,7 +22,7 @@ Task Preflight Card
 - Push permission: none
 - PR permission: none
 - Required skills/instructions: development orchestration, Python PEP 8, Markdown formatting
-- Current task/stage/revision: Test Plan / 3e2b7c25f64c6b44b78d95dfcaf48b0497879b86
+- Current task/stage/revision: Test Plan / d2d7a13a8631e6bf580f3bc80fc5e9c053bd5046
 - Verification evidence: approved Plan gate after direct working-draft verification and ECR 55 Research
 ```
 
@@ -49,13 +49,13 @@ Evidence Identity Card
 - Branch (exact): copilot/evidence-identity-capture
 - Exact artifact or commit/hash: docs/plans/pr-review-capability-preflight-test-plan.md
 - Target scope (exact files/hunks/stage): Test Plan-stage Markdown only
-- Target revision (exact SHA or hash): 3e2b7c25f64c6b44b78d95dfcaf48b0497879b86
+- Target revision (exact SHA or hash): d2d7a13a8631e6bf580f3bc80fc5e9c053bd5046
 - Commands/results: Markdown formatting, relative-link check, SHA-256 capture, stale-identity scan, and independent Test-Plan QA
 - Checker/role: Development QA
 - Verdict: pending Test-Plan QA
 - Approval state: pending
 - Linked NCR or N/A: https://github.com/n1ywb-1/ucblogo-copilot/issues/19
-- Timestamp (UTC or named timezone): UTC 2026-12-11
+- Timestamp (UTC or named timezone): UTC 2026-12-11T03:47:15Z
 ```
 
 ## Objective
@@ -79,7 +79,7 @@ Specify the smallest credible test set that proves:
 - [Implementation Plan](pr-review-capability-preflight-plan.md)
 - [Research Report](../research/pr-review-capability-preflight-2026-12-11.md)
 - Plan working artifact SHA-256:
-  `e33b0639bcc609f0c1a076bbc2fd52f7b9be5ac3074a58577b29bc4fe13d989c`
+  `c5438ed87445c289671f0db70d43769451e72c28559405bce250f72e76973ae6`
 - Plan status: human-approved Plan stage
 - Plan implementation authority: none
 - Test-Plan status: draft
