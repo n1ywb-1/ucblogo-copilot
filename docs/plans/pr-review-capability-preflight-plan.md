@@ -12,7 +12,7 @@
 - Repository path: `/home/jeff/ucblogo-copilot`
 - Worktree path: `/home/jeff/ucblogo-copilot`
 - Branch: `copilot/evidence-identity-capture`
-- Exact base SHA: `24b136b74fb8922c0a81f735213d9a643a5c7a43`
+- Exact base SHA: `3e2b7c25f64c6b44b78d95dfcaf48b0497879b86`
 - Dirty state: live exact snapshot:
   - staged modifications: `scripts/captureevidence.py` and
     `scripts/testcaptureevidence.py`
@@ -23,8 +23,8 @@
     `scripts/__pycache__/report-agent-usage.cpython-312.pyc`
   - unrelated untracked worktrees and `gerrit-mcp-server/`
   - untracked Python bytecode and `gerrit-mcp-server/` evidence
-  - a Plan blob is committed at `24b136b`, while this working-draft modification
-    is not yet committed and remains outside implementation scope
+  - the Plan checkpoint is committed at `3e2b7c2`, while later working-draft
+    modifications remain outside implementation scope
 - Target artifact: this Plan only; a later Test Plan is future scope
 - Allowed files in implementation: policy and agent files, one Python helper,
   one Python test module, the re-entry plan, and directly related tests/docs
@@ -38,7 +38,7 @@
 - Required skills/instructions: development orchestration, Python PEP 8,
   Markdown formatting
 - Current stage/revision: Plan draft at live HEAD
-  `24b136b74fb8922c0a81f735213d9a643a5c7a43`
+  `3e2b7c25f64c6b44b78d95dfcaf48b0497879b86`
 - Verification evidence: approved Research report
   `docs/research/pr-review-capability-preflight-2026-12-11.md`, SHA-256
   `d6bf6a48dfb7b7c38a8435b95078f2190282f17621b1c6a9618556ebbaec9aa6`
@@ -101,14 +101,16 @@
   - Plan-only revision commit: `286a5962cc9b995f80465f4c602e7b654e1074b8`
   - Plan-only identity commit: `1424eb7b79107168bcbf19d72299a7406febb0f4`
   - live mixed repair commit: `24b136b74fb8922c0a81f735213d9a643a5c7a43`
-- Committed Plan blob at revision `24b136b`:
-  `f967392e6e1d2b57fb4d373dcf23bfc4ae2240ef2945617c94148fb83b7c548e`
-- Committed Plan blob object: `6c47862d6a9ef47885480e6f16ae975bc6f015b3`
+  - Plan-only repair commit: `3e2b7c25f64c6b44b78d95dfcaf48b0497879b86`
+- Committed Plan blob at revision `3e2b7c2`:
+  `436f65167ee59c7757a2698d72d32ddd9b40cd78`
 - Target scope: Plan stage for ECR 55, host-only policy and helper
-- Target revision: `24b136b74fb8922c0a81f735213d9a643a5c7a43`
+- Target revision: live working Plan revision based on
+  `3e2b7c25f64c6b44b78d95dfcaf48b0497879b86`; exact submitted hash is
+  captured by independent Plan QA
 - Commands/results:
   - `git rev-parse HEAD` returned
-    `24b136b74fb8922c0a81f735213d9a643a5c7a43`
+    `3e2b7c25f64c6b44b78d95dfcaf48b0497879b86`
   - `git status --porcelain=v1 -uall` documented the live dirty state
   - `git show --name-status d5e173b` documented the exact mixed commit scope
   - `sha256sum` verified the live Plan artifact
