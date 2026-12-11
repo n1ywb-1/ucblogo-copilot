@@ -119,7 +119,7 @@ class EvidenceCaptureTests(unittest.TestCase):
                 artifacts=(artifact,),
                 timestamp="2026-12-11T01:00:00Z",
                 checker="Development QA",
-                approval_state="Pending",
+                approval_state="Approved",
                 linked_ncr="NCR-2026-12-09-001",
             )
 
@@ -149,6 +149,7 @@ class EvidenceCaptureTests(unittest.TestCase):
                 scope="dirty fixture",
                 artifacts=(),
                 timestamp="2026-12-11T01:00:00Z",
+                approval_state="Approved",
             )
 
             self.assertEqual(snapshot["verdict"], "BLOCKED")
@@ -174,6 +175,69 @@ class EvidenceCaptureTests(unittest.TestCase):
             )
 
             self.assertEqual(snapshot["verdict"], "BLOCKED")
+
+            snapshot = capture_snapshot(
+                worktree=root,
+                repository="n1ywb-1/ucblogo-copilot",
+                task_id="ECR-54",
+                stage="Test",
+                scope="impossible timestamp fixture",
+                artifacts=(),
+                timestamp="2026-99-99T99:99:99Z",
+                approval_state="Approved",
+            )
+            self.assertEqual(snapshot["verdict"], "BLOCKED")
+
+    def test_unapproved_capture_is_blocked(self) -> None:
+        """Pending approval may not produce PASS."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            make_git_repo(root)
+
+            snapshot = capture_snapshot(
+                worktree=root,
+                repository="n1ywb-1/ucblogo-copilot",
+                task_id="ECR-54",
+                stage="Test",
+                scope="approval fixture",
+                artifacts=(),
+                timestamp="2026-12-11T01:00:00Z",
+                approval_state="Pending",
+            )
+
+            self.assertEqual(snapshot["verdict"], "BLOCKED")
+            reasons = cast(list[str], snapshot["verdict_reasons"])
+            self.assertTrue(
+                any("approval Pending" in reason for reason in reasons)
+            )
+
+    def test_missing_configure_evidence_is_blocked(self) -> None:
+        """Applicable configure evidence is required."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            make_git_repo(root)
+            build_dir = root / "build"
+            build_dir.mkdir()
+
+            snapshot = capture_snapshot(
+                worktree=root,
+                repository="n1ywb-1/ucblogo-copilot",
+                task_id="ECR-54",
+                stage="Test",
+                scope="configure fixture",
+                artifacts=(),
+                timestamp="2026-12-11T01:00:00Z",
+                approval_state="Approved",
+                configure="./configure --enable-objects",
+                build_dir=build_dir,
+            )
+
+            self.assertEqual(snapshot["verdict"], "BLOCKED")
+            reasons = cast(list[str], snapshot["verdict_reasons"])
+            self.assertTrue(
+                any("missing applicable configure evidence" in reason
+                    for reason in reasons)
+            )
 
     def test_zero_crlf_ascii_and_binary_hashes(self) -> None:
         """SHA-256 computes over exact bytes for each file kind."""
@@ -290,6 +354,7 @@ class EvidenceCaptureTests(unittest.TestCase):
                 scope="submodule fixture",
                 artifacts=(),
                 timestamp="2026-12-11T01:00:00Z",
+                approval_state="Approved",
             )
 
             self.assertEqual(snapshot["verdict"], "PASS")
@@ -349,13 +414,49 @@ class EvidenceCaptureTests(unittest.TestCase):
                 any("submodule missing" in reason for reason in reasons)
             )
 
+    def test_submodule_head_mismatch_is_blocked(self) -> None:
+        """A submodule HEAD differing from host gitlink is BLOCKED."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent, _parent_head, submodule_head = make_submodule_fixture(root)
+            submodule = parent / "ucblogo-code"
+            (submodule / "next.txt").write_text("next\n", encoding="utf-8")
+            git(submodule, "add", "--", "next.txt")
+            git(submodule, "commit", "--quiet", "-m", "mismatch")
+            new_submodule_head = git(
+                submodule,
+                "rev-parse",
+                "HEAD",
+            ).stdout.strip()
+            self.assertNotEqual(new_submodule_head, submodule_head)
+
+            snapshot = capture_snapshot(
+                worktree=parent,
+                repository="n1ywb-1/ucblogo-copilot",
+                task_id="ECR-54",
+                stage="Test",
+                scope="submodule mismatch fixture",
+                artifacts=(),
+                timestamp="2026-12-11T01:00:00Z",
+                approval_state="Approved",
+            )
+
+            self.assertEqual(snapshot["verdict"], "BLOCKED")
+            reasons = cast(list[str], snapshot["verdict_reasons"])
+            self.assertTrue(
+                any("submodule HEAD mismatches host gitlink" in reason
+                    for reason in reasons)
+            )
+
     def test_cli_capture_and_validate_are_available(self) -> None:
         """The CLI emits canonical JSON and validates it."""
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            container = Path(directory)
+            root = container / "repo"
+            root.mkdir()
             make_git_repo(root)
             script = Path(__file__).with_name("captureevidence.py")
-            output = root / "snapshot.json"
+            output = container / "snapshot.json"
             capture = subprocess.run(
                 [
                     sys.executable,
@@ -373,6 +474,8 @@ class EvidenceCaptureTests(unittest.TestCase):
                     "CLI fixture",
                     "--timestamp",
                     "2026-12-11T01:00:00Z",
+                    "--approval-state",
+                    "Approved",
                     "--output",
                     str(output),
                 ],

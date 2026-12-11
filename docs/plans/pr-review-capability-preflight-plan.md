@@ -12,13 +12,19 @@
 - Repository path: `/home/jeff/ucblogo-copilot`
 - Worktree path: `/home/jeff/ucblogo-copilot`
 - Branch: `copilot/evidence-identity-capture`
-- Exact base SHA: `d5e173b6d2f76c523d19bc0c6c7db5c9b978f816`
+- Exact base SHA: `1424eb7b79107168bcbf19d72299a7406febb0f4`
 - Dirty state: live exact snapshot:
-  - existing staged additions: evidence-capture plan/test plan/template and
-    `captureevidence.py`/`testcaptureevidence.py`
-  - existing deleted tracked Python bytecode files
+  - staged modifications: `scripts/captureevidence.py` and
+    `scripts/testcaptureevidence.py`
+  - existing deleted tracked Python bytecode files:
+    `scripts/__pycache__/ci-test-stats.cpython-312.pyc`,
+    `scripts/__pycache__/copilot_accounting.cpython-312.pyc`, and
+    `scripts/__pycache__/report-agent-usage.cpython-312.pyc`
   - unrelated untracked worktrees and `gerrit-mcp-server/`
-  - this Plan is a separate untracked target for the current stage
+  - untracked Python bytecode and `gerrit-mcp-server/` evidence
+  - this Plan is a working-draft modification against commit
+    `1424eb7b79107168bcbf19d72299a7406febb0f4` and remains outside the
+    implementation scope
 - Target artifact: this Plan only; a later Test Plan is future scope
 - Allowed files in implementation: policy and agent files, one Python helper,
   one Python test module, the re-entry plan, and directly related tests/docs
@@ -31,7 +37,8 @@
 - PR permission: not granted
 - Required skills/instructions: development orchestration, Python PEP 8,
   Markdown formatting
-- Current stage/revision: Plan draft at `d5e173b...`
+- Current stage/revision: Plan draft at live HEAD
+  `1424eb7b79107168bcbf19d72299a7406febb0f4`
 - Verification evidence: approved Research report
   `docs/research/pr-review-capability-preflight-2026-12-11.md`, SHA-256
   `d6bf6a48dfb7b7c38a8435b95078f2190282f17621b1c6a9618556ebbaec9aa6`
@@ -89,14 +96,23 @@
 - Worktree path: `/home/jeff/ucblogo-copilot`
 - Branch: `copilot/evidence-identity-capture`
 - Exact artifact: `docs/plans/pr-review-capability-preflight-plan.md`
-- Submitted Plan commit: `286a5962cc9b995f80465f4c602e7b654e1074b8`
-- Submitted Plan blob SHA: `f2969b7e9bb54d402790d58f13171ac5ad26c548`
-- Plan SHA-256: bound to the submitted Plan blob by exact Git blob identity and external QA entry
+- Submitted Plan commit chain:
+  - local mixed commit: `d5e173b6d2f76c523d19bc0c6c7db5c9b978f816`
+  - Plan-only revision commit: `286a5962cc9b995f80465f4c602e7b654e1074b8`
+  - live working-draft revision baseline:
+    `1424eb7b79107168bcbf19d72299a7406febb0f4`
+- Committed Plan blob at revision `1424eb7...`:
+  `27a1d7e3f597b9eb9f4f1c1fba35009201e9f31b`
 - Target scope: Plan stage for ECR 55, host-only policy and helper
-- Target revision: `286a5962cc9b995f80465f4c602e7b654e1074b8`
+- Target revision: live working draft based on
+  `1424eb7b79107168bcbf19d72299a7406febb0f4`; exact submitted hash is
+  recorded by an independent Plan QA entry before approval
 - Commands/results:
-  - `git rev-parse HEAD` and `git status` verified the resulting Plan revision
-  - `git show --name-status d5e173b` documented the exact commit scope
+  - `git rev-parse HEAD` returned
+    `1424eb7b79107168bcbf19d72299a7406febb0f4`
+  - `git status --porcelain=v1 -uall` documented the live dirty state
+  - `git show --name-status d5e173b` documented the exact mixed commit scope
+  - `sha256sum` verified the live Plan artifact
   - Research artifact SHA-256 verified as
     `d6bf6a48dfb7b7c38a8435b95078f2190282f17621b1c6a9618556ebbaec9aa6`
   - live ECR 55 and NCR 19 metadata remain open and pending implementation
@@ -105,8 +121,7 @@
 - Verdict: Plan draft; independent revision-bound QA refresh required
 - Approval state: Plan stage not yet approved
 - Linked NCR: [NCR 19](https://github.com/n1ywb-1/ucblogo-copilot/issues/19)
-- Linked scope defect: [NCR 57](https://github.com/n1ywb-1/ucblogo-copilot/issues/57)
-- Timestamp: `2026-12-11T02:09:00Z`
+- Timestamp: `2026-12-11T02:31:37Z`
 
 ## Local Commit-Scope Containment
 
