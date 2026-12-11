@@ -16,7 +16,7 @@ After audit approval, approved frozen-snapshot changes will be pulled or backpor
 
 1. **Recognize the historical PR disposition.** PR #283 was incorporated into upstream ASAN work that has approval and is expected to merge. PR #268 was rejected upstream; it is not an implementation target.
 2. **Land PR 1, wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for the approved three-scene/five-stage wx visual smoke and upload reviewable stage images. HTML-string/literal-markup remains deferred.
-3. **Land PR 1.5, Python cache/temp `.gitignore` hygiene.** Change only `.gitignore`, with standard Python bytecode/cache/test/coverage/local-environment patterns and no generic framework, distribution/build, IDE, secret, or host-policy additions.
+3. **Land PR 1.5, Python bytecode and mypy-cache `.gitignore` hygiene.** Change only `.gitignore`, with `__pycache__/`, `*.py[cod]`, and `.mypy_cache/`; omit unrelated tool-cache, framework, and host-policy patterns.
 4. **Record PR 2, the makehelp TDD fix, as complete.** Upstream [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged the narrow makehelp correction.
 5. **Land PR 3, the Python native grader pilot.** Replace weak native result grading with a Python 3 standard-library grader.
 6. **Land the remaining Phase 1 native PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN, and the expanded native suite.
@@ -36,7 +36,7 @@ Record master and snapshot SHAs, PR states, and the complete hunk/dependency inv
 
 ### 2. Phase 1 adds test/CI/CD insurance
 
-The ordered implementation stack starts with PR 1 wx/Pillow smoke and CI-owned baselines, then PR 1.5 for Python cache/temp `.gitignore` hygiene, then the now-completed PR 2 makehelp TDD fix, then PR 3 the Python native-result grader. PR 4–9 cover terminal objects/no-objects, PTY, ASAN, and the expanded suite. Exact PR scopes and merge gates are in [the Phase 1 plan](./wasm-upstream-phase-1.md). The PR-by-PR estimates and issue checklist are maintained in [the PR tracker](./wasm-upstream-integration-pr-tracker.md).
+The ordered implementation stack starts with PR 1 wx/Pillow smoke and CI-owned baselines, then PR 1.5 for Python bytecode and mypy-cache `.gitignore` hygiene, then the now-completed PR 2 makehelp TDD fix, then PR 3 the Python native-result grader. PR 4–9 cover terminal objects/no-objects, PTY, ASAN, and the expanded suite. Exact PR scopes and merge gates are in [the Phase 1 plan](./wasm-upstream-phase-1.md). The PR-by-PR estimates and issue checklist are maintained in [the PR tracker](./wasm-upstream-integration-pr-tracker.md).
 
 Native wx and Unix terminal tooling uses Python 3 and approved system packages as the proposed scripting base. PR 1 is intentionally the forgiveness-first acceptance pilot: it adds wx/Pillow smoke, CI-owned baselines, and reviewable screenshot artifacts. PR 1.5 is a separate `.gitignore`-only change and does not establish or revise the native-tooling policy. PR 2 madehelp is already merged, and PR 3 replaces weak native result grading with a Python standard-library grader. Remaining native PR implementation is subject to the upstream Python/Pillow disposition; Wasm-only tooling may use JavaScript/Node.
 

@@ -3,29 +3,7 @@
 .vscode/browse.vc.db-wal
 .vscode/browse.vc.db.lock
 
-# Python bytecode, caches, coverage, and local environments
+# Python bytecode and mypy cache
 __pycache__/
-*.py[codz]
-*$py.class
-.pytest_cache/
+*.py[cod]
 .mypy_cache/
-.ruff_cache/
-.pytype/
-.pyre/
-.hypothesis/
-.ipynb_checkpoints/
-__pypackages__/
-.tox/
-.nox/
-.coverage
-.coverage.*
-htmlcov/
-coverage.xml
-*.cover
-*.lcov
-.venv/
-venv/
-env/
-ENV/
-env.bak/
-venv.bak/

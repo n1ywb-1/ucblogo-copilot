@@ -26,7 +26,7 @@ PR numbers are implementation order, not upstream PR numbers.
 | ---: | --- | --- | ---: |
 | ~~0~~ | ~~1~~ | ~~Address Sanitizer integration~~ | ~~13~~ |
 | 1 | 1 | wx smoke and CI-owned visual baselines | 13 |
-| 1.5 | 1 | Python cache/temp `.gitignore` hygiene | 1 |
+| 1.5 | 1 | Python bytecode and mypy-cache `.gitignore` hygiene | 1 |
 | ~~2~~ | ~~2~~ | ~~makehelp ASAN red/green fix~~ | ~~5~~ |
 | 3 | 1 | Python native-result grader pilot | 8 |
 | ~~3.5~~ | ~~1~~ | ~~POSIX termios portability fix~~ | ~~3~~ |
@@ -135,11 +135,11 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
   - Completion rule: retain the unchecked state and 13 points until upstream records the merge.
   - Review question: can wx smoke run reproducibly on CI with reviewable images and approved baselines?
   - Merge gate: all stages and baselines pass; generated stage PNGs/mismatch diagnostics are uploaded as stable artifacts; startup, acknowledgement, capture, completion, and process exit remain distinguishable.
-- [ ] **PR 1.5 - Python cache/temp `.gitignore` hygiene**: add only the standard Python bytecode, cache, test/coverage, local-environment, Jupyter, and PEP 582 ignore entries. — **1 pt**
+- [ ] **PR 1.5 - Python bytecode and mypy-cache `.gitignore` hygiene**: add only `__pycache__/`, `*.py[cod]`, and `.mypy_cache/`. — **1 pt**
   - Live status: **PLANNED — NO LIVE UPSTREAM PR**. It follows PR 1 in implementation order and is not a native Python/Pillow policy decision.
-  - Scope: `.gitignore` only. Exclude generic framework, distribution/build, IDE, secret, and host-policy patterns unless separately approved.
-  - Review question: do standard ignore patterns cover bytecode and local tool output without hiding Logo source or build artifacts?
-  - Merge gate: representative Python commands leave no untracked bytecode/cache/coverage/environment paths; source and UCBLogo build outputs remain visible.
+  - Scope: `.gitignore` only. Exclude unrelated tool-cache, framework, distribution/build, IDE, secret, and host-policy patterns unless separately approved.
+  - Review question: do the three repository-useful ignore patterns cover bytecode and mypy output without hiding Logo source or build artifacts?
+  - Merge gate: representative Python and mypy commands leave no untracked bytecode or mypy-cache paths; source and UCBLogo build outputs remain visible.
 - [ ] **PR 3 - Python native-result grader pilot**: replace weak native result grading with a Python 3 standard-library grader. — **8 pts**
   - Live status: [upstream PR 291](https://github.com/jrincayc/ucblogo-code/pull/291) is open at [`5b443847`](https://github.com/jrincayc/ucblogo-code/commit/5b44384736808dd365d162671dca2384b31922d4). The prior live snapshot recorded it ready for review; under the revised workflow it remains higher in the stack and is unpromoted until PR 289 merges and restacking makes PR 291 the bottom PR. **Waiting for upstream Python-policy disposition and restacking.**
   - Review question: can native wx/Unix CI retain individual-result grading with Python 3 and no third-party package?

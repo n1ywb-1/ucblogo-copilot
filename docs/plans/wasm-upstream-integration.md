@@ -11,7 +11,7 @@
 The frozen snapshot is the source inventory for incremental upstream backports. The preferred sequence is:
 
 1. **Land PR 1 wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb to run a three-scene/five-stage visual smoke covering Text, Graphics, and File I/O, and upload reviewable stage images. Defer HTML-string/literal-markup coverage until the Phase 4 restore gate.
-2. **Land `.gitignore`-only PR 1.5.** Add a focused Python bytecode/cache/temp pattern set immediately after PR 1, without framework, distribution/build, IDE, secret, or host-policy patterns.
+2. **Land `.gitignore`-only PR 1.5.** Add `__pycache__/`, `*.py[cod]`, and `.mypy_cache/` immediately after PR 1, without unrelated tool-cache, framework, distribution/build, IDE, secret, or host-policy patterns.
 3. **Land PR 2 makehelp fix with TDD.** Reproduce the fixed-buffer overflow under ASAN, then extend only the overflowing `tocname`/`tocname2` buffers to a reasonably large bound.
 4. **Land PR 3 Python native grader pilot.** Replace weak native JavaScript/Node result grading with a Python 3 standard-library grader.
 5. **Add the remaining native test/CI PRs.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite as PRs 4–9.
@@ -58,7 +58,7 @@ Use [the PR-based tracker](./wasm-upstream-integration-pr-tracker.md) for implem
 
 - Native wxWidgets and Unix terminal builds and CI jobs shall use Python 3 as the proposed build and CI scripting language, selected through a forgiveness-first PR 1/Pillow pilot.
 - PR 1 shall introduce wx smoke, Xvfb, system `python3-pil`/Pillow, CI-owned baselines, and reviewable screenshot artifacts.
-- PR 1.5 shall change only `.gitignore`, adding focused Python bytecode/cache/temp and local-environment patterns while excluding framework, distribution/build, IDE, secret, and host-only policy sections.
+- PR 1.5 shall change only `.gitignore`, adding Python bytecode and mypy-cache patterns while excluding unrelated tool-cache, framework, distribution/build, IDE, secret, and host-only policy sections.
 - PR 3 shall replace JavaScript/Node Logo-result grading with a Python 3 standard-library grader and unit tests in native CI.
 - Upstream approval or rejection of Python/Pillow comes from PR 1's review and merge disposition.
 - PR 1 is represented by upstream [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289), which is currently ready for upstream review and is the bottom PR of the active stack as reported by the maintainer.
@@ -98,7 +98,7 @@ The ordered Phase 1 PR list is in [the Phase 1 plan](./wasm-upstream-phase-1.md)
 ### Includes
 
 - Expanded Logo unit coverage for wx and Unix console.
-- PR 1.5 `.gitignore`-only cleanup for Python bytecode, caches, test/coverage output, local Jupyter/PEP 582 state, and standard local virtual environments.
+- PR 1.5 `.gitignore`-only cleanup for Python bytecode and the mypy cache.
 - Memory/GC/ASAN and allocation-heavy regressions where valid and approved.
 - Approved PTY and wx smoke coverage.
 - Minimum build/toolchain plumbing needed to compile and run tests.
@@ -165,7 +165,7 @@ inventory in four material ways:
 3. The frozen snapshot's `.gitignore` delta mixes Web build outputs with
    host-only editor, AI-accounting, report, and Python-cache paths. Phase 4
    may add only ignores required by the build it introduces; Phase 1 PR 1.5 owns
-   the focused Python-cache/temp entries, and Phase 7 and Phase 8 own the PWA,
+   the focused Python bytecode and mypy-cache entries, and Phase 7 and Phase 8 own the PWA,
    deployment, report, and final cleanup policy.
 4. The frozen snapshot actually uses the Emscripten 4.0.5 pin. Phase 4 and
    Phase 5 therefore establish and prove that baseline. A later SDK upgrade is

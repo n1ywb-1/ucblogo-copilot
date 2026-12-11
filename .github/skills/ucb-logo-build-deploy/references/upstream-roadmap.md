@@ -5,7 +5,7 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 ## Priority sequence
 
 1. **Land PR 1: wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for three-scene/five-stage visual-diff coverage and reviewable screenshot artifacts. Defer HTML-string/literal-markup coverage until it is restored under Phase 4.
-2. **Land PR 1.5: Python cache/temp `.gitignore` hygiene.** Change only `.gitignore`, using standard Python bytecode/cache/test/coverage/local-environment patterns while excluding framework, distribution/build, IDE, secret, and host-policy patterns.
+2. **Land PR 1.5: Python bytecode and mypy-cache `.gitignore` hygiene.** Change only `.gitignore`, using `__pycache__/`, `*.py[cod]`, and `.mypy_cache/` while excluding unrelated tool-cache, framework, distribution/build, IDE, secret, and host-policy patterns.
 3. **Record PR 2: makehelp TDD fix complete.** Upstream PR 290 merged the narrow fixed-buffer correction with retained red/green evidence.
 4. **Land PR 3: Python native grader pilot.** Replace native JavaScript/Node result grading with a Python 3 standard-library grader.
 5. **Land Phase 1 PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite.

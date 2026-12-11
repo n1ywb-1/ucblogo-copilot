@@ -82,7 +82,7 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 ### Phase 1 - Test, toolchain, CI/CD, and smoke coverage
 
 - [ ] **PR 1 - wx smoke and CI-owned baselines**: add three-scene/five-stage Python/Pillow visual smoke and reviewable image artifacts. HTML-string/literal-markup remains deferred. — **13 pts**
-- [ ] **PR 1.5 - Python cache/temp `.gitignore` hygiene**: add only standard Python bytecode, cache, test/coverage, local-environment, Jupyter, and PEP 582 ignore entries. — **1 pt**
+- [ ] **PR 1.5 - Python bytecode and mypy-cache `.gitignore` hygiene**: add only `__pycache__/`, `*.py[cod]`, and `.mypy_cache/`. — **1 pt**
 - [ ] **PR 3 - Python native-result grader pilot**: replace weak native JavaScript/Node grading with Python 3. — **8 pts**
 - [x] **PR 3.5 - POSIX termios portability fix**: complete in master; upstream [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) was closed after the `term.c` fix was cherry-picked/effectively merged, and [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301) supplies the merge-commit record. — **3 pts**
 - [ ] **PR 4 - terminal objects CI**: run and grade the complete objects-enabled unit suite. — **5 pts**
@@ -237,7 +237,7 @@ xychart-beta
 Do not advance past a gate until the maintainer records explicit approval.
 
 1. Approve PR 1 wx/Pillow smoke scope, CI-owned baselines, and reviewable screenshot artifacts.
-2. Approve `.gitignore`-only PR 1.5 for standard Python cache/temp, test/coverage, local-environment, Jupyter, and PEP 582 entries.
+2. Approve `.gitignore`-only PR 1.5 for Python bytecode and the mypy cache.
 3. **Completed:** [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged the makehelp TDD scope and fixed-buffer correction; no additional frozen-snapshot Phase 2 PR is planned.
 4. Approve PR 3 Python native-result grader scope and standard-library-only policy.
 5. Approve PR 4–9 terminal, PTY, ASAN, and expanded-suite scope.
@@ -250,7 +250,7 @@ Do not advance past a gate until the maintainer records explicit approval.
 Stop and report an andon for:
 
 - additional Phase 1 native PR implementation before upstream records the Python/Pillow disposition; the completed PR 290 merge does not count as that approval;
-- PR 1.5 scope outside `.gitignore`, or patterns that hide tracked source/UCBLogo build output or add generic framework, distribution/build, IDE, secret, or host-policy exclusions without separate approval;
+- PR 1.5 scope outside `.gitignore`, or patterns that hide tracked source/UCBLogo build output or add unrelated tool-cache, framework, distribution/build, IDE, secret, or host-policy exclusions without separate approval;
 - makehelp fixture or fix scope that adds suite, CI, ASAN/GC, or cleanup changes;
 - Pillow/package or wx-baseline scope without explicit approval;
 - implementation or PR work without explicit authorization;
