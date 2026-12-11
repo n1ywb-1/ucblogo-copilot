@@ -2,6 +2,8 @@
 
 > **Status:** Approved planning source of truth, revised 2026-12-03 for numbered PR planning and host-wrapper operation. The `wasm` branch is frozen at an immutable snapshot. This document does not authorize implementation, branch operations, pull requests, rebases, pushes, or releases. Implementation remains deferred pending upstream maintainer approval.
 >
+> **PR stack workflow revision:** 2026-12-11. Every new upstream PR starts as a draft. The maintainer reviews the complete stack, then performs a final review and approval of the PR at the bottom of the stack and asks for upstream review. After upstream approves and merges that bottom PR, the remaining PRs are restacked/rebased from the updated master and returned to draft or left in draft until the next maintainer review. The process repeats with the new bottom PR. This document-only update does not change or mark any live PR.
+>
 > **Priority revision:** 2026-12-10. PR #283 was incorporated into an upstream ASAN PR that has approval and is expected to merge. PR #268 was rejected upstream. The numbered test/CI stack in Phase 1 replaces the rejected Web PR approach. The Phase 1 PR queue remains under upstream review. The narrow makehelp fix merged as upstream PR 290, and Phase 2 is complete for the frozen snapshot. Phases 3–8 are revised here to account for the implemented Phase 1 termios repair, the corrected PR 212 ASAN dependency, the mixed `.gitignore` inventory, and the frozen snapshot's 4.0.5 Emscripten baseline. Master remains the healthy integration baseline.
 
 ## Backport priority and quality rationale
@@ -56,9 +58,25 @@ Use [the PR-based tracker](./wasm-upstream-integration-pr-tracker.md) for implem
 - Native wxWidgets and Unix terminal builds and CI jobs shall use Python 3 as the proposed build and CI scripting language, selected through a forgiveness-first PR 1/Pillow pilot.
 - PR 1 shall introduce wx smoke, Xvfb, system `python3-pil`/Pillow, CI-owned baselines, and reviewable screenshot artifacts.
 - PR 3 shall replace JavaScript/Node Logo-result grading with a Python 3 standard-library grader and unit tests in native CI.
-- Upstream approval or rejection of Python/Pillow comes from PR 1's review and merge disposition. No PR 2 or later native PR shall be implemented until that disposition explicitly approves continuation.
+- Upstream approval or rejection of Python/Pillow comes from PR 1's review and merge disposition.
+- PR 1 is represented by upstream [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289), which is currently ready for upstream review and is the bottom PR of the active stack as reported by the maintainer.
+- No PR higher in the stack becomes merge-ready before the bottom PR has upstream approval and merge evidence. A higher PR may remain drafted while that disposition is pending.
 - If upstream rejects Python, native tooling shall be reworked to the approved alternative before resuming the stack.
 - Wasm-only tooling is not constrained by this native Python policy and may use JavaScript/Node.
+
+### PR stack and landing workflow
+
+The upstream integration stack shall use one landing workflow for every future PR:
+
+1. Create or restack each PR as a draft. A draft is the default state while code and CI evidence are under local review or while it is waiting behind the lower PR(s).
+2. Review the complete stack as an ordered set. Each PR shall be independently buildable, reviewable, and backed by the evidence for its own scope.
+3. Perform a final review of the PR at the bottom of the stack. When the maintainer approves that PR, mark it ready and ask for upstream review.
+4. Wait for upstream review and merge. Do not mark a higher PR ready merely because its own CI is green.
+5. After the bottom PR merges, restack/rebase every remaining PR onto the updated upstream master or the immediately preceding merged state.
+6. Review the restacked stack again, perform a final review of the new bottom PR, mark it ready, and ask for upstream review.
+7. Repeat until the stack is exhausted or the next phase reaches an explicit approval gate.
+
+This workflow is separate from and does not authorize the PR operations themselves. It describes the human-owned maintainer and upstream sequence. GitHub operations, rebases, force-pushes, branch work, final-review approval, and upstream review requests require their own approval and shall not be performed merely because this plan is updated.
 
 ## Phase 0 — Audit the frozen snapshot
 

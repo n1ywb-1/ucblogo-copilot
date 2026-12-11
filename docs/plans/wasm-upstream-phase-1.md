@@ -2,6 +2,8 @@
 
 > **Status:** Historical implementation plan, revised 2026-12-03 to put wx/Pillow visual smoke first, makehelp TDD second, and the Python result-grader pilot third. As built, upstream [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged the Phase 2 makehelp fix out of the planned order; Phase 2 is now complete with no additional frozen-snapshot bug-fix PR. This document authorizes no further implementation, branch creation, commits, rebases, pushes, pull requests, builds, package installation, or deployment.
 >
+> **PR stack workflow:** 2026-12-11. Every upstream PR starts in draft. The maintainer reviews the complete stack, performs the final review and approval on the PR at the bottom of the stack, marks that PR ready, and asks for upstream review. Upstream approves and merges the bottom PR, after which the remaining PRs are restacked/rebased and the cycle repeats. This document-only update does not change or mark any live PR.
+>
 > **Scope revision:** 2026-12-01, with Phase 0 findings incorporated 2026-12-03. Phase 1 contains tests and necessary toolchain/CI/CD infrastructure only. C and Web implementation backports are later phases. The `wasm` branch is frozen.
 
 ## Objective
@@ -58,7 +60,7 @@ Every Phase 1 PR SHALL satisfy all of the following before merge:
 - Native wx and Unix terminal jobs shall use Python 3 and approved system packages for build/CI scripting.
 - PR 1 is the upstream acceptance pilot for native Python/Pillow tooling; it shall include Xvfb, Pillow from `python3-pil`, stable screenshot names, and reviewable artifact uploads.
 - The original Phase 1 stop rule applied to PR 2 and later, but PR 2 makehelp merged first as an owner-directed exception; Phase 2 is complete.
-- PR 3 and the remaining native Phase 1 PRs remain subject to the upstream Python/Pillow disposition.
+- PR 3 and the remaining native Phase 1 PRs remain subject to the upstream Python/Pillow disposition and to the bottom-up draft-stack landing workflow.
 - PR 3 replaces weak native result grading with a Python standard-library grader after the Python policy is accepted.
 - No later PR adds pip-installed Pillow or other third-party Python packages.
 - If upstream rejects Python, native tooling shall be reworked to the maintainer-approved alternative before another native PR is submitted.
@@ -137,6 +139,8 @@ The master no-objects mismatch is `P0-OOP-1`: a test-infrastructure setup defect
 - Do not reopen PR 2 or invent another Phase 2 task from the frozen snapshot.
 - Continue remaining Phase 1 work with PR 3 as the Python native-result grader pilot.
 - Continue PR 4–9 as the native test/CI stack.
+- Keep new and restacked PRs in draft until the maintainer completes the full-stack and bottom-PR final review.
+- After upstream merges the bottom PR, restack the remaining PRs onto updated master and review the stack again before marking the new bottom PR ready.
 - If suite setup is discovered to block valid grading, submit setup and runner repair as the first test-infrastructure PR rather than folding it into ASAN or implementation work.
 
 ### 2. Add and document tests
@@ -164,6 +168,8 @@ Approve the exact Phase 1 PR boundary and confirm that makehelp, the accepted AS
 PR 1 is the forgiveness-first native Python/Pillow pilot. It shall add wx smoke, Pillow visual diffs, CI-owned baselines, and reviewable screenshot artifacts. It does not ask for permission before implementation; acceptance or rejection is decided from PR 1's upstream disposition.
 
 After PR 1 closes, remaining native PR implementation requires upstream disposition of Python/Pillow tooling. PR 2 is already complete as merged upstream PR 290; it is not a pending gate item. If Python or Pillow is rejected, rework remaining native tooling to the approved alternative before resuming.
+
+When PR 1 is the bottom PR, the maintainer shall perform the final review and approval, mark [upstream PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) ready if not already ready, and ask for upstream review. PR 289 is currently recorded that way. Higher PRs, including PR 3 and PR 4–9, remain drafts or otherwise unpromoted while waiting on this bottom-PR disposition.
 
 #### Gate B — Unit-suite setup
 
@@ -216,7 +222,7 @@ Before submission:
 2. Map every hunk to test coverage or required test plumbing.
 3. Warn if the PR appears to contain multiple substantive semantic sets.
 4. Remove or explicitly approve unrelated build modernization or general bug fixes.
-5. Do not declare the PR ready until setup validity and individual test evidence are verified.
+5. Do not mark the PR ready until the maintainer has reviewed the full stack, completed the bottom-PR final review, and determined that the PR is actually the next bottom PR.
 6. Compare the PR with the Phase 0 raw hunk/semantic-set ledger and warn on any hunk outside test or minimum test-build scope.
 7. Keep the accepted ASAN/GC implementation from PR #283 and the rejected PR #268 Web implementation separate even where the test PR requires compatible build plumbing.
 
@@ -234,6 +240,8 @@ Before Phase 1 closes:
 - record the owner-directed PR 2 merge exception and do not infer Python continuation approval from it;
 - record PR 2 makehelp as complete and retain the merged narrow source scope as authoritative;
 - confirm test/CI disposition;
+- keep every PR in draft until its stack position is the bottom position and the maintainer completes final approval;
+- restack the remaining PRs after each bottom-PR upstream merge and repeat stack review;
 - confirm every PR is merged or explicitly deferred;
 - verify no implementation behavior or unrelated modernization is hidden in a test PR.
 - verify that all baseline exceptions, skips, missing reports, and environment differences are still reproducible or explicitly closed.
@@ -251,6 +259,8 @@ Stop and report an andon for:
 - a test setup that cannot distinguish setup failure from behavior failure;
 - an unexplained unrelated hunk.
 - additional native Phase 1 implementation without upstream disposition of Python/Pillow;
+- promotion of a higher PR before the bottom PR receives upstream approval and merge;
+- restacking or marking a PR ready without maintainer stack review and bottom-PR final approval;
 - makehelp fixture or fix scope that includes parser, suite, ASAN/GC, CI, or general cleanup changes;
 - replacement of the Python pilot with a Node/npm native dependency;
 - an implementation hunk in the makehelp, ASAN/GC, Web, or other later-phase semantic set;

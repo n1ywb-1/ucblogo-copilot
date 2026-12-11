@@ -75,6 +75,17 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 - Every PR supplies exact base SHA, source snapshot, targets, commands, individual results, gaps, and upstream-baseline exceptions.
 - Final scope QA compares the stated PR scope and semantic ledger with the complete raw diff and commit history.
 
+## PR stack landing workflow
+
+- New upstream PRs shall start in draft.
+- Review the complete stack before promoting a PR.
+- Perform the final maintainer review and approval on the PR at the bottom of the stack.
+- Mark only that approved bottom PR ready and ask for upstream review.
+- Upstream reviews and merges the bottom PR.
+- Restack/rebase the remaining PRs onto the updated upstream master, review the restacked stack, and repeat.
+- Do not mark higher PRs ready or infer merge approval merely because their CI passes.
+- [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is currently recorded as ready for upstream review and is the active bottom-of-stack PR. This roadmap update records the process; it does not change or merge any live PR.
+
 ## Maintainer handoff
 
 Ask for staged agreement:

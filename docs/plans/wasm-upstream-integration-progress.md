@@ -2,9 +2,11 @@
 
 This is an umbrella issue to track progress on the Web Edition upstream merge.
 
-> **Status:** Phase 0 and Phase 2 are complete. Phase 1 is awaiting upstream review; Phases 3–8 remain approval-gated and are revised against the as-built review queue.
+> **Status:** Phase 0 and Phase 2 are complete. Phase 1 is awaiting the bottom-up upstream review and merge cycle; Phases 3–8 remain approval-gated and are revised against the as-built review queue.
 >
-> **As of:** 2026-12-10 03:20 UTC
+> **As of:** 2026-12-11 14:15 UTC
+>
+> **PR stack workflow:** Every upstream PR starts in draft. The maintainer reviews the stack, gives the final approval to the bottom PR, marks it ready, and asks for upstream review. Upstream merges that PR, then the remaining PRs are restacked and the cycle repeats. [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is currently recorded as ready for upstream review and is the active bottom PR. This tracker does not authorize or perform PR state changes.
 
 | Field | Value |
 | --- | --- |

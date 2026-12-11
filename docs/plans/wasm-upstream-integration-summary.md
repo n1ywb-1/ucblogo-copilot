@@ -41,6 +41,12 @@ Native wx and Unix terminal tooling uses Python 3 and approved system packages a
 
 Phase 1 contains no C behavior, runtime, UI, PWA, deployment, or generated-artifact implementation. A test that reveals a defect opens a separate later implementation PR.
 
+### PR stack landing protocol
+
+Every upstream PR starts in draft. The maintainer reviews the complete stack, performs a final review and approval of the PR at the bottom of the stack, and asks for upstream review only for that bottom PR. Upstream approves and merges the bottom PR; the remaining PRs are then restacked/rebased onto updated master, the stack is reviewed again, and the cycle repeats. Higher PRs do not become merge-ready merely because their own CI passes.
+
+For the current Phase 1 stack, upstream [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is currently ready for upstream review and is the active bottom PR. This summary records the process only; it does not change, mark ready, restack, merge, or otherwise operate any PR.
+
 ### 3. Phase 2 fixes broken legacy behavior
 
 Phase 2 is complete for the frozen snapshot: PR 290 is merged, and no other fix-shaped snapshot hunk established a setup-valid legacy-native defect. Future defects must supply fresh evidence and explicit Phase 2 reopening; Web-origin reader changes belong in PR 4.8 rather than being inferred as native bug fixes.
