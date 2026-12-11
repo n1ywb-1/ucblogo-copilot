@@ -12,7 +12,7 @@
 - Repository path: `/home/jeff/ucblogo-copilot`
 - Worktree path: `/home/jeff/ucblogo-copilot`
 - Branch: `copilot/evidence-identity-capture`
-- Exact base SHA: `e0eedc3a15a3739d143101ed766d7d592a94b378`
+- Exact base SHA: `d5e173b6d2f76c523d19bc0c6c7db5c9b978f816`
 - Dirty state: live exact snapshot:
   - existing staged additions: evidence-capture plan/test plan/template and
     `captureevidence.py`/`testcaptureevidence.py`
@@ -31,7 +31,7 @@
 - PR permission: not granted
 - Required skills/instructions: development orchestration, Python PEP 8,
   Markdown formatting
-- Current stage/revision: Plan draft at `e0eedc3...`
+- Current stage/revision: Plan draft at `d5e173b...`
 - Verification evidence: approved Research report
   `docs/research/pr-review-capability-preflight-2026-12-11.md`, SHA-256
   `d6bf6a48dfb7b7c38a8435b95078f2190282f17621b1c6a9618556ebbaec9aa6`
@@ -91,17 +91,35 @@
 - Exact artifact: `docs/plans/pr-review-capability-preflight-plan.md`
 - Plan SHA-256: bind to the exact Plan-stage QA entry for the submitted artifact
 - Target scope: Plan stage for ECR 55, host-only policy and helper
-- Target revision: `e0eedc3a15a3739d143101ed766d7d592a94b378`
+- Target revision: `d5e173b6d2f76c523d19bc0c6c7db5c9b978f816`
 - Commands/results:
-  - `git rev-parse HEAD` and `git status` verified the Plan base
+  - `git rev-parse HEAD` and `git status` verified the resulting Plan revision
+  - `git show --name-status d5e173b` documented the exact commit scope
   - Research artifact SHA-256 verified as
     `d6bf6a48dfb7b7c38a8435b95078f2190282f17621b1c6a9618556ebbaec9aa6`
   - live ECR 55 and NCR 19 metadata remain open and pending implementation
+- Linked scope defect: [NCR 57](https://github.com/n1ywb-1/ucblogo-copilot/issues/57)
 - Checker/role: Development Orchestrator
-- Verdict: Plan draft; not approved
+- Verdict: Plan draft; independent revision-bound QA refresh required
 - Approval state: Plan stage not yet approved
 - Linked NCR: [NCR 19](https://github.com/n1ywb-1/ucblogo-copilot/issues/19)
+- Linked scope defect: [NCR 57](https://github.com/n1ywb-1/ucblogo-copilot/issues/57)
 - Timestamp: `2026-12-11T02:09:00Z`
+
+## Local Commit-Scope Containment
+
+Commit `d5e173b6d2f76c523d19bc0c6c7db5c9b978f816` contains both this Plan
+and five pre-existing evidence-capture files:
+
+- `docs/plans/reusable-evidence-identity-capture-plan.md`
+- `docs/plans/reusable-evidence-identity-capture-test-plan.md`
+- `docs/templates/evidence-identity-card.md`
+- `scripts/captureevidence.py`
+- `scripts/testcaptureevidence.py`
+
+The maintainer approved retaining the commit and documenting its scope. This
+Plan does not seek to amend, rebase, push, or rewrite the commit. The exact
+scope defect is recorded in [NCR 57](https://github.com/n1ywb-1/ucblogo-copilot/issues/57).
 
 ## Objective
 
