@@ -43,6 +43,9 @@ Create `docs/plans/wasm-upstream-integration-progress.md` with:
 - The PR-based tracker at `docs/plans/wasm-upstream-integration-pr-tracker.md` is the estimate/checklist view. It assigns 534 total points across 81 PR/audit tasks and does not duplicate PR 2 in Phase 1 and Phase 2. Former parser/prompt work remains owned by PR 4.8, while Phase 1 PR 3.5 / merged upstream PR 301 supersedes the former Phase 3 terminal PR and closed PR 293 is not counted again.
 - Phase 0 and Phase 2 are checked; all future implementation tasks remain unchecked pending authorization.
 - Recalculate the actual baseline and phase burndown whenever a PR is added, removed, or split.
+- Whenever the PR tracker document is committed and pushed to GitHub, also
+  update the GitHub tracker issue to match the corresponding committed tracker
+  state. Do not update the issue for local-only or unpushed tracker changes.
 - New upstream PRs start in draft. The maintainer reviews the complete stack, gives final approval to the bottom PR, marks only that PR ready, and asks for upstream review. Upstream merge is followed by restacking the remaining PRs and repeating the review/approval cycle.
 - Do not infer PR readiness or merge completion from CI alone. Keep live PR state and tracker classifications synchronized from fresh GitHub evidence without changing PR state in this planning document.
 

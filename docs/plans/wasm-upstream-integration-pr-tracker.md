@@ -346,6 +346,11 @@ Do not advance past a gate until the maintainer records explicit approval.
 
 ## Progress Update Rules
 
+- Whenever this PR tracker document is committed and pushed to GitHub, also
+  update the GitHub tracker issue with the corresponding committed tracker
+  state. Local commits alone or unpushed work shall not trigger the issue
+  update. The issue update shall preserve the same evidence, totals, PR states,
+  merge evidence, and progress status as the pushed tracker document.
 - Add repository evidence before checking a PR task.
 - Use hyperlinks for every GitHub-hosted reference: repositories, PRs, issues,
   commits, workflow runs, artifacts, and exact source/report locations.

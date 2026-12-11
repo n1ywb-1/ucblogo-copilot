@@ -260,6 +260,9 @@ Stop and report an andon for:
 
 ## Progress Update Rules
 
+- Whenever the PR tracker document is committed and pushed to GitHub, update
+  this GitHub tracker issue with the corresponding committed tracker state.
+  Local commits alone or unpushed work shall not trigger the issue update.
 - Add repository evidence before checking a future task.
 - Link to the exact PR, commit, command, report, or baseline that completed a task.
 - Do not mark a PR as merged or a push as complete unless fresh evidence confirms it.
