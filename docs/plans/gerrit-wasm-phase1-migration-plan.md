@@ -166,9 +166,9 @@ linear Gerrit experiment on topic `phase3-gerrit-experiment`.
 
 | Phase 3 Change | GitHub upstream PR | Gerrit change | Gerrit patch set |
 | --- | --- | --- | --- |
-| A | [304](https://github.com/jrincayc/ucblogo-code/pull/304) | [1265532](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265532) | 1 |
-| B | [302](https://github.com/jrincayc/ucblogo-code/pull/302) | [1265533](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265533) | 1 |
-| C | [303](https://github.com/jrincayc/ucblogo-code/pull/303) | [1265534](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265534) | 1 |
+| A | [304](https://github.com/jrincayc/ucblogo-code/pull/304) | [1265532](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265532) | 4 |
+| B | [302](https://github.com/jrincayc/ucblogo-code/pull/302) | [1265533](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265533) | 4 |
+| C | [303](https://github.com/jrincayc/ucblogo-code/pull/303) | [1265534](https://review.gerrithub.io/c/n1ywb-1/ucblogo-code/+/1265534) | 4 |
 
 The experiment uses this parent chain:
 
