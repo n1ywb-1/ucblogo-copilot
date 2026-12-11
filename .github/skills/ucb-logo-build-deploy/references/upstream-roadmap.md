@@ -5,17 +5,18 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 ## Priority sequence
 
 1. **Land PR 1: wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for three-scene/five-stage visual-diff coverage and reviewable screenshot artifacts. Defer HTML-string/literal-markup coverage until it is restored under Phase 4.
-2. **Record PR 2: makehelp TDD fix complete.** Upstream PR 290 merged the narrow fixed-buffer correction with retained red/green evidence.
-3. **Land PR 3: Python native grader pilot.** Replace native JavaScript/Node result grading with a Python 3 standard-library grader.
-4. **Land Phase 1 PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite.
-5. **Record ASAN integration disposition.** PR #283 was incorporated into earlier upstream ASAN work that has approval and is expected to merge. PR #268 was rejected upstream.
-6. **Phase 2: close with PR 290.** The final frozen-snapshot hunk audit found no additional setup-valid legacy bug fix. Reopen only for a newly demonstrated native defect with explicit scope approval.
-7. **Phase 3: backport the remaining general legacy improvements.** Keep backward-compatible collection, numeric ABI, and silent-build work separate from defect repair. The Phase 1 PR 3.5 termios-header correction is complete in master: upstream PR 293 was closed after its fix was cherry-picked/effectively merged, and PR 301 supplies the merge-commit record.
-8. **Phase 4: backport shared C and build compatibility.** Start GC work from corrected PR 212, carry only the remaining hunk difference, and land platform guards, evaluator, parser/I/O, printing/terminal, graphics, and the minimum pinned-4.0.5 Emscripten foundation.
-9. **Phase 5: backport the Web runtime.** Add the browser/Node skeleton, lifecycle, bridge, graphics, persistence, and runtime paths.
-10. **Phase 6: backport the browser experience.** Add terminal/editor/help/settings, mobile input, accessibility, demos, controls, and Web primitives.
-11. **Phase 7: package, deploy, and operate.** Revalidate the as-built 4.0.5 pin before any separately approved upgrade; separate tooling, CI/CD, PWA, service worker, staging/deployment, release verification, and packaging.
-12. **Phase 8: document, organize, and clean up.** Update docs/examples/platform support, move-only paths, obsolete plans, and cleanup separately from behavior.
+2. **Land PR 1.5: Python cache/temp `.gitignore` hygiene.** Change only `.gitignore`, using standard Python bytecode/cache/test/coverage/local-environment patterns while excluding framework, distribution/build, IDE, secret, and host-policy patterns.
+3. **Record PR 2: makehelp TDD fix complete.** Upstream PR 290 merged the narrow fixed-buffer correction with retained red/green evidence.
+4. **Land PR 3: Python native grader pilot.** Replace native JavaScript/Node result grading with a Python 3 standard-library grader.
+5. **Land Phase 1 PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN terminal/wx, and the expanded native suite.
+6. **Record ASAN integration disposition.** PR #283 was incorporated into earlier upstream ASAN work that has approval and is expected to merge. PR #268 was rejected upstream.
+7. **Phase 2: close with PR 290.** The final frozen-snapshot hunk audit found no additional setup-valid legacy bug fix. Reopen only for a newly demonstrated native defect with explicit scope approval.
+8. **Phase 3: backport the remaining general legacy improvements.** Keep backward-compatible collection, numeric ABI, and silent-build work separate from defect repair. The Phase 1 PR 3.5 termios-header correction is complete in master: upstream PR 293 was closed after its fix was cherry-picked/effectively merged, and PR 301 supplies the merge-commit record.
+9. **Phase 4: backport shared C and build compatibility.** Start GC work from corrected PR 212, carry only the remaining hunk difference, and land platform guards, evaluator, parser/I/O, printing/terminal, graphics, and the minimum pinned-4.0.5 Emscripten foundation.
+10. **Phase 5: backport the Web runtime.** Add the browser/Node skeleton, lifecycle, bridge, graphics, persistence, and runtime paths.
+11. **Phase 6: backport the browser experience.** Add terminal/editor/help/settings, mobile input, accessibility, demos, controls, and Web primitives.
+12. **Phase 7: package, deploy, and operate.** Revalidate the as-built 4.0.5 pin before any separately approved upgrade; separate tooling, CI/CD, PWA, service worker, staging/deployment, release verification, and packaging.
+13. **Phase 8: document, organize, and clean up.** Update docs/examples/platform support, move-only paths, obsolete plans, and cleanup separately from behavior.
 
 ## Phase 0 and frozen snapshot rules
 
@@ -41,15 +42,16 @@ The integration target is **`jrincayc/ucblogo-code`, base branch `master`**. The
 - Obtain approval for exact PTY and wx smoke paths and CI-owned baselines.
 - Native wx and Unix terminal build tooling shall use Python 3 and approved system packages as proposed scripting.
 - PR 1 is the forgiveness-first Python/Pillow acceptance pilot: wx smoke, Pillow visual diffs, CI-owned baselines, and reviewable screenshot artifacts.
+- PR 1.5 is a separate `.gitignore`-only repository-hygiene PR with no native-tooling policy effect.
 - PR 1 shall cover only Text, Graphics, and File I/O: its five captures are `text-before-clear.png`, `text-after-clear.png`, `graphics-shapes.png`, `graphics-background.png`, and `fileio-roundtrip.png`.
 - The historical HTML-string/literal-markup stage is deferred. Restore `htmlstring-markup.png` and the `htmlstring` scene after Phase 4 PR 4.5 establishes the shared NODE/HTML data contract and PR 4.10 establishes target-neutral ordinary/HTML-string printing; require a separate fresh-CI baseline approval.
 - Future Python-authored test suites should consider defining test cases as functions and using explicit registration/decorators to compose suites instead of embedding test bodies as nested declarative data lists. This is an advisory convention, not an enforced requirement; apply it case by case when it improves clarity and reuse. PR 1 retains its existing table because converting it now is optional style work, not a required behavior or safety fix.
-- Stop after PR 1. Do not implement or submit PR 2 or later until upstream approves continuation with Python/Pillow.
+- Stop native implementation after PR 1. Do not implement or submit PR 2 or later until upstream approves continuation with Python/Pillow. PR 1.5 is allowed as a `.gitignore`-only hygiene PR.
 - Wasm-only tooling may use JavaScript/Node; the Python policy does not apply to Wasm-only tooling.
 
 ## Numbered PR stacks
 
-- **Phase 1:** use the 8-PR ordered stack in `docs/plans/wasm-upstream-phase-1.md`.
+- **Phase 1:** use the numbered ordered stack in `docs/plans/wasm-upstream-phase-1.md`, including PR 1.5.
 - **Phases 2–8:** use the ordered numbered stacks in `docs/plans/wasm-upstream-integration.md`.
 - Every PR shall represent one reviewable capability, start from the immediately preceding merged or named predecessor state, build a working program, pass green CI for every declared target, retain individual test evidence, and preserve the frozen snapshot as static inventory.
 

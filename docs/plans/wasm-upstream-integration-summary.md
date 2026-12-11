@@ -16,16 +16,17 @@ After audit approval, approved frozen-snapshot changes will be pulled or backpor
 
 1. **Recognize the historical PR disposition.** PR #283 was incorporated into upstream ASAN work that has approval and is expected to merge. PR #268 was rejected upstream; it is not an implementation target.
 2. **Land PR 1, wx smoke and CI-owned baselines.** Use Python/Pillow and Xvfb for the approved three-scene/five-stage wx visual smoke and upload reviewable stage images. HTML-string/literal-markup remains deferred.
-3. **Record PR 2, the makehelp TDD fix, as complete.** Upstream [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged the narrow makehelp correction.
-4. **Land PR 3, the Python native grader pilot.** Replace weak native result grading with a Python 3 standard-library grader.
-5. **Land the remaining Phase 1 native PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN, and the expanded native suite.
-6. **Close Phase 2 after PR 290.** The final frozen-snapshot hunk audit found no additional setup-valid legacy bug fix; Phase 2 reopens only for a newly demonstrated native defect with explicit scope approval.
-7. **Backport general improvements in Phase 3.** Add the remaining backward-compatible collection, numeric, and build-improvement PRs separately from defect repair. Merged upstream PR 301 supplies the Phase 1 PR 3.5 termios-header repair, so it is not counted or reimplemented again.
-8. **Land shared foundations in Phase 4.** Reconcile master overlap, build guards, the remaining post-PR-212 GC/NODE compatibility, parser/I/O, terminal/graphics, and the minimum 4.0.5 Emscripten foundation. Split `.gitignore` exclusions by the phase that introduces each generated output.
-9. **Land the browser/Node skeleton in Phase 5.** Separate build profiles, startup/lifecycle, bridge, terminal I/O, graphics, persistence, and smoke gates are bite-sized PRs.
-10. **Land browser experience in Phase 6.** Terminal, editor/help/settings, accessibility, graphics controls, Web primitives, and demos are feature-sized PRs.
-11. **Land tooling/PWA/deployment in Phase 7.** Revalidate the as-built 4.0.5 pin, then gate any toolchain upgrade separately. CI, PWA, staging, packaging, and publication never publish by merge alone.
-12. **Finish docs, organization, and cleanup in Phase 8.** The final PR closes the static convergence ledger against the complete cumulative diff.
+3. **Land PR 1.5, Python cache/temp `.gitignore` hygiene.** Change only `.gitignore`, with standard Python bytecode/cache/test/coverage/local-environment patterns and no generic framework, distribution/build, IDE, secret, or host-policy additions.
+4. **Record PR 2, the makehelp TDD fix, as complete.** Upstream [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged the narrow makehelp correction.
+5. **Land PR 3, the Python native grader pilot.** Replace weak native result grading with a Python 3 standard-library grader.
+6. **Land the remaining Phase 1 native PRs 4–9.** Continue with terminal objects/no-objects, PTY, ASAN, and the expanded native suite.
+7. **Close Phase 2 after PR 290.** The final frozen-snapshot hunk audit found no additional setup-valid legacy bug fix; Phase 2 reopens only for a newly demonstrated native defect with explicit scope approval.
+8. **Backport general improvements in Phase 3.** Add the remaining backward-compatible collection, numeric, and build-improvement PRs separately from defect repair. Merged upstream PR 301 supplies the Phase 1 PR 3.5 termios-header repair, so it is not counted or reimplemented again.
+9. **Land shared foundations in Phase 4.** Reconcile master overlap, build guards, the remaining post-PR-212 GC/NODE compatibility, parser/I/O, terminal/graphics, and the minimum 4.0.5 Emscripten foundation. Split `.gitignore` exclusions by the phase that introduces each generated output.
+10. **Land the browser/Node skeleton in Phase 5.** Separate build profiles, startup/lifecycle, bridge, terminal I/O, graphics, persistence, and smoke gates are bite-sized PRs.
+11. **Land browser experience in Phase 6.** Terminal, editor/help/settings, accessibility, graphics controls, Web primitives, and demos are feature-sized PRs.
+12. **Land tooling/PWA/deployment in Phase 7.** Revalidate the as-built 4.0.5 pin, then gate any toolchain upgrade separately. CI, PWA, staging, packaging, and publication never publish by merge alone.
+13. **Finish docs, organization, and cleanup in Phase 8.** The final PR closes the static convergence ledger against the complete cumulative diff.
 
 ## Approach
 
@@ -35,9 +36,9 @@ Record master and snapshot SHAs, PR states, and the complete hunk/dependency inv
 
 ### 2. Phase 1 adds test/CI/CD insurance
 
-The ordered implementation stack starts with PR 1 wx/Pillow smoke and CI-owned baselines, then the now-completed PR 2 makehelp TDD fix, then PR 3 the Python native-result grader. PR 4–9 cover terminal objects/no-objects, PTY, ASAN, and the expanded suite. Exact PR scopes and merge gates are in [the Phase 1 plan](./wasm-upstream-phase-1.md). The PR-by-PR estimates and issue checklist are maintained in [the PR tracker](./wasm-upstream-integration-pr-tracker.md).
+The ordered implementation stack starts with PR 1 wx/Pillow smoke and CI-owned baselines, then PR 1.5 for Python cache/temp `.gitignore` hygiene, then the now-completed PR 2 makehelp TDD fix, then PR 3 the Python native-result grader. PR 4–9 cover terminal objects/no-objects, PTY, ASAN, and the expanded suite. Exact PR scopes and merge gates are in [the Phase 1 plan](./wasm-upstream-phase-1.md). The PR-by-PR estimates and issue checklist are maintained in [the PR tracker](./wasm-upstream-integration-pr-tracker.md).
 
-Native wx and Unix terminal tooling uses Python 3 and approved system packages as the proposed scripting base. PR 1 is intentionally the forgiveness-first acceptance pilot: it adds wx/Pillow smoke, CI-owned baselines, and reviewable screenshot artifacts. PR 2 madehelp is already merged, and PR 3 replaces weak native result grading with a Python standard-library grader. Remaining native PR implementation is subject to the upstream Python/Pillow disposition; Wasm-only tooling may use JavaScript/Node.
+Native wx and Unix terminal tooling uses Python 3 and approved system packages as the proposed scripting base. PR 1 is intentionally the forgiveness-first acceptance pilot: it adds wx/Pillow smoke, CI-owned baselines, and reviewable screenshot artifacts. PR 1.5 is a separate `.gitignore`-only change and does not establish or revise the native-tooling policy. PR 2 madehelp is already merged, and PR 3 replaces weak native result grading with a Python standard-library grader. Remaining native PR implementation is subject to the upstream Python/Pillow disposition; Wasm-only tooling may use JavaScript/Node.
 
 Phase 1 contains no C behavior, runtime, UI, PWA, deployment, or generated-artifact implementation. A test that reveals a defect opens a separate later implementation PR.
 

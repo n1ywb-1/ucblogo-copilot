@@ -1,10 +1,10 @@
 # WASM Upstream Integration PR Tracker
 
-> **Status:** Phase 0 and Phase 2 are complete. Phase 1 PR 0 is merged as [upstream PR 212](https://github.com/jrincayc/ucblogo-code/pull/212), planned PR 2 is merged as [upstream PR 290](https://github.com/jrincayc/ucblogo-code/pull/290), and the frozen-snapshot audit found no additional legacy bug-fix PR. Phase 1 PR 3.5 is complete in master through [upstream PR 301](https://github.com/jrincayc/ucblogo-code/pull/301). The remaining Phase 1 stack uses the bottom-up draft workflow: upstream [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is currently ready for upstream review and is the active bottom PR; higher PRs stay in draft or otherwise unpromoted until they become the next bottom PR after restacking. Phases 3–8 are replanned below against those exact as-built dependencies.
+> **Status:** Phase 0 and Phase 2 are complete. Phase 1 PR 0 is merged as [upstream PR 212](https://github.com/jrincayc/ucblogo-code/pull/212), planned PR 2 is merged as [upstream PR 290](https://github.com/jrincayc/ucblogo-code/pull/290), and the frozen-snapshot audit found no additional legacy bug-fix PR. Phase 1 PR 3.5 is complete in master through [upstream PR 301](https://github.com/jrincayc/ucblogo-code/pull/301). PR 1.5 is now planned as the `.gitignore`-only repository-hygiene PR immediately after PR 1. The remaining Phase 1 stack uses the bottom-up draft workflow: upstream [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is currently ready for upstream review and is the active bottom PR; higher PRs stay in draft or otherwise unpromoted until they become the next bottom PR after restacking. Phases 3–8 are replanned below against those exact as-built dependencies.
 >
 > **Python disposition and stack workflow:** PR 1 is the forgiveness-first native Python/Pillow wx smoke pilot. Upstream [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is the decision gate. Merged [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) does not demonstrate approval of native Python/Pillow. Later native PRs remain behind the bottom-PR merge and restack cycle; none is merge-ready until the upstream Python/Pillow disposition and its predecessor merge gates resolve. Wasm-only tooling may use JavaScript/Node.
 
-**As of:** 2026-12-11 14:15 UTC
+**As of:** 2026-12-11 14:59 UTC
 
 | Field | Value |
 | --- | --- |
@@ -13,9 +13,9 @@
 | Phase 0 master baseline | [`9759803a0c0af198a1937c04014b0ee2339ffab5`](https://github.com/jrincayc/ucblogo-code/commit/9759803a0c0af198a1937c04014b0ee2339ffab5) |
 | Current master baseline | [`003cc461d29195cf6b529d4a68e34ee171c25830`](https://github.com/jrincayc/ucblogo-code/commit/003cc461d29195cf6b529d4a68e34ee171c25830) (includes merged [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290), [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301), and [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212)) |
 | Merge base | [`f0ca245e5215f39de7e24252fd2b1946c321c772`](https://github.com/jrincayc/ucblogo-code/commit/f0ca245e5215f39de7e24252fd2b1946c321c772) |
-| Overall progress | 100 of 547 estimated Fibonacci points complete |
-| Remaining | 447 estimated Fibonacci points |
-| Open upstream queue | 8 PRs in the ordered stack: [#289](https://github.com/jrincayc/ucblogo-code/pull/289) is the active bottom PR ready for upstream review; higher PRs remain behind the restack cycle and [#295](https://github.com/jrincayc/ucblogo-code/pull/295)–[#299](https://github.com/jrincayc/ucblogo-code/pull/299) remain drafts |
+| Overall progress | 100 of 548 estimated Fibonacci points complete |
+| Remaining | 448 estimated Fibonacci points |
+| Open upstream queue | 8 live PRs in the ordered stack: [#289](https://github.com/jrincayc/ucblogo-code/pull/289) is the active bottom PR ready for upstream review; higher PRs remain behind the restack cycle and [#295](https://github.com/jrincayc/ucblogo-code/pull/295)–[#299](https://github.com/jrincayc/ucblogo-code/pull/299) remain drafts. Planned PR 1.5 is not yet a live upstream PR. |
 | Authorization boundary | This tracker does not authorize any further branch operation, implementation, rebase, commit, PR, push, release, or deployment |
 
 ## PR sequence
@@ -26,6 +26,7 @@ PR numbers are implementation order, not upstream PR numbers.
 | ---: | --- | --- | ---: |
 | ~~0~~ | ~~1~~ | ~~Address Sanitizer integration~~ | ~~13~~ |
 | 1 | 1 | wx smoke and CI-owned visual baselines | 13 |
+| 1.5 | 1 | Python cache/temp `.gitignore` hygiene | 1 |
 | ~~2~~ | ~~2~~ | ~~makehelp ASAN red/green fix~~ | ~~5~~ |
 | 3 | 1 | Python native-result grader pilot | 8 |
 | ~~3.5~~ | ~~1~~ | ~~POSIX termios portability fix~~ | ~~3~~ |
@@ -96,8 +97,8 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
 
 | Phase | Status | PR tasks | Estimated points | Remaining after phase | Approval prerequisite |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 - Audit | Complete | 11 | 79 | 468 | None; the audit is complete |
-| 1 - Test/CI/CD | Awaiting bottom-up upstream review | 10 | 84 | 384 | [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is the active bottom PR and upstream Python/Pillow gate; PR 0 and PR 3.5 are complete, PR 291 and higher PRs remain behind the bottom-up restack cycle, and PR 5–9 remain drafts |
+| 0 - Audit | Complete | 11 | 79 | 469 | None; the audit is complete |
+| 1 - Test/CI/CD | Awaiting bottom-up upstream review | 11 | 85 | 384 | [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is the active bottom PR and upstream Python/Pillow gate; PR 0 and PR 3.5 are complete, planned PR 1.5 follows PR 1, PR 291 and higher PRs remain behind the bottom-up restack cycle, and PR 5–9 remain drafts |
 | 2 - Legacy bug fixes | Complete | 1 | 5 | 379 | [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged upstream; the final frozen-snapshot audit found no additional Phase 2 PR |
 | 3 - General legacy improvements | Blocked | 3 | 9 | 370 | Backward-compatibility and scope approval; merged PR 301 supplied the former terminal PR, and PR 4.8 owns parser/prompt work |
 | 4 - Shared C/build compatibility | Blocked | 12 | 83 | 287 | Master overlap and build foundation approval |
@@ -105,7 +106,7 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
 | 6 - Browser experience | Blocked | 13 | 86 | 122 | Runtime/UI prerequisite and feature scope |
 | 7 - Tooling/PWA/deployment | Blocked | 12 | 78 | 44 | Toolchain, PWA, deployment, and release policy |
 | 8 - Docs/cleanup | Blocked | 9 | 44 | 0 | Final scope and convergence approval |
-| **Total** | 100 complete, 447 remaining | **82** | **547** | 0 |  |
+| **Total** | 100 complete, 448 remaining | **83** | **548** | 0 |  |
 
 ## Detailed PR Checklist
 
@@ -134,6 +135,11 @@ Estimate each PR with the Fibonacci scale `1, 2, 3, 5, 8, 13, 21`. Estimates rep
   - Completion rule: retain the unchecked state and 13 points until upstream records the merge.
   - Review question: can wx smoke run reproducibly on CI with reviewable images and approved baselines?
   - Merge gate: all stages and baselines pass; generated stage PNGs/mismatch diagnostics are uploaded as stable artifacts; startup, acknowledgement, capture, completion, and process exit remain distinguishable.
+- [ ] **PR 1.5 - Python cache/temp `.gitignore` hygiene**: add only the standard Python bytecode, cache, test/coverage, local-environment, Jupyter, and PEP 582 ignore entries. — **1 pt**
+  - Live status: **PLANNED — NO LIVE UPSTREAM PR**. It follows PR 1 in implementation order and is not a native Python/Pillow policy decision.
+  - Scope: `.gitignore` only. Exclude generic framework, distribution/build, IDE, secret, and host-policy patterns unless separately approved.
+  - Review question: do standard ignore patterns cover bytecode and local tool output without hiding Logo source or build artifacts?
+  - Merge gate: representative Python commands leave no untracked bytecode/cache/coverage/environment paths; source and UCBLogo build outputs remain visible.
 - [ ] **PR 3 - Python native-result grader pilot**: replace weak native result grading with a Python 3 standard-library grader. — **8 pts**
   - Live status: [upstream PR 291](https://github.com/jrincayc/ucblogo-code/pull/291) is open at [`5b443847`](https://github.com/jrincayc/ucblogo-code/commit/5b44384736808dd365d162671dca2384b31922d4). The prior live snapshot recorded it ready for review; under the revised workflow it remains higher in the stack and is unpromoted until PR 289 merges and restacking makes PR 291 the bottom PR. **Waiting for upstream Python-policy disposition and restacking.**
   - Review question: can native wx/Unix CI retain individual-result grading with Python 3 and no third-party package?
@@ -280,7 +286,7 @@ gantt
   Phase 1/2 completed PRs (21 pts) :done, p1p2actual, 2026-12-07, 5d
 
   section Proposed
-  Phase 1 - remaining work (68 pts) :p1, 2026-12-10, 7d
+  Phase 1 - remaining work (69 pts) :p1, 2026-12-10, 7d
   Phase 3 - General improvements (9 pts) :p3, 2026-12-17, 7d
   Phase 4 - Shared C/build compatibility (83 pts) :p4, 2026-12-24, 7d
   Phase 5 - WASM skeleton (79 pts) :p5, 2026-12-31, 7d
@@ -291,11 +297,11 @@ gantt
 
 ## Burndown Chart
 
-The baseline is 547 estimated Fibonacci points, including the completed
+The baseline is 548 estimated Fibonacci points, including the completed
 Phase 1 PR 0 insertion, the corrective
 Phase 1 PR 3.5 insertion and excluding both the withdrawn parser PR 3.3 and the
-superseded terminal PR 3.4. Phase 0 reduced that to 468, and the merged PR 212,
-PR 290, and PR 301 reduced the current actual remaining work to 447. A separate
+superseded terminal PR 3.4. Phase 0 reduced that to 469, and the merged PR 212,
+PR 290, and PR 301 reduced the current actual remaining work to 448. A separate
 Phase 2 milestone is not used in the condensed burndown. Later values
 are projections after the named milestone.
 
@@ -303,22 +309,22 @@ are projections after the named milestone.
 xychart-beta
   title "WASM upstream integration PR burndown"
   x-axis ["Baseline", "P0", "Current", "P1", "P3", "P4", "P5", "P6", "P7", "P8"]
-  y-axis "Points remaining" 0 --> 547
-  line [547, 468, 447, 379, 370, 287, 208, 122, 44, 0]
+  y-axis "Points remaining" 0 --> 548
+  line [548, 469, 448, 379, 370, 287, 208, 122, 44, 0]
 ```
 
 | Milestone | Points remaining | Points completed |
 | --- | ---: | ---: |
-| Baseline | 547 | 0 |
-| End of Phase 0 | 468 | 79 |
-| Current: combined Phase 1/2 completed work | 447 | 100 |
-| Projected end of Phase 1 | 379 | 168 |
-| End of Phase 3 | 370 | 177 |
-| End of Phase 4 | 287 | 260 |
-| End of Phase 5 | 208 | 339 |
-| End of Phase 6 | 122 | 425 |
-| End of Phase 7 | 44 | 503 |
-| End of Phase 8 | 0 | 547 |
+| Baseline | 548 | 0 |
+| End of Phase 0 | 469 | 79 |
+| Current: combined Phase 1/2 completed work | 448 | 100 |
+| Projected end of Phase 1 | 379 | 169 |
+| End of Phase 3 | 370 | 178 |
+| End of Phase 4 | 287 | 261 |
+| End of Phase 5 | 208 | 340 |
+| End of Phase 6 | 122 | 426 |
+| End of Phase 7 | 44 | 504 |
+| End of Phase 8 | 0 | 548 |
 
 ## Approval Gates
 
@@ -327,6 +333,7 @@ Do not advance past a gate until the maintainer records explicit approval.
 1. The maintainer reviews the stack, gives final review and approval to bottom [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289), and asks for upstream review. Upstream merge resolves the PR 1 wx/Pillow scope, CI-owned baselines, and native Python/Pillow decision.
 2. **Completed:** [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged as the upstream PR 2 makehelp scope. Its merged head is the authority; the original 1024-byte plan was not merged unchanged.
 3. After PR 289 merges, restack the remaining PRs. Review the restacked stack and approve [upstream PR 291](https://github.com/jrincayc/ucblogo-code/pull/291) for the PR 3 Python native-result grader scope before it is marked ready and sent for upstream review.
+   Planned PR 1.5 remains `.gitignore`-only and may be submitted/restacked independently without changing the native Python/Pillow policy decision.
 4. Record PR 0 complete through merged [PR 212](https://github.com/jrincayc/ucblogo-code/pull/212) and PR 3.5 complete through merged [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301). After each predecessor merge, restack and approve one new bottom PR at a time for PR 4–9, ASAN CI scope, PTY scope, and expanded native suite scope. No higher PR becomes ready before it reaches the bottom position.
 5. Approve repository move and generated-artifact policy.
 6. Approve later shared C, WASM, browser, PWA, service-worker, deployment, and release scope.
@@ -336,6 +343,7 @@ Do not advance past a gate until the maintainer records explicit approval.
 
 - Stop a higher PR from becoming ready or merge-ready until the lower PR(s) merge and the higher PR is restacked to the bottom position.
 - Stop after planned PR 1, represented by [upstream PR 289](https://github.com/jrincayc/ucblogo-code/pull/289), until upstream records acceptance or rejection of native Python/Pillow tooling.
+- Stop a planned or live PR 1.5 if its diff leaves `.gitignore`, hides tracked source/UCBLogo build output, or imports generic framework, distribution/build, IDE, secret, or host-only policy exclusions without separate approval.
 - Planned PR 2 is complete through merged [upstream PR 290](https://github.com/jrincayc/ucblogo-code/pull/290). Any subsequent makehelp fixture or scope change requires a separately approved PR.
 - Stop after PR 3 for Python grader policy review if upstream approval is unresolved. Later PRs remain drafted or unpromoted pending the bottom-up restack cycle and upstream disposition.
 - Stop for stale, ambiguous, or unverifiable refs and test artifacts.

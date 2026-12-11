@@ -2,9 +2,9 @@
 
 This is an umbrella issue to track progress on the Web Edition upstream merge.
 
-> **Status:** Phase 0 and Phase 2 are complete. Phase 1 is awaiting the bottom-up upstream review and merge cycle; Phases 3–8 remain approval-gated and are revised against the as-built review queue.
+> **Status:** Phase 0 and Phase 2 are complete. Phase 1 is awaiting the bottom-up upstream review and merge cycle; planned PR 1.5 follows PR 1 as the `.gitignore`-only repository-hygiene PR. Phases 3–8 remain approval-gated and are revised against the as-built review queue.
 >
-> **As of:** 2026-12-11 14:15 UTC
+> **As of:** 2026-12-11 14:59 UTC
 >
 > **PR stack workflow:** Every upstream PR starts in draft. The maintainer reviews the stack, gives the final approval to the bottom PR, marks it ready, and asks for upstream review. Upstream merges that PR, then the remaining PRs are restacked and the cycle repeats. [PR 289](https://github.com/jrincayc/ucblogo-code/pull/289) is currently recorded as ready for upstream review and is the active bottom PR. This tracker does not authorize or perform PR state changes.
 
@@ -12,10 +12,10 @@ This is an umbrella issue to track progress on the Web Edition upstream merge.
 | --- | --- |
 | Integration target | [`jrincayc/ucblogo-code:master`](https://github.com/jrincayc/ucblogo-code) |
 | Frozen source snapshot | `7bb80bbda33063ef69383e5d5e4bff5957c72b7f` |
-| Current master baseline | [`46691a10f38a7598a6df77ed00c0b1a89c6eea76`](https://github.com/jrincayc/ucblogo-code/commit/46691a10f38a7598a6df77ed00c0b1a89c6eea76) |
+| Current master baseline | [`003cc461d29195cf6b529d4a68e34ee171c25830`](https://github.com/jrincayc/ucblogo-code/commit/003cc461d29195cf6b529d4a68e34ee171c25830) |
 | Merge base | `f0ca245e5215f39de7e24252fd2b1946c321c772` |
-| Overall progress | 87 of 534 estimated Fibonacci points complete |
-| Remaining | 447 estimated Fibonacci points |
+| Overall progress | 100 of 548 estimated Fibonacci points complete |
+| Remaining | 448 estimated Fibonacci points |
 | Authorization boundary | No branch operation, implementation, rebase, commit, PR, push, release, or deployment is authorized by this tracker |
 
 ## References
@@ -52,8 +52,8 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 
 | Phase | Status | Tasks | Estimated points | Remaining after phase | Approval prerequisite |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 - Audit | Complete | 11 | 79 | 455 | None; the audit is complete |
-| 1 - Test/CI/CD | Awaiting upstream review | 9 | 71 | 384 | PR 1–9 and the corrected ASAN predecessor require upstream review/merge; Python disposition remains open |
+| 0 - Audit | Complete | 11 | 79 | 469 | None; the audit is complete |
+| 1 - Test/CI/CD | Awaiting upstream review | 11 | 85 | 384 | PR 1–9 and planned PR 1.5 require upstream review/merge; Python disposition remains open |
 | 2 - Legacy bug fixes | Complete | 1 | 5 | 379 | PR 290 merged; no additional frozen-snapshot Phase 2 PR found |
 | 3 - General legacy improvements | Blocked | 3 | 9 | 370 | Merged PR 301 supplies the former termios item; parser/prompt work remains with PR 4.8 |
 | 4 - Shared C/build compatibility | Blocked | 12 | 83 | 287 | Master overlap and build foundation approval |
@@ -61,7 +61,7 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 | 6 - Browser experience | Blocked | 13 | 86 | 122 | Runtime/UI prerequisite and feature scope |
 | 7 - Tooling/PWA/deployment | Blocked | 12 | 78 | 44 | Toolchain, PWA, deployment, and release policy |
 | 8 - Docs/cleanup | Blocked | 9 | 44 | 0 | Final scope and convergence approval |
-| **Total** | 87 complete, 447 remaining | **81** | **534** | 0 |  |
+| **Total** | 100 complete, 448 remaining | **83** | **548** | 0 |  |
 
 ## Detailed Checklist
 
@@ -82,6 +82,7 @@ Estimate each top-level checklist item with the Fibonacci scale `1, 2, 3, 5, 8, 
 ### Phase 1 - Test, toolchain, CI/CD, and smoke coverage
 
 - [ ] **PR 1 - wx smoke and CI-owned baselines**: add three-scene/five-stage Python/Pillow visual smoke and reviewable image artifacts. HTML-string/literal-markup remains deferred. — **13 pts**
+- [ ] **PR 1.5 - Python cache/temp `.gitignore` hygiene**: add only standard Python bytecode, cache, test/coverage, local-environment, Jupyter, and PEP 582 ignore entries. — **1 pt**
 - [ ] **PR 3 - Python native-result grader pilot**: replace weak native JavaScript/Node grading with Python 3. — **8 pts**
 - [x] **PR 3.5 - POSIX termios portability fix**: complete in master; upstream [PR 293](https://github.com/jrincayc/ucblogo-code/pull/293) was closed after the `term.c` fix was cherry-picked/effectively merged, and [PR 301](https://github.com/jrincayc/ucblogo-code/pull/301) supplies the merge-commit record. — **3 pts**
 - [ ] **PR 4 - terminal objects CI**: run and grade the complete objects-enabled unit suite. — **5 pts**
@@ -195,7 +196,7 @@ gantt
   Phase 1/2 completed PRs (8 pts) :done, p1p2actual, 2026-12-07, 4d
 
   section Proposed
-  Phase 1 - remaining work (68 pts) :p1, 2026-12-10, 7d
+  Phase 1 - remaining work (69 pts) :p1, 2026-12-10, 7d
   Phase 3 - General improvements (9 pts) :p3, 2026-12-17, 7d
   Phase 4 - Shared C/build compatibility (83 pts) :p4, 2026-12-24, 7d
   Phase 5 - WASM skeleton (79 pts) :p5, 2026-12-31, 7d
@@ -206,48 +207,50 @@ gantt
 
 ## Burndown Chart
 
-The baseline is 534 estimated Fibonacci points. Completed Phase 0 and Phase 1/2
-PR work leave 447 points remaining. Each later value is measured at the end
+The baseline is 548 estimated Fibonacci points. Completed Phase 0 and Phase 1/2
+PR work leave 448 points remaining. Each later value is measured at the end
 of the named phase.
 
 ```mermaid
 xychart-beta
   title "WASM upstream integration burndown"
   x-axis ["Baseline", "P0", "Current", "P1", "P3", "P4", "P5", "P6", "P7", "P8"]
-  y-axis "Points remaining" 0 --> 534
-  line [534, 455, 447, 379, 370, 287, 208, 122, 44, 0]
+  y-axis "Points remaining" 0 --> 548
+  line [548, 469, 448, 379, 370, 287, 208, 122, 44, 0]
 ```
 
 | Milestone | Points remaining | Points completed at milestone |
 | --- | ---: | ---: |
-| Baseline | 534 | 0 |
-| End of Phase 0 | 455 | 79 |
-| Current: combined Phase 1/2 completed work | 447 | 87 |
-| Projected end of Phase 1 | 379 | 155 |
-| End of Phase 3 | 370 | 164 |
-| End of Phase 4 | 287 | 247 |
-| End of Phase 5 | 208 | 326 |
-| End of Phase 6 | 122 | 412 |
-| End of Phase 7 | 44 | 490 |
-| End of Phase 8 | 0 | 534 |
+| Baseline | 548 | 0 |
+| End of Phase 0 | 469 | 79 |
+| Current: combined Phase 1/2 completed work | 448 | 100 |
+| Projected end of Phase 1 | 379 | 169 |
+| End of Phase 3 | 370 | 178 |
+| End of Phase 4 | 287 | 261 |
+| End of Phase 5 | 208 | 340 |
+| End of Phase 6 | 122 | 426 |
+| End of Phase 7 | 44 | 504 |
+| End of Phase 8 | 0 | 548 |
 
 ## Approval Gates
 
 Do not advance past a gate until the maintainer records explicit approval.
 
 1. Approve PR 1 wx/Pillow smoke scope, CI-owned baselines, and reviewable screenshot artifacts.
-2. **Completed:** [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged the makehelp TDD scope and fixed-buffer correction; no additional frozen-snapshot Phase 2 PR is planned.
-3. Approve PR 3 Python native-result grader scope and standard-library-only policy.
-4. Approve PR 4–9 terminal, PTY, ASAN, and expanded-suite scope.
-5. Approve repository move and generated-artifact policy.
-6. Approve later shared C, WASM, browser, PWA, service-worker, deployment, and release scope.
-7. Approve every push, PR, rebase, force-push, and integration-branch history operation separately.
+2. Approve `.gitignore`-only PR 1.5 for standard Python cache/temp, test/coverage, local-environment, Jupyter, and PEP 582 entries.
+3. **Completed:** [PR 290](https://github.com/jrincayc/ucblogo-code/pull/290) merged the makehelp TDD scope and fixed-buffer correction; no additional frozen-snapshot Phase 2 PR is planned.
+4. Approve PR 3 Python native-result grader scope and standard-library-only policy.
+5. Approve PR 4–9 terminal, PTY, ASAN, and expanded-suite scope.
+6. Approve repository move and generated-artifact policy.
+7. Approve later shared C, WASM, browser, PWA, service-worker, deployment, and release scope.
+8. Approve every push, PR, rebase, force-push, and integration-branch history operation separately.
 
 ## Stop Conditions
 
 Stop and report an andon for:
 
 - additional Phase 1 native PR implementation before upstream records the Python/Pillow disposition; the completed PR 290 merge does not count as that approval;
+- PR 1.5 scope outside `.gitignore`, or patterns that hide tracked source/UCBLogo build output or add generic framework, distribution/build, IDE, secret, or host-policy exclusions without separate approval;
 - makehelp fixture or fix scope that adds suite, CI, ASAN/GC, or cleanup changes;
 - Pillow/package or wx-baseline scope without explicit approval;
 - implementation or PR work without explicit authorization;
