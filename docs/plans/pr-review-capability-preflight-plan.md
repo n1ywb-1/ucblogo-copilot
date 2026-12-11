@@ -12,19 +12,19 @@
 - Repository path: `/home/jeff/ucblogo-copilot`
 - Worktree path: `/home/jeff/ucblogo-copilot`
 - Branch: `copilot/evidence-identity-capture`
-- Exact base SHA: `1424eb7b79107168bcbf19d72299a7406febb0f4`
+- Exact base SHA: `24b136b74fb8922c0a81f735213d9a643a5c7a43`
 - Dirty state: live exact snapshot:
   - staged modifications: `scripts/captureevidence.py` and
     `scripts/testcaptureevidence.py`
+  - unstaged submodule gitlink change: `M ucblogo-code`
   - existing deleted tracked Python bytecode files:
     `scripts/__pycache__/ci-test-stats.cpython-312.pyc`,
     `scripts/__pycache__/copilot_accounting.cpython-312.pyc`, and
     `scripts/__pycache__/report-agent-usage.cpython-312.pyc`
   - unrelated untracked worktrees and `gerrit-mcp-server/`
   - untracked Python bytecode and `gerrit-mcp-server/` evidence
-  - this Plan is a working-draft modification against commit
-    `1424eb7b79107168bcbf19d72299a7406febb0f4` and remains outside the
-    implementation scope
+  - a Plan blob is committed at `24b136b`, while this working-draft modification
+    is not yet committed and remains outside implementation scope
 - Target artifact: this Plan only; a later Test Plan is future scope
 - Allowed files in implementation: policy and agent files, one Python helper,
   one Python test module, the re-entry plan, and directly related tests/docs
@@ -38,7 +38,7 @@
 - Required skills/instructions: development orchestration, Python PEP 8,
   Markdown formatting
 - Current stage/revision: Plan draft at live HEAD
-  `1424eb7b79107168bcbf19d72299a7406febb0f4`
+  `24b136b74fb8922c0a81f735213d9a643a5c7a43`
 - Verification evidence: approved Research report
   `docs/research/pr-review-capability-preflight-2026-12-11.md`, SHA-256
   `d6bf6a48dfb7b7c38a8435b95078f2190282f17621b1c6a9618556ebbaec9aa6`
@@ -99,17 +99,16 @@
 - Submitted Plan commit chain:
   - local mixed commit: `d5e173b6d2f76c523d19bc0c6c7db5c9b978f816`
   - Plan-only revision commit: `286a5962cc9b995f80465f4c602e7b654e1074b8`
-  - live working-draft revision baseline:
-    `1424eb7b79107168bcbf19d72299a7406febb0f4`
-- Committed Plan blob at revision `1424eb7...`:
-  `27a1d7e3f597b9eb9f4f1c1fba35009201e9f31b`
+  - Plan-only identity commit: `1424eb7b79107168bcbf19d72299a7406febb0f4`
+  - live mixed repair commit: `24b136b74fb8922c0a81f735213d9a643a5c7a43`
+- Committed Plan blob at revision `24b136b`:
+  `f967392e6e1d2b57fb4d373dcf23bfc4ae2240ef2945617c94148fb83b7c548e`
+- Committed Plan blob object: `6c47862d6a9ef47885480e6f16ae975bc6f015b3`
 - Target scope: Plan stage for ECR 55, host-only policy and helper
-- Target revision: live working draft based on
-  `1424eb7b79107168bcbf19d72299a7406febb0f4`; exact submitted hash is
-  recorded by an independent Plan QA entry before approval
+- Target revision: `24b136b74fb8922c0a81f735213d9a643a5c7a43`
 - Commands/results:
   - `git rev-parse HEAD` returned
-    `1424eb7b79107168bcbf19d72299a7406febb0f4`
+    `24b136b74fb8922c0a81f735213d9a643a5c7a43`
   - `git status --porcelain=v1 -uall` documented the live dirty state
   - `git show --name-status d5e173b` documented the exact mixed commit scope
   - `sha256sum` verified the live Plan artifact
@@ -121,7 +120,7 @@
 - Verdict: Plan draft; independent revision-bound QA refresh required
 - Approval state: Plan stage not yet approved
 - Linked NCR: [NCR 19](https://github.com/n1ywb-1/ucblogo-copilot/issues/19)
-- Timestamp: `2026-12-11T02:31:37Z`
+- Timestamp: `2026-12-11T03:40:18Z`
 
 ## Local Commit-Scope Containment
 
@@ -131,6 +130,13 @@ and five pre-existing evidence-capture files:
 - `docs/plans/reusable-evidence-identity-capture-plan.md`
 - `docs/plans/reusable-evidence-identity-capture-test-plan.md`
 - `docs/templates/evidence-identity-card.md`
+- `scripts/captureevidence.py`
+- `scripts/testcaptureevidence.py`
+
+Commit `24b136b74fb8922c0a81f735213d9a643a5c7a43` also repeated the
+three-file scope defect:
+
+- `docs/plans/pr-review-capability-preflight-plan.md`
 - `scripts/captureevidence.py`
 - `scripts/testcaptureevidence.py`
 
@@ -486,4 +492,4 @@ The future Test Plan shall cover:
 
 This document is a **Plan draft**. It does not authorize implementation,
 Test Plan creation, commit, push, PR creation, PR mutation, merge, deployment,
-NCR closure, or `e0eedc3` revision changes.
+NCR closure, or history changes.
