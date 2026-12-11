@@ -1,0 +1,11 @@
+{
+	"mcpServers": {
+		"gerrit": {
+			"type": "http",
+			"url": "http://localhost:6322/mcp",
+			"tools": [
+				"*"
+			]
+		}
+	}
+}
