@@ -764,11 +764,15 @@ def sync_wx_dribble() -> str:
         start = 0 if replaced_or_shrunk else WX_DRIBBLE_OFFSET
         new_bytes = target_text[start:]
         if WX_DRIBBLE_SOURCE.resolve() != WX_DRIBBLE_TARGET.resolve():
-            temporary = WX_DRIBBLE_TARGET.with_name(
-                WX_DRIBBLE_TARGET.name + ".tmp"
-            )
-            temporary.write_bytes(target_text)
-            temporary.replace(WX_DRIBBLE_TARGET)
+            if replaced_or_shrunk:
+                temporary = WX_DRIBBLE_TARGET.with_name(
+                    WX_DRIBBLE_TARGET.name + ".tmp"
+                )
+                temporary.write_bytes(target_text)
+                temporary.replace(WX_DRIBBLE_TARGET)
+            else:
+                with WX_DRIBBLE_TARGET.open("ab") as target:
+                    target.write(new_bytes)
         WX_DRIBBLE_OFFSET = len(target_text)
         WX_DRIBBLE_IDENTITY = identity
     except OSError as exc:
