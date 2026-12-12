@@ -115,7 +115,7 @@ WX_DRIBBLE_TARGET: Path | None = None
 WX_DRIBBLE_OFFSET = 0
 WX_DRIBBLE_ACTIVE = False
 WX_DRIBBLE_SESSION_PID: int | None = None
-WX_DRIBBLE_IDENTITY: tuple[int, int] | None = None
+WX_DRIBBLE_IDENTITY: tuple[int, int, int, int] | None = None
 
 
 class ReadlineModule(Protocol):
@@ -736,16 +736,25 @@ def sync_wx_dribble() -> str:
     try:
         target_text = WX_DRIBBLE_SOURCE.read_bytes()
         source_stat = WX_DRIBBLE_SOURCE.stat()
-        identity = (source_stat.st_dev, source_stat.st_ino)
+        identity = (
+            source_stat.st_dev,
+            source_stat.st_ino,
+            source_stat.st_size,
+            source_stat.st_mtime_ns,
+        )
     except OSError as exc:
         return f"(Could not inspect wx dribble: {exc})"
-    replaced_or_shrunk = (
-        WX_DRIBBLE_IDENTITY is not None
-        and (
-            WX_DRIBBLE_IDENTITY != identity
+    replaced_or_shrunk = False
+    if WX_DRIBBLE_IDENTITY is not None:
+        replaced_or_shrunk = (
+            WX_DRIBBLE_IDENTITY[0:2] != identity[0:2]
             or len(target_text) < WX_DRIBBLE_OFFSET
+            or (
+                len(target_text) == WX_DRIBBLE_OFFSET
+                and WX_DRIBBLE_IDENTITY[2] == len(target_text)
+                and WX_DRIBBLE_IDENTITY[3] != identity[3]
+            )
         )
-    )
     if replaced_or_shrunk:
         WX_DRIBBLE_OFFSET = 0
     if len(target_text) <= WX_DRIBBLE_OFFSET:
