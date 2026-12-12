@@ -35,11 +35,13 @@ flowchart TD
     U["Person<br/>prompt or dictated text"]
     A["logo-agent.py<br/>validate, route, and log"]
     O["Ollama /api/chat<br/>assistant reply or tool call"]
-    L["Local tools<br/>bundled help files<br/>terminal UCBLogo<br/>wx UCBLogo + dribble"]
+    L["UCBLogo<br/>terminal process<br/>or wx window"]
 
     U --> A --> O
-    O -->|tool call| L
-    L -->|tool result| O
+    O -->|tool call| A
+    A -->|validated source| L
+    L -->|output or dribble| A
+    A -->|tool result| O
     O -->|final reply| A
     A --> U
 ```
@@ -791,5 +793,32 @@ python3 scripts/testlogoagent.py
 
 The tests cover CLI options, Logo source validation, Ollama chat handling,
 chat logs, terminal binary discovery, wx dribble behavior, and safety checks.
+
+## Appendix: Detailed Data Flow
+
+This expanded view shows the individual tool calls, execution branches, and
+local evidence files that are combined in the high-level diagram near the
+beginning of the manual.
+
+```mermaid
+flowchart TD
+    User[Person] -->|prompt| Agent[logo-agent.py]
+    Agent -->|system instructions, conversation, and tools| Ollama[Ollama /api/chat]
+    Ollama -->|assistant text or tool call| Agent
+
+    Agent -->|validate and run Logo source| Backend{Execution backend}
+    Backend -->|terminal| Terminal[Persistent or fresh UCBLogo process]
+    Backend -->|Linux X11 wx| Wx[wx UCBLogo window and xdotool]
+    Terminal -->|stdout and errors| Agent
+    Wx -->|dribble transcript| Agent
+
+    Agent -->|get_logo_help word| Help[Bundled UCBLogo help]
+    Help -->|help text| Agent
+
+    Agent -->|tool result and conversation| Ollama
+    Agent -->|answer, status, and statistics| User
+    Agent -->|chat log and prompt history| Files[Local session files]
+    Wx -->|transcript copy| Files
+```
 
 <!-- Co-authored-by: GitHub Copilot. Scope: Logo agent user manual audit. Model: MAI Code 2; reasoning-effort unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: partial 00:06:00. -->
