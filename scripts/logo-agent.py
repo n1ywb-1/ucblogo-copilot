@@ -9,6 +9,7 @@ import importlib
 import json
 import os
 import re
+import select
 import shutil
 import subprocess
 import sys
@@ -74,6 +75,7 @@ DANGEROUS_LOGO_WORDS = (
     "reader",
     "renamefile",
     "rmdir",
+    "runjs",
     "save",
     "savepict",
     "savel",
@@ -116,6 +118,10 @@ WX_DRIBBLE_OFFSET = 0
 WX_DRIBBLE_ACTIVE = False
 WX_DRIBBLE_SESSION_PID: int | None = None
 WX_DRIBBLE_IDENTITY: tuple[int, int, int, int] | None = None
+TERMINAL_PROCESS: subprocess.Popen[bytes] | None = None
+TERMINAL_TEMP_DIRECTORY: Path | None = None
+TERMINAL_MASTER_FD: int | None = None
+TERMINAL_MARKER_COUNTER = 0
 
 
 class ReadlineModule(Protocol):
@@ -976,7 +982,12 @@ def ensure_wx_session(
                 stderr=subprocess.DEVNULL,
                 cwd=str(binary_root),
             )
-        except (FileNotFoundError, PermissionError, OSError) as exc:
+        except (
+            FileNotFoundError,
+            PermissionError,
+            ImportError,
+            OSError,
+        ) as exc:
             raise RuntimeError(
                 f"Could not start wx UCBLogo: {exc}"
             ) from exc
@@ -1320,6 +1331,290 @@ def build_safe_prelude() -> str:
     return "\n".join(lines) + "\n"
 
 
+def build_terminal_environment(
+    logo_binary: str,
+    directory: str,
+) -> dict[str, str]:
+    """Build the isolated environment shared by terminal Logo processes."""
+    safe_environment = {
+        "HOME": directory,
+        "TMPDIR": directory,
+        "LANG": "C.UTF-8",
+        "TERM": "dumb",
+        "LOGNAME": "logo-agent",
+        "PATH": "",
+    }
+    binary_root = Path(logo_binary).resolve().parent
+    runtime_library = binary_root / "logolib"
+    runtime_help = binary_root / "helpfiles"
+    runtime_csls = binary_root / "csls"
+    if runtime_library.is_dir():
+        safe_environment["LOGOLIB"] = str(runtime_library)
+    if runtime_help.is_dir():
+        safe_environment["LOGOHELP"] = str(runtime_help)
+    if runtime_csls.is_dir():
+        safe_environment["CSLS"] = str(runtime_csls)
+    return safe_environment
+
+
+def next_terminal_marker() -> str:
+    """Create a turn marker that is unlikely to collide with Logo output."""
+    global TERMINAL_MARKER_COUNTER
+    TERMINAL_MARKER_COUNTER += 1
+    return f"__UCBLOGO_AGENT_END_{os.getpid()}_{TERMINAL_MARKER_COUNTER}__"
+
+
+def clean_terminal_output(output: str) -> str:
+    """Remove terminal prompts and trailing whitespace from Logo output."""
+    lines: list[str] = []
+    for line in output.splitlines():
+        if line:
+            lines.append(line)
+    if lines and lines[-1] == "? ":
+        lines.pop()
+    return "\n".join(lines).strip("\n").strip("\r")
+
+
+def write_terminal_payload(file_descriptor: int, payload: bytes) -> bool:
+    """Write a complete payload to a persistent terminal PTY."""
+    remaining = memoryview(payload)
+    while remaining:
+        try:
+            written = os.write(file_descriptor, remaining)
+        except InterruptedError:
+            continue
+        except (BrokenPipeError, OSError):
+            return False
+        if written <= 0:
+            return False
+        remaining = remaining[written:]
+    return True
+
+
+def collect_persistent_terminal_output(
+    process: subprocess.Popen[bytes],
+    marker: str,
+    timeout_seconds: int,
+) -> tuple[str, str] | None:
+    """Read persistent terminal output until its turn marker or timeout."""
+    global TERMINAL_MASTER_FD
+    if TERMINAL_MASTER_FD is None:
+        return ("", "")
+
+    marker_bytes = marker.encode("utf-8")
+    stdout_bytes = bytearray()
+    deadline = time.monotonic() + timeout_seconds
+    master_fd = TERMINAL_MASTER_FD
+
+    while time.monotonic() < deadline:
+        remaining = deadline - time.monotonic()
+        readable, _, _ = select.select(
+            [master_fd],
+            [],
+            [],
+            min(0.1, remaining),
+        )
+        if readable:
+            try:
+                chunk = os.read(master_fd, 4096)
+            except OSError:
+                chunk = b""
+            if chunk:
+                stdout_bytes.extend(chunk)
+
+        marker_index = stdout_bytes.find(marker_bytes)
+        if marker_index >= 0:
+            prefix = bytes(stdout_bytes[:marker_index])
+            stdout_text = clean_terminal_output(
+                prefix.decode("utf-8", errors="replace")
+            )
+            return stdout_text, ""
+
+        if process.poll() is not None:
+            stdout_text = clean_terminal_output(
+                bytes(stdout_bytes).decode("utf-8", errors="replace")
+            )
+            return stdout_text, ""
+
+    return None
+
+
+def close_terminal_logo() -> None:
+    """Exit and clean the persistent terminal UCBLogo process."""
+    global TERMINAL_PROCESS
+    global TERMINAL_TEMP_DIRECTORY
+    global TERMINAL_MASTER_FD
+
+    process = TERMINAL_PROCESS
+    directory = TERMINAL_TEMP_DIRECTORY
+    master_fd = TERMINAL_MASTER_FD
+    TERMINAL_PROCESS = None
+    TERMINAL_TEMP_DIRECTORY = None
+    TERMINAL_MASTER_FD = None
+
+    if process is not None and process.poll() is None:
+        try:
+            if master_fd is not None:
+                if not write_terminal_payload(master_fd, b"bye\r"):
+                    raise BrokenPipeError
+            process.wait(timeout=1)
+        except (BrokenPipeError, OSError, subprocess.TimeoutExpired):
+            process.terminate()
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=1)
+
+    if master_fd is not None:
+        try:
+            os.close(master_fd)
+        except OSError:
+            pass
+
+    if directory is not None:
+        shutil.rmtree(directory, ignore_errors=True)
+
+
+def start_persistent_terminal_logo(
+    logo_binary: str,
+    timeout_seconds: int = LOGO_TIMEOUT_SECONDS,
+    allow_dangerous: bool = False,
+) -> str | None:
+    """Start one persistent terminal UCBLogo process and return an error."""
+    global TERMINAL_PROCESS
+    global TERMINAL_TEMP_DIRECTORY
+    global TERMINAL_MASTER_FD
+
+    if TERMINAL_PROCESS is not None and TERMINAL_PROCESS.poll() is None:
+        return None
+    close_terminal_logo()
+
+    if os.name == "nt" or not hasattr(os, "openpty"):
+        return "Error: Persistent terminal mode is Unix-only."
+
+    directory = tempfile.mkdtemp(prefix="ucblogo-agent-")
+    safe_environment = build_terminal_environment(logo_binary, directory)
+    try:
+        import termios
+
+        master_fd, slave_fd = os.openpty()
+        attributes = termios.tcgetattr(slave_fd)
+        attributes[3] &= ~termios.ECHO
+        termios.tcsetattr(slave_fd, termios.TCSAFLUSH, attributes)
+        process = subprocess.Popen(
+            [logo_binary],
+            stdin=slave_fd,
+            stdout=slave_fd,
+            stderr=slave_fd,
+            cwd=directory,
+            env=safe_environment,
+            bufsize=0,
+        )
+        os.close(slave_fd)
+    except (FileNotFoundError, PermissionError, OSError) as exc:
+        if "master_fd" in locals():
+            os.close(master_fd)
+        if "slave_fd" in locals():
+            os.close(slave_fd)
+        shutil.rmtree(directory, ignore_errors=True)
+        return f"Error: Could not start UCBLogo: {exc}"
+
+    TERMINAL_PROCESS = process
+    TERMINAL_TEMP_DIRECTORY = Path(directory)
+    TERMINAL_MASTER_FD = master_fd
+
+    prelude = "" if allow_dangerous else build_safe_prelude()
+    marker = next_terminal_marker()
+    prelude_payload = prelude.replace("\n", "\r")
+    startup_payload = (
+        f"{prelude_payload}print \"|{marker}|\"\r"
+    ).encode("utf-8")
+    try:
+        if not write_terminal_payload(master_fd, startup_payload):
+            close_terminal_logo()
+            return "Error: UCBLogo closed while starting."
+    except (BrokenPipeError, OSError):
+        close_terminal_logo()
+        return "Error: UCBLogo closed while starting."
+
+    startup_output = collect_persistent_terminal_output(
+        process,
+        marker,
+        timeout_seconds,
+    )
+    if startup_output is None:
+        close_terminal_logo()
+        return (
+            f"Error: UCBLogo startup timed out after {timeout_seconds}s."
+        )
+    return None
+
+
+def run_persistent_logo(
+    code: str,
+    logo_binary: str,
+    timeout_seconds: int = LOGO_TIMEOUT_SECONDS,
+    allow_dangerous: bool = False,
+) -> str:
+    """Execute Logo in a persistent terminal interpreter."""
+    global TERMINAL_PROCESS
+    global TERMINAL_MASTER_FD
+
+    code = normalize_logo_code(code)
+    structure_error = validate_logo_structure(code)
+    if structure_error is not None:
+        return f"Error: Refusing unbalanced UCBLogo source: {structure_error}"
+    if not allow_dangerous:
+        dangerous_word = find_dangerous_logo_word(code)
+        if dangerous_word is not None:
+            return (
+                f"Error: Refusing dangerous UCBLogo primitive '{dangerous_word}'. "
+                "Shell and filesystem access are disabled."
+            )
+
+    if TERMINAL_PROCESS is None or TERMINAL_PROCESS.poll() is not None:
+        startup_error = start_persistent_terminal_logo(
+            logo_binary,
+            timeout_seconds,
+            allow_dangerous,
+        )
+        if startup_error is not None:
+            return startup_error
+
+    process = TERMINAL_PROCESS
+    if process is None or TERMINAL_MASTER_FD is None:
+        return "Error: Persistent UCBLogo process is unavailable."
+
+    marker = next_terminal_marker()
+    code_payload = code.strip().replace("\n", "\r")
+    payload = f'{code_payload}\rprint "|{marker}|"\r'.encode("utf-8")
+    try:
+        if not write_terminal_payload(TERMINAL_MASTER_FD, payload):
+            close_terminal_logo()
+            return "Error: UCBLogo process closed before execution."
+    except (BrokenPipeError, OSError):
+        close_terminal_logo()
+        return "Error: UCBLogo process closed before execution."
+
+    output = collect_persistent_terminal_output(
+        process,
+        marker,
+        timeout_seconds,
+    )
+    if output is None:
+        close_terminal_logo()
+        return (
+            f"Error: UCBLogo execution timed out after {timeout_seconds}s "
+            "(check for infinite recursion or unclosed 'to' block)."
+        )
+
+    stdout_text, stderr_text = output
+    if stderr_text:
+        stdout_text += f"\n[STDERR]\n{stderr_text}"
+    return stdout_text or "(No output)"
+
+
 def run_logo(
     code: str,
     logo_binary: str,
@@ -1513,7 +1808,8 @@ def close_and_report_exit(
     display: str | None,
     chat_log: Path | None,
 ) -> None:
-    """Close wx dribble state and print session paths once."""
+    """Close persistent Logo state and print session paths once."""
+    close_terminal_logo()
     close_wx_dribble(display)
     report_exit_paths(chat_log)
 
@@ -1537,6 +1833,13 @@ def parse_args() -> argparse.Namespace:
         "--logo-bin",
         default=None,
         help="Path to the Unix UCBLogo executable.",
+    )
+    parser.add_argument(
+        "--no-persistent-logo",
+        "--no-persistent-terminal",
+        dest="persistent_terminal",
+        action="store_false",
+        help="Start a fresh Unix UCBLogo process for each run_logo call.",
     )
     parser.add_argument(
         "--ollama-url",
@@ -1706,6 +2009,20 @@ def main() -> None:
             )
         except RuntimeError as exc:
             print(f"[Warning]: {exc}")
+    elif args.backend == "terminal":
+        if logo_binary is not None and args.persistent_terminal:
+            startup_error = start_persistent_terminal_logo(
+                logo_binary,
+                timeout_seconds=args.logo_timeout,
+                allow_dangerous=args.allow_dangerous_logo,
+            )
+            if startup_error is not None:
+                print(f"[Warning]: {startup_error}")
+        atexit.register(
+            close_and_report_exit,
+            None,
+            chat_log,
+        )
     messages: list[JsonObject] = [
         {"role": "system", "content": build_system_prompt(args.verbosity)},
     ]
@@ -1723,6 +2040,9 @@ def main() -> None:
     print(format_ollama_load_stats(load_stats))
     print(f"Response verbosity: {args.verbosity}")
     print(f"Execution backend: {args.backend}")
+    if args.backend == "terminal":
+        persistence_status = "ON" if args.persistent_terminal else "OFF"
+        print(f"Terminal persistence: {persistence_status}")
     if logo_binary:
         print(f"UCBLogo: {logo_binary}")
     else:
@@ -1847,12 +2167,20 @@ def main() -> None:
                                             allow_dangerous=args.allow_dangerous_logo,
                                         )
                                     else:
-                                        result = run_logo(
-                                            source,
-                                            logo_binary,
-                                            timeout_seconds=args.logo_timeout,
-                                            allow_dangerous=args.allow_dangerous_logo,
-                                        )
+                                        if args.persistent_terminal:
+                                            result = run_persistent_logo(
+                                                source,
+                                                logo_binary,
+                                                timeout_seconds=args.logo_timeout,
+                                                allow_dangerous=args.allow_dangerous_logo,
+                                            )
+                                        else:
+                                            result = run_logo(
+                                                source,
+                                                logo_binary,
+                                                timeout_seconds=args.logo_timeout,
+                                                allow_dangerous=args.allow_dangerous_logo,
+                                            )
                                 except KeyboardInterrupt:
                                     print("\n[Stopped: Interrupted]\n")
                                     return
@@ -1927,12 +2255,20 @@ def main() -> None:
                                         allow_dangerous=args.allow_dangerous_logo,
                                     )
                                 else:
-                                    result = run_logo(
-                                        code,
-                                        logo_binary,
-                                        timeout_seconds=args.logo_timeout,
-                                        allow_dangerous=args.allow_dangerous_logo,
-                                    )
+                                    if args.persistent_terminal:
+                                        result = run_persistent_logo(
+                                            code,
+                                            logo_binary,
+                                            timeout_seconds=args.logo_timeout,
+                                            allow_dangerous=args.allow_dangerous_logo,
+                                        )
+                                    else:
+                                        result = run_logo(
+                                            code,
+                                            logo_binary,
+                                            timeout_seconds=args.logo_timeout,
+                                            allow_dangerous=args.allow_dangerous_logo,
+                                        )
                             except KeyboardInterrupt:
                                 print("\n[Stopped: Interrupted]\n")
                                 return

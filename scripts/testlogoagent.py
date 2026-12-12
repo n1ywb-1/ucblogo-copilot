@@ -19,6 +19,18 @@ run_logo = cast(
     Callable[..., str],
     namespace["run_logo"],
 )
+run_persistent_logo = cast(
+    Callable[..., str],
+    namespace["run_persistent_logo"],
+)
+close_terminal_logo = cast(
+    Callable[[], None],
+    namespace["close_terminal_logo"],
+)
+clean_terminal_output = cast(
+    Callable[[str], str],
+    namespace["clean_terminal_output"],
+)
 parse_tool_calls = cast(
     Callable[[object], list[tuple[str, dict[str, object]]]],
     namespace["parse_tool_calls"],
@@ -714,6 +726,74 @@ class LogoAgentTests(unittest.TestCase):
         self.assertEqual(environment["PATH"], "")
         self.assertEqual(environment["HOME"], cwd)
 
+    def test_clean_terminal_output_preserves_logo_lines(self) -> None:
+        """Do not confuse Logo text beginning with a question mark for prompts."""
+        output = '? hello\r\n  spaced text  \r\n?\r\n? '
+        cleaned = clean_terminal_output(output)
+
+        self.assertIn("? hello", cleaned)
+        self.assertIn("  spaced text  ", cleaned)
+        self.assertIn("\n?", cleaned)
+        self.assertFalse(cleaned.endswith("? "))
+        self.assertEqual(clean_terminal_output("?\r\n"), "?")
+
+    def test_persistent_logo_reuses_one_process_across_calls(self) -> None:
+        """Keep terminal Logo state across separate tool calls."""
+        process = MagicMock()
+        process.poll.return_value = None
+        globals_map = getattr(run_persistent_logo, "__globals__", {})
+        globals_map["TERMINAL_PROCESS"] = process
+        globals_map["TERMINAL_TEMP_DIRECTORY"] = Path("/tmp/ucblogo-agent-test")
+        globals_map["TERMINAL_MASTER_FD"] = 123
+        globals_map["TERMINAL_MARKER_COUNTER"] = 0
+
+        collect = MagicMock(side_effect=[("1", ""), ("2", "")])
+        globals_map["collect_persistent_terminal_output"] = collect
+        with patch("os.write", side_effect=lambda _fd, payload: len(payload)) as write:
+            first = run_persistent_logo(
+                'make "n 1',
+                "/tmp/ucblogo",
+                10,
+            )
+            second = run_persistent_logo(
+                'print :n',
+                "/tmp/ucblogo",
+                10,
+            )
+
+        self.assertEqual(first, "1")
+        self.assertEqual(second, "2")
+        self.assertEqual(write.call_count, 2)
+        first_payload = bytes(write.call_args_list[0].args[1])
+        second_payload = bytes(write.call_args_list[1].args[1])
+        self.assertIn(b'make "n 1', first_payload)
+        self.assertIn(b'print :n', second_payload)
+        self.assertNotIn(b"bye", first_payload)
+        self.assertNotIn(b"bye", second_payload)
+
+    def test_close_terminal_logo_sends_bye_and_cleans_state(self) -> None:
+        """Exit a persistent terminal process without a restart marker."""
+        process = MagicMock()
+        process.poll.return_value = None
+        process.wait.return_value = 0
+        globals_map = getattr(close_terminal_logo, "__globals__", {})
+        globals_map["TERMINAL_PROCESS"] = process
+        globals_map["TERMINAL_TEMP_DIRECTORY"] = Path(
+            "/tmp/ucblogo-agent-close-test"
+        )
+        globals_map["TERMINAL_MASTER_FD"] = 123
+
+        with patch("os.write", side_effect=lambda _fd, payload: len(payload)) as write:
+            with patch("os.close") as close:
+                close_terminal_logo()
+
+        write.assert_called_once_with(123, b"bye\r")
+        close.assert_called_once_with(123)
+        process.wait.assert_called_once_with(timeout=1)
+        self.assertIsNone(globals_map["TERMINAL_PROCESS"])
+        self.assertIsNone(globals_map["TERMINAL_TEMP_DIRECTORY"])
+        self.assertIsNone(globals_map["TERMINAL_MASTER_FD"])
+
     def test_allow_dangerous_disables_safe_mode_check(self) -> None:
         """Require an explicit opt-in for dangerous primitives."""
         completed = subprocess.CompletedProcess(
@@ -848,6 +928,7 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("--prompt", result.stdout)
         self.assertIn("--verbosity", result.stdout)
         self.assertIn("--history-file", result.stdout)
+        self.assertIn("--no-persistent-logo", result.stdout)
         self.assertIn("--no-history", result.stdout)
         self.assertIn("--backend", result.stdout)
         self.assertIn("--wx-bin", result.stdout)
