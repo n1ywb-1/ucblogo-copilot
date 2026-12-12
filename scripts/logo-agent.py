@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import datetime
 import urllib.error
 import urllib.request
 import urllib.parse
@@ -104,8 +105,15 @@ ToolCall: TypeAlias = tuple[str, JsonObject]
 DEFAULT_HISTORY_FILE = Path(
     "~/.cache/ucblogo-agent/history"
 ).expanduser()
+DEFAULT_CHAT_LOG_DIR = Path(
+    "~/.cache/ucblogo-agent/chats"
+).expanduser()
 WX_PROCESS: subprocess.Popen[bytes] | None = None
 WX_WINDOW_ID: str | None = None
+WX_DRIBBLE_SOURCE: Path | None = None
+WX_DRIBBLE_TARGET: Path | None = None
+WX_DRIBBLE_OFFSET = 0
+WX_DRIBBLE_ACTIVE = False
 
 
 class ReadlineModule(Protocol):
@@ -526,6 +534,251 @@ def dribble_directory(explicit_path: str | None = None) -> Path:
     return Path("~/.cache/ucblogo-agent/dribbles").expanduser()
 
 
+def chat_log_directory(explicit_path: str | None = None) -> Path:
+    """Return the directory used for timestamped chat transcripts."""
+    if explicit_path:
+        return Path(explicit_path).expanduser()
+    return DEFAULT_CHAT_LOG_DIR
+
+
+def create_chat_log(
+    log_dir: Path,
+    backend: str,
+    model: str,
+    verbosity: str,
+) -> Path:
+    """Create a timestamped Markdown chat transcript."""
+    log_dir.mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.datetime.now().astimezone().strftime(
+        "%Y%m%d-%H%M%S"
+    )
+    path = log_dir / f"ucblogo-chat-{timestamp}.md"
+    counter = 1
+    while path.exists():
+        path = log_dir / f"ucblogo-chat-{timestamp}-{counter}.md"
+        counter += 1
+    header = (
+        "# UCBLogo Agent Chat\n\n"
+        f"- Timestamp: {datetime.datetime.now().astimezone().isoformat()}\n"
+        f"- Model: `{model}`\n"
+        f"- Backend: `{backend}`\n"
+        f"- Verbosity: `{verbosity}`\n\n"
+    )
+    path.write_text(header, encoding="utf-8")
+    return path
+
+
+def append_chat_log(
+    path: Path | None,
+    role: str,
+    content: str,
+    stats: JsonObject | None = None,
+) -> None:
+    """Append one timestamped role or tool entry to a chat log."""
+    if path is None:
+        return
+    timestamp = datetime.datetime.now().astimezone().isoformat()
+    entry = f"## {role} — {timestamp}\n\n"
+    entry += content.rstrip() + "\n"
+    if stats:
+        entry += "\n```text\n"
+        for key, value in stats.items():
+            entry += f"{key}: {value}\n"
+        entry += "```\n"
+    entry += "\n"
+    with path.open("a", encoding="utf-8") as chat_file:
+        chat_file.write(entry)
+
+
+def wx_dribble_source_candidates(
+    transcript_name: str,
+    binary_root: Path,
+) -> list[Path]:
+    """Find the relative wx dribble in process, shell, or binary cwd."""
+    candidates: list[Path] = []
+    if WX_PROCESS is not None:
+        proc_cwd = Path(f"/proc/{WX_PROCESS.pid}/cwd")
+        if proc_cwd.exists():
+            candidates.append(proc_cwd / transcript_name)
+    candidates.append(Path.cwd() / transcript_name)
+    candidates.append(binary_root / transcript_name)
+    return candidates
+
+
+def start_persistent_wx_dribble(
+    wx_binary: str,
+    dribble_dir: Path,
+    display: str | None = None,
+) -> tuple[Path, Path]:
+    """Open one dribble transcript and keep it active for the wx session."""
+    global WX_DRIBBLE_SOURCE
+    global WX_DRIBBLE_TARGET
+    global WX_DRIBBLE_OFFSET
+    global WX_DRIBBLE_ACTIVE
+
+    if WX_DRIBBLE_ACTIVE:
+        if WX_DRIBBLE_SOURCE is not None and WX_DRIBBLE_TARGET is not None:
+            return WX_DRIBBLE_SOURCE, WX_DRIBBLE_TARGET
+
+    window_id = WX_WINDOW_ID
+    if window_id is None:
+        raise RuntimeError("No visible wx UCBLogo window is available.")
+
+    dribble_dir.mkdir(parents=True, exist_ok=True)
+    timestamp = time.strftime("%Y%m%d-%H%M%S")
+    transcript_name = f"ucblogo-session-{timestamp}.log"
+    transcript_target = dribble_dir / transcript_name
+    counter = 1
+    while transcript_target.exists():
+        transcript_name = f"ucblogo-session-{timestamp}-{counter}.log"
+        transcript_target = dribble_dir / transcript_name
+        counter += 1
+
+    if not send_wx_line(
+        window_id,
+        f'dribble "{transcript_name}',
+        display,
+    ):
+        raise RuntimeError("Could not start the wx UCBLogo dribble.")
+
+    deadline = time.monotonic() + 5.0
+    binary_root = Path(wx_binary).resolve().parent
+    source: Path | None = None
+    while time.monotonic() < deadline:
+        for candidate in wx_dribble_source_candidates(
+            transcript_name,
+            binary_root,
+        ):
+            if candidate.is_file():
+                source = candidate
+                break
+        if source is not None:
+            break
+        time.sleep(0.1)
+    if source is None:
+        raise RuntimeError(
+            f"wx dribble file was not created: {transcript_name}"
+        )
+
+    try:
+        source_size = source.stat().st_size
+    except OSError as exc:
+        raise RuntimeError(
+            f"Could not inspect wx dribble file: {exc}"
+        ) from exc
+
+    WX_DRIBBLE_SOURCE = source
+    WX_DRIBBLE_TARGET = transcript_target
+    WX_DRIBBLE_OFFSET = source_size
+    WX_DRIBBLE_ACTIVE = True
+    return source, transcript_target
+
+
+def sync_wx_dribble() -> str:
+    """Copy the persistent dribble and return only newly written text."""
+    global WX_DRIBBLE_OFFSET
+
+    if WX_DRIBBLE_SOURCE is None or WX_DRIBBLE_TARGET is None:
+        return "(No wx dribble active)"
+    try:
+        source_size = WX_DRIBBLE_SOURCE.stat().st_size
+    except OSError as exc:
+        return f"(Could not inspect wx dribble: {exc})"
+    if source_size <= WX_DRIBBLE_OFFSET:
+        return "(No new wx dribble output)"
+
+    try:
+        with WX_DRIBBLE_SOURCE.open("rb") as source:
+            source.seek(WX_DRIBBLE_OFFSET)
+            new_bytes = source.read()
+        WX_DRIBBLE_OFFSET = source_size
+        shutil.copyfile(WX_DRIBBLE_SOURCE, WX_DRIBBLE_TARGET)
+    except OSError as exc:
+        return f"(Could not read/save wx dribble: {exc})"
+
+    return new_bytes.decode("utf-8", errors="replace").strip() or (
+        "(No new wx dribble text)"
+    )
+
+
+def close_wx_dribble(display: str | None = None) -> None:
+    """Close the persistent wx dribble once and save its complete transcript."""
+    global WX_DRIBBLE_ACTIVE
+
+    if not WX_DRIBBLE_ACTIVE:
+        return
+    window_id = WX_WINDOW_ID
+    if window_id is not None:
+        send_wx_line(window_id, "nodribble", display)
+        time.sleep(0.15)
+    sync_text = sync_wx_dribble()
+    if sync_text.startswith("(Could not") or sync_text.startswith("(No "):
+        pass
+    WX_DRIBBLE_ACTIVE = False
+
+
+def ensure_wx_session(
+    wx_binary: str,
+    display: str | None = None,
+    startup_timeout: float = 30.0,
+) -> str:
+    """Launch wx UCBLogo immediately or attach to an existing window."""
+    global WX_PROCESS
+    global WX_WINDOW_ID
+
+    WX_WINDOW_ID = find_wx_window(display)
+    if WX_WINDOW_ID is not None:
+        return WX_WINDOW_ID
+
+    if WX_PROCESS is not None and WX_PROCESS.poll() is None:
+        wx_process_running = True
+    else:
+        wx_process_running = False
+
+    if not wx_process_running:
+        environment = os.environ.copy()
+        if display:
+            environment["DISPLAY"] = display
+        binary_root = Path(wx_binary).resolve().parent
+        runtime_library = binary_root / "logolib"
+        runtime_help = binary_root / "helpfiles"
+        runtime_csls = binary_root / "csls"
+        if runtime_library.is_dir():
+            environment["LOGOLIB"] = str(runtime_library)
+        if runtime_help.is_dir():
+            environment["LOGOHELP"] = str(runtime_help)
+        if runtime_csls.is_dir():
+            environment["CSLS"] = str(runtime_csls)
+        try:
+            WX_PROCESS = subprocess.Popen(
+                [wx_binary],
+                env=environment,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                cwd=str(binary_root),
+            )
+        except (FileNotFoundError, PermissionError, OSError) as exc:
+            raise RuntimeError(
+                f"Could not start wx UCBLogo: {exc}"
+            ) from exc
+
+    deadline = time.monotonic() + startup_timeout
+    while time.monotonic() < deadline:
+        WX_WINDOW_ID = find_wx_window(display)
+        if WX_WINDOW_ID is not None:
+            return WX_WINDOW_ID
+        if WX_PROCESS is not None and WX_PROCESS.poll() is not None:
+            raise RuntimeError(
+                "wx UCBLogo exited before its window became available."
+            )
+        time.sleep(0.25)
+    raise RuntimeError(
+        "wx UCBLogo started but no visible \"Berkeley Logo\" "
+        "window was found."
+    )
+
+
 def run_wx_logo(
     code: str,
     wx_binary: str,
@@ -550,101 +803,32 @@ def run_wx_logo(
     global WX_PROCESS
     global WX_WINDOW_ID
 
-    binary_root = Path(wx_binary).resolve().parent
-    if WX_WINDOW_ID is None:
-        WX_WINDOW_ID = find_wx_window(display)
-    if WX_PROCESS is None or WX_PROCESS.poll() is not None:
-        runtime_library = binary_root / "logolib"
-        runtime_help = binary_root / "helpfiles"
-        runtime_csls = binary_root / "csls"
-        if runtime_library.is_dir():
-            environment["LOGOLIB"] = str(runtime_library)
-        if runtime_help.is_dir():
-            environment["LOGOHELP"] = str(runtime_help)
-        if runtime_csls.is_dir():
-            environment["CSLS"] = str(runtime_csls)
-        try:
-            WX_PROCESS = subprocess.Popen(
-                [wx_binary],
-                env=environment,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                cwd=str(binary_root),
-            )
-        except (FileNotFoundError, PermissionError, OSError) as exc:
-            return f"Error: Could not start wx UCBLogo: {exc}"
-
-    deadline = time.monotonic() + 30.0
-    while WX_WINDOW_ID is None and time.monotonic() < deadline:
-        time.sleep(0.25)
-        WX_WINDOW_ID = find_wx_window(display)
-    if WX_WINDOW_ID is None:
-        return (
-            "Error: wx UCBLogo started but no visible "
-            "\"Berkeley Logo\" window was found."
+    try:
+        window_id = ensure_wx_session(wx_binary, display)
+    except RuntimeError as exc:
+        return f"Error: {exc}"
+    try:
+        start_persistent_wx_dribble(
+            wx_binary,
+            dribble_dir,
+            display,
         )
-
-    dribble_dir.mkdir(parents=True, exist_ok=True)
-    timestamp = time.strftime("%Y%m%d-%H%M%S")
-    transcript_name = f"ucblogo-{timestamp}.log"
-    transcript = dribble_dir / transcript_name
-    counter = 1
-    while transcript.exists():
-        transcript_name = f"ucblogo-{timestamp}-{counter}.log"
-        transcript = dribble_dir / transcript_name
-        counter += 1
-
-    if not send_wx_line(
-        WX_WINDOW_ID,
-        f'dribble "{transcript_name}',
-        display,
-    ):
-        return "Error: Could not send dribble setup to wx UCBLogo."
-    time.sleep(0.15)
+    except RuntimeError as exc:
+        return f"Error: {exc}"
 
     for line in normalized.splitlines():
         if line.strip() and not send_wx_line(
-            WX_WINDOW_ID,
+            window_id,
             line,
             display,
         ):
-            send_wx_line(WX_WINDOW_ID, "nodribble", display)
             return "Error: Could not send Logo code to wx UCBLogo."
 
-    if not send_wx_line(WX_WINDOW_ID, "nodribble", display):
-        return "Error: Could not close the wx UCBLogo dribble."
-
-    deadline = time.monotonic() + 5.0
-    while time.monotonic() < deadline:
-        source_candidates: list[Path] = []
-        if WX_PROCESS is not None:
-            proc_cwd = Path(f"/proc/{WX_PROCESS.pid}/cwd")
-            if proc_cwd.exists():
-                source_candidates.append(proc_cwd / transcript_name)
-        source_candidates.append(Path.cwd() / transcript_name)
-        source_candidates.append(binary_root / transcript_name)
-
-        for source in source_candidates:
-            if source.is_file():
-                try:
-                    text = source.read_text(
-                        encoding="utf-8",
-                        errors="replace",
-                    )
-                except OSError:
-                    continue
-                if text:
-                    try:
-                        shutil.copyfile(source, transcript)
-                    except OSError as exc:
-                        return (
-                            f"Error: Could not save wx dribble "
-                            f"{source}: {exc}"
-                        )
-                    return f"{text.strip()}\n[Dribble]: {transcript}"
-        time.sleep(0.1)
-    return f"Error: Dribble transcript was not produced: {transcript}"
+    time.sleep(0.5)
+    dribble_text = sync_wx_dribble()
+    if WX_DRIBBLE_TARGET is None:
+        return dribble_text
+    return f"{dribble_text}\n[Dribble]: {WX_DRIBBLE_TARGET}"
 
 
 def get_logo_help(word: str) -> str:
@@ -1079,6 +1263,16 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Directory for saved wx dribble transcripts.",
     )
+    parser.add_argument(
+        "--chat-log-dir",
+        default=None,
+        help="Directory for timestamped chat logs.",
+    )
+    parser.add_argument(
+        "--no-chat-log",
+        action="store_true",
+        help="Disable chat transcript logging.",
+    )
     return parser.parse_args()
 
 
@@ -1111,6 +1305,37 @@ def main() -> None:
         if args.backend == "wx"
         else resolve_logo_binary(args.logo_bin)
     )
+    chat_log: Path | None = None
+    if not args.no_chat_log:
+        try:
+            chat_log = create_chat_log(
+                chat_log_directory(args.chat_log_dir),
+                args.backend,
+                args.model,
+                args.verbosity,
+            )
+            print(f"Chat log: {chat_log}")
+        except OSError as exc:
+            print(f"[Warning]: Could not create chat log: {exc}")
+    if args.backend == "wx" and logo_binary is not None:
+        try:
+            window_id = ensure_wx_session(
+                logo_binary,
+                display=args.wx_display,
+            )
+            dribble_source, dribble_target = start_persistent_wx_dribble(
+                logo_binary,
+                dribble_directory(args.dribble_dir),
+                display=args.wx_display,
+            )
+            print(f"wx window: {window_id}")
+            print(f"wx dribble: {dribble_target}")
+            atexit.register(
+                close_wx_dribble,
+                args.wx_display,
+            )
+        except RuntimeError as exc:
+            print(f"[Warning]: {exc}")
     messages: list[JsonObject] = [
         {"role": "system", "content": build_system_prompt(args.verbosity)},
     ]
@@ -1180,6 +1405,7 @@ def main() -> None:
         if not user_input:
             continue
 
+        append_chat_log(chat_log, "User", user_input)
         messages.append({"role": "user", "content": user_input})
 
         for attempt in range(1, MAX_RETRIES + 1):
@@ -1205,11 +1431,15 @@ def main() -> None:
             raw_stats = msg.get("_stats")
             if isinstance(raw_stats, dict):
                 print(f"\n{format_turn_stats(raw_stats)}\n")
+                append_chat_log(chat_log, "Stats", "", raw_stats)
             chat_msg = {
                 key: value
                 for key, value in msg.items()
                 if key != "_stats"
             }
+            assistant_content = msg.get("content")
+            if isinstance(assistant_content, str) and assistant_content:
+                append_chat_log(chat_log, "Assistant", assistant_content)
             messages.append(chat_msg)
 
             tool_calls = parse_tool_calls(msg.get("tool_calls"))
@@ -1257,6 +1487,11 @@ def main() -> None:
                                     print("\n[Stopped: Interrupted]\n")
                                     return
                             print(f"\n  Logo output:\n{result}\n")
+                            append_chat_log(
+                                chat_log,
+                                "Tool: run_logo",
+                                result,
+                            )
                 break
 
             for name, arguments in tool_calls:
@@ -1282,6 +1517,7 @@ def main() -> None:
                             print("\n[Stopped: Interrupted]\n")
                             return
                     print(f"  [Help]: {result}\n")
+                    append_chat_log(chat_log, "Tool: get_logo_help", result)
                     messages.append({
                         "role": "tool",
                         "content": result,
@@ -1331,6 +1567,7 @@ def main() -> None:
                                 print("\n[Stopped: Interrupted]\n")
                                 return
                     print(f"\n  Logo output:\n{result}\n")
+                    append_chat_log(chat_log, "Tool: run_logo", result)
                     messages.append({
                         "role": "tool",
                         "content": result,

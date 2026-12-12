@@ -55,6 +55,14 @@ save_readline_history = cast(
     Callable[[object | None, Path], None],
     namespace["save_readline_history"],
 )
+sync_wx_dribble = cast(
+    Callable[[], str],
+    namespace["sync_wx_dribble"],
+)
+close_wx_dribble = cast(
+    Callable[[str | None], None],
+    namespace["close_wx_dribble"],
+)
 resolve_wx_binary = cast(
     Callable[[str | None], str | None],
     namespace["resolve_wx_binary"],
@@ -80,12 +88,60 @@ format_ollama_load_stats = cast(
     Callable[[list[dict[str, object]]], str],
     namespace["format_ollama_load_stats"],
 )
+chat_log_directory = cast(
+    Callable[[str | None], Path],
+    namespace["chat_log_directory"],
+)
+create_chat_log = cast(
+    Callable[[Path, str, str, str], Path],
+    namespace["create_chat_log"],
+)
+append_chat_log = cast(
+    Callable[[Path | None, str, str, dict[str, object] | None], None],
+    namespace["append_chat_log"],
+)
 
 SCRIPT = Path(__file__).with_name("logo-agent.py")
 
 
 class LogoAgentTests(unittest.TestCase):
     """Exercise executable discovery and tool-call behavior."""
+
+    def test_create_and_append_chat_log(self) -> None:
+        """Create one timestamped chat log with role-separated entries."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = create_chat_log(
+                Path(directory),
+                "terminal",
+                "test-model",
+                "terse",
+            )
+            append_chat_log(path, "User", "print hello world", None)
+            append_chat_log(
+                path,
+                "Stats",
+                "",
+                {"latency": "1.950s", "tokens_in": 1126},
+            )
+
+            text = path.read_text(encoding="utf-8")
+
+        self.assertIn("# UCBLogo Agent Chat", text)
+        self.assertIn("- Backend: `terminal`", text)
+        self.assertIn("## User —", text)
+        self.assertIn("print hello world", text)
+        self.assertIn("## Stats —", text)
+        self.assertIn("tokens_in: 1126", text)
+
+    def test_chat_log_directory_explicit_and_default(self) -> None:
+        """Support custom chat paths and a persistent default."""
+        custom = chat_log_directory("/tmp/ucblogo-chats")
+        default = chat_log_directory(None)
+
+        self.assertEqual(custom, Path("/tmp/ucblogo-chats"))
+        self.assertTrue(str(default).endswith(
+            "/.cache/ucblogo-agent/chats"
+        ))
 
     def test_resolve_wx_binary_requires_executable_file(self) -> None:
         """Require an explicit wx path to point to an executable file."""
@@ -108,6 +164,30 @@ class LogoAgentTests(unittest.TestCase):
         self.assertTrue(str(default).endswith(
             "/.cache/ucblogo-agent/dribbles"
         ))
+
+    def test_sync_wx_dribble_reads_only_new_bytes(self) -> None:
+        """Tail persistent dribble output and copy it to the cache."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.log"
+            target = root / "target.log"
+            source.write_text("? print [old]\n", encoding="utf-8")
+
+            sync_globals = getattr(sync_wx_dribble, "__globals__", {})
+            sync_globals["WX_DRIBBLE_SOURCE"] = source
+            sync_globals["WX_DRIBBLE_TARGET"] = target
+            sync_globals["WX_DRIBBLE_OFFSET"] = source.stat().st_size
+            sync_globals["WX_DRIBBLE_ACTIVE"] = True
+            with source.open("a", encoding="utf-8") as dribble:
+                dribble.write("hello world\n")
+
+            result = sync_wx_dribble()
+
+            self.assertIn("hello world", result)
+            self.assertIn(
+                "hello world",
+                target.read_text(encoding="utf-8"),
+            )
 
     def test_send_wx_line_types_text_and_return(self) -> None:
         """Send one UCBLogo line through xdotool."""
@@ -553,6 +633,8 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("--backend", result.stdout)
         self.assertIn("--wx-bin", result.stdout)
         self.assertIn("--dribble-dir", result.stdout)
+        self.assertIn("--chat-log-dir", result.stdout)
+        self.assertIn("--no-chat-log", result.stdout)
 
 
 if __name__ == "__main__":
