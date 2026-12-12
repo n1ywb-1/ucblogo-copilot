@@ -29,3 +29,6 @@
 [submodule "gerrit-mcp-server"]
 	path = gerrit-mcp-server
 	url = https://github.com/GerritCodeReview/gerrit-mcp-server.git
+[submodule "wxWidgets"]
+	path = wxWidgets
+	url = https://github.com/wxWidgets/wxWidgets.git
