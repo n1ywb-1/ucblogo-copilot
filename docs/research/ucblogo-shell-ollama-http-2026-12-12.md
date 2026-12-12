@@ -1,6 +1,6 @@
 # Research Findings: UCBLogo Shell and HTTP Options
 
-**Status:** Partial
+**Status:** Complete
 **Researched:** 2026-12-12 UTC
 **Question:** Can UCBLogo call Ollama through `shell`, and what is the
 smallest reliable HTTP interface for terminal and wx editions?
@@ -63,6 +63,131 @@ No source, dependency, or build configuration was changed.
 | E8 | Terminal pure-Logo Ollama CLI completed successfully. | Direct observation | High | built terminal executable, 2026-12-12 UTC | Demonstrates a temporary workable path. |
 | E9 | wx pure-Logo Ollama CLI timed out. | Direct observation | High | Xvfb wx executable, 2026-12-12 UTC | Blocks reliable cross-edition `shell` use. |
 | E10 | `shell` lost newline-free stdout and ignored exit status/stderr. | Direct observation | High | terminal executable probes, 2026-12-12 UTC | HTTP primitive should not rely on this path. |
+| E11 | The private upstream worktree has no curl, socket, or HTTP implementation in source. | Direct observation | High | private worktree repository search, 2026-12-12 UTC | An HTTP adapter is genuinely needed. |
+| E12 | The wx build links `wx_baseu_net-3.2`, and wx 3.2 provides `wxHTTP` with POST, headers, timeout, and input-stream support. | Documented fact | High | private build configuration and wx header, 2026-12-12 UTC | wx can use a native wx network adapter. |
+| E13 | The terminal build has no HTTP library in its link line. OpenSSL and curl runtime/header availability differ: OpenSSL 3.0.13 headers/libs are present, curl runtime is present, and curl headers are absent. | Direct observation | High | private build and local toolchain, 2026-12-12 UTC | Terminal implementation needs POSIX sockets or a curl development dependency. |
+| E14 | Primitive arguments can use existing `string_arg`, `pos_int_arg`, `make_strnode`, `make_intnode`, and `cons_list` conventions. | Documented fact | High | `ucblogo-code/lists.c:330-345`; `ucblogo-code/coms.c:237-259`; `ucblogo-code/logodata.c:283-303,346-350,433-454`, 2026-12-12 UTC | The HTTP primitive can retain Logo memory/error patterns. |
+
+## Private HTTP Exploration
+
+The private worktree was:
+
+- Branch: `investigate/http-2026-12-12`
+- Revision: `003cc461d29195cf6b529d4a68e34ee171c25830`
+- State: clean and read-only
+
+### Existing Libraries
+
+The wx build is already linked with `-lwx_baseu_net-3.2`. wx 3.2's local
+`wx/protocol/http.h` exposes `wxHTTP::SetMethod`, `SetHeader`,
+`SetPostText`, `SetPostBuffer`, `SetTimeout`, `Connect`, `GetInputStream`,
+and `GetResponse`. This is sufficient for a synchronous wx HTTP POST
+adapter. HTTPS support is platform/library dependent but not the smallest
+Ollama-local implementation.
+
+The non-WX build has no HTTP library in its `Makefile.am` sources or link
+line. The environment has OpenSSL headers and libraries, a curl runtime
+library, but no curl development header. Therefore the first terminal
+adapter should either implement a small plain-HTTP socket client or add
+curl development support in a later build-design change. Plain HTTP is
+sufficient for `http://127.0.0.1:11434`.
+
+No existing curl, socket, libcurl, wxHTTP, or fetch implementation was
+found in the private source search.
+
+### Shared Primitive Shape
+
+A generic operation is more reusable than an Ollama-specific primitive:
+
+```logo
+make "reply httppost "http://127.0.0.1:11434/api/generate :body
+make "reply (httppost "http://127.0.0.1:11434/api/generate :body 30)
+```
+
+A suitable first primitive metadata shape is:
+
+```c
+{"httppost", 2, 2, 3, PREFIX_PRIORITY, lhttppost}
+```
+
+- URL: string argument.
+- Body: string argument.
+- Optional timeout: integer seconds or milliseconds, initially seconds for
+  a simple contract.
+
+The first result shape should preserve HTTP status separately from transport:
+
+```logo
+[200 |{"response":"OK"}|]
+```
+
+For implementation clarity:
+
+```c
+return cons(make_intnode(http_status),
+            cons(make_strnode(response_buffer, NULL, response_length,
+                              STRING, strnzcpy),
+                 NIL));
+```
+
+If no HTTP response exists, call `err_logo(USER_ERR_MESSAGE,
+make_strnode(error_buffer, NULL, error_length, STRING, strnzcpy))` or
+throw a dedicated HTTP error after one is defined.
+
+The return body should be copied into a Logo string with `make_strnode`,
+not kept in a caller-owned buffer. That routine copies into a
+`string_block` and participates in existing Logo allocation/error handling.
+
+### Native Adapter
+
+A minimal native plain-HTTP implementation would:
+
+- parse `http://host[:port]/path`;
+- use `getaddrinfo`, `socket`, `connect`, `send`, and `recv`;
+- set `Content-Type: application/json`, `Content-Length`, `Connection: close`,
+  and `Host`;
+- read headers and enforce a response/content-length policy;
+- preserve an HTTP status number and dynamic response body;
+- enforce connect/read/write deadlines;
+- remain separate from `SHELL` and require no shell quoting.
+
+HTTPS is a separate adapter requirement. A curl-development dependency or
+explicit TLS implementation would be needed for native HTTPS.
+
+### wx Adapter
+
+A wx implementation would:
+
+- link through the existing `wx_baseu_net-3.2` component;
+- parse URL host, port, and path;
+- call `wxHTTP::SetMethod("POST")`;
+- set JSON content type and post text/buffer;
+- call `wxHTTP::SetTimeout(timeout)`;
+- call `Connect(host, port)` and `GetInputStream(path)`;
+- read into a dynamic buffer and return status plus body;
+- expose transport failure and timeout separately.
+
+`wxHTTP::GetInputStream` is synchronous. A true interactive primitive
+must not block the wx event loop indefinitely. The smallest reliable
+design is a worker-thread request plus a queued wx callback or evaluator
+continuation. A timeout alone does not make the UI responsive.
+
+### Streaming and Ollama
+
+The first HTTP primitive can use Ollama's `stream:false` mode, so a complete
+JSON body arrives before Logo evaluation resumes. Streaming Ollama output
+is a separate asynchronous contract and should not be included in the initial
+gate.
+
+The Ollama JSON body can remain bound data:
+
+```logo
+make "body |{"model":"hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL","prompt":"Reply with exactly OK","stream":false}|
+```
+
+No JSON brace/list parsing is required when the body is passed as a Logo
+word. JSON response parsing remains separate and can be performed in a
+later Ollama-specific wrapper.
 
 ## Options and Trade-offs
 
@@ -113,39 +238,51 @@ Costs and risks:
 
 ## Planning Handoff
 
-The HTTP option is the stronger design direction. The next private-workspace
-pass should answer:
+The HTTP option is the stronger design direction.
 
-- Which HTTP client libraries are already linked or available.
-- Which primitive patterns support fixed and variable arity.
-- Which existing result/error conventions should be reused.
-- Whether a shared C implementation is practical across terminal and wx.
-- Which Web Edition HTTP mechanism can preserve the same semantics.
-- What timeout, redirect, TLS, streaming, cancellation, and status behavior
-  the initial contract should include.
+The smallest implementation-ready first gate is:
+
+- one general synchronous `httppost url body optional_timeout` primitive;
+- plain HTTP support for terminal and wx;
+- bound string arguments rather than shell text;
+- `[http_status response_body]` success and transport-error return behavior;
+- worker-thread or callback integration for wx instead of blocking the GUI;
+- no streaming in the first implementation;
+- Ollama `stream:false` in the first application wrapper.
+
+The next planning gate should decide native plain-HTTP sockets versus adding
+curl development support, because both are viable but have different
+dependency, TLS, redirect, and maintenance implications.
 
 ## Constraints and Dependencies
 
 - The current source is `ucblogo-code` revision
   `003cc461d29195cf6b529d4a68e34ee171c25830`.
 - `ucblogo-code` is a submodule in the host repository.
-- The temporary worktree and branch used for the shell probe were removed.
-- No HTTP implementation was attempted in this partial pass.
+- The shell probe used a temporary worktree that was removed.
+- The private HTTP branch `investigate/http-2026-12-12` remains a
+  read-only worktree at `/tmp/ucblogo-http-investigation`.
+- No HTTP implementation or source edit was attempted.
 - No push or pull request was requested.
 
 ## Unknowns and Unverified Items
 
-- Existing libcurl or socket support in configure/build metadata.
-- Existing wx HTTP classes and linkage in the current build.
-- Web Edition HTTP/fetch support and C/JS bridge conventions.
+- Native plain-HTTP versus curl-development support.
+- Native redirect and HTTPS behavior.
+- Web Edition HTTP/fetch support and C/JS bridge conventions, not inspected
+  in the upstream native source.
 - Streaming Ollama response semantics.
-- Exact Logo `NODE` result shape for HTTP status/body/error.
+- Whether the HTTP response body should be a Logo word or an array/list for
+  large and binary-safe data.
 
 ## Search Coverage and Limitations
 
 Inspected repository-local `shell` help and implementation, wx source,
-Autotools build configuration, local Ollama server, and local curl.
-Did not modify source or dependencies. Did not attempt an HTTP C primitive.
+Autotools build configuration, primitive and string argument patterns,
+local Ollama server, local curl, wx network headers, and local HTTP/TLS
+toolchain availability. Searched the private upstream worktree for existing
+curl, sockets, wxHTTP, and fetch implementations. Did not modify source or
+dependencies. Did not attempt an HTTP C primitive.
 
 ## Sources
 
@@ -154,6 +291,10 @@ Did not modify source or dependencies. Did not attempt an HTTP C primitive.
 - [`ucblogo-code/coms.c`](../../ucblogo-code/coms.c)
 - [`ucblogo-code/wxterm.c`](../../ucblogo-code/wxterm.c)
 - [`ucblogo-code/wxMain.cpp`](../../ucblogo-code/wxMain.cpp)
+- [`ucblogo-code/lists.c`](../../ucblogo-code/lists.c)
+- [`ucblogo-code/logodata.c`](../../ucblogo-code/logodata.c)
+- [`ucblogo-code/init.c`](../../ucblogo-code/init.c)
+- Local wxHTTP header: `/usr/include/wx-3.2/wx/protocol/http.h`
 - [jrincayc/ucblogo-code upstream](https://github.com/jrincayc/ucblogo-code)
 - Ollama local API: `http://127.0.0.1:11434`
 
