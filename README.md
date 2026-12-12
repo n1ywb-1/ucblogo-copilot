@@ -40,6 +40,7 @@ cross-repository automation.
 - [Choose a development target](#choose-a-development-target)
 - [Native terminal quick start](#native-terminal-quick-start)
 - [wxWidgets quick start](#wxwidgets-quick-start)
+- [UCBLogo local AI agent user manual](docs/logo-agent-user-manual.md)
 - [Web Edition quick start](#web-edition-quick-start)
 - [Working in VS Code](#working-in-vs-code)
 - [Host repository workflows](#host-repository-workflows)
