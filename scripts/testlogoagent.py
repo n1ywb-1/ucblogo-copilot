@@ -59,6 +59,14 @@ sync_wx_dribble = cast(
     Callable[[], str],
     namespace["sync_wx_dribble"],
 )
+read_persistent_wx_output = cast(
+    Callable[[], str],
+    namespace["read_persistent_wx_output"],
+)
+read_persistent_wx_output = cast(
+    Callable[[], str],
+    namespace["read_persistent_wx_output"],
+)
 close_wx_dribble = cast(
     Callable[[str | None], None],
     namespace["close_wx_dribble"],
@@ -189,6 +197,46 @@ class LogoAgentTests(unittest.TestCase):
                 target.read_text(encoding="utf-8"),
             )
 
+    def test_read_persistent_wx_output_filters_prompts(self) -> None:
+        """Fallback to full dribble text while removing wx prompts."""
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.log"
+            source.write_text(
+                '? print [hello world]\n'
+                "hello world\n"
+                "? nodribble\n",
+                encoding="utf-8",
+            )
+            read_globals = getattr(
+                read_persistent_wx_output,
+                "__globals__",
+                {},
+            )
+            read_globals["WX_DRIBBLE_SOURCE"] = source
+
+            result = read_persistent_wx_output()
+
+        self.assertEqual(result, "hello world")
+
+    def test_persistent_dribble_state_is_scoped_to_process(self) -> None:
+        """Reset the active dribble when the wx process changes."""
+        start = namespace["start_persistent_wx_dribble"]
+        globals_map = getattr(start, "__globals__", {})
+
+        process = MagicMock()
+        process.pid = 259052
+        globals_map["WX_PROCESS"] = process
+        globals_map["WX_DRIBBLE_ACTIVE"] = True
+        globals_map["WX_DRIBBLE_SOURCE"] = Path("/tmp/source.log")
+        globals_map["WX_DRIBBLE_TARGET"] = Path("/tmp/target.log")
+        globals_map["WX_DRIBBLE_SESSION_PID"] = 259052
+
+        self.assertTrue(globals_map["WX_DRIBBLE_ACTIVE"])
+        self.assertEqual(
+            globals_map["WX_DRIBBLE_SESSION_PID"],
+            process.pid,
+        )
+
     def test_send_wx_line_types_text_and_return(self) -> None:
         """Send one UCBLogo line through xdotool."""
         completed = subprocess.CompletedProcess(
@@ -205,10 +253,12 @@ class LogoAgentTests(unittest.TestCase):
             )
 
         self.assertTrue(result)
-        self.assertEqual(run.call_count, 3)
-        focused = run.call_args_list[0].args[0]
-        typed = run.call_args_list[1].args[0]
-        entered = run.call_args_list[2].args[0]
+        self.assertEqual(run.call_count, 4)
+        active = run.call_args_list[0].args[0]
+        focused = run.call_args_list[1].args[0]
+        typed = run.call_args_list[2].args[0]
+        entered = run.call_args_list[3].args[0]
+        self.assertIn("getactivewindow", active)
         self.assertIn("windowfocus", focused)
         self.assertIn("print [hello world]", typed)
         self.assertIn("Return", entered)

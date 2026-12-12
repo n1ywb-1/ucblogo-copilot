@@ -114,6 +114,7 @@ WX_DRIBBLE_SOURCE: Path | None = None
 WX_DRIBBLE_TARGET: Path | None = None
 WX_DRIBBLE_OFFSET = 0
 WX_DRIBBLE_ACTIVE = False
+WX_DRIBBLE_SESSION_PID: int | None = None
 
 
 class ReadlineModule(Protocol):
@@ -482,6 +483,18 @@ def send_wx_line(
     if display:
         environment["DISPLAY"] = display
     try:
+        active = subprocess.run(
+            ["xdotool", "getactivewindow"],
+            env=environment,
+            text=True,
+            capture_output=True,
+            timeout=5,
+        )
+        active_window = (
+            active.stdout.strip()
+            if active.returncode == 0
+            else None
+        )
         focused = subprocess.run(
             [
                 "xdotool",
@@ -522,6 +535,18 @@ def send_wx_line(
             capture_output=True,
             timeout=5,
         )
+        if active_window and active_window != window_id:
+            subprocess.run(
+                [
+                    "xdotool",
+                    "windowfocus",
+                    "--sync",
+                    active_window,
+                ],
+                env=environment,
+                capture_output=True,
+                timeout=5,
+            )
         return entered.returncode == 0
     except (FileNotFoundError, subprocess.TimeoutExpired):
         return False
@@ -600,6 +625,13 @@ def wx_dribble_source_candidates(
         proc_cwd = Path(f"/proc/{WX_PROCESS.pid}/cwd")
         if proc_cwd.exists():
             candidates.append(proc_cwd / transcript_name)
+        try:
+            resolved_cwd = Path(
+                os.readlink(f"/proc/{WX_PROCESS.pid}/cwd")
+            )
+            candidates.append(resolved_cwd / transcript_name)
+        except (OSError, ValueError):
+            pass
     candidates.append(Path.cwd() / transcript_name)
     candidates.append(binary_root / transcript_name)
     return candidates
@@ -615,8 +647,17 @@ def start_persistent_wx_dribble(
     global WX_DRIBBLE_TARGET
     global WX_DRIBBLE_OFFSET
     global WX_DRIBBLE_ACTIVE
+    global WX_DRIBBLE_SESSION_PID
 
-    if WX_DRIBBLE_ACTIVE:
+    session_pid = (
+        WX_PROCESS.pid
+        if WX_PROCESS is not None
+        else None
+    )
+    if (
+        WX_DRIBBLE_ACTIVE
+        and WX_DRIBBLE_SESSION_PID == session_pid
+    ):
         if WX_DRIBBLE_SOURCE is not None and WX_DRIBBLE_TARGET is not None:
             return WX_DRIBBLE_SOURCE, WX_DRIBBLE_TARGET
 
@@ -636,41 +677,30 @@ def start_persistent_wx_dribble(
 
     if not send_wx_line(
         window_id,
+        "nodribble",
+        display,
+    ):
+        raise RuntimeError("Could not clear an existing wx dribble.")
+    time.sleep(0.15)
+
+    if not send_wx_line(
+        window_id,
         f'dribble "{transcript_name}',
         display,
     ):
         raise RuntimeError("Could not start the wx UCBLogo dribble.")
-
-    deadline = time.monotonic() + 5.0
     binary_root = Path(wx_binary).resolve().parent
-    source: Path | None = None
-    while time.monotonic() < deadline:
-        for candidate in wx_dribble_source_candidates(
-            transcript_name,
-            binary_root,
-        ):
-            if candidate.is_file():
-                source = candidate
-                break
-        if source is not None:
-            break
-        time.sleep(0.1)
-    if source is None:
-        raise RuntimeError(
-            f"wx dribble file was not created: {transcript_name}"
-        )
-
-    try:
-        source_size = source.stat().st_size
-    except OSError as exc:
-        raise RuntimeError(
-            f"Could not inspect wx dribble file: {exc}"
-        ) from exc
+    candidates = wx_dribble_source_candidates(
+        transcript_name,
+        binary_root,
+    )
+    source = candidates[0]
 
     WX_DRIBBLE_SOURCE = source
     WX_DRIBBLE_TARGET = transcript_target
-    WX_DRIBBLE_OFFSET = source_size
+    WX_DRIBBLE_OFFSET = 0
     WX_DRIBBLE_ACTIVE = True
+    WX_DRIBBLE_SESSION_PID = session_pid
     return source, transcript_target
 
 
@@ -701,9 +731,70 @@ def sync_wx_dribble() -> str:
     )
 
 
+def collect_wx_dribble_output(timeout_seconds: float = 5.0) -> str:
+    """Poll the persistent dribble until one turn has produced output."""
+    pieces: list[str] = []
+    deadline = time.monotonic() + timeout_seconds
+    idle_started: float | None = None
+
+    while time.monotonic() < deadline:
+        piece = sync_wx_dribble()
+        if (
+            piece
+            and not piece.startswith("(")
+        ):
+            pieces.append(piece)
+            idle_started = None
+        elif pieces:
+            if idle_started is None:
+                idle_started = time.monotonic()
+            elif time.monotonic() - idle_started >= 0.5:
+                break
+        time.sleep(0.25)
+
+    return "\n".join(pieces).strip()
+
+
+def read_persistent_wx_output() -> str:
+    """Read the complete dribble as a fallback after incremental tail misses."""
+    candidates: list[Path] = []
+    if WX_DRIBBLE_SOURCE is not None:
+        candidates.append(WX_DRIBBLE_SOURCE)
+    if WX_DRIBBLE_TARGET is not None:
+        candidates.append(WX_DRIBBLE_TARGET)
+    text = ""
+    for candidate in candidates:
+        try:
+            candidate_text = candidate.read_text(
+                encoding="utf-8",
+                errors="replace",
+            )
+        except OSError:
+            continue
+        if candidate_text:
+            text = candidate_text
+            break
+    if not text:
+        return ""
+    lines: list[str] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if (
+            stripped
+            and not stripped.startswith("? ")
+            and stripped.lower() != "nodribble"
+        ):
+            lines.append(stripped)
+    return "\n".join(lines).strip()
+
+
 def close_wx_dribble(display: str | None = None) -> None:
     """Close the persistent wx dribble once and save its complete transcript."""
     global WX_DRIBBLE_ACTIVE
+    global WX_DRIBBLE_SOURCE
+    global WX_DRIBBLE_TARGET
+    global WX_DRIBBLE_OFFSET
+    global WX_DRIBBLE_SESSION_PID
 
     if not WX_DRIBBLE_ACTIVE:
         return
@@ -715,6 +806,10 @@ def close_wx_dribble(display: str | None = None) -> None:
     if sync_text.startswith("(Could not") or sync_text.startswith("(No "):
         pass
     WX_DRIBBLE_ACTIVE = False
+    WX_DRIBBLE_SOURCE = None
+    WX_DRIBBLE_TARGET = None
+    WX_DRIBBLE_OFFSET = 0
+    WX_DRIBBLE_SESSION_PID = None
 
 
 def ensure_wx_session(
@@ -725,6 +820,11 @@ def ensure_wx_session(
     """Launch wx UCBLogo immediately or attach to an existing window."""
     global WX_PROCESS
     global WX_WINDOW_ID
+    global WX_DRIBBLE_SOURCE
+    global WX_DRIBBLE_TARGET
+    global WX_DRIBBLE_OFFSET
+    global WX_DRIBBLE_ACTIVE
+    global WX_DRIBBLE_SESSION_PID
 
     WX_WINDOW_ID = find_wx_window(display)
     if WX_WINDOW_ID is not None:
@@ -736,6 +836,19 @@ def ensure_wx_session(
         wx_process_running = False
 
     if not wx_process_running:
+        previous_pid = WX_DRIBBLE_SESSION_PID
+        if (
+            previous_pid is not None
+            and (
+                WX_PROCESS is None
+                or WX_PROCESS.poll() is not None
+            )
+        ):
+            WX_DRIBBLE_SOURCE = None
+            WX_DRIBBLE_TARGET = None
+            WX_DRIBBLE_OFFSET = 0
+            WX_DRIBBLE_ACTIVE = False
+            WX_DRIBBLE_SESSION_PID = None
         environment = os.environ.copy()
         if display:
             environment["DISPLAY"] = display
@@ -807,14 +920,15 @@ def run_wx_logo(
         window_id = ensure_wx_session(wx_binary, display)
     except RuntimeError as exc:
         return f"Error: {exc}"
-    try:
-        start_persistent_wx_dribble(
-            wx_binary,
-            dribble_dir,
-            display,
-        )
-    except RuntimeError as exc:
-        return f"Error: {exc}"
+    if not WX_DRIBBLE_ACTIVE:
+        try:
+            start_persistent_wx_dribble(
+                wx_binary,
+                dribble_dir,
+                display,
+            )
+        except RuntimeError as exc:
+            return f"Error: {exc}"
 
     for line in normalized.splitlines():
         if line.strip() and not send_wx_line(
@@ -824,8 +938,9 @@ def run_wx_logo(
         ):
             return "Error: Could not send Logo code to wx UCBLogo."
 
-    time.sleep(0.5)
-    dribble_text = sync_wx_dribble()
+    dribble_text = collect_wx_dribble_output(timeout_seconds=5.0)
+    if not dribble_text:
+        dribble_text = read_persistent_wx_output()
     if WX_DRIBBLE_TARGET is None:
         return dribble_text
     return f"{dribble_text}\n[Dribble]: {WX_DRIBBLE_TARGET}"
