@@ -574,6 +574,25 @@ def send_wx_line(
             )
             if typed.returncode != 0:
                 return False
+            before_enter = subprocess.run(
+                ["xdotool", "getactivewindow"],
+                env=environment,
+                text=True,
+                capture_output=True,
+                timeout=5,
+            )
+            if (
+                before_enter.returncode != 0
+                or before_enter.stdout.strip() != window_id
+            ):
+                if active_window and active_window != window_id:
+                    subprocess.run(
+                        ["xdotool", "windowfocus", "--sync", active_window],
+                        env=environment,
+                        capture_output=True,
+                        timeout=5,
+                    )
+                return False
             entered = subprocess.run(
                 ["xdotool", "key", "--clearmodifiers", "Return"],
                 env=environment,
@@ -1151,6 +1170,7 @@ def validate_logo_structure(code: str) -> str | None:
         in_comment = False
         quote_word = False
         bare_word = ""
+        escaped = False
 
         def process_word() -> str | None:
             nonlocal to_depth
@@ -1169,6 +1189,12 @@ def validate_logo_structure(code: str) -> str | None:
         for char in line:
             if in_comment:
                 break
+            if escaped:
+                escaped = False
+                continue
+            if char == "\\" and quote_word:
+                escaped = True
+                continue
             if char == ";" and not vertical_bar and not quote_word:
                 if bare_word:
                     bare_word_error = process_word()

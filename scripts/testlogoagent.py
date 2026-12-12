@@ -154,6 +154,10 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIsNone(validate_logo_structure('print ["hello]'))
         self.assertIsNone(validate_logo_structure('print (word "hello)'))
 
+    def test_validate_logo_structure_accepts_escaped_quote_whitespace(self) -> None:
+        """Do not end quote words at backslash-escaped whitespace."""
+        self.assertIsNone(validate_logo_structure('print "hello\\ world'))
+
     def test_validate_logo_structure_resets_quote_at_newline(self) -> None:
         """Do not let a quote word hide END on a later line."""
         result = validate_logo_structure(
@@ -349,16 +353,19 @@ class LogoAgentTests(unittest.TestCase):
                 args=["xdotool"], returncode=0, stdout="999\n", stderr=""
             ),
             subprocess.CompletedProcess(
-                args=["xdotool"], returncode=0, stdout="", stderr=""
+                args=["xdotool"], returncode=0, stdout="123\n", stderr=""
             ),
             subprocess.CompletedProcess(
                 args=["xdotool"], returncode=0, stdout="123\n", stderr=""
             ),
             subprocess.CompletedProcess(
-                args=["xdotool"], returncode=0, stdout="", stderr=""
+                args=["xdotool"], returncode=0, stdout="123\n", stderr=""
             ),
             subprocess.CompletedProcess(
-                args=["xdotool"], returncode=0, stdout="", stderr=""
+                args=["xdotool"], returncode=0, stdout="123\n", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="123\n", stderr=""
             ),
             subprocess.CompletedProcess(
                 args=["xdotool"], returncode=0, stdout="", stderr=""
@@ -372,16 +379,18 @@ class LogoAgentTests(unittest.TestCase):
             )
 
         self.assertTrue(result)
-        self.assertEqual(run.call_count, 6)
+        self.assertEqual(run.call_count, 7)
         active = run.call_args_list[0].args[0]
         focused = run.call_args_list[1].args[0]
         reacquired = run.call_args_list[2].args[0]
         typed = run.call_args_list[3].args[0]
-        entered = run.call_args_list[4].args[0]
-        restored = run.call_args_list[5].args[0]
+        before_enter = run.call_args_list[4].args[0]
+        entered = run.call_args_list[5].args[0]
+        restored = run.call_args_list[6].args[0]
         self.assertIn("getactivewindow", active)
         self.assertIn("windowfocus", focused)
         self.assertIn("getactivewindow", reacquired)
+        self.assertIn("getactivewindow", before_enter)
         self.assertIn("print [hello world]", typed)
         self.assertIn("Return", entered)
         self.assertIn("windowfocus", restored)
