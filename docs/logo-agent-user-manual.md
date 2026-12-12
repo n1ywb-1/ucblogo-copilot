@@ -24,6 +24,37 @@ The agent:
 The agent is a separate tool from UCBLogo itself. You can use UCBLogo normally
 whether or not you install Ollama or use this script.
 
+## High-Level Data Flow
+
+The agent sits between the person, the language model, and UCBLogo. Ollama
+does not execute Logo directly: it returns either ordinary text or a tool call,
+and the agent sends that tool call to the selected Logo backend.
+
+```mermaid
+flowchart LR
+    User[Person] -->|prompt| Agent[logo-agent.py]
+    Agent -->|system instructions, conversation, and tools| Ollama[Ollama /api/chat]
+    Ollama -->|assistant text or tool call| Agent
+
+    Agent -->|get_logo_help word| Help[Bundled UCBLogo help]
+    Help -->|help text| Agent
+
+    Agent -->|validate and run Logo source| Backend{Execution backend}
+    Backend -->|terminal| Terminal[Persistent or fresh UCBLogo process]
+    Backend -->|Linux X11 wx| Wx[wx UCBLogo window and xdotool]
+    Terminal -->|stdout and errors| Agent
+    Wx -->|dribble transcript| Agent
+
+    Agent -->|tool result and conversation| Ollama
+    Agent -->|answer, status, and statistics| User
+    Agent -->|chat log and prompt history| Files[Local session files]
+    Wx -->|transcript copy| Files
+```
+
+With the default URL, Ollama is local at `http://localhost:11434/api/chat`.
+A custom `--ollama-url` changes where the model conversation and tool results
+are sent. The UCBLogo executable remains local in both backends.
+
 ## Using The Agent As Assistive Technology
 
 The agent can be used as a text interface for "talking to the turtle." It does
