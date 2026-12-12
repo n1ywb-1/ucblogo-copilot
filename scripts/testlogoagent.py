@@ -145,6 +145,22 @@ class LogoAgentTests(unittest.TestCase):
 
         self.assertIsNone(result)
 
+    def test_validate_logo_structure_ignores_end_inside_list(self) -> None:
+        """Do not treat a list-contained END as procedure structure."""
+        result = validate_logo_structure(
+            "print [\n"
+            "END\n"
+            "]\n"
+        )
+
+        self.assertIsNone(result)
+
+    def test_validate_logo_structure_ignores_end_in_vertical_bar(self) -> None:
+        """Do not treat vertical-bar text as procedure structure."""
+        result = validate_logo_structure("|END|")
+
+        self.assertIsNone(result)
+
     def test_create_and_append_chat_log(self) -> None:
         """Create one timestamped chat log with role-separated entries."""
         with tempfile.TemporaryDirectory() as directory:

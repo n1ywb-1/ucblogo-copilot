@@ -495,59 +495,48 @@ def send_wx_line(
             if active.returncode == 0
             else None
         )
+        if active_window == window_id:
+            return False
         focused = subprocess.run(
-            [
-                "xdotool",
-                "windowfocus",
-                "--sync",
-                window_id,
-            ],
+            ["xdotool", "windowfocus", "--sync", window_id],
             env=environment,
             capture_output=True,
             timeout=5,
         )
         if focused.returncode != 0:
             return False
-        typed = subprocess.run(
-            [
-                "xdotool",
-                "type",
-                "--clearmodifiers",
-                "--delay",
-                "1",
-                "--",
-                line,
-            ],
-            env=environment,
-            capture_output=True,
-            timeout=10,
-        )
-        if typed.returncode != 0:
-            return False
-        entered = subprocess.run(
-            [
-                "xdotool",
-                "key",
-                "--clearmodifiers",
-                "Return",
-            ],
-            env=environment,
-            capture_output=True,
-            timeout=5,
-        )
-        if active_window and active_window != window_id:
-            subprocess.run(
+        try:
+            typed = subprocess.run(
                 [
                     "xdotool",
-                    "windowfocus",
-                    "--sync",
-                    active_window,
+                    "type",
+                    "--clearmodifiers",
+                    "--delay",
+                    "1",
+                    "--",
+                    line,
                 ],
+                env=environment,
+                capture_output=True,
+                timeout=10,
+            )
+            if typed.returncode != 0:
+                return False
+            entered = subprocess.run(
+                ["xdotool", "key", "--clearmodifiers", "Return"],
                 env=environment,
                 capture_output=True,
                 timeout=5,
             )
-        return entered.returncode == 0
+            return entered.returncode == 0
+        finally:
+            if active_window and active_window != window_id:
+                subprocess.run(
+                    ["xdotool", "windowfocus", "--sync", active_window],
+                    env=environment,
+                    capture_output=True,
+                    timeout=5,
+                )
     except (FileNotFoundError, subprocess.TimeoutExpired):
         return False
 
@@ -712,19 +701,20 @@ def sync_wx_dribble() -> str:
     if WX_DRIBBLE_SOURCE is None or WX_DRIBBLE_TARGET is None:
         return "(No wx dribble active)"
     try:
-        source_size = WX_DRIBBLE_SOURCE.stat().st_size
+        target_text = WX_DRIBBLE_SOURCE.read_bytes()
     except OSError as exc:
         return f"(Could not inspect wx dribble: {exc})"
-    if source_size <= WX_DRIBBLE_OFFSET:
+    if len(target_text) <= WX_DRIBBLE_OFFSET:
         return "(No new wx dribble output)"
 
     try:
-        with WX_DRIBBLE_SOURCE.open("rb") as source:
-            source.seek(WX_DRIBBLE_OFFSET)
-            new_bytes = source.read()
-            bytes_read = len(new_bytes)
-        shutil.copyfile(WX_DRIBBLE_SOURCE, WX_DRIBBLE_TARGET)
-        WX_DRIBBLE_OFFSET += bytes_read
+        new_bytes = target_text[WX_DRIBBLE_OFFSET:]
+        temporary = WX_DRIBBLE_TARGET.with_name(
+            WX_DRIBBLE_TARGET.name + ".tmp"
+        )
+        temporary.write_bytes(target_text)
+        temporary.replace(WX_DRIBBLE_TARGET)
+        WX_DRIBBLE_OFFSET = len(target_text)
     except OSError as exc:
         return f"(Could not read/save wx dribble: {exc})"
 
@@ -800,20 +790,10 @@ def close_wx_dribble(display: str | None = None) -> None:
 
     if not WX_DRIBBLE_ACTIVE:
         return
-    window_id = WX_WINDOW_ID
-    if window_id is not None:
-        # Without access to wxTerminal::input_index, do not send a command
-        # over potentially partial user input. Closing the dribble remains
-        # a best-effort operation at process exit.
-        pass
     sync_text = sync_wx_dribble()
     if sync_text.startswith("(Could not") or sync_text.startswith("(No "):
         pass
     WX_DRIBBLE_ACTIVE = False
-    WX_DRIBBLE_SOURCE = None
-    WX_DRIBBLE_TARGET = None
-    WX_DRIBBLE_OFFSET = 0
-    WX_DRIBBLE_SESSION_PID = None
 
 
 def report_exit_paths(chat_log: Path | None) -> None:
@@ -1082,18 +1062,47 @@ def validate_logo_structure(code: str) -> str | None:
         stripped = line.strip()
         in_comment = False
         quote_word = False
+        bare_word = ""
+
+        def process_word() -> str | None:
+            nonlocal to_depth
+            word = bare_word.upper()
+            if square_depth or round_depth or brace_depth:
+                return None
+            if word == "TO":
+                to_depth += 1
+            elif word == "END":
+                to_depth -= 1
+                if to_depth < 0:
+                    return "Unexpected END without TO."
+            return None
+
         for char in line:
             if in_comment:
                 break
             if char == ";" and not vertical_bar and not quote_word:
+                if bare_word:
+                    error = process_word()
+                    if error is not None:
+                        return error
                 in_comment = True
                 break
             if char == "|" and not quote_word:
+                if bare_word:
+                    error = process_word()
+                    if error is not None:
+                        return error
+                    bare_word = ""
                 vertical_bar = not vertical_bar
                 continue
             if vertical_bar:
                 continue
             if char == '"':
+                if bare_word:
+                    error = process_word()
+                    if error is not None:
+                        return error
+                    bare_word = ""
                 quote_word = True
                 continue
             if quote_word:
@@ -1101,31 +1110,58 @@ def validate_logo_structure(code: str) -> str | None:
                     quote_word = False
                 continue
             if char == "[":
+                if bare_word:
+                    error = process_word()
+                    if error is not None:
+                        return error
+                    bare_word = ""
                 square_depth += 1
             elif char == "]":
+                if bare_word:
+                    bare_word = ""
                 square_depth -= 1
                 if square_depth < 0:
                     return "Unmatched closing square bracket."
             elif char == "(":
+                if bare_word:
+                    error = process_word()
+                    if error is not None:
+                        return error
+                    bare_word = ""
                 round_depth += 1
             elif char == ")":
+                if bare_word:
+                    bare_word = ""
                 round_depth -= 1
                 if round_depth < 0:
                     return "Unmatched closing parenthesis."
             elif char == "{":
+                if bare_word:
+                    error = process_word()
+                    if error is not None:
+                        return error
+                    bare_word = ""
                 brace_depth += 1
             elif char == "}":
+                if bare_word:
+                    bare_word = ""
                 brace_depth -= 1
                 if brace_depth < 0:
                     return "Unmatched closing brace."
+            elif char.isspace():
+                if bare_word:
+                    error = process_word()
+                    if error is not None:
+                        return error
+                    bare_word = ""
+            else:
+                bare_word += char
 
-        tokens = stripped.upper().split()
-        if tokens and tokens[0] == "TO":
-            to_depth += 1
-        elif tokens and tokens[0] == "END":
-            to_depth -= 1
-            if to_depth < 0:
-                return "Unexpected END without TO."
+        if bare_word:
+            error = process_word()
+            if error is not None:
+                return error
+
 
     if vertical_bar:
         return "Unclosed vertical-bar word."
