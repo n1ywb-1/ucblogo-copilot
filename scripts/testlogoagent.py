@@ -150,6 +150,15 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIsNone(validate_logo_structure('print ["hello]'))
         self.assertIsNone(validate_logo_structure('print (word "hello)'))
 
+    def test_validate_logo_structure_resets_quote_at_newline(self) -> None:
+        """Do not let a quote word hide END on a later line."""
+        result = validate_logo_structure(
+            'print "hello\n'
+            "END\n"
+        )
+
+        self.assertEqual(result, "Unexpected END without TO.")
+
     def test_validate_logo_structure_ignores_end_inside_list(self) -> None:
         """Do not treat a list-contained END as procedure structure."""
         result = validate_logo_structure(
@@ -247,6 +256,25 @@ class LogoAgentTests(unittest.TestCase):
                 "hello world",
                 target.read_text(encoding="utf-8"),
             )
+
+    def test_sync_wx_dribble_resets_offset_after_shrink(self) -> None:
+        """Reset the offset when a dribble file is truncated or replaced."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.log"
+            target = root / "target.log"
+            source.write_text("a long old transcript\n", encoding="utf-8")
+
+            sync_globals = getattr(sync_wx_dribble, "__globals__", {})
+            sync_globals["WX_DRIBBLE_SOURCE"] = source
+            sync_globals["WX_DRIBBLE_TARGET"] = target
+            sync_globals["WX_DRIBBLE_OFFSET"] = 100
+
+            source.write_text("new\n", encoding="utf-8")
+            result = sync_wx_dribble()
+
+            self.assertIn("new", result)
+            self.assertEqual(sync_globals["WX_DRIBBLE_OFFSET"], 4)
 
     def test_read_persistent_wx_output_filters_prompts(self) -> None:
         """Fallback to full dribble text while removing wx prompts."""

@@ -521,6 +521,8 @@ def send_wx_line(
             if active.returncode == 0
             else None
         )
+        if active.returncode != 0 or active_window is None:
+            return False
         if active_window == window_id:
             return False
         focused = subprocess.run(
@@ -733,6 +735,8 @@ def sync_wx_dribble() -> str:
         target_text = WX_DRIBBLE_SOURCE.read_bytes()
     except OSError as exc:
         return f"(Could not inspect wx dribble: {exc})"
+    if len(target_text) < WX_DRIBBLE_OFFSET:
+        WX_DRIBBLE_OFFSET = 0
     if len(target_text) <= WX_DRIBBLE_OFFSET:
         return "(No new wx dribble output)"
 
@@ -1082,26 +1086,27 @@ def normalize_logo_code(code: str) -> str:
 def validate_logo_structure(code: str) -> str | None:
     """Reject truncated UCBLogo source before it reaches an interactive session."""
     vertical_bar = False
-    quote_word = False
     stack: list[str] = []
     to_depth = 0
-    bare_word = ""
-
-    def process_word() -> str | None:
-        nonlocal to_depth
-        word = bare_word.upper()
-        if stack or vertical_bar or quote_word:
-            return None
-        if word == "TO":
-            to_depth += 1
-        elif word == "END":
-            to_depth -= 1
-            if to_depth < 0:
-                return "Unexpected END without TO."
-        return None
-
     for line in code.splitlines():
         in_comment = False
+        quote_word = False
+        bare_word = ""
+
+        def process_word() -> str | None:
+            nonlocal to_depth
+            word = bare_word.upper()
+            if stack or vertical_bar or quote_word:
+                return None
+            if word == "TO":
+                to_depth += 1
+            elif word == "END":
+                to_depth -= 1
+                if to_depth < 0:
+                    return "Unexpected END without TO."
+            return None
+
+        bare_word = ""
         for char in line:
             if in_comment:
                 break
