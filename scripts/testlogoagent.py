@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from runpy import run_path
@@ -26,6 +28,10 @@ run_logo = cast(
 run_persistent_logo = cast(
     Callable[..., str],
     namespace["run_persistent_logo"],
+)
+run_wx_stdio_logo = cast(
+    Callable[[str, int], str],
+    namespace["run_wx_stdio_logo"],
 )
 close_terminal_logo = cast(
     Callable[[], None],
@@ -63,6 +69,19 @@ validate_logo_structure = cast(
     Callable[[str], str | None],
     namespace["validate_logo_structure"],
 )
+logo_result_needs_retry = cast(
+    Callable[[str], bool],
+    namespace["logo_result_needs_retry"],
+)
+build_logo_retry_instruction = cast(
+    Callable[[str], str],
+    namespace["build_logo_retry_instruction"],
+)
+source_num_predict = cast(int, namespace["SOURCE_NUM_PREDICT"])
+validate_source_only_response = cast(
+    Callable[[str], str | None],
+    namespace["validate_source_only_response"],
+)
 resolve_history_file = cast(
     Callable[[str | None], Path],
     namespace["resolve_history_file"],
@@ -78,6 +97,10 @@ save_readline_history = cast(
 sync_wx_dribble = cast(
     Callable[[], str],
     namespace["sync_wx_dribble"],
+)
+find_open_wx_dribble_source = cast(
+    Callable[..., Path | None],
+    namespace["find_open_wx_dribble_source"],
 )
 read_persistent_wx_output = cast(
     Callable[[], str],
@@ -102,6 +125,14 @@ dribble_directory = cast(
 find_wx_process_pid = cast(
     Callable[[str, str | None], int | None],
     namespace["find_wx_process_pid"],
+)
+find_wx_window = cast(
+    Callable[[str | None], str | None],
+    namespace["find_wx_window"],
+)
+ensure_wx_session = cast(
+    Callable[..., str],
+    namespace["ensure_wx_session"],
 )
 send_wx_line = cast(
     Callable[[str, str, str | None], bool],
@@ -142,6 +173,114 @@ SCRIPT = Path(__file__).with_name("logo-agent.py")
 
 class LogoAgentTests(unittest.TestCase):
     """Exercise executable discovery and tool-call behavior."""
+
+    def test_source_only_output_budget_is_not_truncated_too_soon(self) -> None:
+        """Allow enough source-only generation for complete procedures."""
+        self.assertGreaterEqual(source_num_predict, 512)
+
+    def test_logo_result_retry_detects_timeout(self) -> None:
+        """Require retrying an execution timeout instead of accepting a stop."""
+        result = (
+            "Error: UCBLogo execution timed out after 10s "
+            "(check for infinite recursion or unclosed 'to' block)."
+        )
+
+        self.assertTrue(logo_result_needs_retry(result))
+
+    def test_logo_result_retry_accepts_successful_output(self) -> None:
+        """Do not force an unnecessary retry after valid printed output."""
+        self.assertFalse(logo_result_needs_retry("55"))
+
+    def test_logo_result_retry_detects_custom_logo_error_prompt(self) -> None:
+        """Conservatively retry custom THROW results via the ? error prompt."""
+        self.assertTrue(logo_result_needs_retry(
+            "? Custom failure has occurred"
+        ))
+
+    def test_logo_result_retry_detects_generic_uncertain_failure_text(self) -> None:
+        """Conservatively retry unknown but failure-shaped text."""
+        self.assertTrue(logo_result_needs_retry(
+            "Custom operation returned invalid data"
+        ))
+
+    def test_logo_error_catalog_is_covered_by_retry_detection(self) -> None:
+        """Every non-warning entry in the runtime Messages catalog is retryable."""
+        messages_path = (
+            Path(__file__).resolve().parent.parent
+            / "ucblogo-code"
+            / "logolib"
+            / "Messages"
+        )
+        lines = messages_path.read_text(encoding="utf-8").splitlines()
+
+        in_error_catalog = True
+        for line in lines:
+            if line.startswith("; Non-error messages"):
+                in_error_catalog = False
+            if not in_error_catalog:
+                break
+            if not line or line.startswith(";"):
+                continue
+
+            rendered = re.sub(r"%[pst]", "VALUE", line)
+            if rendered.strip() == "VALUE":
+                continue
+            with self.subTest(message=line):
+                self.assertTrue(
+                    logo_result_needs_retry(rendered),
+                    f"Missing retry marker for: {line}",
+                )
+
+    def test_retry_instruction_remains_algorithm_neutral(self) -> None:
+        """Do not bake one puzzle or algorithm into general retry guidance."""
+        instruction = build_logo_retry_instruction(
+            "Error: UCBLogo execution timed out."
+        )
+
+        lowered = instruction.lower()
+        self.assertNotIn("fibonacci", lowered)
+        self.assertNotIn("fizzbuzz", lowered)
+        self.assertIn("base case", lowered)
+        self.assertIn("counter or accumulator updates", lowered)
+        self.assertIn("assume ucblogo is correct", lowered)
+
+    def test_validate_source_only_response_rejects_prose(self) -> None:
+        """Reject a prose sentence instead of treating it as Logo source."""
+        result = validate_source_only_response(
+            "To calculate the sum of the Fibonacci sequence, "
+            "I will write a procedure."
+        )
+
+        self.assertIsNotNone(result)
+        if result is not None:
+            self.assertIn("Source-only", result)
+
+    def test_validate_logo_structure_rejects_inequality_operator(self) -> None:
+        """Reject the generic != syntax that UCBLogo does not support."""
+        result = validate_logo_structure("print (modulo 10 3) != 0")
+
+        self.assertIsNotNone(result)
+        if result is not None:
+            self.assertIn("!= is not UCBLogo", result)
+
+    def test_validate_logo_structure_rejects_percent_remainder(self) -> None:
+        """Reject percent remainder syntax instead of sending it to Logo."""
+        result = validate_logo_structure("print :i % 15")
+
+        self.assertIsNotNone(result)
+        if result is not None:
+            self.assertIn("% is not UCBLogo", result)
+            self.assertIn("MODULO", result)
+
+    def test_validate_source_only_response_accepts_complete_procedure(self) -> None:
+        """Allow a complete source-only Logo procedure."""
+        result = validate_source_only_response(
+            "to square :n\n"
+            "output :n * :n\n"
+            "end\n"
+        )
+
+        self.assertIsNone(result)
 
     def test_validate_logo_structure_rejects_unclosed_draw_procedure(self) -> None:
         """Block the malformed turtle procedure that can break a live session."""
@@ -362,11 +501,143 @@ class LogoAgentTests(unittest.TestCase):
             process.pid,
         )
 
+    def test_start_wx_dribble_reuses_already_open_transcript(self) -> None:
+        """Avoid an Already dribbling error and bind to the live transcript."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "Documents" / "ucblogo-session-live.log"
+            source.parent.mkdir()
+            source.write_text(
+                "? print [hello world]\n"
+                "hello world\n",
+                encoding="utf-8",
+            )
+            cache_dir = root / "dribbles"
+            start = namespace["start_persistent_wx_dribble"]
+            globals_map = getattr(start, "__globals__", {})
+
+            with patch.dict(
+                globals_map,
+                {
+                    "WX_WINDOW_ID": "813981",
+                    "WX_DRIBBLE_ACTIVE": False,
+                    "WX_DRIBBLE_SOURCE": None,
+                    "WX_DRIBBLE_TARGET": None,
+                    "WX_DRIBBLE_OFFSET": 0,
+                    "WX_DRIBBLE_IDENTITY": None,
+                    "WX_DRIBBLE_SESSION_PID": None,
+                    "WX_PROCESS": None,
+                },
+            ), patch(
+                "subprocess.run",
+            ) as run:
+                with patch.dict(
+                    globals_map,
+                    {
+                        "find_wx_process_pid": (
+                            lambda _window_id, _display=None: 813981
+                        ),
+                        "find_open_wx_dribble_source": (
+                            lambda _session_pid: source
+                        ),
+                    },
+                ):
+                    actual_source, target = start(
+                        "/tmp/ucblogo",
+                        cache_dir,
+                        ":0",
+                    )
+                    observed_offset = globals_map["WX_DRIBBLE_OFFSET"]
+                    observed_active = globals_map["WX_DRIBBLE_ACTIVE"]
+
+            self.assertEqual(actual_source, source)
+            self.assertEqual(target.name, source.name)
+            self.assertTrue(target.is_file())
+            self.assertEqual(
+                target.read_text(encoding="utf-8"),
+                source.read_text(encoding="utf-8"),
+            )
+            self.assertGreater(observed_offset, 0)
+            self.assertTrue(observed_active)
+            run.assert_not_called()
+
+    def test_find_open_wx_dribble_source_follows_fd(self) -> None:
+        """Discover an already-open dribble through the process fd table."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "ucblogo-session-live.log"
+            source.write_text("hello world\n", encoding="utf-8")
+            fd_dir = root / "813981" / "fd"
+            fd_dir.mkdir(parents=True)
+            (fd_dir / "3").symlink_to(source)
+
+            result = find_open_wx_dribble_source(
+                813981,
+                proc_root=root,
+            )
+
+        self.assertEqual(result, source)
+
+    def test_run_wx_stdio_logo_uses_marker_and_returns_output(self) -> None:
+        """Exercise idle-bounded wx stdin/stdout execution."""
+        process = MagicMock()
+        process.poll.return_value = None
+        stdin = MagicMock()
+        stdout = MagicMock()
+        stdout.fileno.return_value = 99
+        globals_map = getattr(run_wx_stdio_logo, "__globals__", {})
+        marker_source = bytes(
+            "hello world\n",
+            encoding="utf-8",
+        )
+        select_calls = 0
+
+        def mock_select(*_args: object) -> tuple[
+            list[int],
+            list[int],
+            list[int],
+        ]:
+            nonlocal select_calls
+            select_calls += 1
+            if select_calls == 1:
+                return ([99], [], [])
+            time.sleep(0.11)
+            return ([], [], [])
+
+        with patch.dict(
+            globals_map,
+            {
+                "WX_PROCESS": process,
+                "WX_STDIN": stdin,
+                "WX_STDOUT": stdout,
+                "drain_wx_stdio_output": lambda: None,
+                "next_terminal_marker": lambda: "WX_STDIO_TEST_MARKER",
+            },
+        ), patch(
+            "select.select",
+            side_effect=mock_select,
+        ), patch(
+            "os.read",
+            side_effect=[marker_source, b""],
+        ):
+            result = run_wx_stdio_logo(
+                "print [hello world]",
+                10,
+            )
+
+        payload = stdin.write.call_args.args[0]
+        self.assertIn(b"print [hello world]", payload)
+        self.assertEqual(result, "hello world")
+
     def test_send_wx_line_types_text_and_return(self) -> None:
         """Send one UCBLogo line through xdotool."""
         responses = [
             subprocess.CompletedProcess(
                 args=["xdotool"], returncode=0, stdout="999\n", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0,
+                stdout="Berkeley Logo\n", stderr=""
             ),
             subprocess.CompletedProcess(
                 args=["xdotool"], returncode=0, stdout="123\n", stderr=""
@@ -395,15 +666,17 @@ class LogoAgentTests(unittest.TestCase):
             )
 
         self.assertTrue(result)
-        self.assertEqual(run.call_count, 7)
+        self.assertEqual(run.call_count, 8)
         active = run.call_args_list[0].args[0]
-        focused = run.call_args_list[1].args[0]
-        reacquired = run.call_args_list[2].args[0]
-        typed = run.call_args_list[3].args[0]
-        before_enter = run.call_args_list[4].args[0]
-        entered = run.call_args_list[5].args[0]
-        restored = run.call_args_list[6].args[0]
+        target_name = run.call_args_list[1].args[0]
+        focused = run.call_args_list[2].args[0]
+        reacquired = run.call_args_list[3].args[0]
+        typed = run.call_args_list[4].args[0]
+        before_enter = run.call_args_list[5].args[0]
+        entered = run.call_args_list[6].args[0]
+        restored = run.call_args_list[7].args[0]
         self.assertIn("getactivewindow", active)
+        self.assertIn("getwindowname", target_name)
         self.assertIn("windowfocus", focused)
         self.assertIn("getactivewindow", reacquired)
         self.assertIn("getactivewindow", before_enter)
@@ -423,6 +696,55 @@ class LogoAgentTests(unittest.TestCase):
             result = send_wx_line("123", "print [safe]", ":0")
 
         self.assertFalse(result)
+
+    def test_send_wx_line_replaces_stale_window_id(self) -> None:
+        """Re-resolve Berkeley Logo instead of typing to a stale X window."""
+        responses = [
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="999\n", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0,
+                stdout="56623110\n", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="56623110\n", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="56623110\n", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="56623110\n", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="", stderr=""
+            ),
+        ]
+        with patch("subprocess.run", side_effect=responses) as run:
+            result = send_wx_line(
+                "794681",
+                "print [hello world]",
+                ":0",
+            )
+
+        self.assertTrue(result)
+        typed_commands = [
+            call.args[0]
+            for call in run.call_args_list
+            if call.args and "type" in call.args[0]
+        ]
+        self.assertTrue(
+            any("print [hello world]" in command for command in typed_commands)
+        )
 
     def test_clear_wx_input_buffer_preserves_partial_text(self) -> None:
         """Preserve partial text and never send Ctrl+U or Ctrl+C."""
@@ -493,7 +815,13 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("Bare expressions do not print", system_prompt)
         self.assertIn("TO name :arg", system_prompt)
         self.assertIn("arity-sensitive", system_prompt)
-        self.assertIn("dynamically scoped", system_prompt)
+        self.assertIn("dynamic scope rules", system_prompt)
+        self.assertIn("Recursive procedures", system_prompt)
+        self.assertIn("Loops need", system_prompt)
+        self.assertIn("MODULO", system_prompt)
+        self.assertIn("`%`", system_prompt)
+        self.assertIn("Assume UCBLogo is correct", system_prompt)
+        self.assertIn("!= is not UCBLogo", system_prompt)
         self.assertIn("TO square :n", system_prompt)
         self.assertIn("PRINT [hello world]", system_prompt)
         self.assertIn("PRINT \"hello", system_prompt)
@@ -968,6 +1296,7 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("--verbosity", result.stdout)
         self.assertIn("--history-file", result.stdout)
         self.assertIn("--no-persistent-logo", result.stdout)
+        self.assertIn("--wx-stdio", result.stdout)
         self.assertNotIn("--no-persistent-terminal", result.stdout)
         self.assertIn("--no-history", result.stdout)
         self.assertIn("--backend", result.stdout)

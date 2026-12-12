@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 import urllib.parse
 from pathlib import Path
-from typing import Protocol, TypeAlias, cast
+from typing import IO, Protocol, TypeAlias, cast
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 DEFAULT_MODEL = "hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL"
@@ -31,7 +31,7 @@ DEFAULT_TEMPERATURE = 0.05
 DEFAULT_TOP_P = 0.9
 DEFAULT_NUM_CTX = 8192
 DEFAULT_NUM_PREDICT = 512
-SOURCE_NUM_PREDICT = 32
+SOURCE_NUM_PREDICT = 512
 
 DANGEROUS_LOGO_WORDS = (
     "close",
@@ -82,6 +82,8 @@ DEFAULT_CHAT_LOG_DIR = Path(
     "~/.cache/ucblogo-agent/chats"
 ).expanduser()
 WX_PROCESS: subprocess.Popen[bytes] | None = None
+WX_STDIN: IO[bytes] | None = None
+WX_STDOUT: IO[bytes] | None = None
 WX_WINDOW_ID: str | None = None
 WX_DRIBBLE_SOURCE: Path | None = None
 WX_DRIBBLE_TARGET: Path | None = None
@@ -93,6 +95,8 @@ TERMINAL_PROCESS: subprocess.Popen[bytes] | None = None
 TERMINAL_TEMP_DIRECTORY: Path | None = None
 TERMINAL_MASTER_FD: int | None = None
 TERMINAL_MARKER_COUNTER = 0
+
+
 
 
 class ReadlineModule(Protocol):
@@ -120,10 +124,15 @@ UCB_DIALECT_CHEAT_SHEET = """UCBLogo dialect specifics:
 - A named procedure can also be created with DEFINE "name [[args] [body-line] ...].
 - Ordinary calls are prefix and arity-sensitive. Use (name arg1 arg2 ...) for non-default or vararg arity; parenthesize a prefix result used in arithmetic.
 - Arithmetic is infix, e.g. 2 + 3 * 4. Minus signs need care: prefer (minus 3) or parentheses.
+- Recursive procedures need explicit base cases and must make progress toward a base case.
+- Loops need correct initialization, termination, and counter or accumulator updates.
+- Assume UCBLogo is correct. Diagnose generated source, primitive syntax, arity, variable scope, and program control flow rather than blaming UCBLogo.
+- MODULO is the remainder primitive. Use (MODULO :n 10) = 0. `%` is not UCBLogo remainder syntax and MUST NOT be emitted.
+- != is not UCBLogo. Use `<>` or `NOTEQUAL?` for inequality.
 - Example: TO square :n / OUTPUT :n * :n / END / PRINT square 3 prints 9. Do not replace multiplication with REPEAT.
 - Semicolon starts a comment; vertical bars delimit one literal word containing spaces or punctuation, e.g. |hello world|.
 - RUN runs instruction lists; RUNRESULT collects the value of an instruction list.
-- Variables are dynamically scoped. MAKE changes the nearest/local binding; LOCALMAKE creates a local binding.
+- Variables follow dynamic scope rules. LOCAL creates local variables with no initial value. LOCALMAKE creates a local variable and assigns it. MAKE assigns the visible local binding when local, or assigns/creates a global binding otherwise.
 - APPLY and library templates use slots such as ?, ?REST, and #; MAP, MAP.SE, FILTER, FOREACH, and REDUCE differ in return behavior.
 - Use CATCH "ERROR and read ERROR immediately for caught errors. THROW "SYSTEM exits Logo."""
 
@@ -165,7 +174,8 @@ Follow these strict UCBLogo rules when writing and debugging code:
 5. Prefix variable references with `:` (e.g., `:x`) and quote literal words with `"` (e.g., `"hello`).
 6. Avoid interactive input commands (`readlist`, `readword`, `readchar`) and GUI/turtle graphics commands unless specifically asked, as `ucblogo` runs headless via stdin.
 7. Do not use shell, process, environment, editor, or filesystem primitives. Stay within computation and turtle/printing operations.
-8. If `run_logo` returns an error or unexpected output, analyze the exact UCBLogo error message, fix the bug, and re-run `run_logo`."""
+8. Assume UCBLogo is correct. If `run_logo` returns an error or unexpected output, diagnose the generated source and UCBLogo invocation, fix the source, and re-run `run_logo`.
+9. Do not speculate that UCBLogo has an interpreter bug. Correct the request, syntax, arity, state, or control flow instead."""
 
 
 SYSTEM_PROMPT = build_system_prompt("terse")
@@ -505,8 +515,26 @@ def send_wx_line(
             return False
         if active_window == window_id:
             return False
+
+        target = window_id
+        target_name = subprocess.run(
+            ["xdotool", "getwindowname", target],
+            env=environment,
+            text=True,
+            capture_output=True,
+            timeout=5,
+        )
+        if (
+            target_name.returncode != 0
+            or "Berkeley Logo" not in target_name.stdout
+        ):
+            resolved = find_wx_window(display)
+            if resolved is None:
+                return False
+            target = resolved
+
         focused = subprocess.run(
-            ["xdotool", "windowfocus", "--sync", window_id],
+            ["xdotool", "windowfocus", "--sync", target],
             env=environment,
             capture_output=True,
             timeout=5,
@@ -524,9 +552,9 @@ def send_wx_line(
         if (
             reacquired.returncode != 0
             or not reacquired.stdout.strip()
-            or reacquired.stdout.strip() != window_id
+            or reacquired.stdout.strip() != target
         ):
-            if active_window and active_window != window_id:
+            if active_window and active_window != target:
                 subprocess.run(
                     ["xdotool", "windowfocus", "--sync", active_window],
                     env=environment,
@@ -560,9 +588,9 @@ def send_wx_line(
             )
             if (
                 before_enter.returncode != 0
-                or before_enter.stdout.strip() != window_id
+                or before_enter.stdout.strip() != target
             ):
-                if active_window and active_window != window_id:
+                if active_window and active_window != target:
                     subprocess.run(
                         ["xdotool", "windowfocus", "--sync", active_window],
                         env=environment,
@@ -684,6 +712,39 @@ def wx_dribble_source_candidates(
     return candidates
 
 
+def find_open_wx_dribble_source(
+    session_pid: int,
+    proc_root: Path = Path("/proc"),
+) -> Path | None:
+    """Find a dribble file already open by the wx UCBLogo process."""
+    fd_dir = proc_root / str(session_pid) / "fd"
+    try:
+        descriptors = os.listdir(fd_dir)
+    except OSError:
+        return None
+
+    candidates: list[tuple[float, Path]] = []
+    for descriptor in descriptors:
+        fd_path = fd_dir / descriptor
+        try:
+            target = Path(os.readlink(fd_path))
+        except (OSError, ValueError):
+            continue
+        if (
+            target.is_file()
+            and target.suffix.lower() in {".log", ".txt"}
+        ):
+            try:
+                candidates.append((target.stat().st_mtime_ns, target))
+            except OSError:
+                continue
+
+    if not candidates:
+        return None
+    candidates.sort(key=lambda candidate: candidate[0], reverse=True)
+    return candidates[0][1]
+
+
 def start_persistent_wx_dribble(
     wx_binary: str,
     dribble_dir: Path,
@@ -695,6 +756,7 @@ def start_persistent_wx_dribble(
     global WX_DRIBBLE_OFFSET
     global WX_DRIBBLE_ACTIVE
     global WX_DRIBBLE_SESSION_PID
+    global WX_DRIBBLE_IDENTITY
 
     window_id = WX_WINDOW_ID
     if window_id is None:
@@ -709,6 +771,38 @@ def start_persistent_wx_dribble(
     ):
         if WX_DRIBBLE_SOURCE is not None and WX_DRIBBLE_TARGET is not None:
             return WX_DRIBBLE_SOURCE, WX_DRIBBLE_TARGET
+
+    open_source = (
+        find_open_wx_dribble_source(session_pid)
+        if session_pid is not None
+        else None
+    )
+    if open_source is not None:
+        try:
+            source_text = open_source.read_bytes()
+            source_stat = open_source.stat()
+            dribble_dir.mkdir(parents=True, exist_ok=True)
+            target = dribble_dir / open_source.name
+            if open_source.resolve() != target.resolve():
+                target.write_bytes(source_text)
+        except OSError as exc:
+            raise RuntimeError(
+                f"Could not inspect the active wx UCBLogo dribble: {exc}"
+            ) from exc
+
+        identity = (
+            source_stat.st_dev,
+            source_stat.st_ino,
+            source_stat.st_size,
+            source_stat.st_mtime_ns,
+        )
+        WX_DRIBBLE_SOURCE = open_source
+        WX_DRIBBLE_TARGET = target
+        WX_DRIBBLE_OFFSET = len(source_text)
+        WX_DRIBBLE_IDENTITY = identity
+        WX_DRIBBLE_ACTIVE = True
+        WX_DRIBBLE_SESSION_PID = session_pid
+        return open_source, target
 
     dribble_dir.mkdir(parents=True, exist_ok=True)
     timestamp = time.strftime("%Y%m%d-%H%M%S")
@@ -857,6 +951,39 @@ def read_persistent_wx_output() -> str:
     return "\n".join(lines).strip()
 
 
+def close_wx_stdio() -> None:
+    """Close the experimental wx stdin/stdout process."""
+    global WX_PROCESS
+    global WX_STDIN
+    global WX_STDOUT
+    if WX_STDIN is not None:
+        try:
+            WX_STDIN.write(b"bye\n")
+            WX_STDIN.flush()
+        except (BrokenPipeError, OSError):
+            pass
+    if WX_PROCESS is not None:
+        try:
+            WX_PROCESS.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            WX_PROCESS.terminate()
+            try:
+                WX_PROCESS.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                WX_PROCESS.kill()
+        except OSError:
+            pass
+    for pipe in (WX_STDIN, WX_STDOUT):
+        if pipe is not None:
+            try:
+                pipe.close()
+            except OSError:
+                pass
+    WX_STDIN = None
+    WX_STDOUT = None
+    WX_PROCESS = None
+
+
 def close_wx_dribble(display: str | None = None) -> None:
     """Close the persistent wx dribble once and save its complete transcript."""
     global WX_DRIBBLE_ACTIVE
@@ -886,9 +1013,12 @@ def ensure_wx_session(
     wx_binary: str,
     display: str | None = None,
     startup_timeout: float = 30.0,
+    wx_stdio: bool = False,
 ) -> str:
     """Launch wx UCBLogo immediately or attach to an existing window."""
     global WX_PROCESS
+    global WX_STDIN
+    global WX_STDOUT
     global WX_WINDOW_ID
     global WX_DRIBBLE_SOURCE
     global WX_DRIBBLE_TARGET
@@ -896,7 +1026,7 @@ def ensure_wx_session(
     global WX_DRIBBLE_ACTIVE
     global WX_DRIBBLE_SESSION_PID
 
-    WX_WINDOW_ID = find_wx_window(display)
+    WX_WINDOW_ID = None if wx_stdio else find_wx_window(display)
     if WX_WINDOW_ID is not None:
         attached_pid = find_wx_process_pid(WX_WINDOW_ID, display)
         if (
@@ -948,11 +1078,14 @@ def ensure_wx_session(
             WX_PROCESS = subprocess.Popen(
                 [wx_binary],
                 env=environment,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stdin=subprocess.PIPE if wx_stdio else subprocess.DEVNULL,
+                stdout=subprocess.PIPE if wx_stdio else subprocess.DEVNULL,
+                stderr=None if wx_stdio else subprocess.DEVNULL,
                 cwd=str(binary_root),
             )
+            if wx_stdio:
+                WX_STDIN = WX_PROCESS.stdin
+                WX_STDOUT = WX_PROCESS.stdout
         except (
             FileNotFoundError,
             PermissionError,
@@ -962,6 +1095,13 @@ def ensure_wx_session(
             raise RuntimeError(
                 f"Could not start wx UCBLogo: {exc}"
             ) from exc
+
+    if wx_stdio:
+        if WX_PROCESS is None or WX_PROCESS.poll() is not None:
+            raise RuntimeError(
+                "Experimental wx stdio UCBLogo process is unavailable."
+            )
+        return "stdio"
 
     deadline = time.monotonic() + startup_timeout
     while time.monotonic() < deadline:
@@ -979,12 +1119,105 @@ def ensure_wx_session(
     )
 
 
+def drain_wx_stdio_output(timeout_seconds: float = 0.5) -> None:
+    """Drain startup or prompt bytes before a new wx stdio turn."""
+    if WX_STDOUT is None:
+        return
+    deadline = time.monotonic() + timeout_seconds
+    stdout_fd = WX_STDOUT.fileno()
+    while time.monotonic() < deadline:
+        readable, _, _ = select.select(
+            [stdout_fd],
+            [],
+            [],
+            0.1,
+        )
+        if not readable:
+            continue
+        try:
+            os.read(stdout_fd, 4096)
+        except OSError:
+            return
+
+
+def run_wx_stdio_logo(
+    code: str,
+    timeout_seconds: int,
+) -> str:
+    """Execute Logo through the experimental wx stdin/stdout bridge."""
+    global WX_PROCESS
+    if WX_PROCESS is None or WX_PROCESS.poll() is not None:
+        return "Error: Experimental wx stdio process is unavailable."
+    if WX_STDIN is None or WX_STDOUT is None:
+        return "Error: Experimental wx stdio pipes are unavailable."
+
+    drain_wx_stdio_output()
+    payload = (
+        code.strip()
+        + "\n"
+    ).encode("utf-8")
+    try:
+        WX_STDIN.write(payload)
+        WX_STDIN.flush()
+    except (BrokenPipeError, OSError):
+        return "Error: Experimental wx stdio process closed before execution."
+
+    stdout_fd = WX_STDOUT.fileno()
+    stdout_bytes = bytearray()
+    deadline = time.monotonic() + timeout_seconds
+    idle_started: float | None = None
+    while time.monotonic() < deadline:
+        readable, _, _ = select.select(
+            [stdout_fd],
+            [],
+            [],
+            0.1,
+        )
+        if not readable:
+            continue
+        try:
+            chunk = os.read(stdout_fd, 4096)
+        except OSError:
+            break
+        if not chunk:
+            break
+        stdout_bytes.extend(chunk)
+        idle_started = time.monotonic()
+        while time.monotonic() - idle_started < 1.0:
+            readable, _, _ = select.select(
+                [stdout_fd],
+                [],
+                [],
+                0.1,
+            )
+            if readable:
+                chunk = os.read(stdout_fd, 4096)
+                if chunk:
+                    stdout_bytes.extend(chunk)
+                    idle_started = time.monotonic()
+            elif time.monotonic() - idle_started >= 1.0:
+                break
+        break
+
+    if not stdout_bytes and time.monotonic() >= deadline:
+        return (
+            f"Error: Experimental wx stdio execution timed out after "
+            f"{timeout_seconds}s."
+        )
+
+    text = stdout_bytes.decode("utf-8", errors="replace")
+    text = text.strip()
+    return text or "(No output)"
+
+
 def run_wx_logo(
     code: str,
     wx_binary: str,
     dribble_dir: Path,
     display: str | None = None,
     allow_dangerous: bool = False,
+    wx_stdio: bool = False,
+    timeout_seconds: int = LOGO_TIMEOUT_SECONDS,
 ) -> str:
     """Send Logo to a persistent wx session and save a dribble transcript."""
     normalized = normalize_logo_code(code)
@@ -1007,9 +1240,18 @@ def run_wx_logo(
     global WX_WINDOW_ID
 
     try:
-        window_id = ensure_wx_session(wx_binary, display)
+        window_id = ensure_wx_session(
+            wx_binary,
+            display,
+            wx_stdio=wx_stdio,
+        )
     except RuntimeError as exc:
         return f"Error: {exc}"
+    if wx_stdio:
+        return run_wx_stdio_logo(
+            normalized,
+            timeout_seconds=timeout_seconds,
+        )
     if not WX_DRIBBLE_ACTIVE:
         try:
             start_persistent_wx_dribble(
@@ -1168,9 +1410,25 @@ def validate_logo_structure(code: str) -> str | None:
             return None
 
         bare_word = ""
-        for char in line:
+        for char_index, char in enumerate(line):
             if in_comment:
                 break
+            if (
+                char == "!"
+                and char_index + 1 < len(line)
+                and line[char_index + 1] == "="
+                and not vertical_bar
+                and not quote_word
+                and not stack
+            ):
+                return "!= is not UCBLogo; use <> or NOTEQUAL?."
+            if (
+                char == "%"
+                and not vertical_bar
+                and not quote_word
+                and not stack
+            ):
+                return "% is not UCBLogo; use (MODULO num1 num2)."
             if escaped:
                 escaped = False
                 continue
@@ -1277,6 +1535,48 @@ def validate_logo_structure(code: str) -> str | None:
     return None
 
 
+def validate_source_only_response(content: str) -> str | None:
+    """Reject prose or malformed source before source-only execution."""
+    source = extract_source_only_response(content)
+    if not source:
+        return "Error: Source-only response contained no UCBLogo source."
+
+    structure_error = validate_logo_structure(source)
+    if structure_error is not None:
+        return (
+            "Error: Source-only response rejected as malformed UCBLogo: "
+            f"{structure_error}"
+        )
+
+    first_line = source.splitlines()[0].strip()
+    lower_line = first_line.lower()
+    procedure_header = re.fullmatch(
+        r"to\s+[A-Za-z0-9_.]+(?:\s+:[A-Za-z0-9_.]+)*",
+        lower_line,
+    )
+    prose_starts = (
+        "i ",
+        "i'm ",
+        "i'll ",
+        "here ",
+        "the ",
+        "this ",
+        "below ",
+        "to calculate ",
+        "to compute ",
+    )
+    if (
+        procedure_header is None
+        and first_line
+        and lower_line.startswith(prose_starts)
+    ):
+        return (
+            "Error: Source-only response rejected because it contains "
+            "prose instead of UCBLogo source."
+        )
+    return None
+
+
 def extract_source_only_response(content: str) -> str:
     """Strip an optional Markdown fence from a source-only model reply."""
     source = content.strip()
@@ -1289,6 +1589,112 @@ def extract_source_only_response(content: str) -> str:
     if lines and lines[-1].strip() == "```":
         lines = lines[:-1]
     return "\n".join(lines).strip()
+
+
+def logo_result_needs_retry(result: str) -> bool:
+    """Identify failed Logo execution so the chat loop can force a repair."""
+    lowered = " ".join(result.lower().split())
+    prompt_lines = [
+        line.strip().lower()
+        for line in result.splitlines()
+        if line.strip()
+    ]
+    if any(
+        line == "?"
+        or line.startswith("? ")
+        or line.startswith("?\t")
+        for line in prompt_lines
+    ):
+        return True
+
+    error_markers = (
+        "logo: fatal internal error",
+        "out of space",
+        "stack overflow",
+        "turtle out of bounds",
+        "doesn't like",
+        "didn't output",
+        "not enough inputs",
+        "too many inputs",
+        "too many (",
+        "you don't say what to do",
+        "has no value",
+        "unexpected ')'",
+        "unexpected ']'",
+        "unexpected '}'",
+        "i don't know how",
+        "can't find catch tag",
+        "is already defined",
+        "stopping...",
+        "already dribbling",
+        "file system error",
+        "assuming you mean",
+        "assuming you meant",
+        "shadowed",
+        "throw \"error",
+        "is a primitive",
+        "can't use to",
+        "without test",
+        "couldn't initialize graphics",
+        "macro returned",
+        "can only use",
+        "apply doesn't like",
+        "end inside multi-line",
+        "logo: out of memory",
+        "bad default expression",
+        "can't use output or stop",
+        "i can't open",
+        "can't open",
+        "file already open",
+        "file not open",
+        "already open",
+        "not open",
+        "file not found",
+        "runlist",
+        "variable name",
+        "not enough memory",
+        "can't keyp",
+        "can't ",
+        "cannot ",
+        "couldn't ",
+        "failed",
+        "failure",
+        "invalid",
+        "undefined",
+        "unbound",
+        "bad data",
+        "warning:",
+        "error:",
+        "[stderr]",
+        "end expected",
+        "to expected",
+        "unmatched",
+        "unclosed",
+        "unexpected end",
+        "execution timed out",
+        "process closed",
+        "could not send logo",
+    )
+    return any(marker in lowered for marker in error_markers)
+
+
+def build_logo_retry_instruction(result: str) -> str:
+    """Build an explicit protocol message for repairing and rerunning Logo."""
+    return (
+        "RETRY REQUIRED: the previous run_logo result failed:\n"
+        f"{result}\n"
+        "Analyze the exact error and Do not repeat the same failed source "
+        "unchanged. Fix the complete UCBLogo source and address the exact "
+        "reported root cause. For recursion, verify base cases and progress "
+        "toward a base case. For loops, verify initialization, termination, "
+        "and counter or accumulator updates. "
+        "Assume UCBLogo is correct; diagnose the generated source, syntax, "
+        "arity, variable scope, and control flow rather than blaming UCBLogo. "
+        "If the output is ambiguous, use it as failure evidence and do not "
+        "guess that the run succeeded. "
+        "MUST retry with run_logo. Do not answer the user until run_logo "
+        "succeeds with the requested result."
+    )
 
 
 def build_safe_prelude() -> str:
@@ -1781,6 +2187,7 @@ def close_and_report_exit(
 ) -> None:
     """Close persistent Logo state and print session paths once."""
     close_terminal_logo()
+    close_wx_stdio()
     close_wx_dribble(display)
     report_exit_paths(chat_log)
 
@@ -1901,6 +2308,14 @@ def parse_args() -> argparse.Namespace:
         help="X11 display for wx UCBLogo (default: $DISPLAY).",
     )
     parser.add_argument(
+        "--wx-stdio",
+        action="store_true",
+        help=(
+            "Experimental: use stdin/stdout instead of X11 and dribble "
+            "for wx UCBLogo."
+        ),
+    )
+    parser.add_argument(
         "--dribble-dir",
         default=None,
         help="Directory for saved wx dribble transcripts.",
@@ -1964,14 +2379,18 @@ def main() -> None:
             window_id = ensure_wx_session(
                 logo_binary,
                 display=args.wx_display,
+                wx_stdio=args.wx_stdio,
             )
-            dribble_source, dribble_target = start_persistent_wx_dribble(
-                logo_binary,
-                dribble_directory(args.dribble_dir),
-                display=args.wx_display,
-            )
-            print(f"wx window: {window_id}")
-            print(f"wx dribble: {dribble_target}")
+            if args.wx_stdio:
+                print(f"wx stdio: ON (window {window_id})")
+            else:
+                dribble_source, dribble_target = start_persistent_wx_dribble(
+                    logo_binary,
+                    dribble_directory(args.dribble_dir),
+                    display=args.wx_display,
+                )
+                print(f"wx window: {window_id}")
+                print(f"wx dribble: {dribble_target}")
             atexit.register(
                 close_and_report_exit,
                 args.wx_display,
@@ -2067,6 +2486,7 @@ def main() -> None:
 
         append_chat_log(chat_log, "User", user_input)
         messages.append({"role": "user", "content": user_input})
+        logo_retry_result: str | None = None
 
         for attempt in range(1, MAX_RETRIES + 1):
             try:
@@ -2107,6 +2527,31 @@ def main() -> None:
                 if args.verbosity == "source":
                     content = msg.get("content")
                     if isinstance(content, str):
+                        source_error = validate_source_only_response(content)
+                        if source_error is not None:
+                            result = source_error
+                            print(f"\n  Logo output:\n{result}\n")
+                            append_chat_log(
+                                chat_log,
+                                "Tool: run_logo",
+                                result,
+                            )
+                            messages.append({
+                                "role": "tool",
+                                "content": result,
+                            })
+                            logo_retry_result = result
+                            instruction = build_logo_retry_instruction(result)
+                            append_chat_log(
+                                chat_log,
+                                "Retry",
+                                instruction,
+                            )
+                            messages.append({
+                                "role": "user",
+                                "content": instruction,
+                            })
+                            continue
                         source = extract_source_only_response(content)
                         if source:
                             print(
@@ -2135,6 +2580,8 @@ def main() -> None:
                                             dribble_directory(args.dribble_dir),
                                             display=args.wx_display,
                                             allow_dangerous=args.allow_dangerous_logo,
+                                            wx_stdio=args.wx_stdio,
+                                            timeout_seconds=args.logo_timeout,
                                         )
                                     else:
                                         if args.persistent_terminal:
@@ -2160,6 +2607,34 @@ def main() -> None:
                                 "Tool: run_logo",
                                 result,
                             )
+                            messages.append({
+                                "role": "tool",
+                                "content": result,
+                            })
+                            if logo_result_needs_retry(result):
+                                logo_retry_result = result
+                                instruction = build_logo_retry_instruction(result)
+                                append_chat_log(
+                                    chat_log,
+                                    "Retry",
+                                    instruction,
+                                )
+                                messages.append({
+                                    "role": "user",
+                                    "content": instruction,
+                                })
+                                continue
+                            logo_retry_result = None
+                if logo_retry_result is not None:
+                    instruction = build_logo_retry_instruction(
+                        logo_retry_result
+                    )
+                    append_chat_log(chat_log, "Retry", instruction)
+                    messages.append({
+                        "role": "user",
+                        "content": instruction,
+                    })
+                    continue
                 break
 
             for name, arguments in tool_calls:
@@ -2223,6 +2698,8 @@ def main() -> None:
                                         dribble_directory(args.dribble_dir),
                                         display=args.wx_display,
                                         allow_dangerous=args.allow_dangerous_logo,
+                                        wx_stdio=args.wx_stdio,
+                                        timeout_seconds=args.logo_timeout,
                                     )
                                 else:
                                     if args.persistent_terminal:
@@ -2248,6 +2725,16 @@ def main() -> None:
                         "role": "tool",
                         "content": result,
                     })
+                    if logo_result_needs_retry(result):
+                        logo_retry_result = result
+                        instruction = build_logo_retry_instruction(result)
+                        append_chat_log(chat_log, "Retry", instruction)
+                        messages.append({
+                            "role": "user",
+                            "content": instruction,
+                        })
+                    else:
+                        logo_retry_result = None
                 else:
                     result = f"Error: unknown tool '{name}'."
                     print(f"\n  [Unknown Tool]: {name}\n")
