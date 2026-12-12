@@ -331,7 +331,9 @@ The two backends currently have different UCBLogo source requirements:
 | Terminal | A normal, compatible UCBLogo terminal build. No special branch is required. |
 | wxWidgets on Linux/X11 | Build from [`n1ywb-1/copilot/dribble-flush-sync`](https://github.com/n1ywb-1/ucblogo-code/tree/copilot/dribble-flush-sync), which contains the per-line dribble flush/sync support used by the agent. |
 
-The terminal backend starts a fresh headless UCBLogo process for each request.
+The terminal backend starts one persistent headless UCBLogo process and
+reuses it across requests in the same agent session. Use
+`--no-persistent-logo` to start a fresh process for each `run_logo` call.
 The wx backend watches a persistent dribble transcript to retrieve output from
 the live GUI. Standard UCBLogo branches may buffer dribble data, so their wx
 output can appear missing or stale to the agent. The published branch above
@@ -530,10 +532,11 @@ Prompt history is kept at:
 Use `--no-history` to disable prompt history. Use `--history-file` to choose
 another history file.
 
-The terminal backend runs one complete UCBLogo input and exits the interpreter
-after each turn. It does not keep a persistent terminal process or create a
-terminal dribble file. The persistent wx backend creates dribbles as described
-below.
+By default, the terminal backend keeps one UCBLogo interpreter for the agent
+session, so procedures and variables can remain available across requests. It
+does not create a terminal dribble file. Pass `--no-persistent-logo` to start
+and exit a separate interpreter for every `run_logo` call. The persistent wx
+backend creates dribbles as described below.
 
 ## Run A wxWidgets First Example
 
@@ -629,6 +632,7 @@ before running the source.
 | `--verbosity {source,terse,verbose}` | Response style |
 | `--backend {terminal,wx}` | Execution backend |
 | `--logo-bin PATH` | Absolute Unix terminal executable |
+| `--no-persistent-logo` | Start a fresh terminal interpreter for every tool call |
 | `--wx-bin PATH` | Absolute wx executable |
 | `--wx-display DISPLAY` | X11 display, such as `:99` |
 | `--dribble-dir PATH` | wx dribble directory |
