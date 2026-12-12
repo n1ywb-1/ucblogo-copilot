@@ -37,13 +37,14 @@ flowchart TD
     O["Ollama /api/chat<br/>assistant reply or tool call"]
     L["UCBLogo<br/>terminal process<br/>or wx window"]
 
-    U --> A --> O
+    U -->|prompt| A
+    A -->|conversation and tools| O
     O -->|tool call| A
     A -->|validated source| L
     L -->|output or dribble| A
     A -->|tool result| O
     O -->|final reply| A
-    A --> U
+    A -->|answer| U
 ```
 
 With the default URL, Ollama is local at `http://localhost:11434/api/chat`.
