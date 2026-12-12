@@ -1,0 +1,257 @@
+{
+  "lane_id": 0,
+  "repo": "pydantic/pydantic-ai-harness",
+  "branch": "detached HEAD",
+  "source_commit": "4399efacd4755ff6feccc727d3180a97428e76cf",
+  "license": "MIT",
+  "language": "Python",
+  "findings": [
+    {
+      "feature": "workspace_filesystem_containment",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/filesystem/_capability.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/filesystem/_toolset.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/filesystem/_changes.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/filesystem/test_editing_options.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/filesystem/test_events.py"
+      ],
+      "line_ranges": [
+        "28-55",
+        "453-476",
+        "553-629",
+        "615-629",
+        "115-128",
+        "267-275",
+        "691-817",
+        "933-943"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "FileSystem exposes root_dir, cwd, allow/deny/protected glob lists, read limits, read-only tool filtering, and optional content hashes. Implementation resolves symlinks and rejects paths outside the real root, then applies canonicalized pattern checks. FileChangeRequestEvent is cancellable and writes recheck the path after approval and through descriptor-based I/O to reduce race exposure. Port the policy and race primitives as typed host classes; drop Pydantic AI capability and UPath dependencies."
+    },
+    {
+      "feature": "shell_execution_guardrails",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/shell/_capability.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/shell/_toolset.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/shell/_policy.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/shell/_limits.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/shell/_persistent.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/shell/test_shell.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/shell/test_persistent.py"
+      ],
+      "line_ranges": [
+        "51-129",
+        "154-252",
+        "320-460",
+        "28-72",
+        "11-56",
+        "33-36",
+        "135-210",
+        "213-258",
+        "1646-1750",
+        "110-174"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "Shell combines executable allow/deny lists, denied operators, interactive-command rejection, timeout and output caps, opt-in environment replacement or secret-prefix filtering, per-file POSIX size limits, process-group cleanup, and bounded persistent foreground waits. Command checks are explicitly best-effort, and environment stripping is not a security boundary. Port retryable policy failures and process lifecycle patterns, but keep OS/container isolation at the host layer."
+    },
+    {
+      "feature": "max_agent_calls_host_budget",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/dynamic_workflow/_capability.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/dynamic_workflow/_toolset.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/dynamic_workflow/test_dynamic_workflow.py"
+      ],
+      "line_ranges": [
+        "44-99",
+        "149-159",
+        "132-136",
+        "337-389",
+        "518-521",
+        "636-656",
+        "764-813",
+        "585-625",
+        "658-665",
+        "1276-1281"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "DynamicWorkflow treats max_agent_calls as one exact host-enforced ceiling across every workflow call in a run. The check and increment occur without an await, making concurrent fan-out atomic. Exhaustion returns a terminal result containing completed dispatch previews rather than repeatedly retrying. Per-run toolsets reset and isolate counters. Also include validation, retry-count, and sandbox-resource limits, but do not require Monty for the budget primitive."
+    },
+    {
+      "feature": "per_delegate_budget_and_failure_controls",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/subagents/_capability.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/subagents/_toolset.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/subagents/_events.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/subagents/test_subagents.py"
+      ],
+      "line_ranges": [
+        "77-102",
+        "176-247",
+        "126-141",
+        "491-526",
+        "516-526",
+        "25-80",
+        "568-586",
+        "643-673"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "SubAgent supports isolated usage limits, wall-clock timeout, per-run max_calls, custom steering, and crash containment. Shared usage limits propagate to stop the whole tree, while own usage limits produce soft outcomes. max_depth caps self-delegation and cyclic roster paths. The typed outcome event distinguishes ok, timeout, budget, failed, and contained. Tests verify parallel counts remain exact and exhausted calls do not run the child."
+    },
+    {
+      "feature": "advisor_escalation",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/advisor/_capability.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/advisor/test_advisor.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/advisor/test_output.py"
+      ],
+      "line_ranges": [
+        "18-18",
+        "66-69",
+        "92-118",
+        "145-220",
+        "224-245",
+        "232-353",
+        "391-405",
+        "29-102"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "medium",
+      "target_module_in_ours": "orchestrator/advisor.py",
+      "notes": "Advisor is a separate stronger-model consultation with native Anthropic/OpenRouter paths and a local Pydantic AI fallback. max_uses is per executor request, reset after each response, and claimed atomically for parallel calls. It supports max_tokens, structured local output, optional history forwarding, and parent usage-limit sharing. Native/provider-specific selection is Pydantic AI-specific; the escalation interface, per-request allowance, and bounded limit result are portable."
+    },
+    {
+      "feature": "production_tool_output_limits",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/tool_output_limits/_bands.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/tool_output_limits/_capability.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/tool_output_limits/_payload.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/tool_output_limits/_store.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/tool_output_limits/test_tool_output_limits.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/tool_output_limits/test_keep_tail_lines.py"
+      ],
+      "line_ranges": [
+        "37-99",
+        "39-53",
+        "75-117",
+        "160-220",
+        "614-665",
+        "23-47",
+        "69-136",
+        "153-209",
+        "24-70",
+        "513-574",
+        "32-174"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/context.py",
+      "notes": "ToolOutputLimits reduces output once at production, when it is produced, rather than re-trimming history per request. Ordered bands select truncation, lossless spilling, or summarization, with fallback chains and per-tool overrides. Spill payloads expose bounded slice/tail/literal-search readback. The implementation preserves ToolReturn metadata and structured content, supports token/character measurement, and exempts the readback tool itself from further reduction."
+    },
+    {
+      "feature": "tiered_context_compaction",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/compaction/_clear_tool_results.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/compaction/_tiered_compaction.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/compaction/_pinning.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/compaction/_context_window.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/compaction/_warn_near_limits.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/compaction/test_context_budget.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/compaction/test_fallback_capability.py"
+      ],
+      "line_ranges": [
+        "31-180",
+        "32-140",
+        "25-90",
+        "21-78",
+        "40-150",
+        "343-351",
+        "535-555",
+        "94-108"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/context.py",
+      "notes": "The compaction menu uses cheap passes first, then summarization, and stops at a target fraction or token count. ClearToolResults keeps recent tool pairs intact, while pinned context is reinjected after compaction. Context fractions resolve from the active model, with explicit or conservative fallback windows. WarnNearLimits injects user-turn warnings for iteration, context, or token exhaustion. Preserve Pydantic message types or adapt them behind a generic history-protocol interface."
+    },
+    {
+      "feature": "tool_guardrail_and_approval_verdicts",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/guardrails/_tool_guardrail.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/guardrails/_shared.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/guardrails/_exceptions.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/tests/guardrails/test_tool_guardrail.py"
+      ],
+      "line_ranges": [
+        "326-387",
+        "469-510",
+        "38-75",
+        "6-43",
+        "150-183",
+        "406-510"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "ToolGuardrail evaluates validated arguments before execution and tool returns afterward using allow, block, replace, retry, or approval verdicts. Argument guards can defer with ApprovalRequired and resume only after explicit approval; result guards cannot approve after the tool already ran. Arguments and results are copied appropriately, and block/retry behavior is mapped to recovery control flow rather than hard exceptions. Port this verdict model and deferred approval contract to typed orchestration gates."
+    },
+    {
+      "feature": "strict_typed_python_and_archival_portability",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/README.md",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pyproject.toml",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/dynamic_workflow/_toolset.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/tool_output_limits/_payload.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/compaction/_shared.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l0-pydantic-ai-harness/pydantic_ai_harness/spend/_store.py"
+      ],
+      "line_ranges": [
+        "1-8",
+        "10-28",
+        "257-269",
+        "61-124",
+        "392-459",
+        "120-137",
+        "552-568",
+        "84-120"
+      ],
+      "reuse_mode": "port_typed_python",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/types.py",
+      "notes": "The pinned snapshot is archived and says development moved to pydantic/pydantic-ai/src/pydantic_ai_harness. Port patterns from this commit, not Pydantic AI-harness APIs as-is. The package metadata verifies Python >=3.10 and strict Pyright, and implementation uses dataclasses, generics, TypedDict, Literal, Protocol, runtime-checkable protocols, and TypeGuard. This is portable to mypy --strict, but mypy compatibility should be tested rather than inferred from Pyright configuration."
+    }
+  ],
+  "upstream_candidates": [
+    "Typed ToolPolicyVerdict with allow, block, replace, retry, and approval outcomes",
+    "Atomic per-run call-budget reservation plus exhausted terminal outcome",
+    "Filesystem root/cwd containment and protected-pattern policy primitives",
+    "Shell command/env policy primitives with explicit platform isolation boundaries",
+    "Typed SpillStore protocol and bounded spill readback interface",
+    "Tiered context-compaction protocol with pinned-context reinjection",
+    "Advisor escalation contract with per-request consultation limits"
+  ],
+  "open_questions": [
+    "Should max_agent_calls and sub-agent max_calls be unified or retained as separate run-wide and per-delegate budgets?",
+    "Should DynamicWorkflow be ported only for the host budget pattern, or also for the optional Monty sandbox?",
+    "Should Shell and FileSystem controls remain policy-only guardrails while OS isolation remains mandatory for untrusted execution?",
+    "Should target module names be mapped to existing host modules rather than the proposed orchestrator/gates.py and orchestrator/context.py names?",
+    "Does the maintainer require a cross-check against the moved Pydantic AI upstream implementation before implementation?",
+    "Can the target pass mypy --strict as well as its existing type checker?"
+  ]
+}

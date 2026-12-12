@@ -1,0 +1,120 @@
+{
+  "lane_id": 3,
+  "repo": "beacoder/python-agent-harness",
+  "branch": "detached HEAD",
+  "source_commit": "6358e728f780c6d521f0404b088f95a29cd6c50a",
+  "license": "MIT",
+  "language": "Python",
+  "findings": [
+    {
+      "feature": "explicit_fsm_states_and_predicate_routing",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/python_agent_harness/core/agent.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/tests/core/test_agent_fsm.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/tests/test_invariants.py"
+      ],
+      "line_ranges": [
+        "290-355",
+        "469-535",
+        "545-630",
+        "730-830",
+        "35-160",
+        "1-30"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/agent_loop.py",
+      "notes": "AgentLoop defines WAIT, TOOL, TRET, SUPERVISE, DONE, ERRS, and ABRT; TRANSITIONS uses ordered predicates over a shared info dictionary, terminal states have no table entries, and the driver stops only after a terminal handler records a result. State handlers perform work but do not route themselves, making lifecycle behavior auditable and typed. License is MIT under LICENSE:1-21 and pyproject.toml:12-14."
+    },
+    {
+      "feature": "bounded_completion_supervision",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/python_agent_harness/core/agent.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/python_agent_harness/session/config.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/tests/core/test_supervisor.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/tests/core/test_agent_fsm.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/tests/core/test_agent_loop.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/tests/test_invariants.py"
+      ],
+      "line_ranges": [
+        "762-777",
+        "877-929",
+        "53-62",
+        "522-545",
+        "35-180",
+        "142-160",
+        "932-959",
+        "1-30"
+      ],
+      "reuse_mode": "port_typed_python",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "Supervisor nudges only terminal, agentic, top-level responses with no pending tool calls and only while the session is alive and under budget. The default is one nudge per tool round, zero disables it, malformed values raise, and nudge count resets after tool execution and compaction. The effective upper bound is max_nudges multiplied by tool rounds. It is bounded continuation supervision, not independent proof that acceptance criteria passed."
+    },
+    {
+      "feature": "tool_error_and_result_containment",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/python_agent_harness/core/tool_runner.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/python_agent_harness/tools/base.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/tests/core/test_agent_misc.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/tests/core/test_agent_loop.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/tests/test_invariants.py"
+      ],
+      "line_ranges": [
+        "67-79",
+        "80-114",
+        "130-215",
+        "215-265",
+        "251-258",
+        "33-48",
+        "417-461",
+        "1128-1165"
+      ],
+      "reuse_mode": "port_typed_python",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/tools.py",
+      "notes": "Tool result normalization converts None to an explicit error placeholder, preserves strings, and stringifies other values. Unknown tools, invalid arguments, missing required arguments, hook blocks, crashes, async failures, and cancelled calls become terminal tool-result messages instead of escaping the round. Parallel and sequential execution preserve original call order and deliver exactly one result per call. Exception text is currently not redacted or secret-scrubbed."
+    },
+    {
+      "feature": "context_compaction_with_nonrepeating_floor",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/python_agent_harness/session/config.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/python_agent_harness/core/context_manager.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/python_agent_harness/core/agent.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/tests/core/test_agent_loop.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/tests/core/test_agent_fsm.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l3-python-agent-harness/README.md"
+      ],
+      "line_ranges": [
+        "30-31",
+        "35-71",
+        "74-116",
+        "545-605",
+        "182-195",
+        "786-879",
+        "908-959",
+        "116-140",
+        "40-41"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/context.py",
+      "notes": "The pinned implementation triggers compaction above a calibrated context ratio of 0.80, not 0.70. It estimates system, messages, tool specs, and replayed reasoning, resolves a model-specific window, replaces history with a summary plus preserved real user prompts and a resume marker, resets nudge state, and records a post-compaction floor. A failed or irreducible compaction is non-fatal and is retried only after substantial context growth, preventing one paid summary request per tool round."
+    }
+  ],
+  "upstream_candidates": [
+    "A typed, predicate-table AgentLoop whose terminal states are closed and every tool call resolves once.",
+    "A configurable completion-supervision gate with bounded nudges, tool-round reset, and fail-closed behavior.",
+    "Typed tool-result containment that normalizes invalid arguments and crashes into ordered tool messages.",
+    "A context-ratio/compaction manager with irreducible-floor and failure-retry safeguards."
+  ],
+  "open_questions": [
+    "The dispatch plan requests 70% compaction, but the pinned implementation and README define CONTEXT_TRIGGER=0.80. Decide whether to port 80%, parameterize the threshold, or deliberately implement 70%.",
+    "pyproject.toml:85-90 uses Pyright standard rather than mypy strict, so a strict target-port pass should add protocols and regression diagnostics even though the source is strongly typed.",
+    "Determine whether the target orchestrator needs exception-text redaction and terminal/control-character sanitization beyond this repository's type-normalization and TUI escaping."
+  ]
+}

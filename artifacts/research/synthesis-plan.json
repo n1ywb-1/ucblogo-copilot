@@ -1,0 +1,207 @@
+{
+  "batch_id": "research-harness-synthesis-v1",
+  "lane_outputs": [
+    "lane-0.json",
+    "lane-1.json",
+    "lane-2.json",
+    "lane-3.json",
+    "lane-4.json",
+    "lane-5.json",
+    "lane-6.json"
+  ],
+  "top_extractions": [
+    {
+      "rank": 1,
+      "feature": "bounded_completion_and_revalidation_gate",
+      "source_lanes": [
+        "L1",
+        "L2",
+        "L3",
+        "L5"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "cost_reduction": "high",
+      "reliability_impact": "high",
+      "license_constraint": "AGPL-3.0",
+      "notes": "Merge the machine verification plus fresh-context reviewer split (L1), bounded supervisor nudges reset on tool rounds or compaction (L3), actor-critic re-review (L2), and bounded reviewer/fixer/revalidation with recurring-issue escalation (L5) into one typed terminal-state machine. Expose approved, rejected, exhausted, unknown, and escalated outcomes rather than accepting a final-line text match or marking review exhaustion successful; keep verification and review context isolated."
+    },
+    {
+      "rank": 2,
+      "feature": "atomic_call_and_hierarchical_cost_budget",
+      "source_lanes": [
+        "L0",
+        "L2"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/budgets.py",
+      "cost_reduction": "high",
+      "reliability_impact": "high",
+      "license_constraint": "Apache-2.0",
+      "notes": "Port host-side reservation of a run-wide call ceiling without an await so concurrent fan-out cannot overspend (L0), plus task/agent/project/org cost precedence, 75% warning, 95% pause/HITL, 100% hard stop, and a per-minute breaker (L2). Use typed exhausted-budget and budget-exceeded outcomes; do not promise mid-stream enforcement where only pre-stream and final-chunk accounting is available."
+    },
+    {
+      "rank": 3,
+      "feature": "append_only_history_and_diffable_audit",
+      "source_lanes": [
+        "L1",
+        "L2",
+        "L4",
+        "L6"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/state.py",
+      "cost_reduction": "high",
+      "reliability_impact": "high",
+      "license_constraint": "Apache-2.0",
+      "notes": "Create one typed append-only event model for session, attempt, command, cost, lifecycle, and audit facts: JSONL append plus crash-tail repair and latest-segment resume (L1), frozen timestamped events reduced/replayed and rendered as stable Markdown/JSON (L2), atomic sibling-temp/fsync/os.replace state writes (L4), and persisted delivery/activity facts separated from derived status (L6). Preserve MIT and Apache notices; drop provider-specific cache dictionaries."
+    },
+    {
+      "rank": 4,
+      "feature": "workspace_and_command_execution_guardrails",
+      "source_lanes": [
+        "L0",
+        "L5"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/security.py",
+      "cost_reduction": "high",
+      "reliability_impact": "high",
+      "license_constraint": "AGPL-3.0",
+      "notes": "Port a resolved real-root and cwd policy (including symlink and separator-aware containment), protected-pattern checks, explicit deny/allow command parsing, nested shell -c handling, environment/secret filtering, timeout and output limits, and process-group cleanup (L0/L5). Keep OS/container isolation outside the policy; model profiles as reporting metadata and make the actual deny/allow gate explicit."
+    },
+    {
+      "rank": 5,
+      "feature": "tiered_context_and_tool_output_compaction",
+      "source_lanes": [
+        "L0",
+        "L1",
+        "L3"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/context.py",
+      "cost_reduction": "high",
+      "reliability_impact": "high",
+      "license_constraint": "MIT",
+      "notes": "Combine production-time tool-output bands with lossless spill and bounded readback (L0), append-only history that compacts only a derived in-memory view (L1), and cheap context passes followed by summarization, pinned/recent-message preservation, and irreducible-floor retry rules (L0/L3). Make the trigger and target fractions configurable because the lane evidence ranges from the plan's 70% target to L3's pinned 80% trigger."
+    },
+    {
+      "rank": 6,
+      "feature": "source_bound_worktree_and_foreground_verification",
+      "source_lanes": [
+        "L4",
+        "L6"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/worktrees.py",
+      "cost_reduction": "high",
+      "reliability_impact": "high",
+      "license_constraint": "Apache-2.0",
+      "notes": "Port run-local worktree/branch setup from exact base SHAs, collision/restoration/pruning, and foreground setup/check commands with process-group cancellation and background-child rejection (L4). Tie retry and delivery receipts to exact candidate commit, tree, check fingerprint, and boot reconciliation (L4/L6); ordinary retry should recheck/deliver an existing candidate instead of replaying the agent."
+    },
+    {
+      "rank": 7,
+      "feature": "typed_retry_recovery_circuit_breaker",
+      "source_lanes": [
+        "L2",
+        "L5",
+        "L6"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/recovery.py",
+      "cost_reduction": "high",
+      "reliability_impact": "high",
+      "license_constraint": "AGPL-3.0",
+      "notes": "Implement typed failure classes and bounded retry budgets: broken build, verification failure, context/rate/auth limits, circular repeated hashes, preflight failure, and unconfirmed cancellation (L5/L6), keyed to PR head or subtask with checkpoints and no automatic retry after exhausted identical review passes (L2/L6). Uncertain provider outcomes remain inconclusive rather than confirmed success."
+    },
+    {
+      "rank": 8,
+      "feature": "tool_result_and_approval_verdict_containment",
+      "source_lanes": [
+        "L0",
+        "L3",
+        "L5"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "cost_reduction": "medium",
+      "reliability_impact": "high",
+      "license_constraint": "AGPL-3.0",
+      "notes": "Port a typed verdict union for allow, block, replace, retry, and deferred approval (L0), plus exactly-one ordered tool result for unknown tools, invalid arguments, crashes, cancellation, and async failures (L3), with exception/redaction and control-character containment. Argument approval must precede execution; result approval must not claim to approve a tool that already ran."
+    },
+    {
+      "rank": 9,
+      "feature": "identity_bound_process_and_orphan_reconciliation",
+      "source_lanes": [
+        "L4",
+        "L6"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/ownership.py",
+      "cost_reduction": "medium",
+      "reliability_impact": "high",
+      "license_constraint": "Apache-2.0",
+      "notes": "Use PID plus process creation time or an equivalent stable identity, run/session leases and launch-generation fences, ready/ownership handshakes, and tri-state alive/dead/inconclusive probes (L4/L6). Reap only identity-matched children, preserve resumable work, and downgrade mass death to inconclusive instead of guessing confirmed exit; flag POSIX-specific dependencies for cross-platform work."
+    },
+    {
+      "rank": 10,
+      "feature": "durable_facts_and_pure_status_derivation",
+      "source_lanes": [
+        "L6"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/status.py",
+      "cost_reduction": "medium",
+      "reliability_impact": "high",
+      "license_constraint": "Apache-2.0",
+      "notes": "Persist typed activity, termination, hibernation, controller-generation, and PR facts, then derive working, needs_input, ci_failed, merge_conflict, merged, idle, and blocked display states in a pure precedence function (L6). Keep blocked distinct from ordinary waiting input and preserve stack-aware worst-status aggregation."
+    },
+    {
+      "rank": 11,
+      "feature": "topological_playbook_dag_and_parallel_admission",
+      "source_lanes": [
+        "L2",
+        "L4"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/playbooks.py",
+      "cost_reduction": "medium",
+      "reliability_impact": "medium",
+      "license_constraint": "Apache-2.0",
+      "notes": "Use typed Pydantic/dataclass playbook models, but enforce real requires-edges and reject cycles rather than walking definition order (L2). Add dependency-reference, identifier and branch-collision validation plus semaphore/admission and failed-dependency blocking (L2/L4); isolate branch audit state and merge event deltas deterministically."
+    },
+    {
+      "rank": 12,
+      "feature": "deterministic_structured_output_and_checkpoint_validation",
+      "source_lanes": [
+        "L2",
+        "L5"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "cost_reduction": "medium",
+      "reliability_impact": "high",
+      "license_constraint": "AGPL-3.0",
+      "notes": "Two-stage parse-then-coerce-then-Pydantic/dataclass validation should strip fences, repair common JSON defects and aliases, return structured errors, and normalize status/issue fields (L5). Apply deterministic prerequisite/context/spec/implementation-plan checks and phase-DAG validation before at most three bounded AI repair passes (L5), using the lane L2 frozen Pydantic style and revalidation after every attempt."
+    }
+  ],
+  "upstream_contribution_targets": [
+    "pydantic/pydantic-ai-harness: typed tool-policy verdict and atomic per-run call-budget primitives.",
+    "phuryn/mini-harness: provider-neutral append-only session-event protocol and two-phase verify/fresh-review completion gate.",
+    "frangelbarrera/agentic-harness: real topological DAG validation/cycle rejection and explicit exhausted-review escalation semantics.",
+    "beacoder/python-agent-harness: typed predicate-table FSM and exactly-one ordered tool-result containment.",
+    "gugarosa/cpmux: typed JSONL event adapter plus worktree, foreground-verification, lease, and process-identity primitives.",
+    "AndyMik90/Aperant: command-safety, workspace-containment, structured-signoff, and bounded reviewer/fixer revalidation patterns.",
+    "OrchestratorInc/agent-orchestrator: tri-state probe facts, pure status derivation, same-head retry-budget, and durable uncertain-result recovery semantics."
+  ],
+  "open_questions": [
+    "The live plan, L2/L3 lane source commits, and submodule HEADs use 6010c52494c56cd6eaca49c9947c90451259ed41 and 6358e728f780c6d521f0404b088f95a29cd6c50a; the setup-pin discrepancy has been corrected.",
+    "No separate lane-evidence inventory or manifest was found under artifacts/research; confirm whether the live byte SHA-256 values reported by L7 are authoritative or whether an external inventory must be supplied.",
+    "Confirm the target Python floor and strict type baseline: L1 and L4 use Python 3.12/PEP 695 patterns, L2 uses Pydantic v2 with mypy strict, and L3 is Pyright-standard rather than mypy strict.",
+    "Decide whether the 70% plan compaction target or L3's calibrated 80% trigger is the default, and whether the port exposes both threshold values for model-specific configuration.",
+    "Define exhausted review, QA signoff, missing signoff, recurring failure, and circular-fix outcomes as failure, escalation, or advisory rather than silently retaining successful run status.",
+    "Confirm POSIX-versus-Windows process and path semantics because L4 uses POSIX process groups/psutil and L5 requires Windows casing and path handling.",
+    "Choose direct reuse versus clean-room adaptation and obtain maintainer/license review for Apache-2.0 notices and MIT attribution before incorporating code from MIT or Apache lanes into this AGPL-3.0 repository.",
+    "Confirm whether the existing orchestrator will implement the cheap permission judge and separate stronger-model advisor interfaces before prioritizing provider-neutral adapters; both lanes require provider injection and redaction boundaries."
+  ]
+}

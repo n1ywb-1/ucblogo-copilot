@@ -1,0 +1,205 @@
+{
+  "lane_id": 5,
+  "repo": "AndyMik90/Aperant",
+  "branch": "detached HEAD",
+  "source_commit": "20250db069a849ab001ac6ab9e3e9779886ab9e2",
+  "license": "AGPL-3.0",
+  "language": "TypeScript",
+  "findings": [
+    {
+      "feature": "dynamic_project_command_profile_and_command_gate",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/project/command-registry.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/project/command-registry.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/project/analyzer.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/security-profile.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/security-profile.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/bash-validator.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/bash-validator.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/bash-validator.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/denylist.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/command-parser.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/validators/shell-validators.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/__tests__/bash-validator.test.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/__tests__/bash-validator.test.ts"
+      ],
+      "line_ranges": [
+        "13-130",
+        "338-344",
+        "442-503",
+        "72-125",
+        "161-197",
+        "1-19",
+        "60-68",
+        "169-261",
+        "23-77",
+        "239-345",
+        "122-201",
+        "183-306",
+        "304-445"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/security.py",
+      "notes": "ProjectAnalyzer.analyze(), StackDetector, and buildStackCommands() assemble base, stack, package-script, shell-script, database, and custom commands. BASE_COMMANDS and the technology registries are typed data structures suitable for Python. However, bashSecurityHook() now uses an authoritative static denylist plus per-command validators; SecurityProfile and getAllAllowedCommands() are retained for compatibility. A .auto-claude-allowlist file is parsed, but security-profile loading explicitly says and the implementation confirms that those commands are only informational and do not decide allow/deny. The typed port should therefore expose a separate profile/reporting model and an explicit denylist gate rather than implying that profiles are enforcement allowlists. extractCommands(), shell -c recursion, rm, git, process, and database validators provide useful patterns, but should be reimplemented with Python shlex and safe platform parsing."
+    },
+    {
+      "feature": "workspace_path_containment",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/path-containment.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/tools/define.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/tools/builtin/read.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/tools/builtin/write.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/tools/builtin/edit.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/tools/builtin/glob.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/tools/builtin/grep.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/security/__tests__/path-containment.test.ts"
+      ],
+      "line_ranges": [
+        "23-127",
+        "141-164",
+        "105-135",
+        "42-58",
+        "42-58",
+        "45-58",
+        "150-162",
+        "32-139"
+      ],
+      "reuse_mode": "port_typed_python",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/security.py",
+      "notes": "assertPathContained() and isPathContained() normalize absolute and relative paths, resolve symlinks, reject ../ traversal and escaping absolute paths, handle Windows casing, and expose both throwing and non-throwing result forms. Read, Write, Edit, Glob, and Grep all call the boundary check before filesystem operations; the Read implementation opens a resolved file descriptor once to reduce TOCTOU exposure. A typed Python port should use pathlib.Path.resolve(strict=False), os.path.realpath(), and Path.relative_to()/a separator-aware commonpath test. One residual issue is Tool.define()'s allowedWritePaths check using raw string startswith(); a Python port must instead use resolved Path containment and must not accept sibling-prefix collisions."
+    },
+    {
+      "feature": "phase_scoped_tool_capabilities",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/config/agent-configs.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/config/agent-configs.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/tools/types.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/tools/define.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/tools/__tests__/registry.test.ts"
+      ],
+      "line_ranges": [
+        "20-35",
+        "180-310",
+        "20-33",
+        "141-164",
+        "52-137"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "AGENT_CONFIGS maps spec, build, coding, and QA roles to explicit tool and MCP sets. SPEC_TOOLS includes Read/Glob/Grep/Write plus web tools but intentionally excludes Edit and Bash; qa_reviewer and qa_fixer receive all built-in tools and QA-specific browser/MCP integrations. ToolContext.allowedWritePaths and the Tool.define() wrapper provide an additional write-subtree capability boundary. A typed Python port should use immutable role-to-capability dataclasses or enums and enforce both tool availability and filesystem scope, rather than relying on prompt-only restrictions."
+    },
+    {
+      "feature": "bounded_review_fix_revalidation_loop",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/orchestration/qa-loop.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/orchestration/qa-loop.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/orchestration/qa-loop.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/schema/qa-signoff.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/schema/structured-output.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/orchestration/__tests__/qa-loop.test.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/orchestration/__tests__/qa-loop.test.ts"
+      ],
+      "line_ranges": [
+        "40-46",
+        "175-330",
+        "330-460",
+        "99-108",
+        "88-141",
+        "86-260",
+        "260-430"
+      ],
+      "reuse_mode": "port_typed_python",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "QALoop.run() requires completed subtasks before starting; short-circuits on an approved signoff; otherwise runs qa_reviewer, validates a structured signoff, runs qa_fixer on rejection, and re-runs review. It is bounded by 50 iterations, escalates a recurring issue after three occurrences, escalates missing signoffs after three consecutive unknown results, supports cancellation, processes QA_FIX_REQUEST.md, persists iteration history, and emits typed lifecycle events. readQASignoff(), resolveQAStatus(), and validateStructuredOutput() are concrete typed-state patterns for a Python Pydantic/dataclass implementation."
+    },
+    {
+      "feature": "deterministic_checkpoints_with_bounded_ai_repair",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/spec/spec-validator.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/spec/spec-validator.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/spec/spec-validator.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/spec/spec-validator.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/spec/spec-validator.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/utils/json-repair.ts"
+      ],
+      "line_ranges": [
+        "25-50",
+        "159-260",
+        "305-489",
+        "558-588",
+        "601-730",
+        "29-60"
+      ],
+      "reuse_mode": "port_typed_python",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "SpecValidator.validateAll() defines prereq, context, Markdown-spec, and implementation-plan checkpoints. validatePrereqs(), validateContext(), validateSpecDocument(), and validateImplementationPlan() return structured valid/errors/warnings/fixes records. validateImplementationPlan() checks required fields, workflow enums, phase/subtask fields, at least one subtask, and dependency DAG ordering/cycle risk. autoFixPlan() first normalizes aliases and missing fields deterministically; runValidationFixer() then permits at most three AI-assisted retries, re-validating after each attempt. The Python port should preserve deterministic structural repair before invoking an LLM and should remain bounded by the three-attempt circuit."
+    },
+    {
+      "feature": "failure_classification_and_recovery_circuit_breaker",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/orchestration/recovery-manager.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/orchestration/recovery-manager.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/orchestration/recovery-manager.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/orchestration/build-orchestrator.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/orchestration/__tests__/recovery-manager.test.ts"
+      ],
+      "line_ranges": [
+        "20-50",
+        "120-280",
+        "280-330",
+        "40-75",
+        "357-420"
+      ],
+      "reuse_mode": "port_typed_python",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "RecoveryManager and its tests provide a typed failure-routing model: classify broken builds, verification failures, context exhaustion, rate limits, auth failures, or unknown failures; cap attempt history at 50 records per subtask; count attempts only within two hours; detect a circular fix at three identical normalized error hashes; then route circular/auth failures to escalation, retry exhaustion to skip, rate/context failures to retry, and unknown failures to retry. saveCheckpoint()/loadCheckpoint() preserve last-completed subtask and stuck-subtask resume state. This is directly portable to Python with Literal/Enum types and dataclasses."
+    },
+    {
+      "feature": "llm_json_repair_and_typed_coercion",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/schema/structured-output.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/utils/json-repair.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/schema/qa-signoff.ts",
+        "/home/jeff/ucblogo-copilot/research/repos/l5-aperant/apps/desktop/src/main/ai/schema/__tests__/structured-output.test.ts"
+      ],
+      "line_ranges": [
+        "50-141",
+        "29-60",
+        "90-108",
+        "277-308"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "validateStructuredOutput(), validateJsonFile(), and safeParseJson() repair common LLM JSON defects, strip Markdown fences, add missing commas, remove trailing commas, validate with Zod, coerce alias fields, and return human-readable errors. QASignoffSchema shows status/issue/test alias normalization. In typed Python, Pydantic v2 or dataclass validation plus narrow syntax-repair helpers can provide the same two-stage parse-then-coerce-then-validate contract. The retry prompt/test pattern in structured-output.test.ts is directly reusable conceptually."
+    }
+  ],
+  "upstream_candidates": [
+    "A standalone typed-Python command parser and per-command safety validator for AGPL orchestrators.",
+    "A typed-Python workspace/path-containment helper with symlink and separator-aware checks.",
+    "A bounded reviewer/fixer/revalidation gate with recurring-issue and consecutive-error escalation.",
+    "A typed-Python spec/checkpoint validator with deterministic repair, phase-DAG checks, and three-step AI repair.",
+    "A typed-Python failure classifier/recovery checkpoint module with circular-fix detection.",
+    "A Pydantic/dataclass structured-output repair and normalization utility."
+  ],
+  "open_questions": [
+    "The pinned README advertises dynamic allowlists, but enforcement is denylist-based and custom allowlist entries are informational in this commit. The port should confirm whether the target harness wants an allowlist, denylist, or both.",
+    "The README says 3.0 development occurs in a separate repository and PRs are paused; confirm that 2.x maintenance code at this pinned commit is the approved source for extraction.",
+    "The repository package metadata and LICENSE confirm AGPL-3.0. Direct reuse should preserve AGPL source obligations and notices; maintainer approval is required to decide direct port versus clean-room adaptation.",
+    "The source is predominantly TypeScript; run.py/agent.py is an empty file at this commit, so no substantive Python implementation exists to reuse.",
+    "A typed Python port must validate shell parsing, nested -c and Windows paths, symlink races, and allowed-write-subtree prefix collisions against a dedicated test matrix."
+  ]
+}

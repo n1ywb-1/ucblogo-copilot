@@ -1,0 +1,108 @@
+{
+  "lane_id": 1,
+  "repo": "phuryn/mini-harness",
+  "branch": "detached HEAD",
+  "source_commit": "26f7b0d28a5aa755107889e7e29eba586eda9c88",
+  "license": "MIT",
+  "language": "Python",
+  "findings": [
+    {
+      "feature": "append_only_history_and_prefix_cache_preservation",
+      "source_files": [
+        "src/mini/session.py",
+        "src/mini/loop.py",
+        "src/mini/context.py",
+        "src/mini/chatgpt.py",
+        "src/mini/responses.py",
+        "tests/test_mini.py",
+        "tests/test_chatgpt.py",
+        "tests/test_responses.py"
+      ],
+      "line_ranges": [
+        "1-5",
+        "40-70",
+        "1-10",
+        "237-280",
+        "294-319",
+        "575-625",
+        "267-271",
+        "252-269",
+        "42-47",
+        "50-61",
+        "360-374",
+        "427-462"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/session.py",
+      "notes": "Session.append opens a JSONL file in append-binary mode, repairs a missing trailing newline after a crash, and writes timestamped JSON events; Session.events ignores a cut-off JSON tail and Session.load reconstructs state from events, replacing in-memory messages only at the latest compact event. The Agent rules preserve response content blocks as returned, freeze system/tools at session start, append later system instructions instead of rewriting sent messages, and append every tool result; Agent.request_args keeps the unchanged prefix and adds provider cache controls/keying. Compaction replaces the in-memory history with a summary and appends a compact event, while old turns remain on disk. Tests assert unchanged system/tools/message prefixes and separate cache keys for parent and subagent sessions. A strict typed port should model SessionEvent variants (or TypedDict/dataclasses), subagent/session identity, crash-tail repair, and durable append semantics rather than copying provider-specific dicts; it must retain the MIT notice."
+    },
+    {
+      "feature": "verify_then_fresh_reviewer_completion_gate",
+      "source_files": [
+        "src/mini/loop.py",
+        "src/mini/context.py",
+        "tests/test_mini.py",
+        "tests/test_acp.py",
+        "README.md"
+      ],
+      "line_ranges": [
+        "91-100",
+        "116-128",
+        "555-575",
+        "643-728",
+        "20-23",
+        "179-195",
+        "212-225",
+        "1651-1703",
+        "434-447",
+        "362-366"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "Agent.set_goal/run_goal persist a goal state and keep a worker loop until it calls goal_done, is BLOCKED, exceeds turn/budget limits, or the harness rejects completion. Agent.verify first runs the optional verify command with a 600-second shell timeout and rejects any nonzero exit; only then does it run a separate subagent with REVIEW instructions and accepts completion only when the last normalized line is exactly VERDICT: DONE. run_subagent creates a distinct JSONL session, starts the child from only the delegated prompt, gives it a read/search shell subset, and returns only final text. Tests prove that a first unverified claim is rejected, a fresh reviewer can reject and cause a second worker pass, reviewer failures pause the goal, and the verify command result is disclosed to the reviewer. Port this as a typed gate state machine with structured verify/review results rather than text-only control where possible."
+    },
+    {
+      "feature": "cheap_permission_judge_with_fail_closed_policy",
+      "source_files": [
+        "src/mini/loop.py",
+        "src/mini/tools.py",
+        "src/mini/cli.py",
+        "tests/test_mini.py",
+        "tests/test_acp.py"
+      ],
+      "line_ranges": [
+        "84-100",
+        "392-422",
+        "296-347",
+        "703-712",
+        "216-220",
+        "255-260",
+        "1268-1298",
+        "1342-1370",
+        "1819-1829",
+        "434-447"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "medium",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "Approver separates ask/judge/yes modes, pre-approves narrow safe command forms and allow prefixes, rejects actions over 4000 characters before judging, and excludes writes and secret-bearing calls from the cheap judge. Agent.judge sends a 20-second request to a small decision model with only recent real user messages, answers, active goal, working directory, and the quoted action; harness messages, agent reasoning, and tool-output steering text are deliberately omitted. A judge exception fails closed to deny, confidence below 0.80 asks for a user decision when interactive or denies in headless mode. CLI and ACP configurations expose the modes and remember/apply mode changes. Tests cover deny/ask/fail-open prevention, secret/write exclusions, context isolation, and long-action denial. The reuse candidate is a provider-neutral typed JudgeRequest/JudgeVerdict interface plus a redaction boundary and fail-closed timeout policy; an exact SystemOne/OpenRouter integration is vendor/API-specific and should be injected."
+    }
+  ],
+  "upstream_candidates": [
+    "A typed append-only JSONL session-event protocol with crash-tail repair and latest-segment resume.",
+    "A provider-neutral two-phase completion gate: machine verification plus independent fresh-context review.",
+    "A provider-neutral permission judge interface with allow/deny/ask verdicts, confidence thresholds, redaction, pre-approval allowlists, and fail-closed behavior."
+  ],
+  "open_questions": [
+    "The upstream package requires Python >=3.12 and has partial type annotations but no mypy --strict configuration; a strict port needs TypedDict/dataclass event types and a baseline mypy decision.",
+    "Prompt-cache behavior is provider-specific: the source verifies parent/subagent cache keys mainly for ChatGPT/Responses and Anthropic-style append-only requests; confirm which provider guarantees apply to the existing orchestrator.",
+    "The verify command is shell-dependent and has a fixed 600-second timeout plus process/job cleanup behavior; the typed port should define cross-platform timeout, cancellation, and background-process semantics explicitly.",
+    "The external permission judge is coupled to an OpenRouter/SystemOne model and endpoint, so maintainers should decide whether to vendor that adapter or use an existing internal model/provider abstraction.",
+    "Text-based reviewer final-line parsing is currently the acceptance protocol; a typed or structured verdict is preferable for orchestrator reliability and lower prompt-format ambiguity."
+  ]
+}

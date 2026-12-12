@@ -1,0 +1,180 @@
+{
+  "lane_id": 4,
+  "repo": "gugarosa/cpmux",
+  "branch": "detached HEAD",
+  "source_commit": "2fa53382e48d804a93c4f51c82e53fb2f9e45b52",
+  "license": "MIT",
+  "language": "Python",
+  "findings": [
+    {
+      "feature": "headless_copilot_session_adapter",
+      "source_files": [
+        "cpmux/config.py",
+        "tests/test_config.py"
+      ],
+      "line_ranges": [
+        "544-580",
+        "239-261"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/copilot.py",
+      "notes": "Builds a headless Copilot subprocess with -C, -p, model, effort, JSON output, a preassigned session UUID, log directory, permission flags, and --no-ask-user. Port the argument assembly behind an adapter and retain session identity for resume/follow-up operations."
+    },
+    {
+      "feature": "jsonl_event_monitor",
+      "source_files": [
+        "cpmux/engine/session.py",
+        "cpmux/events.py",
+        "tests/engine/test_session.py"
+      ],
+      "line_ranges": [
+        "123-235",
+        "115-203",
+        "38-145"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/session_events.py",
+      "notes": "Tee stdout to transcript.jsonl, decode each line as a JSON object, fold status/tool/result/usage/file-modification events into typed state, and treat unknown event types safely. It handles large events, unterminated final events, stderr tails, and makes a nonzero process exit override a successful result event."
+    },
+    {
+      "feature": "per_task_git_worktrees",
+      "source_files": [
+        "cpmux/config.py",
+        "cpmux/engine/store.py",
+        "cpmux/engine/supervisor.py",
+        "cpmux/vcs/git.py",
+        "tests/vcs/test_git.py"
+      ],
+      "line_ranges": [
+        "690-696",
+        "370-373",
+        "479-525",
+        "252-287",
+        "122-134",
+        "204-230",
+        "55-86"
+      ],
+      "reuse_mode": "port_typed_python",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/worktrees.py",
+      "notes": "Each normalized task key owns a run-local worktree and branch; setup validates existing worktrees and branches, rejects collisions, creates worktrees from an exact base SHA, restores missing worktrees explicitly, and can remove/prune them. The worktree helper is portable, while branch/base/dependency policy should remain orchestrator-specific."
+    },
+    {
+      "feature": "foreground_command_gate",
+      "source_files": [
+        "cpmux/engine/commands.py",
+        "cpmux/engine/delivery.py",
+        "cpmux/process.py",
+        "tests/engine/test_commands.py"
+      ],
+      "line_ranges": [
+        "98-220",
+        "158-235",
+        "64-116",
+        "183-200",
+        "285-313"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "Runs setup/check commands sequentially in an isolated process group, enforces timeout/cancellation, streams combined output, and rejects any command that exits while background children remain. Verification is tied to an exact candidate commit, tree, check fingerprint, clean revision, and command receipt rather than an implicit pass."
+    },
+    {
+      "feature": "stage_aware_recovery",
+      "source_files": [
+        "cpmux/engine/supervisor.py",
+        "cpmux/engine/interact.py",
+        "tests/engine/test_supervisor.py"
+      ],
+      "line_ranges": [
+        "289-357",
+        "428-530",
+        "26-74",
+        "306-385"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/recovery.py",
+      "notes": "Ordinary retry rechecks/delivers an already successful agent candidate without replaying the agent. Resume continues an observed native session with --resume; fresh allocates a new session and reruns setup while retaining Git edits and worktree history. Recovery is persisted and selected items are validated before mutation."
+    },
+    {
+      "feature": "identity_bound_orphan_reconciliation",
+      "source_files": [
+        "cpmux/engine/ownership.py",
+        "cpmux/engine/daemon.py",
+        "cpmux/engine/store.py",
+        "tests/engine/test_daemon.py"
+      ],
+      "line_ranges": [
+        "28-44",
+        "71-168",
+        "224-313",
+        "316-390",
+        "68-191",
+        "212-307",
+        "149-216",
+        "108-240"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/ownership.py",
+      "notes": "Uses PID plus process creation time instead of PID alone, with run/session leases and inherited file descriptors. Detached launch waits for a ready/ownership handshake; reconciliation marks abandoned records failed, reaps only identity-matched children, preserves prepared items and active follow-ups, and refuses unverifiable reused PIDs."
+    },
+    {
+      "feature": "typed_atomic_persistent_attempt_state",
+      "source_files": [
+        "cpmux/engine/store.py",
+        "cpmux/engine/delivery.py"
+      ],
+      "line_ranges": [
+        "36-61",
+        "93-225",
+        "479-525",
+        "158-235"
+      ],
+      "reuse_mode": "port_typed_python",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/state.py",
+      "notes": "Pydantic models preserve session metadata, attempts, candidate/verified/delivered SHAs, process identity, usage, and command outcomes. JSON writes use sibling temporary files, fsync, and os.replace to avoid partial records. This is directly adaptable but should be reduced to the host's required fields rather than copied wholesale."
+    },
+    {
+      "feature": "concurrency_dependency_admission",
+      "source_files": [
+        "cpmux/config.py",
+        "cpmux/engine/supervisor.py",
+        "tests/engine/test_supervisor.py"
+      ],
+      "line_ranges": [
+        "620-705",
+        "385-555",
+        "306-401"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "medium",
+      "target_module_in_ours": "orchestrator/scheduler.py",
+      "notes": "Validates identifier overlap, dependency references, cycles, and branch collisions before execution. Runtime admission uses an asyncio semaphore, dependency completion events, failed-dependency blocking, and a soft reported-usage ceiling. Port the scheduling semantics while dropping cpmux-specific CLI and PR behavior."
+    }
+  ],
+  "upstream_candidates": [
+    "A typed JSONL event-folding adapter for headless agent subprocesses.",
+    "Reusable process identity, lease, and orphan-reconciliation primitives.",
+    "A source-bound verification receipt and foreground-command gate.",
+    "A per-task worktree lifecycle helper with exact-SHA restoration."
+  ],
+  "open_questions": [
+    "cpmux requires Python >=3.12 and uses PEP 695-style generic syntax; confirm whether the host target supports that floor and strict mypy, as pyproject.toml declares no mypy strict configuration.",
+    "The ownership implementation depends on POSIX fcntl, process groups, and psutil semantics; determine whether Windows or cross-platform process leases are required.",
+    "The Copilot JSONL field contract is not formally isolated behind a versioned schema. Unknown events should remain ignorable and result/session fields should be validated as optional.",
+    "The MIT notice/copyright attribution must be retained if MIT-licensed implementation patterns or small snippets are incorporated into this AGPL-3.0 repository."
+  ]
+}

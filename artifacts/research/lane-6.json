@@ -1,0 +1,139 @@
+{
+  "lane_id": 6,
+  "repo": "OrchestratorInc/agent-orchestrator",
+  "branch": "detached HEAD",
+  "source_commit": "41c820b0668eb9acb72c2822e6a1dbb652bc50fb",
+  "license": "Apache-2.0",
+  "language": "Go",
+  "findings": [
+    {
+      "feature": "durable_facts_derived_status",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/docs/architecture.md",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/docs/architecture.md",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/docs/architecture.md",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/docs/architecture.md",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/domain/session.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/domain/pr.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/pkg/contract/status.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/pkg/contract/status.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/service/session/status.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/LICENSE"
+      ],
+      "line_ranges": [
+        "38-63",
+        "250-265",
+        "894-952",
+        "1422-1430",
+        "435-491",
+        "10-27",
+        "43-160",
+        "254-280",
+        "19-75",
+        "1-4"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/status.py",
+      "notes": "Port the separation, not the Go implementation: persist typed activity, termination, hibernation, controller-generation, and PR facts; derive working, needs_input, ci_failed, merge_conflict, merged, idle, and other display states in a pure read-time function. Preserve the precedence rules and stack-aware worst-status aggregation. `blocked` must remain distinct from ordinary waiting-input behavior in automation. Apache-2.0 is compatible with the AGPL-3.0 target, subject to standard Apache license and attribution handling."
+    },
+    {
+      "feature": "observer_reaper_action_separation",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/docs/architecture.md",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/docs/architecture.md",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/docs/architecture.md",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/observe/reaper/reaper.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/observe/reaper/reaper.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/lifecycle/manager.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/observe/scm/observer.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/service/pr/manager.go"
+      ],
+      "line_ranges": [
+        "267-302",
+        "698-729",
+        "1059-1165",
+        "180-245",
+        "325-380",
+        "485-535",
+        "882-960",
+        "40-66"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/lifecycle.py",
+      "notes": "Use observation methods that return tri-state probe facts: alive, dead, or failed/unavailable. The reaper and SCM observer poll external state and persist or report facts; they must not directly infer a UI status or perform destructive lifecycle action. The lifecycle reducer applies launch-generation fences, recent-activity guards, and termination rules. Probe errors remain inconclusive facts. Mass runtime/reviewer death is downgraded to an inconclusive pass by independent circuit breakers rather than treated as many confirmed exits."
+    },
+    {
+      "feature": "retry_budget_to_escalation_routing",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/domain/review.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/domain/review.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/autoreview/coordinator.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/review/review.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/pkg/contract/kanban.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/service/session/kanban.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/review/run_lifecycle.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/review/run_lifecycle.go"
+      ],
+      "line_ranges": [
+        "250-274",
+        "328-340",
+        "186-215",
+        "1523-1542",
+        "510-526",
+        "59-65",
+        "15-55",
+        "1009-1050"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "Adopt a typed failure classification and per-PR-head retry budget. Preflight failures and unconfirmed cancellations are explicitly non-auto-retryable and need a person or a new explicit action. Retryable failures stop automatic retry after three failed auto-review passes on the same PR head, with the board derived as ReviewFailed instead of endlessly retrying. A boot pass reconciles interrupted review runs from a previous daemon rather than guessing that every active run is still live."
+    },
+    {
+      "feature": "durable_delivery_dedup_and_uncertain_result_handling",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/docs/architecture.md",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/lifecycle/reactions.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/lifecycle/reactions.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/lifecycle/reactions.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/lifecycle/review_done.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/domain/review.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/domain/conversation.go",
+        "/home/jeff/ucblogo-copilot/research/repos/l6-agent-orchestrator/backend/internal/domain/conversation.go"
+      ],
+      "line_ranges": [
+        "765-790",
+        "79-95",
+        "240-390",
+        "1195-1280",
+        "20-95",
+        "138-152",
+        "611-625",
+        "970-974"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/recovery.py",
+      "notes": "Port independent, signature-keyed feedback nudges with persisted dedup and attempt counts. Review comments and requested changes use three attempts; review-done delivery uses a 30-second backoff base, doubles, caps at ten minutes, and caps at five failed sends. CI and merge-conflict nudges have no finite attempt cap in the current code, but remain keyed by a changing CI/signature state. Suppressed or blocked sends remain due; uncertain provider outcomes must not be replayed as confirmed successes. Stable idempotency keys and durable retry relationships protect Chat delivery from duplicate turns."
+    }
+  ],
+  "upstream_candidates": [
+    "A typed probe-result and mass-death circuit-breaker module usable by runtime, reviewer, and provider observers.",
+    "A pure, precedence-driven session and PR status derivation function with explicit typed fact dataclasses or TypedDicts.",
+    "A typed review-failure and retry-budget state machine for same-head, same-harness auto-review.",
+    "A durable feedback queue with signature dedup, attempt budgets, backoff, idempotency keys, and uncertain-provider-result semantics.",
+    "A boot/restart reconciliation rule that distinguishes resumable exact launches from orphaned reviewer processes."
+  ],
+  "open_questions": [
+    "Residual risk: upstream is primarily Go/TypeScript, while this lane targets a typed-Python port; findings are architectural adaptations rather than copyable Python modules.",
+    "Target-module mapping remains a candidate: exact existing Python package paths and module names must be confirmed by the implementation-maintenance stage.",
+    "CI feedback currently uses an unbounded per-signature retry mode; confirm whether Python should preserve that or add an explicit maximum.",
+    "Human-escalation behavior is not fully specified for exhausted review retries, preflight failures, or unconfirmed cancellations; confirm the target notification and UI contract."
+  ]
+}

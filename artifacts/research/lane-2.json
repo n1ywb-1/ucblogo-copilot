@@ -1,0 +1,147 @@
+{
+  "lane_id": 2,
+  "repo": "frangelbarrera/agentic-harness",
+  "branch": "detached HEAD",
+  "source_commit": "6010c52494c56cd6eaca49c9947c90451259ed41",
+  "license": "Apache-2.0",
+  "language": "Python",
+  "findings": [
+    {
+      "feature": "pydantic_yaml_playbook_dag_schema",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/playbooks/schema.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/playbooks/compiler.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/playbooks/executor.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/manuals/audit-pr.yaml"
+      ],
+      "line_ranges": [
+        "132-162",
+        "42-137",
+        "197-214",
+        "1-31"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/playbooks.py",
+      "notes": "Pydantic v2 models declare typed specialist/tool/parallel steps, metadata, variables, budgets, conditions, retries, HITL gates, and review blocks; the compiler uses yaml.safe_load plus model validation and semantic checks. The YAML example demonstrates variable interpolation, required steps, conditional fallback, and parallel branches. Port the schema and graph model, but do not copy the pinned implementation as a DAG: at this revision the compiler validates specialists, skip targets, and parallel IDs, while `requires` is only a field and the executor walks top-level steps in definition order."
+    },
+    {
+      "feature": "actor_critic_review_loop",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/playbooks/schema.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/playbooks/executor.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/playbooks/events.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/tests/unit/test_review_loop.py"
+      ],
+      "line_ranges": [
+        "82-111",
+        "772-1023",
+        "79-129",
+        "188-310"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "medium",
+      "target_module_in_ours": "orchestrator/gates.py",
+      "notes": "A per-step or global review block selects a critic, caps iterations at 1-10 (default 3), normalizes 0-10 or 0-1 scores, and re-runs the actor with previous output and critic feedback. Each iteration and final completion emit audit events. Tests verify immediate approval, reject-then-approve, and exhaustion. The pinned exhaustion test still reports the playbook run as successful, so a direct port must decide whether exhausted review becomes failure, escalation, or a non-blocking advisory."
+    },
+    {
+      "feature": "hierarchical_budget_circuit_breaker",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/middleware/budget.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/middleware/cost_guard.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/tests/unit/test_middleware.py"
+      ],
+      "line_ranges": [
+        "47-91",
+        "109-380",
+        "278-350"
+      ],
+      "reuse_mode": "port_typed_python",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/budgets.py",
+      "notes": "The Pydantic CostBudget resolves task -> agent -> project -> org to the first configured USD limit and defines 75% warning, 95% pause/HITL, and 100% hard-stop thresholds plus a max-USD-per-minute breaker. CostGuard performs pre-call/hard-abort checks, optional provider cost preflight, pauses or warns based on interactive mode, records calls and spend, emits threshold/approval/lifecycle events, and raises typed BudgetExceeded levels. These primitives are directly portable as typed middleware, but the streaming path in this pin applies pre-stream and final-chunk accounting rather than full mid-stream 95%/100% enforcement."
+    },
+    {
+      "feature": "append_only_thread_reducer_markdown_json_audit",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/thread/thread.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/thread/thread.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/thread/events.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/cli/helpers.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/benchmarks/runner.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/benchmarks/runner.py"
+      ],
+      "line_ranges": [
+        "42-206",
+        "216-305",
+        "25-94",
+        "258-266",
+        "106-136",
+        "459-463"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/audit.py",
+      "notes": "A Pydantic Thread owns a timestamped frozen-Event list, appends in-place with thread-ID validation, reduces events by a pure state function, and supports replay plus JSON serialization/load/save. It also renders a diffable Markdown audit log in which each event has ISO-8601 context and embedded JSON data. The CLI writes Markdown run logs and the benchmark model has stable pretty-JSON/Markdown adapters. Port as versioned event schemas and deterministic renderers; preserve the source license notices and account for mutating-append/concurrency semantics."
+    },
+    {
+      "feature": "strict_typed_python_pydantic_mypy_style",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/pyproject.toml",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/pyproject.toml",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/LICENSE",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/playbooks/schema.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/thread/events.py"
+      ],
+      "line_ranges": [
+        "10-74",
+        "152-176",
+        "1-3",
+        "49-243",
+        "78-94"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/models.py",
+      "notes": "The package targets Python 3.11+, Pydantic v2 and PyYAML, configures mypy strict with typed function requirements and the Pydantic plugin, and uses frozen Pydantic models for event/data schemas. This is a strong style/dependency pattern for typed ports rather than a line-for-line dependency copy. The repository LICENSE is Apache-2.0; Apache-2.0 code may be adapted into an AGPL-3.0 project subject to Apache notice, attribution, patent, and redistribution obligations, but this lane does not provide legal advice."
+    },
+    {
+      "feature": "parallel_async_branch_execution",
+      "source_files": [
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/playbooks/parallel.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/arnes/playbooks/executor.py",
+        "/home/jeff/ucblogo-copilot/research/repos/l2-agentic-harness/tests/unit/test_executor.py"
+      ],
+      "line_ranges": [
+        "29-169",
+        "197-214",
+        "180-229"
+      ],
+      "reuse_mode": "adapt_pattern",
+      "agpl_compatible": true,
+      "fits_existing_orchestrator": "high",
+      "target_module_in_ours": "orchestrator/playbooks.py",
+      "notes": "Parallel sub-steps run with asyncio.gather and return_exceptions so one branch failure does not cancel every branch. Each branch receives an isolated copy of the parent Thread, deltas are merged and sorted by event timestamp, and started/completed boundary events record branch outcomes. This is reusable for concurrent lane execution, provided the port also adds explicit DAG dependency validation rather than relying on definition-ordered outer execution."
+    }
+  ],
+  "upstream_candidates": [
+    "A generic typed Pydantic YAML playbook schema and compiler with real topological dependency validation and cycle rejection.",
+    "A reusable hierarchical cost-budget and temporal circuit-breaker middleware with typed threshold, pause, and abort events.",
+    "A generic frozen-event, append/reduce/replay Thread with deterministic Markdown and JSON rendering.",
+    "A bounded actor-critic review gate that explicitly distinguishes approval, exhaustion, and escalation.",
+    "A portable asyncio branch runner that isolates audit state, merges event deltas deterministically, and reports partial failures."
+  ],
+  "open_questions": [
+    "Should `requires` be enforced as a real dependency edge and cycles be rejected in the port? The pin advertises a compiled DAG, but its semantic checker does not validate `requires` or cycles and its executor walks top-level steps in definition order.",
+    "RetryPolicy and HITLGate are present in the Pydantic schema, but their executor behavior is documented as pending v0.2; they should not be reported or ported as already-running lifecycle capabilities.",
+    "Review-loop exhaustion currently leaves PlaybookRunResult.success true in a unit test. The existing orchestrator must define whether that outcome becomes failure, escalation, or a non-blocking audit-only result.",
+    "The CostGuard streaming path applies pre-stream abort/circuit checks and final-chunk accounting but not mid-stream 95% pause or 100% hard-stop behavior. The target typed port needs an explicit streaming budget contract.",
+    "Thread.append mutates in place and parallel branches use snapshots/copies. Is copy-on-write or immutable event history required by the existing orchestrator, or is a synchronized append-only log sufficient?",
+    "Apache-2.0 and AGPL-3.0 license interactions should receive maintainer/legal review for notice, attribution, patent, and redistribution obligations before direct code reuse."
+  ]
+}
