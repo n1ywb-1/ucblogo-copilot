@@ -344,13 +344,27 @@ class LogoAgentTests(unittest.TestCase):
 
     def test_send_wx_line_types_text_and_return(self) -> None:
         """Send one UCBLogo line through xdotool."""
-        completed = subprocess.CompletedProcess(
-            args=["xdotool"],
-            returncode=0,
-            stdout="",
-            stderr="",
-        )
-        with patch("subprocess.run", return_value=completed) as run:
+        responses = [
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="999\n", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="123\n", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="", stderr=""
+            ),
+            subprocess.CompletedProcess(
+                args=["xdotool"], returncode=0, stdout="", stderr=""
+            ),
+        ]
+        with patch("subprocess.run", side_effect=responses) as run:
             result = send_wx_line(
                 "123",
                 "print [hello world]",
@@ -358,15 +372,19 @@ class LogoAgentTests(unittest.TestCase):
             )
 
         self.assertTrue(result)
-        self.assertEqual(run.call_count, 4)
+        self.assertEqual(run.call_count, 6)
         active = run.call_args_list[0].args[0]
         focused = run.call_args_list[1].args[0]
-        typed = run.call_args_list[2].args[0]
-        entered = run.call_args_list[3].args[0]
+        reacquired = run.call_args_list[2].args[0]
+        typed = run.call_args_list[3].args[0]
+        entered = run.call_args_list[4].args[0]
+        restored = run.call_args_list[5].args[0]
         self.assertIn("getactivewindow", active)
         self.assertIn("windowfocus", focused)
+        self.assertIn("getactivewindow", reacquired)
         self.assertIn("print [hello world]", typed)
         self.assertIn("Return", entered)
+        self.assertIn("windowfocus", restored)
 
     def test_send_wx_line_refuses_active_wx_window(self) -> None:
         """Do not type when the user is currently focused in WX."""

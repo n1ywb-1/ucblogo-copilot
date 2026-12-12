@@ -536,6 +536,27 @@ def send_wx_line(
         )
         if focused.returncode != 0:
             return False
+        time.sleep(0.05)
+        reacquired = subprocess.run(
+            ["xdotool", "getactivewindow"],
+            env=environment,
+            text=True,
+            capture_output=True,
+            timeout=5,
+        )
+        if (
+            reacquired.returncode != 0
+            or not reacquired.stdout.strip()
+            or reacquired.stdout.strip() != window_id
+        ):
+            if active_window and active_window != window_id:
+                subprocess.run(
+                    ["xdotool", "windowfocus", "--sync", active_window],
+                    env=environment,
+                    capture_output=True,
+                    timeout=5,
+                )
+            return False
         try:
             typed = subprocess.run(
                 [
