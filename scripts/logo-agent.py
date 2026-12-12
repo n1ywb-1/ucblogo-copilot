@@ -104,6 +104,8 @@ ToolCall: TypeAlias = tuple[str, JsonObject]
 DEFAULT_HISTORY_FILE = Path(
     "~/.cache/ucblogo-agent/history"
 ).expanduser()
+WX_PROCESS: subprocess.Popen[bytes] | None = None
+WX_WINDOW_ID: str | None = None
 
 
 class ReadlineModule(Protocol):
@@ -417,6 +419,232 @@ def parse_tool_calls(value: object) -> list[ToolCall]:
             continue
         calls.append((name, _decode_arguments(function.get("arguments"))))
     return calls
+
+
+def resolve_wx_binary(explicit_path: str | None = None) -> str | None:
+    """Resolve an executable wx UCBLogo binary."""
+    if explicit_path:
+        candidate = Path(explicit_path).expanduser()
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+        return None
+
+    environment_path = os.environ.get("UCBLOGO_WX_BIN")
+    if environment_path:
+        candidate = Path(environment_path).expanduser()
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
+def find_wx_window(display: str | None = None) -> str | None:
+    """Find the visible wx UCBLogo window."""
+    environment = os.environ.copy()
+    if display:
+        environment["DISPLAY"] = display
+    try:
+        result = subprocess.run(
+            [
+                "xdotool",
+                "search",
+                "--onlyvisible",
+                "--name",
+                "Berkeley Logo",
+            ],
+            env=environment,
+            text=True,
+            capture_output=True,
+            timeout=5,
+        )
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    lines = result.stdout.strip().splitlines()
+    return lines[0] if lines else None
+
+
+def send_wx_line(
+    window_id: str,
+    line: str,
+    display: str | None = None,
+) -> bool:
+    """Send one input line to a live wx UCBLogo terminal."""
+    environment = os.environ.copy()
+    if display:
+        environment["DISPLAY"] = display
+    try:
+        focused = subprocess.run(
+            [
+                "xdotool",
+                "windowfocus",
+                "--sync",
+                window_id,
+            ],
+            env=environment,
+            capture_output=True,
+            timeout=5,
+        )
+        if focused.returncode != 0:
+            return False
+        typed = subprocess.run(
+            [
+                "xdotool",
+                "type",
+                "--clearmodifiers",
+                "--delay",
+                "1",
+                "--",
+                line,
+            ],
+            env=environment,
+            capture_output=True,
+            timeout=10,
+        )
+        if typed.returncode != 0:
+            return False
+        entered = subprocess.run(
+            [
+                "xdotool",
+                "key",
+                "--clearmodifiers",
+                "Return",
+            ],
+            env=environment,
+            capture_output=True,
+            timeout=5,
+        )
+        return entered.returncode == 0
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return False
+
+
+def dribble_directory(explicit_path: str | None = None) -> Path:
+    """Return the directory used for saved wx dribble transcripts."""
+    if explicit_path:
+        return Path(explicit_path).expanduser()
+    return Path("~/.cache/ucblogo-agent/dribbles").expanduser()
+
+
+def run_wx_logo(
+    code: str,
+    wx_binary: str,
+    dribble_dir: Path,
+    display: str | None = None,
+    allow_dangerous: bool = False,
+) -> str:
+    """Send Logo to a persistent wx session and save a dribble transcript."""
+    normalized = normalize_logo_code(code)
+    if not allow_dangerous:
+        dangerous_word = find_dangerous_logo_word(normalized)
+        if dangerous_word is not None:
+            return (
+                f"Error: Refusing dangerous UCBLogo primitive '{dangerous_word}'. "
+                "Shell and filesystem access are disabled."
+            )
+
+    environment = os.environ.copy()
+    if display:
+        environment["DISPLAY"] = display
+
+    global WX_PROCESS
+    global WX_WINDOW_ID
+
+    binary_root = Path(wx_binary).resolve().parent
+    if WX_WINDOW_ID is None:
+        WX_WINDOW_ID = find_wx_window(display)
+    if WX_PROCESS is None or WX_PROCESS.poll() is not None:
+        runtime_library = binary_root / "logolib"
+        runtime_help = binary_root / "helpfiles"
+        runtime_csls = binary_root / "csls"
+        if runtime_library.is_dir():
+            environment["LOGOLIB"] = str(runtime_library)
+        if runtime_help.is_dir():
+            environment["LOGOHELP"] = str(runtime_help)
+        if runtime_csls.is_dir():
+            environment["CSLS"] = str(runtime_csls)
+        try:
+            WX_PROCESS = subprocess.Popen(
+                [wx_binary],
+                env=environment,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                cwd=str(binary_root),
+            )
+        except (FileNotFoundError, PermissionError, OSError) as exc:
+            return f"Error: Could not start wx UCBLogo: {exc}"
+
+    deadline = time.monotonic() + 30.0
+    while WX_WINDOW_ID is None and time.monotonic() < deadline:
+        time.sleep(0.25)
+        WX_WINDOW_ID = find_wx_window(display)
+    if WX_WINDOW_ID is None:
+        return (
+            "Error: wx UCBLogo started but no visible "
+            "\"Berkeley Logo\" window was found."
+        )
+
+    dribble_dir.mkdir(parents=True, exist_ok=True)
+    timestamp = time.strftime("%Y%m%d-%H%M%S")
+    transcript_name = f"ucblogo-{timestamp}.log"
+    transcript = dribble_dir / transcript_name
+    counter = 1
+    while transcript.exists():
+        transcript_name = f"ucblogo-{timestamp}-{counter}.log"
+        transcript = dribble_dir / transcript_name
+        counter += 1
+
+    if not send_wx_line(
+        WX_WINDOW_ID,
+        f'dribble "{transcript_name}',
+        display,
+    ):
+        return "Error: Could not send dribble setup to wx UCBLogo."
+    time.sleep(0.15)
+
+    for line in normalized.splitlines():
+        if line.strip() and not send_wx_line(
+            WX_WINDOW_ID,
+            line,
+            display,
+        ):
+            send_wx_line(WX_WINDOW_ID, "nodribble", display)
+            return "Error: Could not send Logo code to wx UCBLogo."
+
+    if not send_wx_line(WX_WINDOW_ID, "nodribble", display):
+        return "Error: Could not close the wx UCBLogo dribble."
+
+    deadline = time.monotonic() + 5.0
+    while time.monotonic() < deadline:
+        source_candidates: list[Path] = []
+        if WX_PROCESS is not None:
+            proc_cwd = Path(f"/proc/{WX_PROCESS.pid}/cwd")
+            if proc_cwd.exists():
+                source_candidates.append(proc_cwd / transcript_name)
+        source_candidates.append(Path.cwd() / transcript_name)
+        source_candidates.append(binary_root / transcript_name)
+
+        for source in source_candidates:
+            if source.is_file():
+                try:
+                    text = source.read_text(
+                        encoding="utf-8",
+                        errors="replace",
+                    )
+                except OSError:
+                    continue
+                if text:
+                    try:
+                        shutil.copyfile(source, transcript)
+                    except OSError as exc:
+                        return (
+                            f"Error: Could not save wx dribble "
+                            f"{source}: {exc}"
+                        )
+                    return f"{text.strip()}\n[Dribble]: {transcript}"
+        time.sleep(0.1)
+    return f"Error: Dribble transcript was not produced: {transcript}"
 
 
 def get_logo_help(word: str) -> str:
@@ -830,6 +1058,27 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Disable readline history loading and saving.",
     )
+    parser.add_argument(
+        "--backend",
+        choices=("terminal", "wx"),
+        default="terminal",
+        help="Logo execution backend: terminal or persistent wx GUI.",
+    )
+    parser.add_argument(
+        "--wx-bin",
+        default=None,
+        help="Path to the wx UCBLogo executable.",
+    )
+    parser.add_argument(
+        "--wx-display",
+        default=None,
+        help="X11 display for wx UCBLogo (default: $DISPLAY).",
+    )
+    parser.add_argument(
+        "--dribble-dir",
+        default=None,
+        help="Directory for saved wx dribble transcripts.",
+    )
     return parser.parse_args()
 
 
@@ -857,7 +1106,11 @@ def main() -> None:
             else DEFAULT_NUM_PREDICT
         )
 
-    logo_binary = resolve_logo_binary(args.logo_bin)
+    logo_binary = (
+        resolve_wx_binary(args.wx_bin)
+        if args.backend == "wx"
+        else resolve_logo_binary(args.logo_bin)
+    )
     messages: list[JsonObject] = [
         {"role": "system", "content": build_system_prompt(args.verbosity)},
     ]
@@ -874,13 +1127,20 @@ def main() -> None:
     load_stats = get_ollama_load_stats(args.ollama_url)
     print(format_ollama_load_stats(load_stats))
     print(f"Response verbosity: {args.verbosity}")
+    print(f"Execution backend: {args.backend}")
     if logo_binary:
         print(f"UCBLogo: {logo_binary}")
     else:
-        print(
-            "UCBLogo: NOT FOUND "
-            "(build the Unix terminal target or pass --logo-bin)."
-        )
+        if args.backend == "wx":
+            print(
+                "wx UCBLogo: NOT FOUND "
+                "(pass --wx-bin or set UCBLOGO_WX_BIN)."
+            )
+        else:
+            print(
+                "UCBLogo: NOT FOUND "
+                "(build the Unix terminal target or pass --logo-bin)."
+            )
     restriction_status = "OFF" if args.allow_dangerous_logo else "ON"
     print(f"Shell/filesystem restrictions: {restriction_status}")
 
@@ -965,19 +1225,34 @@ def main() -> None:
                                 f"{source}\n  [/Running Logo]"
                             )
                             if logo_binary is None:
-                                result = (
-                                    "Error: No executable UCBLogo binary found. "
-                                    "Build the Unix terminal target or pass "
-                                    "--logo-bin."
-                                )
+                                if args.backend == "wx":
+                                    result = (
+                                        "Error: No wx UCBLogo binary found. "
+                                        "Pass --wx-bin or set UCBLOGO_WX_BIN."
+                                    )
+                                else:
+                                    result = (
+                                        "Error: No executable UCBLogo binary found. "
+                                        "Build the Unix terminal target or pass "
+                                        "--logo-bin."
+                                    )
                             else:
                                 try:
-                                    result = run_logo(
-                                        source,
-                                        logo_binary,
-                                        timeout_seconds=args.logo_timeout,
-                                        allow_dangerous=args.allow_dangerous_logo,
-                                    )
+                                    if args.backend == "wx":
+                                        result = run_wx_logo(
+                                            source,
+                                            logo_binary,
+                                            dribble_directory(args.dribble_dir),
+                                            display=args.wx_display,
+                                            allow_dangerous=args.allow_dangerous_logo,
+                                        )
+                                    else:
+                                        result = run_logo(
+                                            source,
+                                            logo_binary,
+                                            timeout_seconds=args.logo_timeout,
+                                            allow_dangerous=args.allow_dangerous_logo,
+                                        )
                                 except KeyboardInterrupt:
                                     print("\n[Stopped: Interrupted]\n")
                                     return
@@ -1025,18 +1300,33 @@ def main() -> None:
                             f"\n{code}\n  [/Running Logo]"
                         )
                         if logo_binary is None:
-                            result = (
-                                "Error: No executable UCBLogo binary found. "
-                                "Build the Unix terminal target or pass --logo-bin."
-                            )
+                            if args.backend == "wx":
+                                result = (
+                                    "Error: No wx UCBLogo binary found. "
+                                    "Pass --wx-bin or set UCBLOGO_WX_BIN."
+                                )
+                            else:
+                                result = (
+                                    "Error: No executable UCBLogo binary found. "
+                                    "Build the Unix terminal target or pass --logo-bin."
+                                )
                         else:
                             try:
-                                result = run_logo(
-                                    code,
-                                    logo_binary,
-                                    timeout_seconds=args.logo_timeout,
-                                    allow_dangerous=args.allow_dangerous_logo,
-                                )
+                                if args.backend == "wx":
+                                    result = run_wx_logo(
+                                        code,
+                                        logo_binary,
+                                        dribble_directory(args.dribble_dir),
+                                        display=args.wx_display,
+                                        allow_dangerous=args.allow_dangerous_logo,
+                                    )
+                                else:
+                                    result = run_logo(
+                                        code,
+                                        logo_binary,
+                                        timeout_seconds=args.logo_timeout,
+                                        allow_dangerous=args.allow_dangerous_logo,
+                                    )
                             except KeyboardInterrupt:
                                 print("\n[Stopped: Interrupted]\n")
                                 return

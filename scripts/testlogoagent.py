@@ -55,6 +55,18 @@ save_readline_history = cast(
     Callable[[object | None, Path], None],
     namespace["save_readline_history"],
 )
+resolve_wx_binary = cast(
+    Callable[[str | None], str | None],
+    namespace["resolve_wx_binary"],
+)
+dribble_directory = cast(
+    Callable[[str | None], Path],
+    namespace["dribble_directory"],
+)
+send_wx_line = cast(
+    Callable[[str, str, str | None], bool],
+    namespace["send_wx_line"],
+)
 system_prompt = cast(str, namespace["SYSTEM_PROMPT"])
 build_system_prompt = cast(
     Callable[[str], str],
@@ -74,6 +86,52 @@ SCRIPT = Path(__file__).with_name("logo-agent.py")
 
 class LogoAgentTests(unittest.TestCase):
     """Exercise executable discovery and tool-call behavior."""
+
+    def test_resolve_wx_binary_requires_executable_file(self) -> None:
+        """Require an explicit wx path to point to an executable file."""
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / "ucblogo"
+            binary.write_text("wx executable placeholder", encoding="utf-8")
+            binary.chmod(0o755)
+
+            self.assertEqual(resolve_wx_binary(str(binary)), str(binary))
+
+            binary.chmod(0o644)
+            self.assertIsNone(resolve_wx_binary(str(binary)))
+
+    def test_dribble_directory_explicit_and_default(self) -> None:
+        """Support custom dribble storage and a persistent default."""
+        custom = dribble_directory("/tmp/wx-dribbles")
+        default = dribble_directory(None)
+
+        self.assertEqual(custom, Path("/tmp/wx-dribbles"))
+        self.assertTrue(str(default).endswith(
+            "/.cache/ucblogo-agent/dribbles"
+        ))
+
+    def test_send_wx_line_types_text_and_return(self) -> None:
+        """Send one UCBLogo line through xdotool."""
+        completed = subprocess.CompletedProcess(
+            args=["xdotool"],
+            returncode=0,
+            stdout="",
+            stderr="",
+        )
+        with patch("subprocess.run", return_value=completed) as run:
+            result = send_wx_line(
+                "123",
+                "print [hello world]",
+                ":0",
+            )
+
+        self.assertTrue(result)
+        self.assertEqual(run.call_count, 3)
+        focused = run.call_args_list[0].args[0]
+        typed = run.call_args_list[1].args[0]
+        entered = run.call_args_list[2].args[0]
+        self.assertIn("windowfocus", focused)
+        self.assertIn("print [hello world]", typed)
+        self.assertIn("Return", entered)
 
     def test_resolve_history_file_explicit_and_default(self) -> None:
         """Support a custom history path and a persistent default."""
@@ -492,6 +550,9 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("--verbosity", result.stdout)
         self.assertIn("--history-file", result.stdout)
         self.assertIn("--no-history", result.stdout)
+        self.assertIn("--backend", result.stdout)
+        self.assertIn("--wx-bin", result.stdout)
+        self.assertIn("--dribble-dir", result.stdout)
 
 
 if __name__ == "__main__":
