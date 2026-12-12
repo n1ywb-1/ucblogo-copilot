@@ -39,8 +39,8 @@ flowchart TD
 
     U -->|prompt| A
     A -->|conversation and tools| O
-    O -->|tool call| A
-    A -->|validated source| L
+    O -->|tool-call response| A
+    A -->|run_logo call| L
     L -->|output or dribble| A
     A -->|tool result| O
     O -->|final reply| A
