@@ -1,6 +1,6 @@
 .TH LOGO-AGENT 1 "2026-12-12" "ucblogo-copilot" "User Commands"
 .SH NAME
-logo-agent.py \- run UCBLogo code with a local Ollama model
+logo-agent.py \- run UCBLogo code with an Ollama model
 .SH SYNOPSIS
 .B logo-agent.py
 .RI [ options ]
@@ -10,8 +10,8 @@ logo-agent.py \- run UCBLogo code with a local Ollama model
 .RI [ options ]
 .SH DESCRIPTION
 .B logo-agent.py
-is an interactive UCBLogo programming assistant backed by a local Ollama
-model.
+is an interactive UCBLogo programming assistant backed by an Ollama model,
+local by default.
 It sends UCBLogo-specific system instructions and two tools to the model:
 .BR get_logo_help ,
 which reads bundled UCBLogo help, and
@@ -98,15 +98,17 @@ Disable terminal interpreter persistence.
 Start a fresh Unix UCBLogo process for each
 .B run_logo
 tool call, then exit it after that call.
-The older
+The
 .B \-\-no\-persistent\-terminal
-spelling is an alias.
+spelling is an accepted alias.
 .TP
 .BI \-\-ollama\-url " url"
 Send streaming Ollama chat requests to
 .IR url .
 The default is
 .BR http://localhost:11434/api/chat .
+A nonlocal URL changes where prompts, tool results, generated source, and
+subsequent conversation turns are sent.
 .TP
 .BI \-\-logo\-timeout " seconds"
 Limit each terminal-backend UCBLogo invocation to
@@ -217,6 +219,25 @@ The default is
 .TP
 .B \-\-no\-chat\-log
 Disable creation and updating of the Markdown chat transcript.
+.SH REQUIREMENTS
+The agent requires Python 3.10 or newer because the script uses modern Python
+type-union syntax.
+It also imports Unix
+.BR termios ,
+uses
+.BR select ,
+and creates a pseudo-terminal for persistent terminal execution.
+.PP
+The as-built script supports terminal UCBLogo on Linux and macOS, and the
+experimental wx backend on Linux/X11.
+Native Windows Python is not supported.
+Windows users can run the script in WSL with a Linux UCBLogo build, provided
+the configured Ollama endpoint is reachable from that environment.
+.PP
+Ollama must be running and the selected model must support tool calls through
+Ollama's native
+.I /api/chat
+streaming endpoint.
 .SH INTERACTIVE USE
 Without
 .BR \-\-prompt ,
@@ -287,7 +308,11 @@ and
 .B \-\-allow\-dangerous\-logo
 disables that protection.
 .PP
-Ollama and UCBLogo run locally.
+UCBLogo runs locally.
+With the default Ollama URL, Ollama also runs on the local machine.
+When
+.B \-\-ollama\-url
+selects another server, prompt and tool-result data are sent to that server.
 Chat logs, readline history, and wx transcripts are local files and may
 contain prompts, generated source, results, filenames, or other session
 information.
@@ -366,6 +391,7 @@ The required experimental wx source branch
 The UCBLogo agent is maintained as part of the
 .B ucblogo\-copilot
 project.
+.\" Audit attribution elapsed wall-clock time: partial 00:06:00.
 .PP
 .\\" Co-authored-by: GitHub Copilot. Model: MAI Code 2. Reasoning effort
 .\\" unavailable. Scope: Logo agent manual page. Energy (kWh) and CO2:

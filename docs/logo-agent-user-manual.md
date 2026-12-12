@@ -44,24 +44,25 @@ spoken text must remain on the same computer.
 
 ### Example: Talk To The Turtle
 
-First, choose the terminal backend for text output or the wx backend for a
-graphic turtle:
+Use the terminal backend for a text or arithmetic result:
 
 ```sh
 python3 scripts/logo-agent.py \
   --logo-bin "/absolute/path/to/ucblogo" \
-  --prompt "Draw a square with 100-unit sides." \
-  --verbosity verbose
+  --prompt "Print 3 plus 4." \
+  --verbosity source \
+  --num-predict 128
 ```
 
-On Linux, the wx form is:
+Use the Linux/X11 wx backend for a graphic turtle:
 
 ```sh
 python3 scripts/logo-agent.py \
   --backend wx \
   --wx-bin "/absolute/path/to/ucblogo" \
-  --prompt "Draw a square with 100-unit sides." \
-  --verbosity verbose
+  --prompt "clearscreen setpc 1 repeat 4 [fd 80 rt 90]" \
+  --verbosity source \
+  --num-predict 128
 ```
 
 The speech-to-text phrase could be:
@@ -77,9 +78,10 @@ clearscreen
 repeat 4 [forward 100 right 90]
 ```
 
-The text appears in the agent conversation, and the turtle result appears in
-the terminal or wx window. This makes the same request available in both
-spoken/dictated language and written Logo.
+The text appears in the agent conversation. A terminal request returns text,
+while a wx request draws in the UCBLogo window. The same spoken or dictated
+intent can therefore be expressed as ordinary Logo, with the result checked in
+the appropriate backend.
 
 ### Accessibility Patterns
 
@@ -127,8 +129,11 @@ Do not use `--allow-dangerous-logo` unless you understand the command and
 accept the risk. A model can produce source that affects files or processes
 when that option is enabled.
 
-The agent does not send UCBLogo code to a cloud model. Ollama and UCBLogo run
-locally. Chat and wx dribble files are stored on your computer.
+With the default `http://localhost:11434/api/chat` endpoint, Ollama and UCBLogo
+run locally. The agent accepts a custom `--ollama-url`, however, and sends the
+prompt, generated source, tool results, and following conversation turns to
+that configured endpoint. Verify the server and privacy policy before using a
+nonlocal URL. Chat and wx dribble files are stored on your computer.
 
 ## Choose A Model First
 
@@ -153,19 +158,19 @@ and fill in every bracketed field.
 I need a local Ollama model for a UCBLogo programming assistant.
 
 My computer:
-- Operating system: [Linux distribution and version, macOS version, or Windows version]
+- Operating system: [Linux distribution and version, macOS version, or Windows version plus WSL distribution]
 - CPU: [make, model, and core count]
 - System RAM: [amount in GB]
 - GPU: [make and model, or "none"]
 - GPU VRAM: [amount in GB, or "none"]
 - Free disk space: [amount in GB]
-- Python version: [output of python3 --version or py --version]
+- Python version: [output of python3 --version in the environment that will run the agent]
 - Ollama version: [output of ollama --version]
-- UCBLogo target: [Unix terminal, Linux wxWidgets/X11, macOS wxWidgets, or Windows wxWidgets]
+- UCBLogo target: [Linux or macOS terminal, or Linux wxWidgets/X11]
 
-The agent is scripts/logo-agent.py. It sends UCBLogo code to Ollama using
-Ollama's OpenAI-compatible chat tool-call interface. It needs a model that
-can:
+The agent is scripts/logo-agent.py. It uses Ollama's native
+`/api/chat` streaming endpoint and function/tool-call schema. It needs a model
+that can:
 
 - follow exact UCBLogo dialect rules;
 - call a get_logo_help tool for primitive syntax;
@@ -266,6 +271,13 @@ ollama list
 The official Windows installer is also available at
 <https://ollama.com/download>.
 
+Installing Ollama on Windows does not make the current agent script a native
+Windows program. `logo-agent.py` imports Unix
+`termios` and uses `select`/pseudo-terminal process control. Run the agent and
+build UCBLogo inside a Unix-like environment such as WSL, or use Linux or
+macOS. Do not pass a native `ucblogo.exe` path to the Python script unless you
+have separately verified a compatible Unix process environment.
+
 ## Get A Model
 
 Replace `MODEL-TAG` with the exact Ollama tag recommended by your system
@@ -314,8 +326,10 @@ git submodule sync --recursive
 git submodule update --init --recursive
 ```
 
-Python 3.9 or newer is sufficient for the agent. The script uses only Python
-standard-library modules.
+Python 3.10 or newer is required by the agent's type syntax. The script uses
+only Python standard-library modules, but some of those modules are Unix-only.
+The current as-built script supports Linux and macOS terminal use, plus
+Linux/X11 wx use. Native Windows Python is not supported.
 
 ## Build Or Locate UCBLogo
 
@@ -369,20 +383,15 @@ The repository's macOS setup is in the
 [main README](../README.md#native-terminal-quick-start). Follow the macOS
 build package instructions and use the resulting absolute executable path.
 
-Windows terminal builds use the MSYS2 MINGW32 instructions in the
-[main README](../README.md#wxwidgets-quick-start). Use the absolute path to
-the built `ucblogo.exe`.
+Native Windows terminal execution is not supported by the current agent
+script. To use Windows hardware, run the agent, Python, and a Linux UCBLogo
+build inside WSL, then configure `--ollama-url` as needed so WSL can reach the
+chosen Ollama endpoint.
 
 You can set the binary once instead of repeating `--logo-bin`:
 
 ```sh
 export UCBLOGO_BIN="/absolute/path/to/ucblogo"
-```
-
-In PowerShell:
-
-```powershell
-$env:UCBLOGO_BIN="C:\absolute\path\to\ucblogo.exe"
 ```
 
 ### wxWidgets On Linux
@@ -419,9 +428,8 @@ dribble flush/sync patch. Switching back to an ordinary `master` or upstream
 branch removes that patch unless it has been merged there.
 
 The agent's wx backend uses `xdotool` and an X11 display. It is a Linux/X11
-feature in this script. The macOS and Windows wx executables may be useful
-with the terminal backend, but the persistent GUI/dribble integration does not
-currently support macOS or Windows window automation.
+feature in this script. The current persistent GUI/dribble integration does
+not support macOS or Windows.
 
 Set the wx binary once:
 
@@ -452,9 +460,9 @@ supervised drawing sessions and keep the Chat log and wx dribble as evidence.
   Split characters may appear as replacement characters in captured output
   until a complete poll can be decoded.
 
-These limitations do not affect the Unix terminal backend's normal separate
-process execution, although model-generated source may still have Logo syntax
-or semantic errors.
+These limitations are specific to wx. The Unix terminal backend does not use
+`xdotool` or a wx dribble, although model-generated source may still have Logo
+syntax or semantic errors.
 
 ## Run A Terminal First Example
 
@@ -470,22 +478,23 @@ python3 scripts/logo-agent.py \
 The model should generate a small UCBLogo instruction, the agent should
 execute it, and the result should end with `7`.
 
-A real terminal run has this shape:
+Abridged output from the default persistent terminal run has this shape:
 
 ```text
-You: Print 3 plus 4.
-
 [Attempt 1/5 - Running Logo]
 print 3 + 4
 
 Logo output:
-Welcome to Berkeley Logo version 6.2.5
 7
-Thank you for using Logo.
-Have a nice day.
 
 Qwen: 7
 ```
+
+The persistent interpreter's startup and shutdown text is consumed while the
+agent establishes or closes the session, so the per-turn output contains the
+command result rather than a fresh UCBLogo welcome banner on every request.
+Pass `--no-persistent-logo` if you specifically want the earlier fresh-process
+behavior, including the interpreter's normal startup and shutdown text.
 
 Use `--prompt` for one request and then exit. Omit `--prompt` for an interactive
 chat:
@@ -613,6 +622,11 @@ Use source-only mode when you want only UCBLogo source:
 --verbosity source
 ```
 
+Without an explicit `--num-predict`, source mode is limited to 32 generated
+tokens; terse and verbose modes use 512. A one-line source request is a good
+fit for the source default, but complete multi-line procedures may need a
+larger explicit value such as `--num-predict 128`.
+
 Use verbose mode for explanation and test guidance:
 
 ```text
@@ -632,7 +646,7 @@ before running the source.
 | `--verbosity {source,terse,verbose}` | Response style |
 | `--backend {terminal,wx}` | Execution backend |
 | `--logo-bin PATH` | Absolute Unix terminal executable |
-| `--no-persistent-logo` | Start a fresh terminal interpreter for every tool call |
+| `--no-persistent-logo`, `--no-persistent-terminal` | Start a fresh terminal interpreter for every tool call |
 | `--wx-bin PATH` | Absolute wx executable |
 | `--wx-display DISPLAY` | X11 display, such as `:99` |
 | `--dribble-dir PATH` | wx dribble directory |
@@ -643,7 +657,7 @@ before running the source.
 | `--temperature NUMBER` | Sampling temperature, default `0.05` |
 | `--top-p NUMBER` | Nucleus sampling, default `0.9` |
 | `--num-ctx NUMBER` | Ollama context size, default `8192` |
-| `--num-predict NUMBER` | Maximum generated tokens |
+| `--num-predict NUMBER` | Maximum generated tokens; source default `32`, prose default `512` |
 | `--logo-timeout NUMBER` | Terminal execution timeout in seconds |
 | `--ollama-timeout NUMBER` | Ollama response timeout in seconds |
 | `--think` | Ask the model to use thinking/reasoning mode |
@@ -737,7 +751,8 @@ The repository includes one verified wx screenshot:
 
 The first terminal verification produced:
 
-- [terminal chat log](examples/logo-agent/terminal-chat.md)
+- [fresh-process terminal chat log](examples/logo-agent/terminal-chat.md),
+  equivalent to the current `--no-persistent-logo` behavior
 - [wx dribble transcript](examples/logo-agent/wx-dribble.log)
 
 These are examples from a live run, not generated mock output.
@@ -753,4 +768,4 @@ python3 scripts/testlogoagent.py
 The tests cover CLI options, Logo source validation, Ollama chat handling,
 chat logs, terminal binary discovery, wx dribble behavior, and safety checks.
 
-<!-- Co-authored-by: GitHub Copilot <223556219+Copilot@users.noreply.github.com> -->
+<!-- Co-authored-by: GitHub Copilot. Scope: Logo agent user manual audit. Model: MAI Code 2; reasoning-effort unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: partial 00:06:00. -->
