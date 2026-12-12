@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import atexit
+import importlib
 import json
 import os
 import re
@@ -11,10 +13,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
+import urllib.parse
 from pathlib import Path
-from typing import TypeAlias
+from typing import Protocol, TypeAlias, cast
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 DEFAULT_MODEL = "hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL"
@@ -23,8 +27,9 @@ OLLAMA_TIMEOUT_SECONDS = 300
 LOGO_TIMEOUT_SECONDS = 10
 DEFAULT_TEMPERATURE = 0.05
 DEFAULT_TOP_P = 0.9
-DEFAULT_NUM_CTX = 4096
+DEFAULT_NUM_CTX = 8192
 DEFAULT_NUM_PREDICT = 512
+SOURCE_NUM_PREDICT = 32
 
 DANGEROUS_LOGO_WORDS = (
     "chdir",
@@ -95,6 +100,26 @@ _DANGEROUS_LOGO_WORD_PATTERN = re.compile(
 
 JsonObject: TypeAlias = dict[str, object]
 ToolCall: TypeAlias = tuple[str, JsonObject]
+
+DEFAULT_HISTORY_FILE = Path(
+    "~/.cache/ucblogo-agent/history"
+).expanduser()
+
+
+class ReadlineModule(Protocol):
+    """Minimal readline operations used by the terminal agent."""
+
+    def add_history(self, line: str) -> None:
+        """Add a submitted line to interactive history."""
+
+    def read_history_file(self, filename: str) -> None:
+        """Read prior interactive history from a file."""
+
+    def set_history_length(self, length: int) -> None:
+        """Limit persisted and in-memory history length."""
+
+    def write_history_file(self, filename: str) -> None:
+        """Write interactive history to a file."""
 
 UCB_DIALECT_CHEAT_SHEET = """UCBLogo dialect specifics:
 - Bare expressions do not print; use PRINT or SHOW. Bare expression calls can also trigger "You don't say what to do with ..."
@@ -198,6 +223,145 @@ TOOLS: list[JsonObject] = [
 
 class OllamaError(RuntimeError):
     """An Ollama HTTP, protocol, or connection error."""
+
+
+def resolve_history_file(explicit_path: str | None = None) -> Path:
+    """Return the persistent interactive prompt history path."""
+    if explicit_path:
+        return Path(explicit_path).expanduser()
+    return DEFAULT_HISTORY_FILE
+
+
+def get_ollama_load_stats(
+    ollama_url: str,
+    timeout_seconds: float = 5.0,
+) -> list[JsonObject]:
+    """Fetch currently loaded Ollama model and context statistics."""
+    parsed_url = urllib.parse.urlparse(ollama_url)
+    ps_url = parsed_url._replace(path="/api/ps", query="", fragment="").geturl()
+    req = urllib.request.Request(
+        ps_url,
+        headers={"Accept": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_seconds) as response:
+            value = json.loads(response.read().decode("utf-8"))
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError):
+        return []
+
+    obj = _as_object(value)
+    if obj is None:
+        return []
+    raw_models = obj.get("models")
+    if not isinstance(raw_models, list):
+        return []
+
+    models: list[JsonObject] = []
+    for raw_model in raw_models:
+        model = _as_object(raw_model)
+        if model is not None:
+            models.append(model)
+    return models
+
+
+def format_ollama_load_stats(
+    models: list[JsonObject],
+) -> str:
+    """Format loaded Ollama model context and memory state."""
+    if not models:
+        return "Ollama load: unavailable"
+
+    summaries: list[str] = []
+    for model in models:
+        name = model.get("name")
+        context = model.get("context_length")
+        size_vram = model.get("size_vram")
+        details = _as_object(model.get("details"))
+        parameter_size = (
+            details.get("parameter_size") if details is not None else None
+        )
+        name_text = name if isinstance(name, str) else "unknown"
+        context_text = str(context) if isinstance(context, int) else "unknown"
+        size_text = (
+            f"{size_vram / 1_000_000_000:.2f} GB VRAM"
+            if isinstance(size_vram, (int, float))
+            else "VRAM unknown"
+        )
+        parameter_text = (
+            f", {parameter_size}" if isinstance(parameter_size, str) else ""
+        )
+        summaries.append(
+            f"{name_text} (ctx={context_text}, {size_text}{parameter_text})"
+        )
+    return "Ollama load: " + "; ".join(summaries)
+
+
+def format_turn_stats(stats: JsonObject) -> str:
+    """Format wall and Ollama counters for one model turn."""
+    prompt_tokens = stats.get("prompt_eval_count")
+    output_tokens = stats.get("eval_count")
+    wall_latency = stats.get("wall_latency_seconds")
+
+    prompt_text = str(prompt_tokens) if isinstance(prompt_tokens, int) else "?"
+    output_text = str(output_tokens) if isinstance(output_tokens, int) else "?"
+    latency_text = (
+        f"{wall_latency:.3f}s"
+        if isinstance(wall_latency, (int, float))
+        else "?"
+    )
+    return (
+        f"Stats: latency={latency_text}, "
+        f"tokens_in={prompt_text}, tokens_out={output_text}"
+    )
+
+
+def configure_readline(
+    history_file: Path,
+    is_terminal: bool | None = None,
+) -> tuple[ReadlineModule | None, str | None]:
+    """Enable readline and load interactive history when supported."""
+    if is_terminal is None:
+        is_terminal = sys.stdin.isatty()
+    if not is_terminal:
+        return None, None
+
+    try:
+        readline = cast(
+            ReadlineModule,
+            importlib.import_module("readline"),
+        )
+    except ImportError:
+        return None, "Readline is unavailable; using basic terminal input."
+
+    try:
+        history_file.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        return readline, f"Could not prepare history directory: {exc}"
+
+    try:
+        readline.set_history_length(1000)
+        readline.read_history_file(str(history_file))
+    except FileNotFoundError:
+        pass
+    except (AttributeError, OSError) as exc:
+        return readline, f"Could not read prompt history: {exc}"
+    return readline, None
+
+
+def save_readline_history(
+    readline: ReadlineModule | None,
+    history_file: Path,
+) -> None:
+    """Persist interactive prompt history when readline is active."""
+    if readline is None:
+        return
+    try:
+        readline.write_history_file(str(history_file))
+    except OSError:
+        print(
+            f"[Warning]: Could not save prompt history to {history_file}",
+            file=sys.stderr,
+        )
 
 
 def _as_object(value: object) -> JsonObject | None:
@@ -362,6 +526,20 @@ def normalize_logo_code(code: str) -> str:
     return "\n".join(normalized_lines)
 
 
+def extract_source_only_response(content: str) -> str:
+    """Strip an optional Markdown fence from a source-only model reply."""
+    source = content.strip()
+    if not source.startswith("```"):
+        return source
+
+    lines = source.splitlines()
+    if lines and lines[0].startswith("```"):
+        lines = lines[1:]
+    if lines and lines[-1].strip() == "```":
+        lines = lines[:-1]
+    return "\n".join(lines).strip()
+
+
 def build_safe_prelude() -> str:
     """Shadow host-facing primitives during an isolated safe-mode run."""
     lines = ['make "redefp "true']
@@ -450,6 +628,7 @@ def stream_chat_with_ollama(
     num_predict: int = DEFAULT_NUM_PREDICT,
 ) -> JsonObject:
     """Stream one Ollama chat response and assemble its model message."""
+    turn_started = time.perf_counter()
     req = urllib.request.Request(
         ollama_url,
         data=json.dumps({
@@ -473,6 +652,7 @@ def stream_chat_with_ollama(
     tool_calls: list[JsonObject] = []
     in_thinking = False
     in_content = False
+    turn_stats: JsonObject = {}
 
     try:
         with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
@@ -513,6 +693,16 @@ def stream_chat_with_ollama(
                             tool_calls.append(call)
 
                 if chunk.get("done") is True:
+                    for field in (
+                        "prompt_eval_count",
+                        "eval_count",
+                        "prompt_eval_duration",
+                        "eval_duration",
+                        "load_duration",
+                        "total_duration",
+                    ):
+                        if field in chunk:
+                            turn_stats[field] = chunk[field]
                     if in_thinking:
                         print("\n  [/Thinking]", flush=True)
                     if in_content:
@@ -539,6 +729,10 @@ def stream_chat_with_ollama(
         assembled_msg["thinking"] = "".join(full_thinking)
     if tool_calls:
         assembled_msg["tool_calls"] = tool_calls
+    turn_stats["wall_latency_seconds"] = (
+        time.perf_counter() - turn_started
+    )
+    assembled_msg["_stats"] = turn_stats
 
     return assembled_msg
 
@@ -601,8 +795,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--num-predict",
         type=int,
-        default=DEFAULT_NUM_PREDICT,
-        help=f"Maximum generated tokens (default: {DEFAULT_NUM_PREDICT}).",
+        default=None,
+        help=(
+            "Maximum generated tokens "
+            f"(source: {SOURCE_NUM_PREDICT}; prose: {DEFAULT_NUM_PREDICT})."
+        ),
     )
     parser.add_argument(
         "--allow-dangerous-logo",
@@ -623,6 +820,16 @@ def parse_args() -> argparse.Namespace:
         default="terse",
         help="Model response style: source-only, terse, or verbose.",
     )
+    parser.add_argument(
+        "--history-file",
+        default=None,
+        help="Persistent readline history file (default: ~/.cache/ucblogo-agent/history).",
+    )
+    parser.add_argument(
+        "--no-history",
+        action="store_true",
+        help="Disable readline history loading and saving.",
+    )
     return parser.parse_args()
 
 
@@ -639,8 +846,16 @@ def main() -> None:
         raise SystemExit("--top-p must be greater than 0.0 and at most 1.0.")
     if args.num_ctx <= 0:
         raise SystemExit("--num-ctx must be greater than zero.")
-    if args.num_predict <= 0:
+    if args.num_predict is not None and args.num_predict <= 0:
         raise SystemExit("--num-predict must be greater than zero.")
+
+    num_predict = args.num_predict
+    if num_predict is None:
+        num_predict = (
+            SOURCE_NUM_PREDICT
+            if args.verbosity == "source"
+            else DEFAULT_NUM_PREDICT
+        )
 
     logo_binary = resolve_logo_binary(args.logo_bin)
     messages: list[JsonObject] = [
@@ -654,8 +869,10 @@ def main() -> None:
     )
     print(
         f"Ollama: temperature={args.temperature}, top_p={args.top_p}, "
-        f"num_ctx={args.num_ctx}, num_predict={args.num_predict}"
+        f"num_ctx={args.num_ctx}, num_predict={num_predict}"
     )
+    load_stats = get_ollama_load_stats(args.ollama_url)
+    print(format_ollama_load_stats(load_stats))
     print(f"Response verbosity: {args.verbosity}")
     if logo_binary:
         print(f"UCBLogo: {logo_binary}")
@@ -666,6 +883,21 @@ def main() -> None:
         )
     restriction_status = "OFF" if args.allow_dangerous_logo else "ON"
     print(f"Shell/filesystem restrictions: {restriction_status}")
+
+    readline_module: ReadlineModule | None = None
+    if args.prompt is None and not args.no_history:
+        history_file = resolve_history_file(args.history_file)
+        readline_module, history_warning = configure_readline(history_file)
+        if history_warning:
+            print(f"[Warning]: {history_warning}")
+        elif readline_module is not None:
+            print(f"Prompt history: {history_file}")
+        atexit.register(
+            save_readline_history,
+            readline_module,
+            history_file,
+        )
+
     print("Type 'exit' to quit.\n")
 
     one_shot_prompt = args.prompt
@@ -681,6 +913,8 @@ def main() -> None:
             except KeyboardInterrupt:
                 print("\n[Stopped: Interrupted]\n")
                 return
+            if readline_module is not None and user_input:
+                readline_module.add_history(user_input)
         if user_input.lower() in {"exit", "quit"}:
             break
         if not user_input:
@@ -699,7 +933,7 @@ def main() -> None:
                     temperature=args.temperature,
                     top_p=args.top_p,
                     num_ctx=args.num_ctx,
-                    num_predict=args.num_predict,
+                    num_predict=num_predict,
                 )
             except OllamaError as exc:
                 print(f"\n[Error]: {exc}\n")
@@ -708,10 +942,46 @@ def main() -> None:
                 print("\n[Stopped: Interrupted]\n")
                 return
 
-            messages.append(msg)
+            raw_stats = msg.get("_stats")
+            if isinstance(raw_stats, dict):
+                print(f"\n{format_turn_stats(raw_stats)}\n")
+            chat_msg = {
+                key: value
+                for key, value in msg.items()
+                if key != "_stats"
+            }
+            messages.append(chat_msg)
 
             tool_calls = parse_tool_calls(msg.get("tool_calls"))
             if not tool_calls:
+                if args.verbosity == "source":
+                    content = msg.get("content")
+                    if isinstance(content, str):
+                        source = extract_source_only_response(content)
+                        if source:
+                            print(
+                                f"\n  [Attempt {attempt}/{MAX_RETRIES} "
+                                "- Running Logo]\n"
+                                f"{source}\n  [/Running Logo]"
+                            )
+                            if logo_binary is None:
+                                result = (
+                                    "Error: No executable UCBLogo binary found. "
+                                    "Build the Unix terminal target or pass "
+                                    "--logo-bin."
+                                )
+                            else:
+                                try:
+                                    result = run_logo(
+                                        source,
+                                        logo_binary,
+                                        timeout_seconds=args.logo_timeout,
+                                        allow_dangerous=args.allow_dangerous_logo,
+                                    )
+                                except KeyboardInterrupt:
+                                    print("\n[Stopped: Interrupted]\n")
+                                    return
+                            print(f"\n  Logo output:\n{result}\n")
                 break
 
             for name, arguments in tool_calls:
@@ -770,7 +1040,7 @@ def main() -> None:
                             except KeyboardInterrupt:
                                 print("\n[Stopped: Interrupted]\n")
                                 return
-                    print(f"  [Output]: {result}\n")
+                    print(f"\n  Logo output:\n{result}\n")
                     messages.append({
                         "role": "tool",
                         "content": result,

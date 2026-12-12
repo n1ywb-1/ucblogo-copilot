@@ -35,14 +35,38 @@ normalize_logo_code = cast(
     Callable[[str], str],
     namespace["normalize_logo_code"],
 )
+extract_source_only_response = cast(
+    Callable[[str], str],
+    namespace["extract_source_only_response"],
+)
 stream_chat_with_ollama = cast(
     Callable[..., dict[str, object]],
     namespace["stream_chat_with_ollama"],
+)
+resolve_history_file = cast(
+    Callable[[str | None], Path],
+    namespace["resolve_history_file"],
+)
+configure_readline = cast(
+    Callable[..., tuple[object | None, str | None]],
+    namespace["configure_readline"],
+)
+save_readline_history = cast(
+    Callable[[object | None, Path], None],
+    namespace["save_readline_history"],
 )
 system_prompt = cast(str, namespace["SYSTEM_PROMPT"])
 build_system_prompt = cast(
     Callable[[str], str],
     namespace["build_system_prompt"],
+)
+format_turn_stats = cast(
+    Callable[[dict[str, object]], str],
+    namespace["format_turn_stats"],
+)
+format_ollama_load_stats = cast(
+    Callable[[list[dict[str, object]]], str],
+    namespace["format_ollama_load_stats"],
 )
 
 SCRIPT = Path(__file__).with_name("logo-agent.py")
@@ -50,6 +74,45 @@ SCRIPT = Path(__file__).with_name("logo-agent.py")
 
 class LogoAgentTests(unittest.TestCase):
     """Exercise executable discovery and tool-call behavior."""
+
+    def test_resolve_history_file_explicit_and_default(self) -> None:
+        """Support a custom history path and a persistent default."""
+        custom = resolve_history_file("/tmp/ucblogo-history")
+        default = resolve_history_file(None)
+
+        self.assertEqual(custom, Path("/tmp/ucblogo-history"))
+        self.assertTrue(str(default).endswith(
+            "/.cache/ucblogo-agent/history"
+        ))
+
+    def test_configure_readline_uses_history_on_terminal(self) -> None:
+        """Load and limit history only for terminal input."""
+        history = Path("/tmp/ucblogo-history")
+        readline = MagicMock()
+
+        with patch(
+            "importlib.import_module",
+            return_value=readline,
+        ):
+            module, warning = configure_readline(
+                history,
+                is_terminal=True,
+            )
+
+        self.assertIs(module, readline)
+        self.assertIsNone(warning)
+        readline.set_history_length.assert_called_once_with(1000)
+        readline.read_history_file.assert_called_once_with(str(history))
+
+    def test_configure_readline_skips_piped_input(self) -> None:
+        """Avoid readline and history for piped or one-shot input."""
+        module, warning = configure_readline(
+            Path("/tmp/ucblogo-history"),
+            is_terminal=False,
+        )
+
+        self.assertIsNone(module)
+        self.assertIsNone(warning)
 
     def test_system_prompt_contains_compact_ucblogo_dialect_cheat_sheet(self) -> None:
         """Give the model the dialect-specific syntax that prevents generic guesses."""
@@ -106,6 +169,60 @@ class LogoAgentTests(unittest.TestCase):
         )
         self.assertEqual(result["content"], "pong")
 
+    def test_stream_chat_includes_done_chunk_token_stats(self) -> None:
+        """Capture prompt/output token counters and wall latency."""
+        response = MagicMock()
+        response.__enter__.return_value = [
+            (
+                b'{"done":true,"message":{"content":"pong"},'
+                b'"prompt_eval_count":42,"eval_count":7}'
+            )
+        ]
+
+        with patch("urllib.request.urlopen", return_value=response):
+            result = stream_chat_with_ollama(
+                [{"role": "user", "content": "Reply pong"}],
+                model="test-model",
+                think=False,
+            )
+
+        raw_stats = result["_stats"]
+        self.assertIsInstance(raw_stats, dict)
+        stats = cast(dict[str, object], raw_stats)
+        self.assertEqual(stats["prompt_eval_count"], 42)
+        self.assertEqual(stats["eval_count"], 7)
+        self.assertIsInstance(stats["wall_latency_seconds"], float)
+        self.assertIn(
+            "tokens_in=42",
+            format_turn_stats(stats),
+        )
+        self.assertIn(
+            "tokens_out=7",
+            format_turn_stats(stats),
+        )
+
+    def test_format_load_stats_and_turn_stats(self) -> None:
+        """Produce concise startup and per-turn benchmark summaries."""
+        load = format_ollama_load_stats([{
+            "name": "qwen-test",
+            "context_length": 8192,
+            "size_vram": 17_000_000_000,
+            "details": {"parameter_size": "35B"},
+        }])
+        turn = format_turn_stats({
+            "prompt_eval_count": 123,
+            "eval_count": 9,
+            "wall_latency_seconds": 1.234,
+        })
+
+        self.assertIn("qwen-test", load)
+        self.assertIn("ctx=8192", load)
+        self.assertIn("17.00 GB VRAM", load)
+        self.assertEqual(
+            turn,
+            "Stats: latency=1.234s, tokens_in=123, tokens_out=9",
+        )
+
     def test_get_logo_help_returns_primitive_help(self) -> None:
         """Return real bundled help for a known primitive."""
         result = get_logo_help("print")
@@ -132,6 +249,19 @@ class LogoAgentTests(unittest.TestCase):
         self.assertEqual(
             normalize_logo_code('print "hello'),
             'print "hello',
+        )
+
+    def test_extract_source_only_response_removes_markdown_fence(self) -> None:
+        """Strip an optional fence before source-only auto-execution."""
+        fenced = "```ucblogo\nprint [hello world]\n```"
+
+        self.assertEqual(
+            extract_source_only_response(fenced),
+            "print [hello world]",
+        )
+        self.assertEqual(
+            extract_source_only_response("print [hello world]"),
+            "print [hello world]",
         )
 
     def test_get_logo_help_rejects_path_like_names(self) -> None:
@@ -360,6 +490,8 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("--num-predict", result.stdout)
         self.assertIn("--prompt", result.stdout)
         self.assertIn("--verbosity", result.stdout)
+        self.assertIn("--history-file", result.stdout)
+        self.assertIn("--no-history", result.stdout)
 
 
 if __name__ == "__main__":
