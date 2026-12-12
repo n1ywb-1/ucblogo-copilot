@@ -556,62 +556,9 @@ def clear_wx_input_buffer(
     window_id: str,
     display: str | None = None,
 ) -> bool:
-    """Discard a partially typed wx terminal line without interrupting Logo."""
-    environment = os.environ.copy()
-    if display:
-        environment["DISPLAY"] = display
-    try:
-        active = subprocess.run(
-            ["xdotool", "getactivewindow"],
-            env=environment,
-            text=True,
-            capture_output=True,
-            timeout=5,
-        )
-        active_window = (
-            active.stdout.strip()
-            if active.returncode == 0
-            else None
-        )
-        focused = subprocess.run(
-            [
-                "xdotool",
-                "windowfocus",
-                "--sync",
-                window_id,
-            ],
-            env=environment,
-            capture_output=True,
-            timeout=5,
-        )
-        if focused.returncode != 0:
-            return False
-        cleared = subprocess.run(
-            [
-                "xdotool",
-                "key",
-                "--clearmodifiers",
-                "ctrl+u",
-            ],
-            env=environment,
-            capture_output=True,
-            timeout=5,
-        )
-        if active_window and active_window != window_id:
-            subprocess.run(
-                [
-                    "xdotool",
-                    "windowfocus",
-                    "--sync",
-                    active_window,
-                ],
-                env=environment,
-                capture_output=True,
-                timeout=5,
-            )
-        return cleared.returncode == 0
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return False
+    """Conservatively avoid destructive clearing of partial wx input."""
+    del window_id, display
+    return False
 
 
 def dribble_directory(explicit_path: str | None = None) -> Path:
@@ -737,7 +684,6 @@ def start_persistent_wx_dribble(
         transcript_target = dribble_dir / transcript_name
         counter += 1
 
-    clear_wx_input_buffer(window_id, display)
     if not send_wx_line(window_id, "nodribble", display):
         raise RuntimeError("Could not clear an existing wx dribble.")
     time.sleep(0.15)
@@ -780,8 +726,9 @@ def sync_wx_dribble() -> str:
         with WX_DRIBBLE_SOURCE.open("rb") as source:
             source.seek(WX_DRIBBLE_OFFSET)
             new_bytes = source.read()
-        WX_DRIBBLE_OFFSET = source_size
+            bytes_read = len(new_bytes)
         shutil.copyfile(WX_DRIBBLE_SOURCE, WX_DRIBBLE_TARGET)
+        WX_DRIBBLE_OFFSET += bytes_read
     except OSError as exc:
         return f"(Could not read/save wx dribble: {exc})"
 
@@ -859,7 +806,6 @@ def close_wx_dribble(display: str | None = None) -> None:
         return
     window_id = WX_WINDOW_ID
     if window_id is not None:
-        clear_wx_input_buffer(window_id, display)
         send_wx_line(window_id, "nodribble", display)
         time.sleep(0.15)
     sync_text = sync_wx_dribble()
@@ -970,6 +916,9 @@ def run_wx_logo(
 ) -> str:
     """Send Logo to a persistent wx session and save a dribble transcript."""
     normalized = normalize_logo_code(code)
+    structure_error = validate_logo_structure(normalized)
+    if structure_error is not None:
+        return f"Error: Refusing unbalanced UCBLogo source: {structure_error}"
     if not allow_dangerous:
         dangerous_word = find_dangerous_logo_word(normalized)
         if dangerous_word is not None:
@@ -999,7 +948,6 @@ def run_wx_logo(
         except RuntimeError as exc:
             return f"Error: {exc}"
 
-    clear_wx_input_buffer(window_id, display)
     for line in normalized.splitlines():
         if line.strip() and not send_wx_line(
             window_id,
@@ -1123,6 +1071,77 @@ def normalize_logo_code(code: str) -> str:
     return "\n".join(normalized_lines)
 
 
+def validate_logo_structure(code: str) -> str | None:
+    """Reject truncated UCBLogo source before it reaches an interactive session."""
+    square_depth = 0
+    round_depth = 0
+    brace_depth = 0
+    vertical_bar = False
+    lines = code.splitlines()
+    to_depth = 0
+
+    for line in lines:
+        stripped = line.strip()
+        in_comment = False
+        quote_word = False
+        for char in line:
+            if in_comment:
+                break
+            if char == ";" and not vertical_bar and not quote_word:
+                in_comment = True
+                break
+            if char == "|" and not quote_word:
+                vertical_bar = not vertical_bar
+                continue
+            if vertical_bar:
+                continue
+            if char == '"':
+                quote_word = True
+                continue
+            if quote_word:
+                if char.isspace() or char in "[](){}":
+                    quote_word = False
+                continue
+            if char == "[":
+                square_depth += 1
+            elif char == "]":
+                square_depth -= 1
+                if square_depth < 0:
+                    return "Unmatched closing square bracket."
+            elif char == "(":
+                round_depth += 1
+            elif char == ")":
+                round_depth -= 1
+                if round_depth < 0:
+                    return "Unmatched closing parenthesis."
+            elif char == "{":
+                brace_depth += 1
+            elif char == "}":
+                brace_depth -= 1
+                if brace_depth < 0:
+                    return "Unmatched closing brace."
+
+        tokens = stripped.upper().split()
+        if tokens and tokens[0] == "TO":
+            to_depth += 1
+        elif tokens and tokens[0] == "END":
+            to_depth -= 1
+            if to_depth < 0:
+                return "Unexpected END without TO."
+
+    if vertical_bar:
+        return "Unclosed vertical-bar word."
+    if square_depth:
+        return "Unclosed square bracket or list."
+    if round_depth:
+        return "Unclosed parenthesis."
+    if brace_depth:
+        return "Unclosed brace or array."
+    if to_depth:
+        return "Unclosed TO procedure; missing END."
+    return None
+
+
 def extract_source_only_response(content: str) -> str:
     """Strip an optional Markdown fence from a source-only model reply."""
     source = content.strip()
@@ -1156,6 +1175,9 @@ def run_logo(
 ) -> str:
     """Execute a complete UCBLogo input and append a clean interpreter exit."""
     code = normalize_logo_code(code)
+    structure_error = validate_logo_structure(code)
+    if structure_error is not None:
+        return f"Error: Refusing unbalanced UCBLogo source: {structure_error}"
     prelude = ""
     if not allow_dangerous:
         dangerous_word = find_dangerous_logo_word(code)

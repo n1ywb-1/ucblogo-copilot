@@ -43,6 +43,10 @@ stream_chat_with_ollama = cast(
     Callable[..., dict[str, object]],
     namespace["stream_chat_with_ollama"],
 )
+validate_logo_structure = cast(
+    Callable[[str], str | None],
+    namespace["validate_logo_structure"],
+)
 resolve_history_file = cast(
     Callable[[str | None], Path],
     namespace["resolve_history_file"],
@@ -118,6 +122,28 @@ SCRIPT = Path(__file__).with_name("logo-agent.py")
 
 class LogoAgentTests(unittest.TestCase):
     """Exercise executable discovery and tool-call behavior."""
+
+    def test_validate_logo_structure_rejects_unclosed_draw_procedure(self) -> None:
+        """Block the malformed turtle procedure that can break a live session."""
+        result = validate_logo_structure(
+            "to draw.turtle\n"
+            "; Head\n"
+            "fill.polygon [0 0 10"
+        )
+
+        self.assertIsNotNone(result)
+        if result is not None:
+            self.assertIn("Unclosed", result)
+
+    def test_validate_logo_structure_accepts_balanced_square(self) -> None:
+        """Accept a complete procedure with balanced lists and END."""
+        result = validate_logo_structure(
+            "to draw.square\n"
+            "repeat 4 [forward 100 right 90]\n"
+            "end\n"
+        )
+
+        self.assertIsNone(result)
 
     def test_create_and_append_chat_log(self) -> None:
         """Create one timestamped chat log with role-separated entries."""
@@ -267,22 +293,13 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("print [hello world]", typed)
         self.assertIn("Return", entered)
 
-    def test_clear_wx_input_buffer_uses_ctrl_u(self) -> None:
-        """Clear partial terminal text without Ctrl+C or Logo evaluation."""
-        completed = subprocess.CompletedProcess(
-            args=["xdotool"],
-            returncode=0,
-            stdout="123\n",
-            stderr="",
-        )
-        with patch("subprocess.run", return_value=completed) as run:
+    def test_clear_wx_input_buffer_preserves_partial_text(self) -> None:
+        """Preserve partial text and never send Ctrl+U or Ctrl+C."""
+        with patch("subprocess.run") as run:
             result = clear_wx_input_buffer("123", ":0")
 
-        self.assertTrue(result)
-        commands = [call.args[0] for call in run.call_args_list]
-        self.assertTrue(any("getactivewindow" in command for command in commands))
-        self.assertTrue(any("ctrl+u" in command for command in commands))
-        self.assertFalse(any("ctrl+c" in command for command in commands))
+        self.assertFalse(result)
+        run.assert_not_called()
 
     def test_resolve_history_file_explicit_and_default(self) -> None:
         """Support a custom history path and a persistent default."""
