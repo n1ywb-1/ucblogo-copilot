@@ -683,11 +683,9 @@ def start_persistent_wx_dribble(
     if window_id is None:
         raise RuntimeError("No visible wx UCBLogo window is available.")
 
-    session_pid = (
-        WX_PROCESS.pid
-        if WX_PROCESS is not None
-        else find_wx_process_pid(window_id, display)
-    )
+    session_pid = find_wx_process_pid(window_id, display)
+    if session_pid is None and WX_PROCESS is not None:
+        session_pid = WX_PROCESS.pid
     if (
         WX_DRIBBLE_ACTIVE
         and WX_DRIBBLE_SESSION_PID == session_pid
@@ -755,6 +753,8 @@ def sync_wx_dribble() -> str:
                 and WX_DRIBBLE_IDENTITY[3] != identity[3]
             )
         )
+    else:
+        replaced_or_shrunk = True
     if replaced_or_shrunk:
         WX_DRIBBLE_OFFSET = 0
     if len(target_text) <= WX_DRIBBLE_OFFSET:

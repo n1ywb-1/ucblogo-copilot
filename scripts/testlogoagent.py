@@ -280,6 +280,28 @@ class LogoAgentTests(unittest.TestCase):
             self.assertIn("new", result)
             self.assertEqual(sync_globals["WX_DRIBBLE_OFFSET"], 4)
 
+    def test_sync_wx_dribble_replaces_same_size_file(self) -> None:
+        """Reset and copy the full source when a same-size file is replaced."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.log"
+            target = root / "target.log"
+            source.write_text("old\n", encoding="utf-8")
+
+            sync_globals = getattr(sync_wx_dribble, "__globals__", {})
+            sync_globals["WX_DRIBBLE_SOURCE"] = source
+            sync_globals["WX_DRIBBLE_TARGET"] = target
+            sync_globals["WX_DRIBBLE_OFFSET"] = 4
+            sync_globals["WX_DRIBBLE_IDENTITY"] = None
+
+            first = sync_wx_dribble()
+            self.assertIn("old", first)
+            source.write_text("new\n", encoding="utf-8")
+            result = sync_wx_dribble()
+
+            self.assertIn("new", result)
+            self.assertEqual(target.read_text(encoding="utf-8"), "new\n")
+
     def test_read_persistent_wx_output_filters_prompts(self) -> None:
         """Fallback to full dribble text while removing wx prompts."""
         with tempfile.TemporaryDirectory() as directory:
