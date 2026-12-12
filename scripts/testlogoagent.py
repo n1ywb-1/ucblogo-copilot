@@ -968,6 +968,7 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("--verbosity", result.stdout)
         self.assertIn("--history-file", result.stdout)
         self.assertIn("--no-persistent-logo", result.stdout)
+        self.assertNotIn("--no-persistent-terminal", result.stdout)
         self.assertIn("--no-history", result.stdout)
         self.assertIn("--backend", result.stdout)
         self.assertIn("--wx-bin", result.stdout)

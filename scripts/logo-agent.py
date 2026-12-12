@@ -1807,7 +1807,6 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--no-persistent-logo",
-        "--no-persistent-terminal",
         dest="persistent_terminal",
         action="store_false",
         help="Start a fresh Unix UCBLogo process for each run_logo call.",
