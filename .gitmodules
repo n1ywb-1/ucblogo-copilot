@@ -1,3 +1,24 @@
 [submodule "ucblogo-code"]
 	path = ucblogo-code
 	url = https://github.com/n1ywb-1/ucblogo-code.git
+[submodule "research/repos/l0-pydantic-ai-harness"]
+	path = research/repos/l0-pydantic-ai-harness
+	url = https://github.com/pydantic/pydantic-ai-harness.git
+[submodule "research/repos/l1-mini-harness"]
+	path = research/repos/l1-mini-harness
+	url = https://github.com/phuryn/mini-harness.git
+[submodule "research/repos/l2-agentic-harness"]
+	path = research/repos/l2-agentic-harness
+	url = https://github.com/frangelbarrera/agentic-harness.git
+[submodule "research/repos/l3-python-agent-harness"]
+	path = research/repos/l3-python-agent-harness
+	url = https://github.com/beacoder/python-agent-harness.git
+[submodule "research/repos/l4-cpmux"]
+	path = research/repos/l4-cpmux
+	url = https://github.com/gugarosa/cpmux.git
+[submodule "research/repos/l5-aperant"]
+	path = research/repos/l5-aperant
+	url = https://github.com/AndyMik90/Aperant.git
+[submodule "research/repos/l6-agent-orchestrator"]
+	path = research/repos/l6-agent-orchestrator
+	url = https://github.com/OrchestratorInc/agent-orchestrator.git

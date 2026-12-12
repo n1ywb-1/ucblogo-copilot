@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Behavior tests for the local UCBLogo Ollama terminal agent."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from runpy import run_path
+from typing import Callable, cast
+from unittest.mock import MagicMock, patch
+
+
+namespace = run_path(str(Path(__file__).with_name("logo-agent.py")))
+run_logo = cast(
+    Callable[..., str],
+    namespace["run_logo"],
+)
+parse_tool_calls = cast(
+    Callable[[object], list[tuple[str, dict[str, object]]]],
+    namespace["parse_tool_calls"],
+)
+resolve_logo_binary = cast(
+    Callable[[str | None], str | None],
+    namespace["resolve_logo_binary"],
+)
+get_logo_help = cast(
+    Callable[[str], str],
+    namespace["get_logo_help"],
+)
+normalize_logo_code = cast(
+    Callable[[str], str],
+    namespace["normalize_logo_code"],
+)
+stream_chat_with_ollama = cast(
+    Callable[..., dict[str, object]],
+    namespace["stream_chat_with_ollama"],
+)
+system_prompt = cast(str, namespace["SYSTEM_PROMPT"])
+build_system_prompt = cast(
+    Callable[[str], str],
+    namespace["build_system_prompt"],
+)
+
+SCRIPT = Path(__file__).with_name("logo-agent.py")
+
+
+class LogoAgentTests(unittest.TestCase):
+    """Exercise executable discovery and tool-call behavior."""
+
+    def test_system_prompt_contains_compact_ucblogo_dialect_cheat_sheet(self) -> None:
+        """Give the model the dialect-specific syntax that prevents generic guesses."""
+        self.assertIn("UCBLogo dialect specifics:", system_prompt)
+        self.assertIn("Bare expressions do not print", system_prompt)
+        self.assertIn("TO name :arg", system_prompt)
+        self.assertIn("arity-sensitive", system_prompt)
+        self.assertIn("dynamically scoped", system_prompt)
+        self.assertIn("TO square :n", system_prompt)
+        self.assertIn("PRINT [hello world]", system_prompt)
+        self.assertIn("PRINT \"hello", system_prompt)
+
+    def test_build_system_prompt_supports_three_verbosity_modes(self) -> None:
+        """Select source-only, terse, or verbose response contracts."""
+        source = build_system_prompt("source")
+        terse = build_system_prompt("terse")
+        verbose = build_system_prompt("verbose")
+
+        self.assertIn("SOURCE ONLY", source)
+        self.assertIn("Do not add prose", source)
+        self.assertIn("Response mode: TERSE", terse)
+        self.assertIn("Response mode: VERBOSE", verbose)
+
+    def test_stream_chat_sends_generation_tuning_options(self) -> None:
+        """Send deterministic sampling and context settings in Ollama JSON."""
+        response = MagicMock()
+        response.__enter__.return_value = [
+            b'{"done":true,"message":{"content":"pong"}}\n'
+        ]
+
+        with patch("urllib.request.Request") as request, patch(
+            "urllib.request.urlopen",
+            return_value=response,
+        ):
+            result = stream_chat_with_ollama(
+                [{"role": "user", "content": "Reply pong"}],
+                model="test-model",
+                think=False,
+                temperature=0.1,
+                top_p=0.9,
+                num_ctx=8192,
+                num_predict=1024,
+            )
+
+        request_data = json.loads(request.call_args.kwargs["data"])
+        self.assertEqual(
+            request_data["options"],
+            {
+                "temperature": 0.1,
+                "top_p": 0.9,
+                "num_ctx": 8192,
+                "num_predict": 1024,
+            },
+        )
+        self.assertEqual(result["content"], "pong")
+
+    def test_get_logo_help_returns_primitive_help(self) -> None:
+        """Return real bundled help for a known primitive."""
+        result = get_logo_help("print")
+
+        self.assertIn("PRINT thing", result)
+        self.assertIn("command", result.lower())
+
+    def test_get_logo_help_reports_unknown_word(self) -> None:
+        """Return the lookup script's missing-help result."""
+        result = get_logo_help("definitely-not-a-logo-primitive")
+
+        self.assertIn("No help file", result)
+
+    def test_normalize_logo_code_repairs_multiword_print_and_show(self) -> None:
+        """Turn ambiguous quoted phrases into UCBLogo lists."""
+        self.assertEqual(
+            normalize_logo_code('print "hello world'),
+            "print [hello world]",
+        )
+        self.assertEqual(
+            normalize_logo_code('show "good morning'),
+            "show [good morning]",
+        )
+        self.assertEqual(
+            normalize_logo_code('print "hello'),
+            'print "hello',
+        )
+
+    def test_get_logo_help_rejects_path_like_names(self) -> None:
+        """Refuse words that could escape the help lookup boundary."""
+        for word in ("../print", "with spaces", "", ".", "..", "folder/print"):
+            with self.subTest(word=word):
+                result = get_logo_help(word)
+                self.assertIn("requires", result)
+
+    def test_get_logo_help_propagates_interrupt_for_clean_task_exit(self) -> None:
+        """Propagate Ctrl+C from the help subprocess."""
+        with patch("subprocess.run", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                get_logo_help("print")
+
+    def test_run_logo_returns_stdout_and_stderr(self) -> None:
+        """Return interpreter output with a labeled stderr section."""
+        completed = subprocess.CompletedProcess(
+            args=["ucblogo"],
+            returncode=0,
+            stdout="hello\n",
+            stderr="warning\n",
+        )
+        with patch("subprocess.run", return_value=completed):
+            result = run_logo('print "hello', "/tmp/ucblogo", 10)
+
+        self.assertIn("hello", result)
+        self.assertIn("[STDERR]", result)
+        self.assertIn("warning", result)
+
+    def test_run_logo_reports_timeout(self) -> None:
+        """Convert a Logo timeout into an actionable model result."""
+        timeout = subprocess.TimeoutExpired(
+            cmd=["ucblogo"],
+            timeout=2,
+        )
+        with patch("subprocess.run", side_effect=timeout):
+            result = run_logo("forever", "/tmp/ucblogo", 2)
+
+        self.assertIn("timed out after 2s", result)
+
+    def test_run_logo_reports_missing_binary(self) -> None:
+        """Convert a missing executable into an actionable model result."""
+        with patch("subprocess.run", side_effect=FileNotFoundError):
+            result = run_logo('print "hello', "/tmp/missing-ucblogo", 10)
+
+        self.assertIn("binary not found", result)
+
+    def test_run_logo_propagates_interrupt_for_clean_task_exit(self) -> None:
+        """Propagate Ctrl+C instead of converting it into a Logo error."""
+        with patch("subprocess.run", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                run_logo('print "hello', "/tmp/ucblogo", 10)
+
+    def test_run_logo_rejects_shell_in_safe_mode(self) -> None:
+        """Block shell access before starting the interpreter."""
+        with patch("subprocess.run") as run:
+            result = run_logo("print shell [ls]", "/tmp/ucblogo", 10)
+
+        run.assert_not_called()
+        self.assertIn("dangerous UCBLogo primitive 'shell'", result)
+
+    def test_run_logo_rejects_filesystem_primitives(self) -> None:
+        """Block direct file and editor primitives in safe mode."""
+        for code in (
+            "openwrite \"secret.txt",
+            "save \"workspace",
+            "load \"workspace.lg",
+        ):
+            with self.subTest(code=code):
+                with patch("subprocess.run") as run:
+                    result = run_logo(code, "/tmp/ucblogo", 10)
+
+                run.assert_not_called()
+                self.assertIn("Refusing dangerous UCBLogo primitive", result)
+
+    def test_run_logo_uses_isolated_directory_and_environment(self) -> None:
+        """Start Logo outside the repository with a minimal environment."""
+        completed = subprocess.CompletedProcess(
+            args=["ucblogo"],
+            returncode=0,
+            stdout="hello\n",
+            stderr="",
+        )
+        with patch("subprocess.run", return_value=completed) as run:
+            result = run_logo('print "hello', "/tmp/ucblogo", 10)
+
+        self.assertEqual(result, "hello")
+        arguments = run.call_args
+        cwd = arguments.kwargs["cwd"]
+        environment = arguments.kwargs["env"]
+        self.assertTrue(cwd.startswith("/tmp/ucblogo-agent-"))
+        self.assertEqual(environment["PATH"], "")
+        self.assertEqual(environment["HOME"], cwd)
+
+    def test_allow_dangerous_disables_safe_mode_check(self) -> None:
+        """Require an explicit opt-in for dangerous primitives."""
+        completed = subprocess.CompletedProcess(
+            args=["ucblogo"],
+            returncode=0,
+            stdout="safe test\n",
+            stderr="",
+        )
+        with patch("subprocess.run", return_value=completed) as run:
+            result = run_logo(
+                "shell [echo unsafe]",
+                "/tmp/ucblogo",
+                10,
+                True,
+            )
+
+        run.assert_called_once()
+        self.assertEqual(result, "safe test")
+
+    def test_safe_mode_prelude_shadows_shell_and_file_primitives(self) -> None:
+        """Install runtime guards before constructed or direct calls."""
+        completed = subprocess.CompletedProcess(
+            args=["ucblogo"],
+            returncode=0,
+            stdout="safe test\n",
+            stderr="",
+        )
+        with patch("subprocess.run", return_value=completed) as run:
+            result = run_logo(
+                'print "safe',
+                "/tmp/ucblogo",
+                10,
+            )
+
+        self.assertEqual(result, "safe test")
+        payload = run.call_args.kwargs["input"]
+        self.assertIn('make "redefp "true', payload)
+        self.assertIn('define "shell', payload)
+        self.assertIn('define "openwrite', payload)
+        self.assertIn('define "dribble', payload)
+        self.assertIn('define "editfile', payload)
+        self.assertIn('define "epspict', payload)
+        self.assertIn('define "savepict', payload)
+
+    def test_additional_host_access_primitives_are_blocked(self) -> None:
+        """Reject transcript, editor, library, and network primitives."""
+        for code in (
+            'dribble "session.txt',
+            'setlibloc "/tmp"',
+            'seteditor "/bin/vi"',
+            'editfile "notes.lg"',
+            'epspict "drawing.eps"',
+            'savepict "drawing.lgp"',
+            'openupdate "notes.txt"',
+            'savel [square] "square.lg"',
+            "netconnect",
+            "udpopen",
+        ):
+            with self.subTest(code=code):
+                with patch("subprocess.run") as run:
+                    result = run_logo(code, "/tmp/ucblogo", 10)
+
+                run.assert_not_called()
+                self.assertIn("Refusing dangerous UCBLogo primitive", result)
+
+    def test_parse_tool_calls_accepts_dict_arguments(self) -> None:
+        """Parse an Ollama dict-shaped run_logo tool call."""
+        raw = [{
+            "function": {
+                "name": "run_logo",
+                "arguments": {"code": 'print "hello'},
+            },
+        }]
+
+        self.assertEqual(
+            parse_tool_calls(raw),
+            [("run_logo", {"code": 'print "hello'})],
+        )
+
+    def test_parse_tool_calls_accepts_json_string_arguments(self) -> None:
+        """Parse an Ollama JSON-string-shaped tool call."""
+        raw = [{
+            "function": {
+                "name": "run_logo",
+                "arguments": '{"code": "print \\"hello\\""}',
+            },
+        }]
+
+        calls = parse_tool_calls(raw)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][0], "run_logo")
+        self.assertEqual(calls[0][1]["code"], 'print "hello"')
+
+    def test_parse_tool_calls_rejects_malformed_calls(self) -> None:
+        """Ignore incomplete or malformed tool-call objects."""
+        raw = [
+            {"function": {"arguments": {"code": "print 1"}}},
+            {"function": "run_logo"},
+            {"other": "value"},
+        ]
+
+        self.assertEqual(parse_tool_calls(raw), [])
+
+    def test_explicit_logo_binary_must_be_executable(self) -> None:
+        """Require an explicit Logo path to point to an executable file."""
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / "ucblogo"
+            binary.write_text("native executable placeholder", encoding="utf-8")
+            binary.chmod(0o755)
+
+            self.assertEqual(resolve_logo_binary(str(binary)), str(binary))
+
+            binary.chmod(0o644)
+            self.assertIsNone(resolve_logo_binary(str(binary)))
+
+    def test_cli_help_lists_local_build_options(self) -> None:
+        """Expose terminal and Ollama configuration in CLI help."""
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "--help"],
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--logo-bin", result.stdout)
+        self.assertIn("--ollama-url", result.stdout)
+        self.assertIn("--temperature", result.stdout)
+        self.assertIn("--top-p", result.stdout)
+        self.assertIn("--num-ctx", result.stdout)
+        self.assertIn("--num-predict", result.stdout)
+        self.assertIn("--prompt", result.stdout)
+        self.assertIn("--verbosity", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
