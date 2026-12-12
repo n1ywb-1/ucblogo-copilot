@@ -121,9 +121,9 @@ assessment, physical equipment, or any safety-sensitive purpose.
 
 ## Safety And Limits
 
-Start with the default restrictions. Shell, process, editor, environment,
-and filesystem primitives are blocked, including `shell`, `system`,
-`load`, `save`, `chdir`, `open`, and `deletefile`.
+Start with the default restrictions. Shell, editor, transcript, library-path,
+and filesystem primitives are blocked, including `shell`, `load`, `save`,
+`erasefile`, `openwrite`, `dribble`, `editfile`, and `seteditor`.
 
 Do not use `--allow-dangerous-logo` unless you understand the command and
 accept the risk. A model can produce source that affects files or processes

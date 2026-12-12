@@ -15,6 +15,10 @@ from unittest.mock import MagicMock, patch
 
 
 namespace = run_path(str(Path(__file__).with_name("logo-agent.py")))
+dangerous_logo_words = cast(
+    tuple[str, ...],
+    namespace["DANGEROUS_LOGO_WORDS"],
+)
 run_logo = cast(
     Callable[..., str],
     namespace["run_logo"],
@@ -838,8 +842,45 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn('define "epspict', payload)
         self.assertIn('define "savepict', payload)
 
+    def test_dangerous_words_match_supported_ucblogo_surface(self) -> None:
+        """Guard only UCBLogo primitives and standard library procedures."""
+        supported = {
+            "close",
+            "closeall",
+            "dribble",
+            "editfile",
+            "ed",
+            "edall",
+            "edit",
+            "epspict",
+            "erasefile",
+            "load",
+            "loadpict",
+            "nodribble",
+            "openappend",
+            "openread",
+            "openupdate",
+            "openwrite",
+            "po",
+            "poall",
+            "prefix",
+            "reader",
+            "save",
+            "savepict",
+            "savel",
+            "setlibloc",
+            "setprefix",
+            "setread",
+            "seteditor",
+            "setwrite",
+            "shell",
+            "writer",
+        }
+
+        self.assertEqual(set(dangerous_logo_words), supported)
+
     def test_additional_host_access_primitives_are_blocked(self) -> None:
-        """Reject transcript, editor, library, and network primitives."""
+        """Reject transcript, editor, library, and file primitives."""
         for code in (
             'dribble "session.txt',
             'setlibloc "/tmp"',
@@ -849,8 +890,6 @@ class LogoAgentTests(unittest.TestCase):
             'savepict "drawing.lgp"',
             'openupdate "notes.txt"',
             'savel [square] "square.lg"',
-            "netconnect",
-            "udpopen",
         ):
             with self.subTest(code=code):
                 with patch("subprocess.run") as run:

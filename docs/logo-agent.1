@@ -294,17 +294,19 @@ Bundled UCBLogo primitive help lookup used by the
 .B get_logo_help
 tool.
 .SH SECURITY
-Shell, process, editor, environment, network, and filesystem-related UCBLogo
-words are blocked by default.
+Shell, editor, transcript, library-path, and filesystem-related UCBLogo words
+are blocked by default.
 Examples include
 .BR shell ,
-.BR system ,
 .BR load ,
 .BR save ,
-.BR chdir ,
-.BR open ,
+.BR erasefile ,
+.BR openwrite ,
+.BR dribble ,
+.BR editfile ,
+.BR seteditor ,
 and
-.BR deletefile .
+.BR setlibloc .
 .B \-\-allow\-dangerous\-logo
 disables that protection.
 .PP
