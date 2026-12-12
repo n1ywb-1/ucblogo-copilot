@@ -32,23 +32,16 @@ and the agent sends that tool call to the selected Logo backend.
 
 ```mermaid
 flowchart TD
-    User[Person] -->|prompt| Agent[logo-agent.py]
-    Agent -->|system instructions, conversation, and tools| Ollama[Ollama /api/chat]
-    Ollama -->|assistant text or tool call| Agent
+    U["Person<br/>prompt or dictated text"]
+    A["logo-agent.py<br/>validate, route, and log"]
+    O["Ollama /api/chat<br/>assistant reply or tool call"]
+    L["Local tools<br/>bundled help files<br/>terminal UCBLogo<br/>wx UCBLogo + dribble"]
 
-    Agent -->|validate and run Logo source| Backend{Execution backend}
-    Backend -->|terminal| Terminal[Persistent or fresh UCBLogo process]
-    Backend -->|Linux X11 wx| Wx[wx UCBLogo window and xdotool]
-    Terminal -->|stdout and errors| Agent
-    Wx -->|dribble transcript| Agent
-
-    Agent -->|get_logo_help word| Help[Bundled UCBLogo help]
-    Help -->|help text| Agent
-
-    Agent -->|tool result and conversation| Ollama
-    Agent -->|answer, status, and statistics| User
-    Agent -->|chat log and prompt history| Files[Local session files]
-    Wx -->|transcript copy| Files
+    U --> A --> O
+    O -->|tool call| L
+    L -->|tool result| O
+    O -->|final reply| A
+    A --> U
 ```
 
 With the default URL, Ollama is local at `http://localhost:11434/api/chat`.
