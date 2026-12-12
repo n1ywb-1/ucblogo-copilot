@@ -738,11 +738,12 @@ def sync_wx_dribble() -> str:
 
     try:
         new_bytes = target_text[WX_DRIBBLE_OFFSET:]
-        temporary = WX_DRIBBLE_TARGET.with_name(
-            WX_DRIBBLE_TARGET.name + ".tmp"
-        )
-        temporary.write_bytes(target_text)
-        temporary.replace(WX_DRIBBLE_TARGET)
+        if WX_DRIBBLE_SOURCE.resolve() != WX_DRIBBLE_TARGET.resolve():
+            temporary = WX_DRIBBLE_TARGET.with_name(
+                WX_DRIBBLE_TARGET.name + ".tmp"
+            )
+            temporary.write_bytes(target_text)
+            temporary.replace(WX_DRIBBLE_TARGET)
         WX_DRIBBLE_OFFSET = len(target_text)
     except OSError as exc:
         return f"(Could not read/save wx dribble: {exc})"
@@ -1080,45 +1081,43 @@ def normalize_logo_code(code: str) -> str:
 
 def validate_logo_structure(code: str) -> str | None:
     """Reject truncated UCBLogo source before it reaches an interactive session."""
-    square_depth = 0
-    round_depth = 0
-    brace_depth = 0
     vertical_bar = False
+    quote_word = False
+    stack: list[str] = []
     to_depth = 0
+    bare_word = ""
+
+    def process_word() -> str | None:
+        nonlocal to_depth
+        word = bare_word.upper()
+        if stack or vertical_bar or quote_word:
+            return None
+        if word == "TO":
+            to_depth += 1
+        elif word == "END":
+            to_depth -= 1
+            if to_depth < 0:
+                return "Unexpected END without TO."
+        return None
 
     for line in code.splitlines():
         in_comment = False
-        quote_word = False
-        bare_word = ""
-
-        def process_word() -> str | None:
-            nonlocal to_depth
-            word = bare_word.upper()
-            if square_depth or round_depth or brace_depth or vertical_bar:
-                return None
-            if word == "TO":
-                to_depth += 1
-            elif word == "END":
-                to_depth -= 1
-                if to_depth < 0:
-                    return "Unexpected END without TO."
-            return None
-
         for char in line:
             if in_comment:
                 break
             if char == ";" and not vertical_bar and not quote_word:
                 if bare_word:
-                    error = process_word()
-                    if error is not None:
-                        return error
+                    bare_word_error = process_word()
+                    if bare_word_error is not None:
+                        return bare_word_error
+                    bare_word = ""
                 in_comment = True
                 break
             if char == "|" and not quote_word:
                 if bare_word:
-                    error = process_word()
-                    if error is not None:
-                        return error
+                    bare_word_error = process_word()
+                    if bare_word_error is not None:
+                        return bare_word_error
                     bare_word = ""
                 vertical_bar = not vertical_bar
                 continue
@@ -1126,9 +1125,9 @@ def validate_logo_structure(code: str) -> str | None:
                 continue
             if char == '"':
                 if bare_word:
-                    error = process_word()
-                    if error is not None:
-                        return error
+                    bare_word_error = process_word()
+                    if bare_word_error is not None:
+                        return bare_word_error
                     bare_word = ""
                 quote_word = True
                 continue
@@ -1141,65 +1140,65 @@ def validate_logo_structure(code: str) -> str | None:
                     continue
             if char == "[":
                 if bare_word:
-                    error = process_word()
-                    if error is not None:
-                        return error
+                    bare_word_error = process_word()
+                    if bare_word_error is not None:
+                        return bare_word_error
                     bare_word = ""
-                square_depth += 1
+                stack.append("[")
             elif char == "]":
                 if bare_word:
                     bare_word = ""
-                square_depth -= 1
-                if square_depth < 0:
+                if not stack or stack[-1] != "[":
                     return "Unmatched closing square bracket."
+                stack.pop()
             elif char == "(":
                 if bare_word:
-                    error = process_word()
-                    if error is not None:
-                        return error
+                    bare_word_error = process_word()
+                    if bare_word_error is not None:
+                        return bare_word_error
                     bare_word = ""
-                round_depth += 1
+                stack.append("(")
             elif char == ")":
                 if bare_word:
                     bare_word = ""
-                round_depth -= 1
-                if round_depth < 0:
+                if not stack or stack[-1] != "(":
                     return "Unmatched closing parenthesis."
+                stack.pop()
             elif char == "{":
                 if bare_word:
-                    error = process_word()
-                    if error is not None:
-                        return error
+                    bare_word_error = process_word()
+                    if bare_word_error is not None:
+                        return bare_word_error
                     bare_word = ""
-                brace_depth += 1
+                stack.append("{")
             elif char == "}":
                 if bare_word:
                     bare_word = ""
-                brace_depth -= 1
-                if brace_depth < 0:
+                if not stack or stack[-1] != "{":
                     return "Unmatched closing brace."
+                stack.pop()
             elif char.isspace():
                 if bare_word:
-                    error = process_word()
-                    if error is not None:
-                        return error
+                    bare_word_error = process_word()
+                    if bare_word_error is not None:
+                        return bare_word_error
                     bare_word = ""
             else:
                 bare_word += char
 
         if bare_word:
-            error = process_word()
-            if error is not None:
-                return error
-
+            bare_word_error = process_word()
+            if bare_word_error is not None:
+                return bare_word_error
 
     if vertical_bar:
         return "Unclosed vertical-bar word."
-    if square_depth:
-        return "Unclosed square bracket or list."
-    if round_depth:
-        return "Unclosed parenthesis."
-    if brace_depth:
+    if stack:
+        opening = stack[-1]
+        if opening == "[":
+            return "Unclosed square bracket or list."
+        if opening == "(":
+            return "Unclosed parenthesis."
         return "Unclosed brace or array."
     if to_depth:
         return "Unclosed TO procedure; missing END."
