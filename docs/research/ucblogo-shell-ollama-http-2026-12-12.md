@@ -67,6 +67,9 @@ No source, dependency, or build configuration was changed.
 | E12 | The wx build links `wx_baseu_net-3.2`, and wx 3.2 provides `wxHTTP` with POST, headers, timeout, and input-stream support. | Documented fact | High | private build configuration and wx header, 2026-12-12 UTC | wx can use a native wx network adapter. |
 | E13 | The terminal build has no HTTP library in its link line. OpenSSL and curl runtime/header availability differ: OpenSSL 3.0.13 headers/libs are present, curl runtime is present, and curl headers are absent. | Direct observation | High | private build and local toolchain, 2026-12-12 UTC | Terminal implementation needs POSIX sockets or a curl development dependency. |
 | E14 | Primitive arguments can use existing `string_arg`, `pos_int_arg`, `make_strnode`, `make_intnode`, and `cons_list` conventions. | Documented fact | High | `ucblogo-code/lists.c:330-345`; `ucblogo-code/coms.c:237-259`; `ucblogo-code/logodata.c:283-303,346-350,433-454`, 2026-12-12 UTC | The HTTP primitive can retain Logo memory/error patterns. |
+| E15 | Red test: a vertical-bar JSON body reached `wxHTTP` with parity control bytes and was not valid JSON. | Direct observation | High | wx X11 screenshot and dummy server port 11436, 2026-12-12 UTC | The primitive must clear Logo string parity before transport. |
+| E16 | Green test: `noparity_strnzcpy` removed Logo parity; the dummy server received exact JSON `{"model":"dummy","prompt":"OK","stream":false}` and returned HTTP 200. | Direct observation | High | private wx ASAN build and dummy server, 2026-12-12 UTC | Body transfer is repaired for vertical-bar JSON. |
+| E17 | Real Ollama `/api/generate` returned HTTP 200 and a 549-byte JSON body for a 217-byte parity-safe POST; the returned `response` contained `print hello world`. | Direct observation | High | private wx ASAN build and local Ollama, 2026-12-12 UTC | Generic HTTP transport now reaches the real Ollama API. |
 
 ## Private HTTP Exploration
 
@@ -114,6 +117,19 @@ A suitable first primitive metadata shape is:
 - Body: string argument.
 - Optional timeout: integer seconds or milliseconds, initially seconds for
   a simple contract.
+
+TDD result for body transfer:
+
+- A vertical-bar JSON body initially reached the server with Logo parity
+  control bytes.
+- The implementation now converts URL and body `NODE` strings with
+  `noparity_strnzcpy`, the existing UCBLogo ASCII conversion helper.
+- A red dummy-server test used valid JSON input and observed invalid
+  parity-encoded bytes.
+- A green dummy-server test observed exact JSON
+  `{"model":"dummy","prompt":"OK","stream":false}` and HTTP 200.
+- A real Ollama POST with the fixed conversion observed HTTP 200 and a
+  549-byte JSON response containing `print hello world`.
 
 The first result shape should preserve HTTP status separately from transport:
 
