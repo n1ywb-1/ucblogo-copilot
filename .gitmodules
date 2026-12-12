@@ -26,3 +26,6 @@
 	path = logoturtlestuff
 	url = https://github.com/n1ywb-1/logoturtlestuff.git
 	branch = main
+[submodule "gerrit-mcp-server"]
+	path = gerrit-mcp-server
+	url = https://github.com/GerritCodeReview/gerrit-mcp-server.git

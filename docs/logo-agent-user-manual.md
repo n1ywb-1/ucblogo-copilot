@@ -646,7 +646,7 @@ before running the source.
 | `--verbosity {source,terse,verbose}` | Response style |
 | `--backend {terminal,wx}` | Execution backend |
 | `--logo-bin PATH` | Absolute Unix terminal executable |
-| `--no-persistent-logo`, `--no-persistent-terminal` | Start a fresh terminal interpreter for every tool call |
+| `--no-persistent-logo` | Start a fresh terminal interpreter for every tool call |
 | `--wx-bin PATH` | Absolute wx executable |
 | `--wx-display DISPLAY` | X11 display, such as `:99` |
 | `--dribble-dir PATH` | wx dribble directory |
