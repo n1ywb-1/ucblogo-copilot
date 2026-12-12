@@ -684,10 +684,6 @@ def start_persistent_wx_dribble(
         transcript_target = dribble_dir / transcript_name
         counter += 1
 
-    if not send_wx_line(window_id, "nodribble", display):
-        raise RuntimeError("Could not clear an existing wx dribble.")
-    time.sleep(0.15)
-
     if not send_wx_line(
         window_id,
         f'dribble "{transcript_name}',
@@ -806,8 +802,10 @@ def close_wx_dribble(display: str | None = None) -> None:
         return
     window_id = WX_WINDOW_ID
     if window_id is not None:
-        send_wx_line(window_id, "nodribble", display)
-        time.sleep(0.15)
+        # Without access to wxTerminal::input_index, do not send a command
+        # over potentially partial user input. Closing the dribble remains
+        # a best-effort operation at process exit.
+        pass
     sync_text = sync_wx_dribble()
     if sync_text.startswith("(Could not") or sync_text.startswith("(No "):
         pass

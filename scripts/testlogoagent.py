@@ -301,6 +301,22 @@ class LogoAgentTests(unittest.TestCase):
         self.assertFalse(result)
         run.assert_not_called()
 
+    def test_close_wx_dribble_does_not_send_when_uncertain(self) -> None:
+        """Never inject nodribble over a possible partial wx command line."""
+        close_dribble = namespace["close_wx_dribble"]
+        globals_map = getattr(close_dribble, "__globals__", {})
+        globals_map["WX_DRIBBLE_ACTIVE"] = True
+        globals_map["WX_WINDOW_ID"] = "123"
+        globals_map["WX_DRIBBLE_SOURCE"] = None
+        globals_map["WX_DRIBBLE_TARGET"] = None
+        globals_map["WX_DRIBBLE_OFFSET"] = 0
+        globals_map["WX_DRIBBLE_SESSION_PID"] = None
+
+        with patch("subprocess.run") as run:
+            close_dribble(":0")
+
+        self.assertFalse(run.called)
+
     def test_resolve_history_file_explicit_and_default(self) -> None:
         """Support a custom history path and a persistent default."""
         custom = resolve_history_file("/tmp/ucblogo-history")
