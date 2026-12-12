@@ -22,3 +22,7 @@
 [submodule "research/repos/l6-agent-orchestrator"]
 	path = research/repos/l6-agent-orchestrator
 	url = https://github.com/OrchestratorInc/agent-orchestrator.git
+[submodule "logoturtlestuff"]
+	path = logoturtlestuff
+	url = https://github.com/n1ywb-1/logoturtlestuff.git
+	branch = main
