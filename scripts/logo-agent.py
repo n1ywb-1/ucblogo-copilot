@@ -552,6 +552,68 @@ def send_wx_line(
         return False
 
 
+def clear_wx_input_buffer(
+    window_id: str,
+    display: str | None = None,
+) -> bool:
+    """Discard a partially typed wx terminal line without interrupting Logo."""
+    environment = os.environ.copy()
+    if display:
+        environment["DISPLAY"] = display
+    try:
+        active = subprocess.run(
+            ["xdotool", "getactivewindow"],
+            env=environment,
+            text=True,
+            capture_output=True,
+            timeout=5,
+        )
+        active_window = (
+            active.stdout.strip()
+            if active.returncode == 0
+            else None
+        )
+        focused = subprocess.run(
+            [
+                "xdotool",
+                "windowfocus",
+                "--sync",
+                window_id,
+            ],
+            env=environment,
+            capture_output=True,
+            timeout=5,
+        )
+        if focused.returncode != 0:
+            return False
+        cleared = subprocess.run(
+            [
+                "xdotool",
+                "key",
+                "--clearmodifiers",
+                "ctrl+u",
+            ],
+            env=environment,
+            capture_output=True,
+            timeout=5,
+        )
+        if active_window and active_window != window_id:
+            subprocess.run(
+                [
+                    "xdotool",
+                    "windowfocus",
+                    "--sync",
+                    active_window,
+                ],
+                env=environment,
+                capture_output=True,
+                timeout=5,
+            )
+        return cleared.returncode == 0
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return False
+
+
 def dribble_directory(explicit_path: str | None = None) -> Path:
     """Return the directory used for saved wx dribble transcripts."""
     if explicit_path:
@@ -675,11 +737,8 @@ def start_persistent_wx_dribble(
         transcript_target = dribble_dir / transcript_name
         counter += 1
 
-    if not send_wx_line(
-        window_id,
-        "nodribble",
-        display,
-    ):
+    clear_wx_input_buffer(window_id, display)
+    if not send_wx_line(window_id, "nodribble", display):
         raise RuntimeError("Could not clear an existing wx dribble.")
     time.sleep(0.15)
 
@@ -800,6 +859,7 @@ def close_wx_dribble(display: str | None = None) -> None:
         return
     window_id = WX_WINDOW_ID
     if window_id is not None:
+        clear_wx_input_buffer(window_id, display)
         send_wx_line(window_id, "nodribble", display)
         time.sleep(0.15)
     sync_text = sync_wx_dribble()
@@ -939,6 +999,7 @@ def run_wx_logo(
         except RuntimeError as exc:
             return f"Error: {exc}"
 
+    clear_wx_input_buffer(window_id, display)
     for line in normalized.splitlines():
         if line.strip() and not send_wx_line(
             window_id,

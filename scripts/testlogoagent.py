@@ -83,6 +83,10 @@ send_wx_line = cast(
     Callable[[str, str, str | None], bool],
     namespace["send_wx_line"],
 )
+clear_wx_input_buffer = cast(
+    Callable[[str, str | None], bool],
+    namespace["clear_wx_input_buffer"],
+)
 system_prompt = cast(str, namespace["SYSTEM_PROMPT"])
 build_system_prompt = cast(
     Callable[[str], str],
@@ -262,6 +266,23 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("windowfocus", focused)
         self.assertIn("print [hello world]", typed)
         self.assertIn("Return", entered)
+
+    def test_clear_wx_input_buffer_uses_ctrl_u(self) -> None:
+        """Clear partial terminal text without Ctrl+C or Logo evaluation."""
+        completed = subprocess.CompletedProcess(
+            args=["xdotool"],
+            returncode=0,
+            stdout="123\n",
+            stderr="",
+        )
+        with patch("subprocess.run", return_value=completed) as run:
+            result = clear_wx_input_buffer("123", ":0")
+
+        self.assertTrue(result)
+        commands = [call.args[0] for call in run.call_args_list]
+        self.assertTrue(any("getactivewindow" in command for command in commands))
+        self.assertTrue(any("ctrl+u" in command for command in commands))
+        self.assertFalse(any("ctrl+c" in command for command in commands))
 
     def test_resolve_history_file_explicit_and_default(self) -> None:
         """Support a custom history path and a persistent default."""
