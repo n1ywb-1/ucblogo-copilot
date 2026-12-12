@@ -812,6 +812,15 @@ def close_wx_dribble(display: str | None = None) -> None:
     WX_DRIBBLE_SESSION_PID = None
 
 
+def report_exit_paths(chat_log: Path | None) -> None:
+    """Print chat and wx dribble paths once at process exit."""
+    print("\nSession files:")
+    if chat_log is not None:
+        print(f"Chat log: {chat_log}")
+    if WX_DRIBBLE_TARGET is not None:
+        print(f"wx dribble: {WX_DRIBBLE_TARGET}")
+
+
 def ensure_wx_session(
     wx_binary: str,
     display: str | None = None,
@@ -943,7 +952,7 @@ def run_wx_logo(
         dribble_text = read_persistent_wx_output()
     if WX_DRIBBLE_TARGET is None:
         return dribble_text
-    return f"{dribble_text}\n[Dribble]: {WX_DRIBBLE_TARGET}"
+    return dribble_text
 
 
 def get_logo_help(word: str) -> str:
@@ -1264,6 +1273,15 @@ def stream_chat_with_ollama(
     return assembled_msg
 
 
+def close_and_report_exit(
+    display: str | None,
+    chat_log: Path | None,
+) -> None:
+    """Close wx dribble state and print session paths once."""
+    close_wx_dribble(display)
+    report_exit_paths(chat_log)
+
+
 def parse_args() -> argparse.Namespace:
     """Parse terminal-agent command-line options."""
     parser = argparse.ArgumentParser(
@@ -1446,8 +1464,9 @@ def main() -> None:
             print(f"wx window: {window_id}")
             print(f"wx dribble: {dribble_target}")
             atexit.register(
-                close_wx_dribble,
+                close_and_report_exit,
                 args.wx_display,
+                chat_log,
             )
         except RuntimeError as exc:
             print(f"[Warning]: {exc}")
