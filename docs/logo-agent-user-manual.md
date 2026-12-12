@@ -324,9 +324,25 @@ The agent needs an executable UCBLogo binary. Pass its absolute path with
 Relative paths are not reliable because the terminal backend runs UCBLogo
 from a temporary working directory.
 
+The two backends currently have different UCBLogo source requirements:
+
+| Backend | Required UCBLogo build |
+| --- | --- |
+| Terminal | A normal, compatible UCBLogo terminal build. No special branch is required. |
+| wxWidgets on Linux/X11 | Build from [`n1ywb-1/copilot/dribble-flush-sync`](https://github.com/n1ywb-1/ucblogo-code/tree/copilot/dribble-flush-sync), which contains the per-line dribble flush/sync support used by the agent. |
+
+The terminal backend starts a fresh headless UCBLogo process for each request.
+The wx backend watches a persistent dribble transcript to retrieve output from
+the live GUI. Standard UCBLogo branches may buffer dribble data, so their wx
+output can appear missing or stale to the agent. The published branch above
+includes the required
+[`Flush and sync dribble output per line`](https://github.com/n1ywb-1/ucblogo-code/commit/1587d39731d800f6c0a193376d25a10153b0fda6)
+patch.
+
 ### Unix Terminal On Linux
 
-From the host repository root:
+Use a normal UCBLogo checkout for the terminal backend. For example, from the
+host repository root on a standard source branch:
 
 ```sh
 cd ucblogo-code
@@ -369,12 +385,22 @@ $env:UCBLOGO_BIN="C:\absolute\path\to\ucblogo.exe"
 
 ### wxWidgets On Linux
 
+The wx backend requires the published dribble branch. Clone it separately so
+you do not replace the branch or working tree used for ordinary terminal or
+interpreter development:
+
+```sh
+git clone --branch copilot/dribble-flush-sync \
+  https://github.com/n1ywb-1/ucblogo-code.git \
+  ucblogo-code-wx-agent
+cd ucblogo-code-wx-agent
+```
+
 Install the wxWidgets and X11 tools described in
-[README.md](../README.md#wxwidgets-quick-start). Build UCBLogo with wx
+[README.md](../README.md#wxwidgets-quick-start), then build UCBLogo with wx
 enabled:
 
 ```sh
-cd ucblogo-code
 autoreconf --install
 ./configure \
   --enable-wx \
@@ -385,6 +411,10 @@ grep -Eq '^#define HAVE_WX 1$' config.h
 make regenerate-help-index
 make
 ```
+
+The clone URL and branch are explicit so the resulting wx build includes the
+dribble flush/sync patch. Switching back to an ordinary `master` or upstream
+branch removes that patch unless it has been merged there.
 
 The agent's wx backend uses `xdotool` and an X11 display. It is a Linux/X11
 feature in this script. The macOS and Windows wx executables may be useful
