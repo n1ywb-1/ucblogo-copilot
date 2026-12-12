@@ -145,6 +145,11 @@ class LogoAgentTests(unittest.TestCase):
 
         self.assertIsNone(result)
 
+    def test_validate_logo_structure_accepts_quote_adjacent_brackets(self) -> None:
+        """Quote words may end directly before list/paren delimiters."""
+        self.assertIsNone(validate_logo_structure('print ["hello]'))
+        self.assertIsNone(validate_logo_structure('print (word "hello)'))
+
     def test_validate_logo_structure_ignores_end_inside_list(self) -> None:
         """Do not treat a list-contained END as procedure structure."""
         result = validate_logo_structure(
@@ -308,6 +313,19 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("windowfocus", focused)
         self.assertIn("print [hello world]", typed)
         self.assertIn("Return", entered)
+
+    def test_send_wx_line_refuses_active_wx_window(self) -> None:
+        """Do not type when the user is currently focused in WX."""
+        completed = subprocess.CompletedProcess(
+            args=["xdotool"],
+            returncode=0,
+            stdout="123\n",
+            stderr="",
+        )
+        with patch("subprocess.run", return_value=completed):
+            result = send_wx_line("123", "print [safe]", ":0")
+
+        self.assertFalse(result)
 
     def test_clear_wx_input_buffer_preserves_partial_text(self) -> None:
         """Preserve partial text and never send Ctrl+U or Ctrl+C."""

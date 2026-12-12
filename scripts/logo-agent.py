@@ -473,6 +473,32 @@ def find_wx_window(display: str | None = None) -> str | None:
     return lines[0] if lines else None
 
 
+def find_wx_process_pid(
+    window_id: str,
+    display: str | None = None,
+) -> int | None:
+    """Resolve the PID behind one visible wx window."""
+    environment = os.environ.copy()
+    if display:
+        environment["DISPLAY"] = display
+    try:
+        result = subprocess.run(
+            ["xdotool", "getwindowpid", window_id],
+            env=environment,
+            text=True,
+            capture_output=True,
+            timeout=5,
+        )
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    try:
+        return int(result.stdout.strip())
+    except ValueError:
+        return None
+
+
 def send_wx_line(
     window_id: str,
     line: str,
@@ -619,14 +645,17 @@ def wx_dribble_source_candidates(
 ) -> list[Path]:
     """Find the relative wx dribble in process, shell, or binary cwd."""
     candidates: list[Path] = []
-    if WX_PROCESS is not None:
-        proc_cwd = Path(f"/proc/{WX_PROCESS.pid}/cwd")
+    pid = (
+        WX_PROCESS.pid
+        if WX_PROCESS is not None
+        else WX_DRIBBLE_SESSION_PID
+    )
+    if pid is not None:
+        proc_cwd = Path(f"/proc/{pid}/cwd")
         if proc_cwd.exists():
             candidates.append(proc_cwd / transcript_name)
         try:
-            resolved_cwd = Path(
-                os.readlink(f"/proc/{WX_PROCESS.pid}/cwd")
-            )
+            resolved_cwd = Path(os.readlink(f"/proc/{pid}/cwd"))
             candidates.append(resolved_cwd / transcript_name)
         except (OSError, ValueError):
             pass
@@ -647,10 +676,14 @@ def start_persistent_wx_dribble(
     global WX_DRIBBLE_ACTIVE
     global WX_DRIBBLE_SESSION_PID
 
+    window_id = WX_WINDOW_ID
+    if window_id is None:
+        raise RuntimeError("No visible wx UCBLogo window is available.")
+
     session_pid = (
         WX_PROCESS.pid
         if WX_PROCESS is not None
-        else None
+        else find_wx_process_pid(window_id, display)
     )
     if (
         WX_DRIBBLE_ACTIVE
@@ -658,10 +691,6 @@ def start_persistent_wx_dribble(
     ):
         if WX_DRIBBLE_SOURCE is not None and WX_DRIBBLE_TARGET is not None:
             return WX_DRIBBLE_SOURCE, WX_DRIBBLE_TARGET
-
-    window_id = WX_WINDOW_ID
-    if window_id is None:
-        raise RuntimeError("No visible wx UCBLogo window is available.")
 
     dribble_dir.mkdir(parents=True, exist_ok=True)
     timestamp = time.strftime("%Y%m%d-%H%M%S")
@@ -1055,11 +1084,9 @@ def validate_logo_structure(code: str) -> str | None:
     round_depth = 0
     brace_depth = 0
     vertical_bar = False
-    lines = code.splitlines()
     to_depth = 0
 
-    for line in lines:
-        stripped = line.strip()
+    for line in code.splitlines():
         in_comment = False
         quote_word = False
         bare_word = ""
@@ -1067,7 +1094,7 @@ def validate_logo_structure(code: str) -> str | None:
         def process_word() -> str | None:
             nonlocal to_depth
             word = bare_word.upper()
-            if square_depth or round_depth or brace_depth:
+            if square_depth or round_depth or brace_depth or vertical_bar:
                 return None
             if word == "TO":
                 to_depth += 1
@@ -1108,7 +1135,10 @@ def validate_logo_structure(code: str) -> str | None:
             if quote_word:
                 if char.isspace() or char in "[](){}":
                     quote_word = False
-                continue
+                    if char.isspace():
+                        continue
+                else:
+                    continue
             if char == "[":
                 if bare_word:
                     error = process_word()
