@@ -650,11 +650,9 @@ def wx_dribble_source_candidates(
 ) -> list[Path]:
     """Find the relative wx dribble in process, shell, or binary cwd."""
     candidates: list[Path] = []
-    pid = (
-        WX_PROCESS.pid
-        if WX_PROCESS is not None
-        else WX_DRIBBLE_SESSION_PID
-    )
+    pid = WX_DRIBBLE_SESSION_PID
+    if pid is None and WX_PROCESS is not None:
+        pid = WX_PROCESS.pid
     if pid is not None:
         proc_cwd = Path(f"/proc/{pid}/cwd")
         if proc_cwd.exists():
@@ -870,6 +868,18 @@ def ensure_wx_session(
 
     WX_WINDOW_ID = find_wx_window(display)
     if WX_WINDOW_ID is not None:
+        attached_pid = find_wx_process_pid(WX_WINDOW_ID, display)
+        if (
+            WX_DRIBBLE_SESSION_PID is not None
+            and attached_pid is not None
+            and WX_DRIBBLE_SESSION_PID != attached_pid
+        ):
+            WX_DRIBBLE_SOURCE = None
+            WX_DRIBBLE_TARGET = None
+            WX_DRIBBLE_OFFSET = 0
+            WX_DRIBBLE_ACTIVE = False
+        if attached_pid is not None:
+            WX_DRIBBLE_SESSION_PID = attached_pid
         return WX_WINDOW_ID
 
     if WX_PROCESS is not None and WX_PROCESS.poll() is None:

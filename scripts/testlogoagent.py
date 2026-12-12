@@ -83,6 +83,10 @@ dribble_directory = cast(
     Callable[[str | None], Path],
     namespace["dribble_directory"],
 )
+find_wx_process_pid = cast(
+    Callable[[str, str | None], int | None],
+    namespace["find_wx_process_pid"],
+)
 send_wx_line = cast(
     Callable[[str, str, str | None], bool],
     namespace["send_wx_line"],
