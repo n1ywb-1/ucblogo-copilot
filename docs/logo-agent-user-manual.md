@@ -427,6 +427,33 @@ Set the wx binary once:
 export UCBLOGO_WX_BIN="/absolute/path/to/ucblogo-code/ucblogo"
 ```
 
+### Experimental wx Limitations
+
+The wx backend is an experimental Linux/X11 integration. Use it for
+supervised drawing sessions and keep the Chat log and wx dribble as evidence.
+
+- Window focus and keyboard injection are based on `xdotool`. The agent checks
+  the active window, but focus can change after a check and text from
+  `xdotool` can arrive outside UCBLogo. Do not run the agent unattended, and
+  watch the live window while it sends source.
+- A retry can replay earlier wx source lines. If a later line fails, a later
+  attempt may repeat successful earlier procedures or drawing commands. Inspect
+  the chat log and the live drawing before continuing.
+- Source normalization may alter backslash-escaped whitespace in a quote word.
+  The structural validator checks the normalized source path for some
+  malformed responses, but it is not an UCBLogo parser.
+- `Close` synchronizes and deactivates the host-side dribble copy, but it does
+  not reliably send `nodribble`. The UCBLogo window may continue dribbling
+  until the window or UCBLogo process closes. The dribble file remains useful
+  as session evidence.
+- Incremental wx dribble reads can split a UTF-8 character between polls.
+  Split characters may appear as replacement characters in captured output
+  until a complete poll can be decoded.
+
+These limitations do not affect the Unix terminal backend's normal separate
+process execution, although model-generated source may still have Logo syntax
+or semantic errors.
+
 ## Run A Terminal First Example
 
 From the host repository root, run:
