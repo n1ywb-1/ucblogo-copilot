@@ -3,5 +3,6 @@
 .vscode/browse.vc.db-wal
 .vscode/browse.vc.db.lock
 .worktrees/*
+dist/
 __pycache__/*
 *.pyc
