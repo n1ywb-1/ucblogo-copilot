@@ -31,19 +31,19 @@ does not execute Logo directly: it returns either ordinary text or a tool call,
 and the agent sends that tool call to the selected Logo backend.
 
 ```mermaid
-flowchart LR
+flowchart TD
     User[Person] -->|prompt| Agent[logo-agent.py]
     Agent -->|system instructions, conversation, and tools| Ollama[Ollama /api/chat]
     Ollama -->|assistant text or tool call| Agent
-
-    Agent -->|get_logo_help word| Help[Bundled UCBLogo help]
-    Help -->|help text| Agent
 
     Agent -->|validate and run Logo source| Backend{Execution backend}
     Backend -->|terminal| Terminal[Persistent or fresh UCBLogo process]
     Backend -->|Linux X11 wx| Wx[wx UCBLogo window and xdotool]
     Terminal -->|stdout and errors| Agent
     Wx -->|dribble transcript| Agent
+
+    Agent -->|get_logo_help word| Help[Bundled UCBLogo help]
+    Help -->|help text| Agent
 
     Agent -->|tool result and conversation| Ollama
     Agent -->|answer, status, and statistics| User
