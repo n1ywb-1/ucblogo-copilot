@@ -115,6 +115,7 @@ WX_DRIBBLE_TARGET: Path | None = None
 WX_DRIBBLE_OFFSET = 0
 WX_DRIBBLE_ACTIVE = False
 WX_DRIBBLE_SESSION_PID: int | None = None
+WX_DRIBBLE_IDENTITY: tuple[int, int, int, int] | None = None
 
 
 class ReadlineModule(Protocol):
@@ -516,6 +517,8 @@ def send_wx_line(
             capture_output=True,
             timeout=5,
         )
+        if active.returncode != 0:
+            return False
         active_window = (
             active.stdout.strip()
             if active.returncode == 0
@@ -728,20 +731,36 @@ def start_persistent_wx_dribble(
 def sync_wx_dribble() -> str:
     """Copy the persistent dribble and return only newly written text."""
     global WX_DRIBBLE_OFFSET
+    global WX_DRIBBLE_IDENTITY
 
     if WX_DRIBBLE_SOURCE is None or WX_DRIBBLE_TARGET is None:
         return "(No wx dribble active)"
     try:
         target_text = WX_DRIBBLE_SOURCE.read_bytes()
+        source_stat = WX_DRIBBLE_SOURCE.stat()
+        identity = (
+            source_stat.st_dev,
+            source_stat.st_ino,
+            source_stat.st_size,
+            source_stat.st_mtime_ns,
+        )
     except OSError as exc:
         return f"(Could not inspect wx dribble: {exc})"
-    if len(target_text) < WX_DRIBBLE_OFFSET:
+    replaced_or_shrunk = (
+        WX_DRIBBLE_IDENTITY is not None
+        and (
+            WX_DRIBBLE_IDENTITY != identity
+            or len(target_text) < WX_DRIBBLE_OFFSET
+        )
+    )
+    if replaced_or_shrunk:
         WX_DRIBBLE_OFFSET = 0
     if len(target_text) <= WX_DRIBBLE_OFFSET:
         return "(No new wx dribble output)"
 
     try:
-        new_bytes = target_text[WX_DRIBBLE_OFFSET:]
+        start = 0 if replaced_or_shrunk else WX_DRIBBLE_OFFSET
+        new_bytes = target_text[start:]
         if WX_DRIBBLE_SOURCE.resolve() != WX_DRIBBLE_TARGET.resolve():
             temporary = WX_DRIBBLE_TARGET.with_name(
                 WX_DRIBBLE_TARGET.name + ".tmp"
@@ -749,6 +768,7 @@ def sync_wx_dribble() -> str:
             temporary.write_bytes(target_text)
             temporary.replace(WX_DRIBBLE_TARGET)
         WX_DRIBBLE_OFFSET = len(target_text)
+        WX_DRIBBLE_IDENTITY = identity
     except OSError as exc:
         return f"(Could not read/save wx dribble: {exc})"
 
