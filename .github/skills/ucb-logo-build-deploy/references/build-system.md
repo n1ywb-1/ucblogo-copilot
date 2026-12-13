@@ -18,6 +18,10 @@ Profiles are configure options (`emconfigure ./configure --enable-wasm ...`). Se
 
 ## Build Engineering Rules
 
+- Native UCBLogo regression, debugger, ASAN/UBSAN, and MVP validation builds
+  SHALL use `--disable-objects`. Object/OOP builds are known buggy and are not
+  usable as baseline or acceptance evidence. An object-enabled build requires
+  a separate explicitly approved OOP task and scope.
 - Read `configure.ac`, `Makefile.am`, npm scripts, and relevant CI before changing recipes. Treat generated configuration, Makefiles, loaders/Wasm, and service-worker outputs according to actual repo policy; fix source recipes rather than generated symptoms.
 - Prefer explicit prerequisites, accurate dependency tracking, clear options, shared source/object/export definitions, and target-specific settings over duplicated link lists and implicit shell state. Add abstractions only when they remove real complexity.
 - Isolate native/wx and Emscripten configurations/objects. Check the active configuration before `make`; do not reuse Wasm objects in native links or overwrite working builds casually. Verify out-of-tree support before relying on it, particularly for root-relative custom web/embed recipes.
