@@ -637,10 +637,30 @@ Add a real Logo execution deadline. The HTTP timeout is not sufficient.
 
 Preferred approach:
 
-- a wx-compatible watchdog timer or existing event-loop integration;
+- use the planned core timeout-action mechanism if it becomes available in
+  time, after the wasm internal event system is ported;
+- otherwise use a wx-compatible watchdog timer or existing event-loop
+  integration for the bounded Phase 1 prototype;
 - it sets a stop flag at the deadline;
 - the evaluator's existing `check_wx_stop` path stops execution;
 - the result is classified as timeout.
+
+The dependency is defined in
+[the draft Logo timeout-action Plan](./logo-timeout-actions-draft.md). It
+proposes an ordinary `TIMEOUTACT` run-list, `SETTIMEOUT`, `CANCELTIMEOUT`,
+and an evaluator-safe internal timeout event.
+
+Pull that plan forward as a prerequisite only when one of these triggers:
+
+1. Shellback Phase 1 cannot produce a safe same-process deadline with a
+   bounded wx-only adapter;
+2. the pure-Logo test-runner timeout work becomes blocked on a core timeout;
+3. another implementation needs the same action at evaluator boundaries and
+   duplicating platform timers would create incompatible behavior.
+
+Pulling it forward still does not bypass its gate: the wasm internal event
+system must be ported and verified first. The timeout work SHALL NOT create
+a separate signal callback path that calls Logo directly.
 
 If a same-process deadline cannot be made safe, this requirement moves
 `ASKLOGORUN` to Phase 3 isolation and Phase 1 remains non-executing.
@@ -1224,12 +1244,14 @@ Tests must state:
 1. Same-process generated code has access to the user's full Logo state.
 2. A same-process execution timeout may interact with evaluator state,
    `CATCH`, `STOP`, or GC.
-3. Tool calling adds a new model-controlled execution path.
-4. Streaming introduces wx event-loop reentrancy.
-5. Process isolation may be difficult to make portable across Windows,
+3. If Shellback and the pure-Logo runner each invent a different timeout
+   mechanism, they may duplicate or conflict with the shared event path.
+4. Tool calling adds a new model-controlled execution path.
+5. Streaming introduces wx event-loop reentrancy.
+6. Process isolation may be difficult to make portable across Windows,
    Linux, and macOS.
-6. A large Logo-side JSON implementation may duplicate a parser badly.
-7. Blocking HTTP and UI cancellation are UX tradeoffs, not transport
+7. A large Logo-side JSON implementation may duplicate a parser badly.
+8. Blocking HTTP and UI cancellation are UX tradeoffs, not transport
    correctness issues.
 
 ### Stop conditions
