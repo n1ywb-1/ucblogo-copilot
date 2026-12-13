@@ -1,5 +1,7 @@
 # Plan: Shellback wx Logo Agent Feature-Parity Roadmap
 
+## Specification: ucblogo-copilot/docs/specs/shellback-wx-logo-agent.md
+
 ## Name
 
 The wx Logo agent is named **Shellback**.
@@ -215,7 +217,8 @@ separate Windows path for this phase.
    **Complete in the matrix.**
 5. ~~Freeze which Python features are requirements and which are reference
    behavior only.~~ **Initial status complete in the matrix; human review
-   may change individual rows before implementation.**
+   may change individual rows before implementation.** Human review
+   completed on 2026-12-13. The disposition section records each decision.
 6. Verify the current wx branch with a clean build and current tests before
    changing it.
 
@@ -254,80 +257,95 @@ Status vocabulary:
 - **Ahead**: wx offers a capability or abstraction that the Python CLI does
   not expose as directly.
 
+Code-surface vocabulary:
+
+- **Logo**: implementation is primarily in Logo procedures or the Logo library.
+- **C/C++**: implementation is primarily in native interpreter or wx code.
+- **Both**: implementation requires coordinated Logo wrappers and C/C++ APIs.
+
+Fibonacci-point estimates include implementation and focused validation:
+
+- **0**: no implementation change or explicitly out of scope.
+- **1–3**: small, isolated change.
+- **5**: moderate implementation or cross-area validation.
+- **8**: substantial change with several moving parts.
+- **13**: large coordinated change or significant uncertainty.
+- **21**: major cross-phase feature likely needing decomposition.
+
 The comparison uses the current PR #14 wx implementation plus the tested,
 local `contrib/agent-retry.lg` prototype. The retry prototype is not yet part
 of the supported `logolib` API.
 
-| # | Capability | Python baseline | wx baseline | Status | Parity target |
-| ---: | --- | --- | --- | --- | --- |
-| 1 | General/model response modes | `terse` and `verbose` | `ASKTEXT`; fixed mode prompt | Partial | configurable text mode |
-| 2 | Logo-source response mode | `source` | `ASKLOGO` | Full | preserve |
-| 3 | Mixed prose and Logo mode | prose modes may contain source | `ASKLOGOMIXED` | Different | verify concise mixed contract |
-| 4 | Optional extra system text | CLI/system prompt fixed | ASK words append extra system text | Ahead | preserve |
-| 5 | Ollama endpoint | `--ollama-url` | `AGENTURL` | Full | preserve with loopback policy |
-| 6 | Model selection | `--model` | `AGENTMODEL` | Full | preserve |
-| 7 | HTTP JSON POST | urllib request to `/api/chat` | `HTTPPOST` via `wxHTTP` | Full | preserve |
-| 8 | HTTP status handling | raises `OllamaError` | `MODELREQUEST` returns `[status text history]` | Different | keep structured status, document error mapping |
-| 9 | HTTP/network timeout | 300s, `--ollama-timeout` | 120s, `AGENTTIMEOUT` or argument | Partial | expose exact numeric range and default |
-| 10 | Connection error detail | URL/HTTP/timeout diagnostics | `HTTPPOST` Logo errors | Partial | normalize transport result category |
-| 11 | `temperature` | 0.05, CLI option | absent | Missing | Phase 1 request options |
-| 12 | `top_p` | 0.9, CLI option | absent | Missing | Phase 1 request options |
-| 13 | `num_ctx` | 8192, CLI option | absent | Missing | Phase 1 request options |
-| 14 | `num_predict` | 512, CLI option | absent | Missing | Phase 1 request options |
-| 15 | Source-specific token budget | 512 | absent | Missing | Phase 1 source budget |
-| 16 | Thinking/reasoning toggle | `--think`; off by default | absent | Missing | Phase 1 `think:false` exact |
-| 17 | Streaming response | `stream:true`, chunk-by-chunk | `stream:false`, one body | Missing | Phase 5 |
-| 18 | Streaming cancellation | Ctrl-C during response | no request cancellation path | Missing | Phase 5 |
-| 19 | Thinking/content display | separate streamed fields | neither exposed | Missing | Phase 5 |
-| 20 | Ollama tool declarations | two function tools | no tools in request | Missing | Phase 4 |
-| 21 | Tool-call decoding | parses one or many calls/args | no tool-call JSON handling | Missing | Phase 4 |
-| 22 | `run_logo` model tool | present | only local `ASKLOGORUN`, not model-callable | Missing | Phase 4 tool adapter |
-| 23 | `get_logo_help` model tool | present, strict word lookup | no model-callable help | Missing | Phase 4 |
-| 24 | Tool-loop history | assistant + tool + retry messages | user/assistant only | Missing | Phase 4 |
-| 25 | Unknown/malformed tool handling | structured tool errors | absent | Missing | Phase 4 |
-| 26 | Dialect-aware model prompt | 31-rule UCBLogo cheat sheet | short mode-specific prompt | Partial | Phase 1 shared prompt |
-| 27 | Markdown fence removal | strips optional source fences | `RUNPARSE` sees fence text | Missing | Phase 1 normalizer |
-| 28 | Prose-in-source rejection | rejects common prose openings | absent | Missing | Phase 1 validator |
-| 29 | Balanced delimiter validation | `[]`, `()`, `{}`, vertical bars | absent in supported API | Missing | Phase 1 validator |
-| 30 | `TO`/`END` validation | counts `TO`/`END` | absent | Missing | Phase 1 validator |
-| 31 | Invalid operator detection | rejects `!=` and `%` | absent | Missing | Phase 1 validator |
-| 32 | Ambiguous PRINT/SHOW normalization | normalizes quoted multiword phrase | absent | Missing | Phase 1 normalizer |
-| 33 | `RUNPARSE` lexical check | not the Python pre-validator | `ASKLOGOFIX` uses it in contrib | Partial | retain only after structural validator |
-| 34 | Dangerous-word detection | 30-word denylist | none | Missing | Phase 1 safety policy |
-| 35 | Safe-process execution prelude | shadows 30 host-facing words | none | Missing | Phase 1 in-process guard / Phase 3 prelude |
-| 36 | Explicit unsafe opt-in | `--allow-dangerous-logo` | none | Missing | Phase 1 session/call override |
-| 37 | Isolated fresh-process execution | `run_logo` with temp HOME/TMPDIR | none | Missing | Phase 3 |
-| 38 | Persistent execution process | persistent terminal Logo | same live wx session | Different | Phase 3 explicit isolated session mode |
-| 39 | Generated-code process timeout | 10s, CLI option | no execution deadline | Missing | Phase 1 critical path |
-| 40 | Bounded retry count | 5 | 2 in contrib, configurable | Partial | raise to reviewed default and expose |
-| 41 | Runtime-error retry | broad result classifier | `CATCH "ERROR` only | Partial | classifier parity |
-| 42 | Timeout retry evidence | explicit timeout result | no execution timeout | Missing | Phase 1 / Phase 3 |
-| 43 | Wrong-output retry judgment | model sees output/tool result | no semantic output judgment | Missing | Phase 4 tool loop |
-| 44 | Repair prompt quality | exact failure plus repair guidance | source + one error string | Partial | shared retry guidance |
-| 45 | Confirmation before execution | Python tool selection is model-driven | absent; `ASKLOGORUN` executes immediately | Missing | Phase 1 explicit confirmation |
-| 46 | Runtime output capture | stdout/stderr/process result | `RUNRESULT` only captures one value, no normal writer output | Partial | structured writer/output capture |
-| 47 | Execution side-effect isolation | fresh-mode option and denylist | mutates user's live workspace | Missing | Phase 3 |
-| 48 | Caller-owned message history | append per interactive turn | `MODELREQUEST` supports exact history | Full | preserve |
-| 49 | Automatic conversation history | Python session `messages` | ASK words reset; contrib retry carries only the attempt loop | Partial | Phase 2 |
-| 50 | Reset/show/save session state | not a single formal API, but persistent process and files | none | Missing | Phase 2 |
-| 51 | Prompt/readline history | persisted 1000-line readline file | ordinary wx shell only | Missing | Phase 6 or intentional difference |
-| 52 | Chat transcript | timestamped Markdown log | none | Missing | Phase 6 |
-| 53 | Retry/tool transcript | detailed entries | structured in-memory result only | Missing | Phase 6 |
-| 54 | Turn statistics | latency and token counts | not extracted | Missing | Phase 6 |
-| 55 | Ollama load/model stats | `/api/ps` status and VRAM details | none | Missing | Phase 6 |
-| 56 | Help lookup validation | rejects whitespace/path-like names | absent | Missing | Phase 4 |
-| 57 | Binary/process discovery | resolves wx/terminal binaries | direct in-process use | Different | no discovery for embedded API; sandbox later |
-| 58 | wx X11/dribble integration | starts/focuses window and captures dribble | direct inside current wx process | Different | remove as an architecture requirement |
-| 59 | wx stdio bridge | experimental external backend | not used by native API | Different | keep experimental |
-| 60 | One-shot CLI prompt | `--prompt` then exit | direct procedure call in current session | Different | procedure equivalent exists |
-| 61 | Configuration summary | prints model/options/backend/safety | no `AGENTCONFIG` summary | Missing | Phase 6 |
-| 62 | No-chat/no-history options | CLI switches | none | Missing | Phase 6 |
-| 63 | C++ response size cap | not a Python feature (urllib reads bounded by caller) | 1 MiB | Ahead | preserve |
-| 64 | In-Logo request/composition API | unavailable without Python process | `MODELREQUEST` and ASK procedures | Ahead | preserve |
-| 65 | Print-only basic API | Python agent may execute source by mode | ASK words never auto-run | Ahead | preserve and advertise |
-| 66 | Loopback-only C++ enforcement | Python default local, configurable URL | rejects every HTTP host except `127.0.0.1` | Different | security review before widening |
-| 67 | Help for agent words | CLI `--help` is different | 5 help files and manual docs | Full | preserve/synchronize |
-| 68 | Focused deterministic tests | 68 Python tests | 20 Agent tests + 4 retry prototype checks | Partial | Phase 0/1 parity matrix |
+| # | Capability | Python baseline | wx baseline | Status | Parity target | Disposition | Code surface | Fibonacci points |
+| ---: | --- | --- | --- | --- | --- | --- | --- | ---: |
+| 1 | General/model response modes | `terse` and `verbose` | `ASKTEXT`; fixed mode prompt | Partial | configurable text mode | Requirement | Both | 3 |
+| 2 | Logo-source response mode | `source` | `ASKLOGO` | Full | preserve | Requirement | Both | 2 |
+| 3 | Mixed prose and Logo mode | prose modes may contain source | `ASKLOGOMIXED` | Different | verify concise mixed contract | Requirement | Both | 3 |
+| 4 | Optional extra system text | CLI/system prompt fixed | ASK words append extra system text | Ahead | preserve | Requirement | Both | 2 |
+| 5 | Ollama endpoint | `--ollama-url` | `AGENTURL` | Full | preserve with loopback policy | Requirement — name `OLLAMA.HOST`, not `AGENTURL` | Both | 3 |
+| 6 | Model selection | `--model` | `AGENTMODEL` | Full | preserve | Requirement — use dotted compound Logo words | Both | 3 |
+| 7 | HTTP JSON POST | urllib request to `/api/chat` | `HTTPPOST` via `wxHTTP` | Full | preserve | Requirement | C/C++ | 5 |
+| 8 | HTTP status handling | raises `OllamaError` | `MODELREQUEST` returns `[status text history]` | Different | keep structured status, document error mapping | Requirement | Both | 5 |
+| 9 | HTTP/network timeout | 300s, `--ollama-timeout` | 120s, `AGENTTIMEOUT` or argument | Partial | expose exact numeric range and default | Requirement | Both | 3 |
+| 10 | Connection error detail | URL/HTTP/timeout diagnostics | `HTTPPOST` Logo errors | Partial | normalize transport result category | Requirement | Both | 3 |
+| 11 | `temperature` | 0.05, CLI option | absent | Missing | Phase 1 request options | Requirement | Both | 3 |
+| 12 | `top_p` | 0.9, CLI option | absent | Missing | Phase 1 request options | Requirement | Both | 3 |
+| 13 | `num_ctx` | 8192, CLI option | absent | Missing | Phase 1 request options | Requirement | Both | 3 |
+| 14 | `num_predict` | 512, CLI option | absent | Missing | Phase 1 request options | Requirement | Both | 3 |
+| 15 | Source-specific token budget | 512 | absent | Missing | Phase 1 source budget | Requirement | Both | 5 |
+| 16 | Thinking/reasoning toggle | `--think`; off by default | absent | Missing | Phase 1 `think:false` exact | Requirement | Both | 3 |
+| 17 | Streaming response | `stream:true`, chunk-by-chunk | `stream:false`, one body | Missing | Phase 5 | Defer | C/C++ | 13 |
+| 18 | Streaming cancellation | Ctrl-C during response | no request cancellation path | Missing | Phase 5 | Requirement | C/C++ | 8 |
+| 19 | Thinking/content display | separate streamed fields | neither exposed | Missing | Phase 5 | Requirement | Both | 8 |
+| 20 | Ollama tool declarations | two function tools | no tools in request | Missing | Phase 4 | Requirement | C/C++ | 8 |
+| 21 | Tool-call decoding | parses one or many calls/args | no tool-call JSON handling | Missing | Phase 4 | Requirement | C/C++ | 8 |
+| 22 | `run_logo` model tool | present | only local `ASKLOGORUN`, not model-callable | Missing | Phase 4 tool adapter | Defer | Both | 13 |
+| 23 | `get_logo_help` model tool | present, strict word lookup | no model-callable help | Missing | Phase 4 | Requirement | Both | 8 |
+| 24 | Tool-loop history | assistant + tool + retry messages | user/assistant only | Missing | Phase 4 | Requirement | C/C++ | 8 |
+| 25 | Unknown/malformed tool handling | structured tool errors | absent | Missing | Phase 4 | Requirement | C/C++ | 5 |
+| 26 | Dialect-aware model prompt | 31-rule UCBLogo cheat sheet | short mode-specific prompt | Partial | Phase 1 shared prompt | Requirement | Both | 5 |
+| 27 | Markdown fence removal | strips optional source fences | `RUNPARSE` sees fence text | Missing | Phase 1 normalizer | Requirement | Both | 3 |
+| 28 | Prose-in-source rejection | rejects common prose openings | absent | Missing | Phase 1 validator | Requirement | Both | 5 |
+| 29 | Balanced delimiter validation | `[]`, `()`, `{}`, vertical bars | absent in supported API | Missing | Phase 1 validator | Requirement | Both | 5 |
+| 30 | `TO`/`END` validation | counts `TO`/`END` | absent | Missing | Phase 1 validator | Requirement | Both | 3 |
+| 31 | Invalid operator detection | rejects `!=` and `%` | absent | Missing | Phase 1 validator | Requirement | Both | 3 |
+| 32 | Ambiguous PRINT/SHOW normalization | normalizes quoted multiword phrase | absent | Missing | Phase 1 normalizer | Requirement | Both | 3 |
+| 33 | `RUNPARSE` lexical check | not the Python pre-validator | `ASKLOGOFIX` uses it in contrib | Partial | retain only after structural validator | Requirement | Both | 5 |
+| 34 | Dangerous-word detection | 30-word denylist | none | Missing | Phase 1 safety policy | Requirement | Both | 5 |
+| 35 | Safe-process execution prelude | shadows 30 host-facing words | none | Missing | Phase 1 in-process guard / Phase 3 prelude | Requirement | Both | 8 |
+| 36 | Explicit unsafe opt-in | `--allow-dangerous-logo` | none | Missing | Phase 1 session/call override | Defer | Both | 5 |
+| 37 | Isolated fresh-process execution | `run_logo` with temp `HOME`/`TMPDIR` | none | Missing | Phase 3 | Requirement | C/C++ | 13 |
+| 38 | Persistent execution process | persistent terminal Logo | same live wx session | Different | Phase 3 explicit isolated session mode | Intentional difference | C/C++ | 0 |
+| 39 | Generated-code process timeout | 10s, CLI option | no execution deadline | Missing | Phase 1 critical path | Requirement | C/C++ | 5 |
+| 40 | Bounded retry count | 5 | 2 in contrib, configurable | Partial | raise to reviewed default and expose | Requirement | Both | 5 |
+| 41 | Runtime-error retry | broad result classifier | `CATCH "ERROR` only | Partial | classifier parity | Requirement | Both | 5 |
+| 42 | Timeout retry evidence | explicit timeout result | no execution timeout | Missing | Phase 1 / Phase 3 | Requirement | Both | 5 |
+| 43 | Wrong-output retry judgment | model sees output/tool result | no semantic output judgment | Missing | Phase 4 tool loop | Requirement | Both | 8 |
+| 44 | Repair prompt quality | exact failure plus repair guidance | source + one error string | Partial | shared retry guidance | Requirement | Both | 5 |
+| 45 | Confirmation before execution | Python tool selection is model-driven | absent; `ASKLOGORUN` executes immediately | Missing | Phase 1 explicit confirmation | Defer | Both | 5 |
+| 46 | Runtime output capture | stdout/stderr/process result | `RUNRESULT` only captures one value, no normal writer output | Partial | structured writer/output capture | Defer | C/C++ | 8 |
+| 47 | Execution side-effect isolation | fresh-mode option and denylist | mutates user's live workspace | Missing | Phase 3 | Intentional difference | C/C++ | 0 |
+| 48 | Caller-owned message history | append per interactive turn | `MODELREQUEST` supports exact history | Full | preserve | Requirement | Both | 3 |
+| 49 | Automatic conversation history | Python session `messages` | ASK words reset; contrib retry carries only the attempt loop | Partial | Phase 2 | Intentional difference | Both | 0 |
+| 50 | Reset/show/save session state | not a single formal API, but persistent process and files | none | Missing | Phase 2 | Requirement | Both | 8 |
+| 51 | Prompt/readline history | persisted 1000-line readline file | ordinary wx shell only | Missing | Phase 6 or intentional difference | Intentional difference | C/C++ | 0 |
+| 52 | Chat transcript | timestamped Markdown log | none | Missing | Phase 6 | Requirement | Both | 5 |
+| 53 | Retry/tool transcript | detailed entries | structured in-memory result only | Missing | Phase 6 | Requirement | Both | 5 |
+| 54 | Turn statistics | latency and token counts | not extracted | Missing | Phase 6 | Requirement | Both | 5 |
+| 55 | Ollama load/model stats | `/api/ps` status and VRAM details | none | Missing | Phase 6 | Defer | Both | 5 |
+| 56 | Help lookup validation | rejects whitespace/path-like names | absent | Missing | Phase 4 | Requirement | Both | 3 |
+| 57 | Binary/process discovery | resolves wx/terminal binaries | direct in-process use | Different | no discovery for embedded API; sandbox later | Intentional difference | C/C++ | 0 |
+| 58 | wx X11/dribble integration | starts/focuses window and captures dribble | direct inside current wx process | Different | remove as an architecture requirement | Intentional difference | C/C++ | 0 |
+| 59 | wx stdio bridge | experimental external backend | not used by native API | Different | keep experimental | Out of scope | C/C++ | 0 |
+| 60 | One-shot CLI prompt | `--prompt` then exit | direct procedure call in current session | Different | procedure equivalent exists | Intentional difference | Both | 1 |
+| 61 | Configuration summary | prints model/options/backend/safety | no `AGENTCONFIG` summary | Missing | Phase 6 | Requirement | Both | 5 |
+| 62 | No-chat/no-history options | CLI switches | none | Missing | Phase 6 | Requirement | Both | 5 |
+| 63 | C++ response size cap | not a Python feature (urllib reads bounded by caller) | 1 MiB | Ahead | preserve | Intentional difference | C/C++ | 0 |
+| 64 | In-Logo request/composition API | unavailable without Python process | `MODELREQUEST` and ASK procedures | Ahead | preserve | Intentional difference | Both | 0 |
+| 65 | Print-only basic API | Python agent may execute source by mode | ASK words never auto-run | Ahead | preserve and advertise | Intentional difference | Both | 1 |
+| 66 | Loopback-only C++ enforcement | Python default local, configurable URL | rejects every HTTP host except `127.0.0.1` | Different | security review before widening | Requirement | C/C++ | 5 |
+| 67 | Help for agent words | CLI `--help` is different | 5 help files and manual docs | Full | preserve/synchronize | Intentional difference | Logo | 3 |
+| 68 | Focused deterministic tests | 68 Python tests | 20 Agent tests + 4 retry prototype checks | Partial | Phase 0/1 parity matrix | Requirement | Both | 8 |
 
 ### Matrix statistics
 
@@ -337,6 +355,7 @@ of the supported `logolib` API.
 - **Missing:** 39 (57.4%)
 - **Different:** 8 (11.8%)
 - **Ahead:** 4 (5.9%)
+- **Estimated Fibonacci points:** 302
 
 These are 68 feature rows counted from the matrix, not percentages of
 implementation difficulty. A **Different** row may still need
@@ -590,6 +609,21 @@ Port the Python validator's behavior into a reusable Logo validator:
 - optional Markdown fence removal;
 - model reply must be non-empty;
 - no source mutation before the validator returns success.
+
+**Alternative direction: live-workspace Logo static analysis.** Instead of
+making `run_logo` the only safety and diagnostics path, consider adding a
+separate Logo static-analysis tool with access to the live interpreter symbol
+table and procedure metadata. It could report unknown procedure references,
+procedure arity mismatches, primitive/procedure classification, unbounded or
+shadowed names, and workspace-dependent symbol resolution without executing
+the proposed source.
+
+The tool could use the current workspace's canonical symbol names, primitive
+and procedure arities, defaults, and buried/unburied state. This direction
+may offer a safer and more testable alternative for parts of source
+validation and repair, but it should complement rather than replace execution
+timeouts and process isolation. It is a future alternative and not part of
+the Phase 1 minimum.
 
 ### 7. Safe execution boundary
 
