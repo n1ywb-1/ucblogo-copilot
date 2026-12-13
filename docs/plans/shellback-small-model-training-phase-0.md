@@ -55,6 +55,15 @@ Capture is off unless `--trajectory-file` is present. Interactive capture is
 off even when `--trajectory-file` is present. Only `--prompt` and
 `--prompts-file` are captured by default.
 
+When an item supplies `expected_stdout`, capture must compare normalized
+stdout and record an explicit oracle match, mismatch, or not-evaluated status.
+An execution success with mismatched stdout is not an overall trajectory
+success.
+
+Raw assistant thinking is stored outside `messages` under
+`assistant_thinking` only when `--include-thinking` is enabled. It must never
+be placed back into the SFT `messages` array.
+
 `--prompt` and `--prompts-file` are mutually exclusive.
 
 ## Prompt Suite Input

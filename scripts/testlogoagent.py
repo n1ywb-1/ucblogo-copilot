@@ -10,13 +10,23 @@ import sys
 import tempfile
 import time
 import unittest
+import importlib.util
 from pathlib import Path
-from runpy import run_path
 from typing import Callable, cast
 from unittest.mock import MagicMock, patch
 
 
-namespace = run_path(str(Path(__file__).with_name("logo-agent.py")))
+SCRIPT = Path(__file__).with_name("logo-agent.py")
+module_spec = importlib.util.spec_from_file_location(
+    "logo_agent_test_module",
+    str(SCRIPT),
+)
+if module_spec is None or module_spec.loader is None:
+    raise RuntimeError("Could not load logo-agent.py for tests.")
+logo_agent_module = importlib.util.module_from_spec(module_spec)
+sys.modules[module_spec.name] = logo_agent_module
+module_spec.loader.exec_module(logo_agent_module)
+namespace = logo_agent_module.__dict__
 dangerous_logo_words = cast(
     tuple[str, ...],
     namespace["DANGEROUS_LOGO_WORDS"],
@@ -187,9 +197,6 @@ collect_persistent_terminal_output = cast(
     namespace["collect_persistent_terminal_output"],
 )
 
-SCRIPT = Path(__file__).with_name("logo-agent.py")
-
-
 class LogoAgentTests(unittest.TestCase):
     """Exercise executable discovery and tool-call behavior."""
 
@@ -254,6 +261,12 @@ class LogoAgentTests(unittest.TestCase):
         """Do not force an unnecessary retry after valid printed output."""
         self.assertFalse(logo_result_needs_retry("55"))
 
+    def test_logo_result_retry_ignores_error_words_in_normal_output(self) -> None:
+        """Do not interpret ordinary printed words as runtime failures."""
+        self.assertFalse(logo_result_needs_retry("timed out"))
+        self.assertFalse(logo_result_needs_retry("invalid data"))
+        self.assertFalse(logo_result_needs_retry("print [failed]"))
+
     def test_logo_result_retry_detects_custom_logo_error_prompt(self) -> None:
         """Conservatively retry custom THROW results via the ? error prompt."""
         self.assertTrue(logo_result_needs_retry(
@@ -263,7 +276,7 @@ class LogoAgentTests(unittest.TestCase):
     def test_logo_result_retry_detects_generic_uncertain_failure_text(self) -> None:
         """Conservatively retry unknown but failure-shaped text."""
         self.assertTrue(logo_result_needs_retry(
-            "Custom operation returned invalid data"
+            "Error: Custom operation returned invalid data"
         ))
 
     def test_logo_error_catalog_is_covered_by_retry_detection(self) -> None:
@@ -295,6 +308,17 @@ class LogoAgentTests(unittest.TestCase):
                     logo_result_needs_retry(rendered),
                     f"Missing retry marker for: {line}",
                 )
+
+    def test_tracker_counts_actual_repairs_not_model_turns(self) -> None:
+        """Count repair instructions rather than ordinary tool turns."""
+        tracker = TrajectoryTracker()
+        tracker.record_model_turn()
+        tracker.record_help_call()
+        tracker.record_model_turn()
+        self.assertEqual(tracker.retry_attempts, 0)
+
+        tracker.record_retry()
+        self.assertEqual(tracker.retry_attempts, 1)
 
     def test_retry_instruction_remains_algorithm_neutral(self) -> None:
         """Do not bake one puzzle or algorithm into general retry guidance."""
@@ -1159,6 +1183,31 @@ class LogoAgentTests(unittest.TestCase):
             self.assertIn("process closed", stderr_text.lower())
             self.assertIn("exit status 7", stderr_text)
 
+    def test_persistent_logo_preserves_partial_output_on_crash(self) -> None:
+        """Preserve partial stdout and stderr when the process exits early."""
+        process = MagicMock()
+        process.poll.return_value = None
+        globals_map = getattr(run_persistent_logo, "__globals__", {})
+        globals_map["TERMINAL_PROCESS"] = process
+        globals_map["TERMINAL_TEMP_DIRECTORY"] = Path("/tmp/ucblogo-agent-test")
+        globals_map["TERMINAL_MASTER_FD"] = 123
+
+        collect = MagicMock(return_value=(
+            "partial output",
+            "Error: UCBLogo process closed before marker (exit status 7).",
+        ))
+        globals_map["collect_persistent_terminal_output"] = collect
+        with patch("os.write", return_value=1):
+            result = run_persistent_logo(
+                'print "hello',
+                "/tmp/ucblogo",
+                10,
+            )
+
+        self.assertIn("partial output", result)
+        self.assertIn("[STDERR]", result)
+        self.assertIn("exit status 7", result)
+
     def test_persistent_logo_reuses_one_process_across_calls(self) -> None:
         """Keep terminal Logo state across separate tool calls."""
         process = MagicMock()
@@ -1510,7 +1559,53 @@ class LogoAgentTests(unittest.TestCase):
 
             record = json.loads(path.read_text(encoding="utf-8").strip())
 
-        self.assertEqual(record["messages"][0]["thinking"], "raw reasoning")
+        self.assertNotIn("thinking", record["messages"][0])
+        self.assertEqual(
+            record["assistant_thinking"][0]["content"],
+            "raw reasoning",
+        )
+
+    def test_append_trajectory_marks_oracle_mismatch(self) -> None:
+        """Do not label incorrect stdout as successful dataset output."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trajectories.jsonl"
+            prompt = PromptSpec(
+                prompt_id="oracle-1",
+                prompt="Print 2 + 2.",
+                tag="arithmetic",
+                verbosity="source",
+                expected_stdout="5",
+            )
+            tracker = TrajectoryTracker(
+                model_turns=1,
+                logo_runs=1,
+                final_run_ok=True,
+                final_status="success",
+                final_stdout="4",
+            )
+            append_trajectory_record(
+                path,
+                prompt=prompt,
+                model="test-model",
+                teacher_backend="ollama",
+                backend="terminal",
+                persistent_terminal=False,
+                verbosity="source",
+                think=False,
+                include_thinking=False,
+                temperature=0.05,
+                top_p=0.9,
+                num_ctx=8192,
+                num_predict=512,
+                messages=[{"role": "user", "content": prompt.prompt}],
+                tracker=tracker,
+            )
+
+            record = json.loads(path.read_text(encoding="utf-8").strip())
+
+        self.assertEqual(record["outcome"]["status"], "oracle_mismatch")
+        self.assertEqual(record["prompt_oracle"]["status"], "mismatch")
+        self.assertFalse(record["prompt_oracle"]["match"])
 
     def test_classify_blocked_and_timeout_execution_results(self) -> None:
         """Classify blocked primitives and timeouts structurally."""

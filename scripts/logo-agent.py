@@ -136,6 +136,10 @@ class TrajectoryTracker:
         """Count one UCBLogo help-tool call."""
         self.help_calls += 1
 
+    def record_retry(self) -> None:
+        """Count one actual repair instruction appended to a trajectory."""
+        self.retry_attempts += 1
+
     def record_execution(self, result: LogoExecutionResult) -> None:
         """Record one structured Logo execution as the latest result."""
         self.logo_runs += 1
@@ -1694,6 +1698,13 @@ def logo_result_needs_retry(result: str) -> bool:
     ):
         return True
 
+    if (
+        lowered.startswith("error:")
+        or lowered.startswith("[stderr]")
+        or lowered.startswith("error: ")
+    ):
+        return True
+
     error_markers = (
         "logo: fatal internal error",
         "out of space",
@@ -1741,25 +1752,12 @@ def logo_result_needs_retry(result: str) -> bool:
         "variable name",
         "not enough memory",
         "can't keyp",
-        "can't ",
-        "cannot ",
-        "couldn't ",
-        "failed",
-        "failure",
-        "invalid",
-        "undefined",
-        "unbound",
-        "bad data",
         "warning:",
-        "error:",
-        "[stderr]",
         "end expected",
         "to expected",
         "unmatched",
         "unclosed",
         "unexpected end",
-        "execution timed out",
-        "process closed",
         "could not send logo",
     )
     return any(marker in lowered for marker in error_markers)
@@ -2085,6 +2083,8 @@ def run_persistent_logo(
     stdout_text, stderr_text = output
     if stderr_text.startswith("Error: UCBLogo process closed"):
         close_terminal_logo()
+        if stdout_text:
+            return f"{stdout_text}\n[STDERR]\n{stderr_text}"
         return stderr_text
     if stderr_text:
         stdout_text += f"\n[STDERR]\n{stderr_text}"
@@ -2168,7 +2168,10 @@ def classify_logo_execution(
     lowered = raw_output.lower()
     validation_error: str | None = None
     blocked_primitive: str | None = None
-    timed_out = "timed out" in lowered or "timeout" in lowered
+    timed_out = (
+        raw_output.startswith("Error: UCBLogo execution timed out")
+        or raw_output.startswith("Error: UCBLogo startup timed out")
+    )
 
     if raw_output.startswith("Error: Refusing unbalanced UCBLogo source"):
         status = "malformed_source"
@@ -2184,7 +2187,10 @@ def classify_logo_execution(
         status = "no_binary"
     elif timed_out:
         status = "timeout"
-    elif raw_output.startswith("Error: UCBLogo process closed"):
+    elif (
+        raw_output.startswith("Error: UCBLogo process closed")
+        or "[STDERR]\nError: UCBLogo process closed" in raw_output
+    ):
         status = "process_closed"
     elif logo_result_needs_retry(raw_output):
         status = "error"
@@ -2530,6 +2536,15 @@ def load_prompt_specs(
     return specs
 
 
+def normalize_stdout_oracle(stdout: str) -> str:
+    """Normalize a stdout value for prompt-oracle comparison."""
+    return "\n".join(
+        line.strip()
+        for line in stdout.strip().splitlines()
+        if line.strip()
+    )
+
+
 def append_trajectory_record(
     trajectory_file: Path,
     *,
@@ -2551,16 +2566,37 @@ def append_trajectory_record(
     """Append one standalone task record to JSONL."""
     trajectory_file.parent.mkdir(parents=True, exist_ok=True)
     clean_messages: list[JsonObject] = []
-    for message in messages:
+    assistant_thinking: list[JsonObject] = []
+    for message_index, message in enumerate(messages):
         clean_message = {
             key: value
             for key, value in message.items()
             if key != "_stats"
-            and (include_thinking or key != "thinking")
+            and key != "thinking"
         }
         clean_messages.append(clean_message)
+        thinking = message.get("thinking")
+        if include_thinking and isinstance(thinking, str) and thinking:
+            assistant_thinking.append({
+                "message_index": message_index,
+                "content": thinking,
+            })
 
-    if tracker.timed_out:
+    oracle_status = "not_applicable"
+    oracle_match: bool | None = None
+    if prompt.expected_stdout is not None:
+        if tracker.final_status in {"success"}:
+            oracle_match = (
+                normalize_stdout_oracle(tracker.final_stdout)
+                == normalize_stdout_oracle(prompt.expected_stdout)
+            )
+            oracle_status = "matched" if oracle_match else "mismatch"
+        else:
+            oracle_status = "not_evaluated"
+
+    if oracle_status == "mismatch":
+        status = "oracle_mismatch"
+    elif tracker.timed_out:
         status = "timeout"
     elif tracker.blocked_primitive is not None:
         status = "blocked"
@@ -2611,7 +2647,10 @@ def append_trajectory_record(
             "expected_stdout": prompt.expected_stdout,
             "expected_source_kind": prompt.expected_source_kind,
             "difficulty": prompt.difficulty,
+            "status": oracle_status,
+            "match": oracle_match,
         },
+        "assistant_thinking": assistant_thinking,
         "tools": TOOLS,
         "messages": clean_messages,
         "outcome": {
@@ -3074,7 +3113,6 @@ def main() -> None:
         tracker = TrajectoryTracker()
 
         for attempt in range(1, MAX_RETRIES + 1):
-            tracker.retry_attempts = max(attempt - 1, 0)
             try:
                 msg = stream_chat_with_ollama(
                     messages,
@@ -3130,6 +3168,7 @@ def main() -> None:
                                 "content": result,
                             })
                             logo_retry_result = result
+                            tracker.record_retry()
                             instruction = build_logo_retry_instruction(result)
                             append_chat_log(
                                 chat_log,
@@ -3195,6 +3234,7 @@ def main() -> None:
                             })
                             if logo_result_needs_retry(result):
                                 logo_retry_result = result
+                                tracker.record_retry()
                                 instruction = build_logo_retry_instruction(result)
                                 append_chat_log(
                                     chat_log,
@@ -3207,16 +3247,6 @@ def main() -> None:
                                 })
                                 continue
                             logo_retry_result = None
-                if logo_retry_result is not None:
-                    instruction = build_logo_retry_instruction(
-                        logo_retry_result
-                    )
-                    append_chat_log(chat_log, "Retry", instruction)
-                    messages.append({
-                        "role": "user",
-                        "content": instruction,
-                    })
-                    continue
                 break
 
             for name, arguments in tool_calls:
@@ -3307,12 +3337,14 @@ def main() -> None:
                     })
                     if logo_result_needs_retry(result):
                         logo_retry_result = result
+                        tracker.record_retry()
                         instruction = build_logo_retry_instruction(result)
                         append_chat_log(chat_log, "Retry", instruction)
                         messages.append({
                             "role": "user",
                             "content": instruction,
                         })
+                        logo_retry_result = None
                     else:
                         logo_retry_result = None
                 else:
