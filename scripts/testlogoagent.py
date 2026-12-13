@@ -167,6 +167,21 @@ append_chat_log = cast(
     Callable[[Path | None, str, str, dict[str, object] | None], None],
     namespace["append_chat_log"],
 )
+load_prompt_specs = cast(
+    Callable[[str, str | None, str], list[object]],
+    namespace["load_prompt_specs"],
+)
+PromptSpec = namespace["PromptSpec"]
+TrajectoryTracker = namespace["TrajectoryTracker"]
+append_trajectory_record = namespace["append_trajectory_record"]
+classify_logo_execution = cast(
+    Callable[[str, str, float], object],
+    namespace["classify_logo_execution"],
+)
+execute_terminal_logo = cast(
+    Callable[..., object],
+    namespace["execute_terminal_logo"],
+)
 
 SCRIPT = Path(__file__).with_name("logo-agent.py")
 
@@ -1276,6 +1291,155 @@ class LogoAgentTests(unittest.TestCase):
             binary.chmod(0o644)
             self.assertIsNone(resolve_logo_binary(str(binary)))
 
+    def test_load_plain_text_prompt_suite(self) -> None:
+        """Load plain-text prompts while ignoring blank and comment lines."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "prompts.txt"
+            path.write_text(
+                "# seed prompts\n\nprint 2 + 3\n  print [hello world]  \n",
+                encoding="utf-8",
+            )
+
+            specs = load_prompt_specs(str(path), "seed", "source")
+
+        self.assertEqual(len(specs), 2)
+        self.assertEqual(getattr(specs[0], "prompt"), "print 2 + 3")
+        self.assertEqual(getattr(specs[0], "tag"), "seed")
+        self.assertEqual(getattr(specs[0], "verbosity"), "source")
+        self.assertEqual(
+            getattr(specs[1], "prompt"),
+            "print [hello world]",
+        )
+
+    def test_load_jsonl_prompt_suite_overrides(self) -> None:
+        """Apply item-level JSONL tag and verbosity overrides."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "prompts.jsonl"
+            path.write_text(
+                '{"prompt":"write a square","prompt_id":"square-1",'
+                '"tag":["geometry","turtle"],"verbosity":"verbose",'
+                '"expected_stdout":"done","difficulty":"easy"}\n',
+                encoding="utf-8",
+            )
+
+            specs = load_prompt_specs(str(path), "fallback", "terse")
+
+        self.assertEqual(len(specs), 1)
+        spec = specs[0]
+        self.assertEqual(getattr(spec, "prompt_id"), "square-1")
+        self.assertEqual(getattr(spec, "tag"), ["geometry", "turtle"])
+        self.assertEqual(getattr(spec, "verbosity"), "verbose")
+        self.assertEqual(getattr(spec, "expected_stdout"), "done")
+        self.assertEqual(getattr(spec, "difficulty"), "easy")
+
+    def test_append_trajectory_removes_stats_and_thinking(self) -> None:
+        """Write a clean JSONL trajectory without runtime-only fields."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trajectories.jsonl"
+            prompt = PromptSpec(
+                prompt_id="arithmetic-1",
+                prompt="Print 2 + 3.",
+                tag="arithmetic",
+                verbosity="terse",
+                expected_stdout="5",
+            )
+            tracker = TrajectoryTracker(
+                model_turns=1,
+                logo_runs=1,
+                had_intermediate_error=False,
+                final_run_ok=True,
+                final_status="success",
+                final_stdout="5",
+            )
+            append_trajectory_record(
+                path,
+                prompt=prompt,
+                model="test-model",
+                teacher_backend="ollama",
+                backend="terminal",
+                persistent_terminal=False,
+                verbosity="terse",
+                think=False,
+                temperature=0.05,
+                top_p=0.9,
+                num_ctx=8192,
+                num_predict=512,
+                messages=[
+                    {"role": "system", "content": "test"},
+                    {"role": "user", "content": "Print 2 + 3."},
+                    {
+                        "role": "assistant",
+                        "content": "",
+                        "thinking": "internal text",
+                        "tool_calls": [{
+                            "function": {
+                                "name": "run_logo",
+                                "arguments": {"code": "print 2 + 3"},
+                            },
+                        }],
+                        "_stats": {"tokens": 12},
+                    },
+                    {
+                        "role": "tool",
+                        "name": "run_logo",
+                        "content": "5",
+                    },
+                ],
+                tracker=tracker,
+            )
+
+            record = json.loads(path.read_text(encoding="utf-8").strip())
+
+        self.assertEqual(record["prompt_id"], "arithmetic-1")
+        assistant = record["messages"][2]
+        self.assertNotIn("_stats", assistant)
+        self.assertNotIn("thinking", assistant)
+        self.assertEqual(record["messages"][3]["name"], "run_logo")
+        self.assertEqual(record["outcome"]["status"], "success")
+        self.assertEqual(record["outcome"]["final_stdout"], "5")
+
+    def test_classify_blocked_and_timeout_execution_results(self) -> None:
+        """Classify blocked primitives and timeouts structurally."""
+        blocked = classify_logo_execution(
+            "shell \"ls",
+            "Error: Refusing dangerous UCBLogo primitive 'shell'. "
+            "Shell and filesystem access are disabled.",
+            0.01,
+        )
+        timeout = classify_logo_execution(
+            "to loop\nloop\nend\nloop",
+            "Error: UCBLogo execution timed out after 10s",
+            10.0,
+        )
+
+        self.assertEqual(getattr(blocked, "status"), "blocked")
+        self.assertEqual(getattr(blocked, "blocked_primitive"), "shell")
+        self.assertTrue(getattr(timeout, "timed_out"))
+        self.assertEqual(getattr(timeout, "status"), "timeout")
+
+    def test_prompt_and_prompt_file_modes_are_mutually_exclusive(self) -> None:
+        """Reject ambiguous one-shot and batch prompt combinations."""
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--prompt",
+                "print 1",
+                "--prompts-file",
+                "prompts.txt",
+                "--no-chat-log",
+            ],
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(
+            "--prompt and --prompts-file are mutually exclusive",
+            result.stderr,
+        )
+
     def test_cli_help_lists_local_build_options(self) -> None:
         """Expose terminal and Ollama configuration in CLI help."""
         result = subprocess.run(
@@ -1304,6 +1468,12 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("--dribble-dir", result.stdout)
         self.assertIn("--chat-log-dir", result.stdout)
         self.assertIn("--no-chat-log", result.stdout)
+        self.assertIn("--trajectory-file", result.stdout)
+        self.assertIn("--dataset-tag", result.stdout)
+        self.assertIn("--prompts-file", result.stdout)
+        self.assertIn("--log-interactive-trajectories", result.stdout)
+        self.assertIn("--teacher-model", result.stdout)
+        self.assertIn("--teacher-backend", result.stdout)
 
 
 if __name__ == "__main__":

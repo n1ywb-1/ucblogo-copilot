@@ -16,9 +16,11 @@ import sys
 import tempfile
 import time
 import datetime
+import hashlib
 import urllib.error
 import urllib.request
 import urllib.parse
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Protocol, TypeAlias, cast
 
@@ -74,6 +76,91 @@ _DANGEROUS_LOGO_WORD_PATTERN = re.compile(
 
 JsonObject: TypeAlias = dict[str, object]
 ToolCall: TypeAlias = tuple[str, JsonObject]
+
+
+@dataclass(frozen=True)
+class PromptSpec:
+    """One standalone prompt from a text or JSONL prompt suite."""
+
+    prompt_id: str
+    prompt: str
+    tag: str | list[str] | None = None
+    verbosity: str | None = None
+    expected_stdout: str | None = None
+    expected_source_kind: str | None = None
+    difficulty: str | None = None
+
+
+@dataclass(frozen=True)
+class LogoExecutionResult:
+    """Structured result from one terminal UCBLogo execution."""
+
+    normalized_source: str
+    status: str
+    stdout: str
+    stderr: str
+    validation_error: str | None
+    blocked_primitive: str | None
+    timed_out: bool
+    duration_seconds: float
+    raw_output: str
+
+    @property
+    def final_run_ok(self) -> bool:
+        """Return whether this execution completed successfully."""
+        return self.status == "success"
+
+
+@dataclass
+class TrajectoryTracker:
+    """Collect execution and retry signals for one standalone task."""
+
+    model_turns: int = 0
+    logo_runs: int = 0
+    help_calls: int = 0
+    retry_attempts: int = 0
+    had_intermediate_error: bool = False
+    final_run_ok: bool | None = None
+    blocked_primitive: str | None = None
+    timed_out: bool = False
+    final_status: str = "no_run"
+    final_stdout: str = ""
+    final_stderr: str = ""
+    executions: list[LogoExecutionResult] = field(default_factory=list)
+
+    def record_model_turn(self) -> None:
+        """Count one model response in the task trajectory."""
+        self.model_turns += 1
+
+    def record_help_call(self) -> None:
+        """Count one UCBLogo help-tool call."""
+        self.help_calls += 1
+
+    def record_execution(self, result: LogoExecutionResult) -> None:
+        """Record one structured Logo execution as the latest result."""
+        self.logo_runs += 1
+        self.executions.append(result)
+        self.final_run_ok = result.final_run_ok
+        self.final_status = result.status
+        self.final_stdout = result.stdout
+        self.final_stderr = result.stderr
+        self.timed_out = self.timed_out or result.timed_out
+        if result.blocked_primitive is not None:
+            self.blocked_primitive = result.blocked_primitive
+        if not result.final_run_ok:
+            self.had_intermediate_error = True
+
+    def record_malformed_source(self) -> None:
+        """Record a source that was rejected before Logo execution."""
+        self.had_intermediate_error = True
+        self.final_run_ok = False
+        self.final_status = "malformed_source"
+
+    def record_error(self, status: str) -> None:
+        """Record a non-execution trajectory error."""
+        self.had_intermediate_error = True
+        self.final_run_ok = False
+        self.final_status = status
 
 DEFAULT_HISTORY_FILE = Path(
     "~/.cache/ucblogo-agent/history"
@@ -2060,6 +2147,125 @@ def run_logo(
             raise
 
 
+def classify_logo_execution(
+    normalized_source: str,
+    raw_output: str,
+    duration_seconds: float,
+) -> LogoExecutionResult:
+    """Convert a terminal Logo return string into a structured result."""
+    lowered = raw_output.lower()
+    validation_error: str | None = None
+    blocked_primitive: str | None = None
+    timed_out = "timed out" in lowered or "timeout" in lowered
+
+    if raw_output.startswith("Error: Refusing unbalanced UCBLogo source"):
+        status = "malformed_source"
+        validation_error = raw_output
+    elif raw_output.startswith("Error: Refusing dangerous UCBLogo primitive"):
+        status = "blocked"
+        blocked_primitive = find_dangerous_logo_word(normalized_source)
+    elif raw_output.startswith("Error: No executable UCBLogo binary found"):
+        status = "no_binary"
+    elif raw_output.startswith("Error: UCBLogo binary not found"):
+        status = "no_binary"
+    elif raw_output.startswith("Error: UCBLogo binary is not executable"):
+        status = "no_binary"
+    elif timed_out:
+        status = "timeout"
+    elif raw_output.startswith("Error: UCBLogo process closed"):
+        status = "process_closed"
+    elif logo_result_needs_retry(raw_output):
+        status = "error"
+    else:
+        status = "success"
+
+    stdout = raw_output
+    stderr = ""
+    marker = "[STDERR]\n"
+    if marker in raw_output:
+        stdout, stderr = raw_output.split(marker, 1)
+    if status == "success" and stdout.strip() == "(No output)":
+        stdout = ""
+
+    return LogoExecutionResult(
+        normalized_source=normalized_source,
+        status=status,
+        stdout=stdout.strip("\n"),
+        stderr=stderr.strip("\n"),
+        validation_error=validation_error,
+        blocked_primitive=blocked_primitive,
+        timed_out=timed_out,
+        duration_seconds=duration_seconds,
+        raw_output=raw_output,
+    )
+
+
+def execute_terminal_logo(
+    code: str,
+    *,
+    logo_binary: str | None,
+    persistent_terminal: bool,
+    allow_dangerous: bool,
+    timeout_seconds: int,
+) -> LogoExecutionResult:
+    """Execute source through one terminal-only structured result path."""
+    started = time.perf_counter()
+    normalized_source = normalize_logo_code(code)
+    validation_error = validate_logo_structure(normalized_source)
+    if validation_error is not None:
+        raw_output = (
+            "Error: Refusing unbalanced UCBLogo source: "
+            f"{validation_error}"
+        )
+    elif logo_binary is None:
+        raw_output = (
+            "Error: No executable UCBLogo binary found. "
+            "Build the Unix terminal target or pass --logo-bin."
+        )
+    elif not allow_dangerous:
+        blocked_primitive = find_dangerous_logo_word(normalized_source)
+        if blocked_primitive is not None:
+            raw_output = (
+                f"Error: Refusing dangerous UCBLogo primitive "
+                f"'{blocked_primitive}'. "
+                "Shell and filesystem access are disabled."
+            )
+        elif persistent_terminal:
+            raw_output = run_persistent_logo(
+                normalized_source,
+                logo_binary,
+                timeout_seconds=timeout_seconds,
+                allow_dangerous=allow_dangerous,
+            )
+        else:
+            raw_output = run_logo(
+                normalized_source,
+                logo_binary,
+                timeout_seconds=timeout_seconds,
+                allow_dangerous=allow_dangerous,
+            )
+    elif persistent_terminal:
+        raw_output = run_persistent_logo(
+            normalized_source,
+            logo_binary,
+            timeout_seconds=timeout_seconds,
+            allow_dangerous=allow_dangerous,
+        )
+    else:
+        raw_output = run_logo(
+            normalized_source,
+            logo_binary,
+            timeout_seconds=timeout_seconds,
+            allow_dangerous=allow_dangerous,
+        )
+    duration_seconds = time.perf_counter() - started
+    return classify_logo_execution(
+        normalized_source,
+        raw_output,
+        duration_seconds,
+    )
+
+
 def stream_chat_with_ollama(
     messages: list[JsonObject],
     model: str,
@@ -2181,6 +2387,242 @@ def stream_chat_with_ollama(
     return assembled_msg
 
 
+def prompt_id_for_text(prompt: str) -> str:
+    """Create a stable short identifier for a prompt-suite item."""
+    digest = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+    return f"prompt-{digest[:12]}"
+
+
+def load_prompt_specs(
+    prompts_file: str,
+    default_tag: str | None,
+    default_verbosity: str,
+) -> list[PromptSpec]:
+    """Load a plain-text or JSONL prompt suite."""
+    path = Path(prompts_file).expanduser()
+    if not path.is_file():
+        raise SystemExit(f"--prompts-file is not a file: {path}")
+
+    specs: list[PromptSpec] = []
+    if path.suffix.lower() == ".jsonl":
+        for line_number, raw_line in enumerate(
+            path.read_text(encoding="utf-8").splitlines(),
+            start=1,
+        ):
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise SystemExit(
+                    f"Invalid JSONL at {path}:{line_number}: {exc.msg}"
+                ) from exc
+            if not isinstance(item, dict):
+                raise SystemExit(
+                    f"JSONL prompt at {path}:{line_number} must be an object."
+                )
+            prompt = item.get("prompt")
+            if not isinstance(prompt, str) or not prompt.strip():
+                raise SystemExit(
+                    f"JSONL prompt at {path}:{line_number} needs a nonempty "
+                    "\"prompt\" string."
+                )
+            prompt = prompt.strip()
+            prompt_id_value = item.get("prompt_id")
+            if prompt_id_value is not None:
+                if not isinstance(prompt_id_value, str) or not prompt_id_value.strip():
+                    raise SystemExit(
+                        f"JSONL prompt at {path}:{line_number} has an invalid "
+                        "\"prompt_id\"."
+                    )
+                prompt_id = prompt_id_value.strip()
+            else:
+                prompt_id = prompt_id_for_text(prompt)
+
+            tag_value = item.get("tag", default_tag)
+            if tag_value is not None and not isinstance(
+                tag_value,
+                (str, list),
+            ):
+                raise SystemExit(
+                    f"JSONL prompt at {path}:{line_number} has an invalid "
+                    "\"tag\"."
+                )
+            if isinstance(tag_value, list):
+                if not all(
+                    isinstance(value, str) and value.strip()
+                    for value in tag_value
+                ):
+                    raise SystemExit(
+                        f"JSONL prompt at {path}:{line_number} has an invalid "
+                        "\"tag\" list."
+                    )
+
+            verbosity = item.get("verbosity", default_verbosity)
+            if verbosity not in ("source", "terse", "verbose"):
+                raise SystemExit(
+                    f"JSONL prompt at {path}:{line_number} has an invalid "
+                    "\"verbosity\"."
+                )
+
+            expected_stdout = item.get("expected_stdout")
+            if expected_stdout is not None and not isinstance(
+                expected_stdout,
+                str,
+            ):
+                raise SystemExit(
+                    f"JSONL prompt at {path}:{line_number} has an invalid "
+                    "\"expected_stdout\"."
+                )
+            expected_source_kind = item.get("expected_source_kind")
+            if expected_source_kind is not None and not isinstance(
+                expected_source_kind,
+                str,
+            ):
+                raise SystemExit(
+                    f"JSONL prompt at {path}:{line_number} has an invalid "
+                    "\"expected_source_kind\"."
+                )
+            difficulty = item.get("difficulty")
+            if difficulty is not None and not isinstance(difficulty, str):
+                raise SystemExit(
+                    f"JSONL prompt at {path}:{line_number} has an invalid "
+                    "\"difficulty\"."
+                )
+
+            specs.append(
+                PromptSpec(
+                    prompt_id=prompt_id,
+                    prompt=prompt,
+                    tag=tag_value,
+                    verbosity=verbosity,
+                    expected_stdout=expected_stdout,
+                    expected_source_kind=expected_source_kind,
+                    difficulty=difficulty,
+                )
+            )
+    else:
+        for raw_line in path.read_text(encoding="utf-8").splitlines():
+            prompt = raw_line.strip()
+            if not prompt or prompt.startswith("#"):
+                continue
+            specs.append(
+                PromptSpec(
+                    prompt_id=prompt_id_for_text(prompt),
+                    prompt=prompt,
+                    tag=default_tag,
+                    verbosity=default_verbosity,
+                )
+            )
+    return specs
+
+
+def append_trajectory_record(
+    trajectory_file: Path,
+    *,
+    prompt: PromptSpec,
+    model: str,
+    teacher_backend: str,
+    backend: str,
+    persistent_terminal: bool,
+    verbosity: str,
+    think: bool,
+    temperature: float,
+    top_p: float,
+    num_ctx: int,
+    num_predict: int,
+    messages: list[JsonObject],
+    tracker: TrajectoryTracker,
+) -> None:
+    """Append one standalone task record to JSONL."""
+    trajectory_file.parent.mkdir(parents=True, exist_ok=True)
+    clean_messages: list[JsonObject] = []
+    for message in messages:
+        clean_message = {
+            key: value
+            for key, value in message.items()
+            if key not in {"_stats", "thinking"}
+        }
+        clean_messages.append(clean_message)
+
+    if tracker.timed_out:
+        status = "timeout"
+    elif tracker.blocked_primitive is not None:
+        status = "blocked"
+    elif tracker.final_run_ok is True:
+        status = "success"
+    elif tracker.final_run_ok is False:
+        status = "failed"
+    else:
+        status = "no_run"
+
+    executions: list[JsonObject] = []
+    for execution in tracker.executions:
+        source_hash = hashlib.sha256(
+            execution.normalized_source.encode("utf-8")
+        ).hexdigest()
+        executions.append({
+            "source_hash": source_hash,
+            "status": execution.status,
+            "stdout": execution.stdout,
+            "stderr": execution.stderr,
+            "validation_error": execution.validation_error,
+            "blocked_primitive": execution.blocked_primitive,
+            "timed_out": execution.timed_out,
+            "duration_seconds": execution.duration_seconds,
+            "raw_output": execution.raw_output,
+        })
+
+    record: JsonObject = {
+        "schema_version": 1,
+        "timestamp": datetime.datetime.now().astimezone().isoformat(),
+        "prompt_id": prompt.prompt_id,
+        "tag": prompt.tag,
+        "teacher": {
+            "model": model,
+            "backend": teacher_backend,
+        },
+        "backend": backend,
+        "persistent_logo": persistent_terminal,
+        "verbosity": verbosity,
+        "think": think,
+        "sampling": {
+            "temperature": temperature,
+            "top_p": top_p,
+            "num_ctx": num_ctx,
+            "num_predict": num_predict,
+        },
+        "prompt_oracle": {
+            "expected_stdout": prompt.expected_stdout,
+            "expected_source_kind": prompt.expected_source_kind,
+            "difficulty": prompt.difficulty,
+        },
+        "tools": TOOLS,
+        "messages": clean_messages,
+        "outcome": {
+            "status": status,
+            "model_turns": tracker.model_turns,
+            "logo_runs": tracker.logo_runs,
+            "help_calls": tracker.help_calls,
+            "retry_attempts": tracker.retry_attempts,
+            "had_intermediate_error": tracker.had_intermediate_error,
+            "final_run_ok": tracker.final_run_ok,
+            "blocked_primitive": tracker.blocked_primitive,
+            "timed_out": tracker.timed_out,
+            "final_status": tracker.final_status,
+            "final_stdout": tracker.final_stdout,
+            "final_stderr": tracker.final_stderr,
+            "executions": executions,
+        },
+    }
+    encoded = (json.dumps(record, ensure_ascii=False) + "\n").encode("utf-8")
+    with trajectory_file.open("ab") as handle:
+        handle.write(encoded)
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
 def close_and_report_exit(
     display: str | None,
     chat_log: Path | None,
@@ -2276,6 +2718,43 @@ def parse_args() -> argparse.Namespace:
         help="Send one prompt, print the result, and exit.",
     )
     parser.add_argument(
+        "--prompts-file",
+        default=None,
+        help=(
+            "Read standalone prompts from plain text or JSONL. "
+            "--prompt and --prompts-file are mutually exclusive."
+        ),
+    )
+    parser.add_argument(
+        "--trajectory-file",
+        default=None,
+        help=(
+            "Append standalone prompt trajectories as JSONL. "
+            "Interactive chat is not captured unless opted in."
+        ),
+    )
+    parser.add_argument(
+        "--dataset-tag",
+        default=None,
+        help="Default tag written into prompt trajectory records.",
+    )
+    parser.add_argument(
+        "--teacher-model",
+        default=None,
+        help="Teacher model name recorded in trajectories (default: --model).",
+    )
+    parser.add_argument(
+        "--teacher-backend",
+        choices=("ollama", "github-copilot", "other"),
+        default="ollama",
+        help="Backend used to generate teacher trajectories.",
+    )
+    parser.add_argument(
+        "--log-interactive-trajectories",
+        action="store_true",
+        help="Opt in to trajectory capture for interactive chat turns.",
+    )
+    parser.add_argument(
         "--verbosity",
         choices=("source", "terse", "verbose"),
         default="terse",
@@ -2336,6 +2815,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Run the interactive terminal chat loop."""
     args = parse_args()
+    if args.prompt is not None and args.prompts_file is not None:
+        raise SystemExit("--prompt and --prompts-file are mutually exclusive.")
+    if args.log_interactive_trajectories and args.trajectory_file is None:
+        raise SystemExit(
+            "--log-interactive-trajectories requires --trajectory-file."
+        )
     if args.logo_timeout <= 0:
         raise SystemExit("--logo-timeout must be greater than zero.")
     if args.ollama_timeout <= 0:
@@ -2355,6 +2840,20 @@ def main() -> None:
             SOURCE_NUM_PREDICT
             if args.verbosity == "source"
             else DEFAULT_NUM_PREDICT
+        )
+
+    trajectory_file = (
+        Path(args.trajectory_file).expanduser()
+        if args.trajectory_file is not None
+        else None
+    )
+    teacher_model = args.teacher_model or args.model
+    batch_prompt_specs: list[PromptSpec] = []
+    if args.prompts_file is not None:
+        batch_prompt_specs = load_prompt_specs(
+            args.prompts_file,
+            args.dataset_tag,
+            args.verbosity,
         )
 
     logo_binary = (
@@ -2449,7 +2948,11 @@ def main() -> None:
     print(f"Shell/filesystem restrictions: {restriction_status}")
 
     readline_module: ReadlineModule | None = None
-    if args.prompt is None and not args.no_history:
+    if (
+        args.prompt is None
+        and args.prompts_file is None
+        and not args.no_history
+    ):
         history_file = resolve_history_file(args.history_file)
         readline_module, history_warning = configure_readline(history_file)
         if history_warning:
@@ -2465,9 +2968,47 @@ def main() -> None:
     print("Type 'exit' to quit.\n")
 
     one_shot_prompt = args.prompt
+    batch_prompt_index = 0
     while True:
-        if one_shot_prompt is not None:
+        current_prompt: PromptSpec | None = None
+        effective_verbosity = args.verbosity
+        effective_num_predict = num_predict
+        effective_tag = args.dataset_tag
+        if batch_prompt_specs:
+            if batch_prompt_index >= len(batch_prompt_specs):
+                break
+            current_prompt = batch_prompt_specs[batch_prompt_index]
+            batch_prompt_index += 1
+            effective_verbosity = (
+                current_prompt.verbosity
+                if current_prompt.verbosity is not None
+                else args.verbosity
+            )
+            if args.num_predict is None:
+                effective_num_predict = (
+                    SOURCE_NUM_PREDICT
+                    if effective_verbosity == "source"
+                    else DEFAULT_NUM_PREDICT
+                )
+            effective_tag = (
+                current_prompt.tag
+                if current_prompt.tag is not None
+                else args.dataset_tag
+            )
+            messages = [
+                {"role": "system", "content": build_system_prompt(effective_verbosity)}
+            ]
+            if args.backend == "terminal" and args.persistent_terminal:
+                close_terminal_logo()
+            user_input = current_prompt.prompt
+        elif one_shot_prompt is not None:
             user_input = one_shot_prompt.strip()
+            current_prompt = PromptSpec(
+                prompt_id=prompt_id_for_text(user_input),
+                prompt=user_input,
+                tag=args.dataset_tag,
+                verbosity=args.verbosity,
+            )
         else:
             try:
                 user_input = input("You: ").strip()
@@ -2477,18 +3018,28 @@ def main() -> None:
             except KeyboardInterrupt:
                 print("\n[Stopped: Interrupted]\n")
                 return
+
             if readline_module is not None and user_input:
                 readline_module.add_history(user_input)
         if user_input.lower() in {"exit", "quit"}:
             break
         if not user_input:
             continue
+        if current_prompt is None:
+            current_prompt = PromptSpec(
+                prompt_id=prompt_id_for_text(user_input),
+                prompt=user_input,
+                tag=args.dataset_tag,
+                verbosity=args.verbosity,
+            )
 
         append_chat_log(chat_log, "User", user_input)
         messages.append({"role": "user", "content": user_input})
         logo_retry_result: str | None = None
+        tracker = TrajectoryTracker()
 
         for attempt in range(1, MAX_RETRIES + 1):
+            tracker.retry_attempts = max(attempt - 1, 0)
             try:
                 msg = stream_chat_with_ollama(
                     messages,
@@ -2499,7 +3050,7 @@ def main() -> None:
                     temperature=args.temperature,
                     top_p=args.top_p,
                     num_ctx=args.num_ctx,
-                    num_predict=num_predict,
+                    num_predict=effective_num_predict,
                 )
             except OllamaError as exc:
                 print(f"\n[Error]: {exc}\n")
@@ -2508,6 +3059,7 @@ def main() -> None:
                 print("\n[Stopped: Interrupted]\n")
                 return
 
+            tracker.record_model_turn()
             raw_stats = msg.get("_stats")
             if isinstance(raw_stats, dict):
                 print(f"\n{format_turn_stats(raw_stats)}\n")
@@ -2524,12 +3076,13 @@ def main() -> None:
 
             tool_calls = parse_tool_calls(msg.get("tool_calls"))
             if not tool_calls:
-                if args.verbosity == "source":
+                if effective_verbosity == "source":
                     content = msg.get("content")
                     if isinstance(content, str):
                         source_error = validate_source_only_response(content)
                         if source_error is not None:
                             result = source_error
+                            tracker.record_malformed_source()
                             print(f"\n  Logo output:\n{result}\n")
                             append_chat_log(
                                 chat_log,
@@ -2538,6 +3091,7 @@ def main() -> None:
                             )
                             messages.append({
                                 "role": "tool",
+                                "name": "run_logo",
                                 "content": result,
                             })
                             logo_retry_result = result
@@ -2559,21 +3113,14 @@ def main() -> None:
                                 "- Running Logo]\n"
                                 f"{source}\n  [/Running Logo]"
                             )
-                            if logo_binary is None:
-                                if args.backend == "wx":
+                            if args.backend == "wx":
+                                if logo_binary is None:
                                     result = (
                                         "Error: No wx UCBLogo binary found. "
                                         "Pass --wx-bin or set UCBLOGO_WX_BIN."
                                     )
                                 else:
-                                    result = (
-                                        "Error: No executable UCBLogo binary found. "
-                                        "Build the Unix terminal target or pass "
-                                        "--logo-bin."
-                                    )
-                            else:
-                                try:
-                                    if args.backend == "wx":
+                                    try:
                                         result = run_wx_logo(
                                             source,
                                             logo_binary,
@@ -2583,24 +3130,23 @@ def main() -> None:
                                             wx_stdio=args.wx_stdio,
                                             timeout_seconds=args.logo_timeout,
                                         )
-                                    else:
-                                        if args.persistent_terminal:
-                                            result = run_persistent_logo(
-                                                source,
-                                                logo_binary,
-                                                timeout_seconds=args.logo_timeout,
-                                                allow_dangerous=args.allow_dangerous_logo,
-                                            )
-                                        else:
-                                            result = run_logo(
-                                                source,
-                                                logo_binary,
-                                                timeout_seconds=args.logo_timeout,
-                                                allow_dangerous=args.allow_dangerous_logo,
-                                            )
+                                    except KeyboardInterrupt:
+                                        print("\n[Stopped: Interrupted]\n")
+                                        return
+                            else:
+                                try:
+                                    execution = execute_terminal_logo(
+                                        source,
+                                        logo_binary=logo_binary,
+                                        persistent_terminal=args.persistent_terminal,
+                                        allow_dangerous=args.allow_dangerous_logo,
+                                        timeout_seconds=args.logo_timeout,
+                                    )
                                 except KeyboardInterrupt:
                                     print("\n[Stopped: Interrupted]\n")
                                     return
+                                tracker.record_execution(execution)
+                                result = execution.raw_output
                             print(f"\n  Logo output:\n{result}\n")
                             append_chat_log(
                                 chat_log,
@@ -2609,6 +3155,7 @@ def main() -> None:
                             )
                             messages.append({
                                 "role": "tool",
+                                "name": "run_logo",
                                 "content": result,
                             })
                             if logo_result_needs_retry(result):
@@ -2639,12 +3186,14 @@ def main() -> None:
 
             for name, arguments in tool_calls:
                 if name == "get_logo_help":
+                    tracker.record_help_call()
                     word = arguments.get("word")
                     if not isinstance(word, str) or not word.strip():
                         result = (
                             "Error: get_logo_help requires a non-empty "
                             "'word' string."
                         )
+                        tracker.record_error("invalid_tool_arguments")
                         print(
                             f"\n  [Attempt {attempt}/{MAX_RETRIES} "
                             "- Looking Up Logo Help]\n"
@@ -2663,12 +3212,14 @@ def main() -> None:
                     append_chat_log(chat_log, "Tool: get_logo_help", result)
                     messages.append({
                         "role": "tool",
+                        "name": "get_logo_help",
                         "content": result,
                     })
                 elif name == "run_logo":
                     code = arguments.get("code")
                     if not isinstance(code, str) or not code.strip():
                         result = "Error: run_logo requires a non-empty string 'code'."
+                        tracker.record_malformed_source()
                         print(
                             f"\n  [Attempt {attempt}/{MAX_RETRIES} "
                             "- Running Logo]\n"
@@ -2678,20 +3229,14 @@ def main() -> None:
                             f"\n  [Attempt {attempt}/{MAX_RETRIES} - Running Logo]"
                             f"\n{code}\n  [/Running Logo]"
                         )
-                        if logo_binary is None:
-                            if args.backend == "wx":
+                        if args.backend == "wx":
+                            if logo_binary is None:
                                 result = (
                                     "Error: No wx UCBLogo binary found. "
                                     "Pass --wx-bin or set UCBLOGO_WX_BIN."
                                 )
                             else:
-                                result = (
-                                    "Error: No executable UCBLogo binary found. "
-                                    "Build the Unix terminal target or pass --logo-bin."
-                                )
-                        else:
-                            try:
-                                if args.backend == "wx":
+                                try:
                                     result = run_wx_logo(
                                         code,
                                         logo_binary,
@@ -2701,28 +3246,28 @@ def main() -> None:
                                         wx_stdio=args.wx_stdio,
                                         timeout_seconds=args.logo_timeout,
                                     )
-                                else:
-                                    if args.persistent_terminal:
-                                        result = run_persistent_logo(
-                                            code,
-                                            logo_binary,
-                                            timeout_seconds=args.logo_timeout,
-                                            allow_dangerous=args.allow_dangerous_logo,
-                                        )
-                                    else:
-                                        result = run_logo(
-                                            code,
-                                            logo_binary,
-                                            timeout_seconds=args.logo_timeout,
-                                            allow_dangerous=args.allow_dangerous_logo,
-                                        )
+                                except KeyboardInterrupt:
+                                    print("\n[Stopped: Interrupted]\n")
+                                    return
+                        else:
+                            try:
+                                execution = execute_terminal_logo(
+                                    code,
+                                    logo_binary=logo_binary,
+                                    persistent_terminal=args.persistent_terminal,
+                                    allow_dangerous=args.allow_dangerous_logo,
+                                    timeout_seconds=args.logo_timeout,
+                                )
                             except KeyboardInterrupt:
                                 print("\n[Stopped: Interrupted]\n")
                                 return
+                            tracker.record_execution(execution)
+                            result = execution.raw_output
                     print(f"\n  Logo output:\n{result}\n")
                     append_chat_log(chat_log, "Tool: run_logo", result)
                     messages.append({
                         "role": "tool",
+                        "name": "run_logo",
                         "content": result,
                     })
                     if logo_result_needs_retry(result):
@@ -2737,14 +3282,46 @@ def main() -> None:
                         logo_retry_result = None
                 else:
                     result = f"Error: unknown tool '{name}'."
+                    tracker.record_error("unknown_tool")
                     print(f"\n  [Unknown Tool]: {name}\n")
                     print(f"  [Output]: {result}\n")
                     messages.append({
                         "role": "tool",
+                        "name": name,
                         "content": result,
                     })
         else:
             print(f"\n[Stopped: Reached max {MAX_RETRIES} attempts without a final answer.]\n")
+
+        should_capture = (
+            trajectory_file is not None
+            and (
+                bool(batch_prompt_specs)
+                or one_shot_prompt is not None
+                or args.log_interactive_trajectories
+            )
+        )
+        if (
+            should_capture
+            and trajectory_file is not None
+            and current_prompt is not None
+        ):
+            append_trajectory_record(
+                trajectory_file,
+                prompt=current_prompt,
+                model=teacher_model,
+                teacher_backend=args.teacher_backend,
+                backend=args.backend,
+                persistent_terminal=args.persistent_terminal,
+                verbosity=effective_verbosity,
+                think=args.think,
+                temperature=args.temperature,
+                top_p=args.top_p,
+                num_ctx=args.num_ctx,
+                num_predict=effective_num_predict,
+                messages=messages,
+                tracker=tracker,
+            )
 
         if one_shot_prompt is not None:
             break
