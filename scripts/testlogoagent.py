@@ -182,12 +182,60 @@ execute_terminal_logo = cast(
     Callable[..., object],
     namespace["execute_terminal_logo"],
 )
+collect_persistent_terminal_output = cast(
+    Callable[..., tuple[str, str] | None],
+    namespace["collect_persistent_terminal_output"],
+)
 
 SCRIPT = Path(__file__).with_name("logo-agent.py")
 
 
 class LogoAgentTests(unittest.TestCase):
     """Exercise executable discovery and tool-call behavior."""
+
+    mutable_state_names = (
+        "WX_PROCESS",
+        "WX_STDIN",
+        "WX_STDOUT",
+        "WX_WINDOW_ID",
+        "WX_DRIBBLE_SOURCE",
+        "WX_DRIBBLE_TARGET",
+        "WX_DRIBBLE_OFFSET",
+        "WX_DRIBBLE_ACTIVE",
+        "WX_DRIBBLE_SESSION_PID",
+        "WX_DRIBBLE_IDENTITY",
+        "TERMINAL_PROCESS",
+        "TERMINAL_TEMP_DIRECTORY",
+        "TERMINAL_MASTER_FD",
+        "TERMINAL_MARKER_COUNTER",
+    )
+
+    def setUp(self) -> None:
+        """Reset mutable Logo process state before each behavior test."""
+        self.mutable_state_snapshot = {
+            name: namespace[name]
+            for name in self.mutable_state_names
+            if name in namespace
+        }
+        namespace["WX_PROCESS"] = None
+        namespace["WX_STDIN"] = None
+        namespace["WX_STDOUT"] = None
+        namespace["WX_WINDOW_ID"] = None
+        namespace["WX_DRIBBLE_SOURCE"] = None
+        namespace["WX_DRIBBLE_TARGET"] = None
+        namespace["WX_DRIBBLE_OFFSET"] = 0
+        namespace["WX_DRIBBLE_ACTIVE"] = False
+        namespace["WX_DRIBBLE_SESSION_PID"] = None
+        namespace["WX_DRIBBLE_IDENTITY"] = None
+        namespace["TERMINAL_PROCESS"] = None
+        namespace["TERMINAL_TEMP_DIRECTORY"] = None
+        namespace["TERMINAL_MASTER_FD"] = None
+        namespace["TERMINAL_MARKER_COUNTER"] = 0
+
+    def tearDown(self) -> None:
+        """Restore mutable Logo process state after each behavior test."""
+        for name, value in self.mutable_state_snapshot.items():
+            namespace[name] = value
 
     def test_source_only_output_budget_is_not_truncated_too_soon(self) -> None:
         """Allow enough source-only generation for complete procedures."""
@@ -226,6 +274,8 @@ class LogoAgentTests(unittest.TestCase):
             / "logolib"
             / "Messages"
         )
+        if not messages_path.is_file():
+            self.skipTest(f"UCBLogo message catalog not found: {messages_path}")
         lines = messages_path.read_text(encoding="utf-8").splitlines()
 
         in_error_catalog = True
@@ -1084,6 +1134,31 @@ class LogoAgentTests(unittest.TestCase):
         self.assertFalse(cleaned.endswith("? "))
         self.assertEqual(clean_terminal_output("?\r\n"), "?")
 
+    def test_persistent_output_marks_early_process_exit(self) -> None:
+        """Return a process-close error instead of partial markerless output."""
+        process = MagicMock()
+        process.poll.return_value = 7
+        globals_map = getattr(
+            collect_persistent_terminal_output,
+            "__globals__",
+            {},
+        )
+        globals_map["TERMINAL_MASTER_FD"] = 123
+
+        with patch("select.select", return_value=([], [], [])):
+            result = collect_persistent_terminal_output(
+                process,
+                "__TEST_MARKER__",
+                1,
+            )
+
+        self.assertIsNotNone(result)
+        if result is not None:
+            stdout_text, stderr_text = result
+            self.assertEqual(stdout_text, "")
+            self.assertIn("process closed", stderr_text.lower())
+            self.assertIn("exit status 7", stderr_text)
+
     def test_persistent_logo_reuses_one_process_across_calls(self) -> None:
         """Keep terminal Logo state across separate tool calls."""
         process = MagicMock()
@@ -1360,6 +1435,7 @@ class LogoAgentTests(unittest.TestCase):
                 persistent_terminal=False,
                 verbosity="terse",
                 think=False,
+                include_thinking=False,
                 temperature=0.05,
                 top_p=0.9,
                 num_ctx=8192,
@@ -1397,6 +1473,44 @@ class LogoAgentTests(unittest.TestCase):
         self.assertEqual(record["messages"][3]["name"], "run_logo")
         self.assertEqual(record["outcome"]["status"], "success")
         self.assertEqual(record["outcome"]["final_stdout"], "5")
+
+    def test_append_trajectory_can_include_thinking(self) -> None:
+        """Preserve raw assistant thinking only under explicit opt-in."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trajectories.jsonl"
+            prompt = PromptSpec(
+                prompt_id="thinking-1",
+                prompt="Explain print.",
+                tag="tutor",
+                verbosity="verbose",
+            )
+            tracker = TrajectoryTracker(
+                model_turns=1,
+                final_status="no_run",
+            )
+            append_trajectory_record(
+                path,
+                prompt=prompt,
+                model="test-model",
+                teacher_backend="ollama",
+                backend="terminal",
+                persistent_terminal=False,
+                verbosity="verbose",
+                think=True,
+                include_thinking=True,
+                temperature=0.05,
+                top_p=0.9,
+                num_ctx=8192,
+                num_predict=512,
+                messages=[
+                    {"role": "assistant", "thinking": "raw reasoning"},
+                ],
+                tracker=tracker,
+            )
+
+            record = json.loads(path.read_text(encoding="utf-8").strip())
+
+        self.assertEqual(record["messages"][0]["thinking"], "raw reasoning")
 
     def test_classify_blocked_and_timeout_execution_results(self) -> None:
         """Classify blocked primitives and timeouts structurally."""
@@ -1474,6 +1588,7 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("--log-interactive-trajectories", result.stdout)
         self.assertIn("--teacher-model", result.stdout)
         self.assertIn("--teacher-backend", result.stdout)
+        self.assertIn("--include-thinking", result.stdout)
 
 
 if __name__ == "__main__":

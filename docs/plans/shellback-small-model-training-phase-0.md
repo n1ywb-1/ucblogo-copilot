@@ -48,6 +48,8 @@ Add these options without changing existing defaults:
 - `--teacher-model <name>`: override the model name recorded in trajectories.
 - `--teacher-backend <backend>`: record whether capture used Ollama, GitHub
   Copilot, or another generation backend.
+- `--include-thinking`: retain raw assistant thinking fields in exported
+  trajectory JSONL only when explicitly requested.
 
 Capture is off unless `--trajectory-file` is present. Interactive capture is
 off even when `--trajectory-file` is present. Only `--prompt` and

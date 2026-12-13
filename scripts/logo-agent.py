@@ -1898,7 +1898,12 @@ def collect_persistent_terminal_output(
             stdout_text = clean_terminal_output(
                 bytes(stdout_bytes).decode("utf-8", errors="replace")
             )
-            return stdout_text, ""
+            return_code = process.poll()
+            return (
+                stdout_text,
+                f"Error: UCBLogo process closed before marker "
+                f"(exit status {return_code}).",
+            )
 
     return None
 
@@ -2012,6 +2017,10 @@ def start_persistent_terminal_logo(
         return (
             f"Error: UCBLogo startup timed out after {timeout_seconds}s."
         )
+    startup_stdout, startup_stderr = startup_output
+    if startup_stderr.startswith("Error: UCBLogo process closed"):
+        close_terminal_logo()
+        return startup_stderr
     return None
 
 
@@ -2074,6 +2083,9 @@ def run_persistent_logo(
         )
 
     stdout_text, stderr_text = output
+    if stderr_text.startswith("Error: UCBLogo process closed"):
+        close_terminal_logo()
+        return stderr_text
     if stderr_text:
         stdout_text += f"\n[STDERR]\n{stderr_text}"
     return stdout_text or "(No output)"
@@ -2528,6 +2540,7 @@ def append_trajectory_record(
     persistent_terminal: bool,
     verbosity: str,
     think: bool,
+    include_thinking: bool,
     temperature: float,
     top_p: float,
     num_ctx: int,
@@ -2542,7 +2555,8 @@ def append_trajectory_record(
         clean_message = {
             key: value
             for key, value in message.items()
-            if key not in {"_stats", "thinking"}
+            if key != "_stats"
+            and (include_thinking or key != "thinking")
         }
         clean_messages.append(clean_message)
 
@@ -2755,6 +2769,14 @@ def parse_args() -> argparse.Namespace:
         help="Opt in to trajectory capture for interactive chat turns.",
     )
     parser.add_argument(
+        "--include-thinking",
+        action="store_true",
+        help=(
+            "Retain assistant thinking fields in exported trajectory JSONL "
+            "(excluded by default)."
+        ),
+    )
+    parser.add_argument(
         "--verbosity",
         choices=("source", "terse", "verbose"),
         default="terse",
@@ -2821,6 +2843,8 @@ def main() -> None:
         raise SystemExit(
             "--log-interactive-trajectories requires --trajectory-file."
         )
+    if args.include_thinking and args.trajectory_file is None:
+        raise SystemExit("--include-thinking requires --trajectory-file.")
     if args.logo_timeout <= 0:
         raise SystemExit("--logo-timeout must be greater than zero.")
     if args.ollama_timeout <= 0:
@@ -2924,6 +2948,17 @@ def main() -> None:
         f"Ollama: temperature={args.temperature}, top_p={args.top_p}, "
         f"num_ctx={args.num_ctx}, num_predict={num_predict}"
     )
+    if trajectory_file is not None:
+        capture_status = "ON" if (
+            batch_prompt_specs
+            or args.prompt is not None
+            or args.log_interactive_trajectories
+        ) else "OFF"
+        print(
+            f"Trajectory file: {trajectory_file} "
+            f"(capture={capture_status}, "
+            f"thinking={'ON' if args.include_thinking else 'OFF'})"
+        )
     load_stats = get_ollama_load_stats(args.ollama_url)
     print(format_ollama_load_stats(load_stats))
     print(f"Response verbosity: {args.verbosity}")
@@ -3315,6 +3350,7 @@ def main() -> None:
                 persistent_terminal=args.persistent_terminal,
                 verbosity=effective_verbosity,
                 think=args.think,
+                include_thinking=args.include_thinking,
                 temperature=args.temperature,
                 top_p=args.top_p,
                 num_ctx=args.num_ctx,

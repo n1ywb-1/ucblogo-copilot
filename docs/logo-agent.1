@@ -149,6 +149,55 @@ Do not enable it for untrusted prompts or unattended operation.
 Send one prompt, execute any resulting tool calls, print the result, and
 exit instead of entering the interactive chat loop.
 .TP
+.BI \-\-prompts\-file " path"
+Load standalone prompts from plain text or JSONL.
+Plain-text files use one prompt per line.
+JSONL files require one object per line with a nonempty
+.B prompt
+string and may override
+.B verbosity
+and
+.B tag
+per item.
+.TP
+.BI \-\-trajectory\-file " path"
+Append standalone
+.BR \-\-prompt " or "
+.B \-\-prompts\-file
+trajectories to JSONL.
+This is opt-in and interactive chat is excluded unless capture is explicitly
+enabled.
+.TP
+.BI \-\-dataset\-tag " label"
+Set the default trajectory tag.
+.TP
+.BI \-\-teacher\-model " name"
+Record the generating teacher model name.
+The default is
+.BR \-\-model .
+.TP
+.BI \-\-teacher\-backend " backend"
+Record
+.BR ollama ,
+.BR github\-copilot ,
+or
+.B other
+as the teacher backend.
+The default is
+.BR ollama .
+.TP
+.B \-\-log\-interactive\-trajectories
+Opt in to trajectory capture during interactive chat.
+This requires
+.BR \-\-trajectory\-file .
+.TP
+.B \-\-include\-thinking
+Retain assistant
+.B thinking
+fields in exported trajectory JSONL.
+They are excluded by default and this option requires
+.BR \-\-trajectory\-file .
+.TP
 .BI \-\-verbosity " mode"
 Select one of
 .BR source ,
