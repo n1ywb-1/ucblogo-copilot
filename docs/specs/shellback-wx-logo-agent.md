@@ -100,7 +100,9 @@ ASKLOGORUN goal
 - validate structure and policy before execution;
 - require confirmation by default;
 - enforce a dangerous-operation policy;
-- enforce an independent execution deadline;
+- enforce an independent execution deadline when the timeout feature is
+  available; before that feature exists, clearly mark execution as
+  experimental and allow the user to stop a hung run manually;
 - record and return source, result, error, attempts, history, and timing;
 - never silently rerun a side-effecting proposal.
 
@@ -207,7 +209,9 @@ Validation SHALL return stable reason codes.
 - user calls an execution word or approved tool;
 - confirmation is required by default;
 - dangerous operations require a visible policy result;
-- execution deadline is required;
+- execution deadline is required for the finished product; if the timeout
+  feature is not available in an experimental build, the UI SHALL warn that
+  a run may hang and defer timeout rather than disable execution;
 - stdout/output and structured errors are both captured;
 - side-effecting retries require fresh approval unless a reviewed
   non-interactive mode is explicit.
@@ -472,7 +476,9 @@ launcher.
 - structural/dialect validators pass;
 - dangerous-word coverage passes;
 - confirmation precedes execution;
-- execution deadline restores the interpreter;
+- when the timeout feature exists, the execution deadline restores the
+  interpreter; before then, the experimental no-timeout state is explicitly
+  warned and recorded;
 - retry count is bounded;
 - ASK words remain non-executing;
 - snapshot fixture set covers representative procedures, values, and turtle
@@ -504,7 +510,8 @@ launcher.
 
 1. Confirmation UI: prompt, wx dialog, or both.
 2. Fresh confirmation after every runtime retry or once per accepted run.
-3. Same-process execution only after a proven deadline, or snapshot-only.
+3. Exact warning and user acknowledgment for experimental runs without a
+   timeout while the core timeout feature is deferred.
 4. Which read-only native tools move into Phase 1.
 5. JSONL schema and manifest field versions.
 6. Commit failure behavior: warn-and-continue or stop launcher exit.

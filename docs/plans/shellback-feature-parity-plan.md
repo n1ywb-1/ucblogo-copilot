@@ -662,8 +662,11 @@ Pulling it forward still does not bypass its gate: the wasm internal event
 system must be ported and verified first. The timeout work SHALL NOT create
 a separate signal callback path that calls Logo directly.
 
-If a same-process deadline cannot be made safe, this requirement moves
-`ASKLOGORUN` to Phase 3 isolation and Phase 1 remains non-executing.
+If a same-process deadline cannot be made safe, the timeout requirement is
+deferred. `ASKLOGORUN` may still run in this experimental Phase 1 build,
+with the user accepting that generated code can hang until manually stopped
+or until a later timeout mechanism is added. Phase 3 snapshot execution
+remains the independent long-term isolation path.
 
 ### 10. Retry classification
 
