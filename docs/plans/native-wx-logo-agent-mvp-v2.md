@@ -170,7 +170,7 @@ and undoes its escapes.
 ## Not In The MVP
 
 * Backtick prefixes at the prompt. They are the only part that would touch
-  the line-input path. Typing `print asktext |...|` works without them.
+  the line-input path. Typing `print asktext "|...|` works without them.
 * `wxWebRequest`, a responsive window during a request, and cancelling a
   request.
 * HTTPS, redirects, API keys, streaming, tool calls, non-loopback hosts.
@@ -193,7 +193,7 @@ not depend on each other until E1.
 | B3 | 3 | `logolib/modelrequest`, `logolib/agent.post`, `tests/UnitTests-Agent.lg` | B1, B2 | With `AGENT.POST` replaced by a stub: exact request body, 2xx result, 404 result, history appended only on 2xx, `invalid history` error |
 | B4 | 2 | `logolib/asklogo`, `logolib/asklogomixed`, `logolib/asktext`, `tests/UnitTests-Agent.lg` | B3 | With the stub: each word sends its fixed system text, outputs text on 2xx, and raises a catchable error on 404 |
 | C1 | 2 | `helpfiles/modelrequest`, `helpfiles/asklogo`, `helpfiles/asklogomixed`, `helpfiles/asktext`, `helpfiles/Makefile.am`, `docs/ucblogo.texi` | B4 | Each help page prints; the manual builds |
-| E1 | 2 | none | A3, B4 | In the wx build: `print asklogo |...|` returns text from the dummy server and from real Ollama, and nothing is run |
+| E1 | 2 | none | A3, B4 | In the wx build: `print asklogo "|...|` returns text from the dummy server and from real Ollama, and nothing is run |
 
 Order: A1, A2, A3 in sequence, because they share `http.cpp`. B1 and B2 in
 parallel. Then B3, then B4, then C1. E1 last. B1 through B4 share
