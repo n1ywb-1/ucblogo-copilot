@@ -40,6 +40,10 @@ build_dry_run_command = cast(
     Callable[[object], list[str]],
     getattr(module, "build_dry_run_command"),
 )
+JobPackage = cast(
+    Callable[..., object],
+    getattr(module, "JobPackage"),
+)
 load_human_approval = cast(
     Callable[[Path, object], dict[str, object]],
     getattr(module, "load_human_approval"),
@@ -47,6 +51,14 @@ load_human_approval = cast(
 load_qa_pass = cast(
     Callable[[Path, object], dict[str, object]],
     getattr(module, "load_qa_pass"),
+)
+validate_package_commit = cast(
+    Callable[[object, object], None],
+    getattr(module, "validate_package_commit"),
+)
+sha256_file = cast(
+    Callable[[Path], str],
+    getattr(module, "sha256_file"),
 )
 
 
@@ -141,13 +153,8 @@ class UnslothJobCtlTests(unittest.TestCase):
                     "dry_run_passed": True,
                     "independent_qa": True,
                     "andon_clear": True,
-                    "head_sha": subprocess.run(
-                        ["git", "rev-parse", "HEAD"],
-                        check=True,
-                        capture_output=True,
-                        text=True,
-                    ).stdout.strip(),
-                    "worktree_clean": True,
+                    "package_commit": "a" * 40,
+                    "package_worktree_clean": True,
                     "public_script_commit": "a" * 40,
                     "public_manifest_commit": "b" * 40,
                     "public_jobctl_commit": "c" * 40,
@@ -191,6 +198,64 @@ class UnslothJobCtlTests(unittest.TestCase):
             package = load_package(script_path, wrong_path)
             with self.assertRaisesRegex(ValueError, "a10g-small"):
                 validate_package(package)
+
+    def test_package_commit_survives_evidence_only_commits(self) -> None:
+        """Allow QA evidence after the frozen package commit."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            repository = Path(directory_name)
+
+            def git(*args: str) -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    ["git", "-C", str(repository), *args],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+
+            git("init", "-q")
+            git("config", "user.email", "qa@example.invalid")
+            git("config", "user.name", "QA Test")
+            script_path = repository / "smoke.py"
+            jobctl_path = repository / "jobctl.py"
+            manifest_path = repository / "job.json"
+            script_path.write_text("script\n", encoding="utf-8")
+            jobctl_path.write_text("controller\n", encoding="utf-8")
+            manifest_path.write_text("{}\n", encoding="utf-8")
+            git("add", "smoke.py", "jobctl.py", "job.json")
+            git("commit", "-q", "-m", "Freeze package")
+            package_commit = git("rev-parse", "HEAD").stdout.strip()
+
+            package = JobPackage(
+                repository_root=repository,
+                script_path=script_path,
+                jobctl_path=jobctl_path,
+                manifest_path=manifest_path,
+                script_sha256=sha256_file(script_path),
+                manifest_sha256=sha256_file(manifest_path),
+                manifest={},
+            )
+            evidence_path = repository / "qa-pass.json"
+            evidence_path.write_text("{}\n", encoding="utf-8")
+            git("add", "qa-pass.json")
+            git("commit", "-q", "-m", "Record QA evidence")
+
+            validate_package_commit(package, package_commit)
+
+            script_path.write_text("changed\n", encoding="utf-8")
+            changed_package = JobPackage(
+                repository_root=repository,
+                script_path=script_path,
+                jobctl_path=jobctl_path,
+                manifest_path=manifest_path,
+                script_sha256=sha256_file(script_path),
+                manifest_sha256=sha256_file(manifest_path),
+                manifest={},
+            )
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                validate_package_commit(
+                    changed_package,
+                    package_commit,
+                )
 
 
 if __name__ == "__main__":

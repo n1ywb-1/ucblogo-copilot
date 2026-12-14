@@ -75,14 +75,15 @@ before interpreting small differences.
 
 ### Repository State
 
-- HEAD: `8f6e818d56526b1a788ac1cdd0f2275271758a87`
+- HEAD before this report commit: `2badbb8`
 - Branch: `main`
-- Tracking: `main` is 26 commits ahead of `origin/main`.
-- Unstaged: `scripts/unsloth_jobctl.py`
+- Tracking: `main` is 27 commits ahead of `origin/main`.
+- Unstaged: `scripts/testunslothjobctl.py` and this report
 - Untracked: `ucblogo-code/`
 - Submodule: `ucblogo-code` is modified; no source-submodule commit was created.
-- Uncommitted package change: submit-gate hardening in
-  `scripts/unsloth_jobctl.py`.
+- Committed package change: submit-gate hardening in
+  `scripts/unsloth_jobctl.py` at `2badbb8`.
+- Pending report/test commit: this retrospective plus package-commit test updates.
 - Unsaved editor buffers cannot be inferred from Git evidence.
 
 ### QA And Review
@@ -93,7 +94,8 @@ before interpreting small differences.
 - The corrected submit-gate code has focused unit and live `--dry-run`
   evidence, but no fresh independent QA PASS or human approval artifact was
   added for the latest live HEAD.
-- Strict package tests pass locally, but live paid Job retries remain
+- Strict package tests are partially red: two package-identity tests fail after
+  the worktree guard checkpoint; live paid Job retries remain
   infrastructure-validation evidence only.
 
 ### Defects And Decisions
@@ -166,8 +168,9 @@ public package identity is revalidated.
 
 ### Next State
 
-- Commit the unstaged submit-gate update after the final package revision is
-  frozen.
+- Commit this retrospective and package-commit test update now.
+- Fix the two stale package-identity test defects in a later bounded commit.
+- Freeze the final package revision before changing submit-gate behavior.
 - Add independently signed QA PASS and human approval artifacts bound to exact
   HEAD, script, Jobctl, manifest, public revisions, and Andon state.
 - Complete public revision parity and issue #78 evidence refresh.

@@ -49,6 +49,14 @@ independent QA.
 11. Record the Job ID, URL, cost signal, duration, outcome, and adapter/model
     SHA-256 in the evidence package.
 
+The frozen package identity is a Git `package_commit`, not the repository's live
+HEAD. QA and approval records are added after the package freeze, so their
+commits may advance HEAD. The submit gate must instead prove that the current
+script, controller, and manifest blobs exactly match the recorded
+`package_commit`, remain clean in the worktree, and match the recorded public
+revisions. A later package-file change invalidates the QA and approval and
+requires a new package commit and fresh gates.
+
 ## Retry Discipline
 
 Treat a failed Job as a diagnosis problem, not a permission to retry.
