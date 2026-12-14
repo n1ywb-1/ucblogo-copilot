@@ -7,6 +7,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import math
 import os
 import platform
 import re
@@ -66,6 +67,12 @@ class TuningConfig:
     num_ctx: int
     num_predict: int
     explicit_overrides: JsonObject = field(default_factory=dict)
+    prompts_file: Path | None = None
+    logo_binary: Path | None = None
+    dataset_tag: str = "ollama-4b-baseline"
+    agent_version: str = "ollama-4b-tuning-v1"
+    run_name: str | None = None
+    run_config_path: Path | None = None
 
 
 def timestamp_slug() -> str:
@@ -332,16 +339,16 @@ def build_agent_command(
         "--no-persistent-logo",
         "--verbosity",
         "source",
-        "--prompt",
-        config.prompt,
         "--ollama-url",
         config.ollama_url,
+        "--model-config",
+        str(config.model_config_path),
         "--trajectory-file",
         str(trajectory_file),
         "--dataset-tag",
-        "ollama-4b-baseline",
+        config.dataset_tag,
         "--agent-version",
-        "ollama-4b-tuning-v1",
+        config.agent_version,
         "--chat-log-dir",
         str(chat_directory),
         "--no-history",
@@ -354,6 +361,12 @@ def build_agent_command(
         "--num-predict",
         str(config.num_predict),
     ]
+    if config.prompts_file is not None:
+        command.extend(["--prompts-file", str(config.prompts_file)])
+    else:
+        command.extend(["--prompt", config.prompt])
+    if config.logo_binary is not None:
+        command.extend(["--logo-bin", str(config.logo_binary)])
     return command, trajectory_file, chat_directory
 
 
@@ -635,10 +648,274 @@ def resolve_tuning_request_settings(
     )
 
 
+def run_config_string(
+    payload: JsonObject,
+    key: str,
+    default: str | None = None,
+) -> str | None:
+    """Read one optional nonempty string from a tuning run config."""
+    value = payload.get(key, default)
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"Run config field {key!r} must be a nonempty string.")
+    return value.strip()
+
+
+def run_config_int(
+    payload: JsonObject,
+    key: str,
+    default: int,
+) -> int:
+    """Read one integer from a tuning run config."""
+    value = payload.get(key, default)
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError(f"Run config field {key!r} must be an integer.")
+    return value
+
+
+def run_config_float(
+    payload: JsonObject,
+    key: str,
+    default: float,
+) -> float:
+    """Read one finite number from a tuning run config."""
+    value = payload.get(key, default)
+    if (
+        not isinstance(value, (int, float))
+        or isinstance(value, bool)
+        or not math.isfinite(value)
+    ):
+        raise ValueError(f"Run config field {key!r} must be a number.")
+    return float(value)
+
+
+def run_config_path(
+    payload: JsonObject,
+    key: str,
+    base_directory: Path,
+    default: Path,
+) -> Path:
+    """Resolve one run-config path relative to the config file."""
+    raw = payload.get(key)
+    if raw is None:
+        path = default
+    elif isinstance(raw, str) and raw.strip():
+        path = Path(raw).expanduser()
+    else:
+        raise ValueError(f"Run config field {key!r} must be a path string.")
+    if not path.is_absolute():
+        path = base_directory / path
+    return path.resolve()
+
+
+def parse_run_config(config_path: Path) -> TuningConfig:
+    """Load one complete, reusable Ollama tuning invocation."""
+    resolved_path = config_path.expanduser().resolve()
+    try:
+        raw_payload = json.loads(resolved_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Invalid run config JSON in {resolved_path}: {exc}"
+        ) from exc
+    payload = as_object(raw_payload)
+    if payload is None:
+        raise ValueError(f"Run config in {resolved_path} must be an object.")
+    if payload.get("schema_version") != 1:
+        raise ValueError("Run config schema_version must be 1.")
+
+    allowed_keys = {
+        "schema_version",
+        "run_name",
+        "model",
+        "base_model",
+        "prompt",
+        "prompts_file",
+        "runs",
+        "ollama_url",
+        "output_root",
+        "model_config",
+        "agent_path",
+        "logo_binary",
+        "temperature",
+        "top_p",
+        "num_ctx",
+        "num_predict",
+        "num_thread",
+        "dataset_tag",
+        "agent_version",
+        "dry_run",
+    }
+    unknown_keys = sorted(set(payload) - allowed_keys)
+    if unknown_keys:
+        raise ValueError(
+            "Unknown run config fields: " + ", ".join(unknown_keys)
+        )
+
+    run_name = run_config_string(payload, "run_name")
+    if run_name is None:
+        raise ValueError("Run config field 'run_name' is required.")
+    if Path(run_name).name != run_name or run_name in {".", ".."}:
+        raise ValueError("Run config field 'run_name' must be one path name.")
+
+    prompt = run_config_string(payload, "prompt")
+    prompts_file = (
+        run_config_path(
+            payload,
+            "prompts_file",
+            resolved_path.parent,
+            resolved_path.parent,
+        )
+        if payload.get("prompts_file") is not None
+        else None
+    )
+    if prompt is not None and prompts_file is not None:
+        raise ValueError(
+            "Run config cannot contain both 'prompt' and 'prompts_file'."
+        )
+    if prompt is None and prompts_file is None:
+        prompt = PROMPT
+    if prompts_file is not None:
+        if not prompts_file.is_file():
+            raise ValueError(f"Prompt suite not found at {prompts_file}")
+        prompt_label = f"Prompt suite: {prompts_file}"
+    else:
+        prompt_label = prompt or PROMPT
+
+    ollama_url = normalize_ollama_url(
+        run_config_string(
+            payload,
+            "ollama_url",
+            OLLAMA_URL,
+        )
+        or OLLAMA_URL
+    )
+    temperature = run_config_float(payload, "temperature", 0.05)
+    top_p = run_config_float(payload, "top_p", 0.9)
+    num_ctx = run_config_int(payload, "num_ctx", 4096)
+    num_predict = run_config_int(payload, "num_predict", 512)
+    runs = run_config_int(payload, "runs", 1)
+    num_thread_value = payload.get("num_thread")
+    if (
+        num_thread_value is not None
+        and (
+            not isinstance(num_thread_value, int)
+            or isinstance(num_thread_value, bool)
+        )
+    ):
+        raise ValueError("Run config field 'num_thread' must be an integer.")
+    dry_run = payload.get("dry_run", False)
+    if not isinstance(dry_run, bool):
+        raise ValueError("Run config field 'dry_run' must be true or false.")
+    if runs <= 0:
+        raise ValueError("Run config field 'runs' must be greater than zero.")
+    if not 0.0 <= temperature <= 2.0:
+        raise ValueError(
+            "Run config field 'temperature' must be from 0.0 through 2.0."
+        )
+    if not 0.0 < top_p <= 1.0:
+        raise ValueError(
+            "Run config field 'top_p' must be greater than 0.0 and at most 1.0."
+        )
+    if num_ctx <= 0 or num_predict <= 0:
+        raise ValueError(
+            "Run config fields 'num_ctx' and 'num_predict' "
+            "must be greater than zero."
+        )
+    if num_thread_value is not None and num_thread_value <= 0:
+        raise ValueError(
+            "Run config field 'num_thread' must be greater than zero."
+        )
+
+    base_model = run_config_string(payload, "base_model", MODEL) or MODEL
+    model = run_config_string(payload, "model", base_model) or base_model
+    if num_thread_value is not None:
+        model = f"ucblogo-4b-t{num_thread_value}"
+    model_config_path = run_config_path(
+        payload,
+        "model_config",
+        resolved_path.parent,
+        DEFAULT_MODEL_CONFIG_PATH,
+    )
+    output_root = run_config_path(
+        payload,
+        "output_root",
+        resolved_path.parent,
+        Path.home() / "ucblogo-pipeline",
+    )
+    agent_path = run_config_path(
+        payload,
+        "agent_path",
+        resolved_path.parent,
+        Path(__file__).with_name("logo-agent.py"),
+    )
+    logo_binary = (
+        run_config_path(
+            payload,
+            "logo_binary",
+            resolved_path.parent,
+            resolved_path.parent,
+        )
+        if payload.get("logo_binary") is not None
+        else None
+    )
+    explicit_overrides: JsonObject = {
+        "temperature": temperature,
+        "top_p": top_p,
+        "num_ctx": num_ctx,
+        "num_predict": num_predict,
+    }
+    return TuningConfig(
+        model=model,
+        base_model=base_model,
+        num_thread=num_thread_value,
+        prompt=prompt_label,
+        runs=runs,
+        ollama_url=ollama_url,
+        output_root=output_root,
+        dry_run=dry_run,
+        context_sweep=False,
+        model_config_path=model_config_path,
+        summarize_run=None,
+        agent_path=agent_path,
+        temperature=temperature,
+        top_p=top_p,
+        num_ctx=num_ctx,
+        num_predict=num_predict,
+        explicit_overrides=explicit_overrides,
+        prompts_file=prompts_file,
+        logo_binary=logo_binary,
+        dataset_tag=(
+            run_config_string(
+                payload,
+                "dataset_tag",
+                "ollama-4b-baseline",
+            )
+            or "ollama-4b-baseline"
+        ),
+        agent_version=(
+            run_config_string(
+                payload,
+                "agent_version",
+                "ollama-4b-tuning-v1",
+            )
+            or "ollama-4b-tuning-v1"
+        ),
+        run_name=run_name,
+        run_config_path=resolved_path,
+    )
+
+
 def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
     """Parse hardware-tuning command-line options."""
     parser = argparse.ArgumentParser(
         description="Run repeatable Ollama 4B baselines through the Logo agent.",
+    )
+    parser.add_argument(
+        "--run-config",
+        type=Path,
+        default=None,
+        help="Load a complete tuning invocation from a JSON run artifact.",
     )
     parser.add_argument(
         "--runs",
@@ -725,6 +1002,11 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         help="Fixed baseline output token limit (overrides model config).",
     )
     args = parser.parse_args(argv)
+    if args.run_config is not None:
+        try:
+            return parse_run_config(args.run_config)
+        except (OSError, ValueError) as exc:
+            parser.error(f"Invalid --run-config: {exc}")
     if args.runs <= 0:
         parser.error("--runs must be greater than zero.")
     if (
@@ -1160,13 +1442,23 @@ def run_context_sweep(config: TuningConfig) -> Path:
 
 def run_baseline(config: TuningConfig) -> Path:
     """Run matched 4B baselines and append one tuning ledger."""
-    run_directory = (
-        config.output_root
-        / "ollama-tuning"
-        / f"{timestamp_slug()}-4b-numctx-{config.num_ctx}"
+    run_directory_name = config.run_name or (
+        f"{timestamp_slug()}-4b-numctx-{config.num_ctx}"
     )
-    run_directory.mkdir(parents=True, exist_ok=True)
+    run_directory = config.output_root / "ollama-tuning" / run_directory_name
+    if config.run_config_path is not None and run_directory.exists():
+        raise RuntimeError(
+            f"Run output already exists at {run_directory}; "
+            "choose a unique run_name."
+        )
+    run_directory.mkdir(parents=True, exist_ok=False)
     ledger = run_directory / "tuning-ledger.jsonl"
+    run_config_artifact = run_directory / "run-config.json"
+    run_config_sha256: str | None = None
+    if config.run_config_path is not None:
+        run_config_bytes = config.run_config_path.read_bytes()
+        run_config_artifact.write_bytes(run_config_bytes)
+        run_config_sha256 = hashlib.sha256(run_config_bytes).hexdigest()
     if config.num_thread is not None and not config.dry_run:
         create_thread_variant(
             config,
@@ -1249,6 +1541,11 @@ def run_baseline(config: TuningConfig) -> Path:
             ).isoformat(),
             "model": config.model,
             "prompt": config.prompt,
+            **(
+                {"prompts_file": str(config.prompts_file)}
+                if config.prompts_file is not None
+                else {}
+            ),
             "phase": "baseline",
             "runs": config.runs,
             "base_model": config.base_model,
@@ -1267,6 +1564,15 @@ def run_baseline(config: TuningConfig) -> Path:
             "composed_model_config": composed_model_config,
             "composed_model_config_path": str(composed_config_path),
             "snapshot_path": str(run_directory / "snapshot.json"),
+            **(
+                {
+                    "run_config_source": str(config.run_config_path),
+                    "run_config_artifact_path": str(run_config_artifact),
+                    "run_config_sha256": run_config_sha256,
+                }
+                if config.run_config_path is not None
+                else {}
+            ),
             "dry_run": config.dry_run,
         },
     )

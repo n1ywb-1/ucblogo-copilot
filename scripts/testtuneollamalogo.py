@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
 import json
 import subprocess
 import sys
@@ -109,6 +110,77 @@ class TuneOllamaLogoTests(unittest.TestCase):
             getattr(config, "context_sweep"),
         )
         self.assertTrue(context_sweep)
+
+    def test_parse_args_loads_complete_run_config(self) -> None:
+        """Load future tuning settings from one reusable JSON artifact."""
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            directory = Path(temporary_directory)
+            prompts_path = directory / "prompts.jsonl"
+            prompts_path.write_text(
+                '{"prompt":"print hello world"}\n',
+                encoding="utf-8",
+            )
+            run_config_path = directory / "run-config.json"
+            run_config_path.write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "run_name": "top-p-1.00",
+                    "prompts_file": prompts_path.name,
+                    "runs": 1,
+                    "output_root": ".",
+                    "temperature": 0.05,
+                    "top_p": 1.0,
+                    "num_ctx": 4096,
+                    "num_predict": 512,
+                    "dataset_tag": "top-p-tuning",
+                    "agent_version": "commit-under-test",
+                }),
+                encoding="utf-8",
+            )
+
+            config = parse_args(["--run-config", str(run_config_path)])
+
+            self.assertEqual(
+                cast(str | None, getattr(config, "run_name")),
+                "top-p-1.00",
+            )
+            self.assertEqual(
+                cast(Path | None, getattr(config, "prompts_file")),
+                prompts_path.resolve(),
+            )
+            self.assertEqual(cast(float, getattr(config, "top_p")), 1.0)
+            self.assertEqual(
+                cast(Path, getattr(config, "output_root")),
+                directory.resolve(),
+            )
+            self.assertEqual(
+                cast(Path | None, getattr(config, "run_config_path")),
+                run_config_path.resolve(),
+            )
+            self.assertEqual(
+                cast(
+                    dict[str, object],
+                    getattr(config, "explicit_overrides"),
+                ),
+                {
+                    "temperature": 0.05,
+                    "top_p": 1.0,
+                    "num_ctx": 4096,
+                    "num_predict": 512,
+                },
+            )
+
+    def test_parse_args_rejects_nonfinite_run_config_number(self) -> None:
+        """Reject non-finite JSON sampling values before a model run."""
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            run_config_path = Path(temporary_directory) / "run-config.json"
+            run_config_path.write_text(
+                '{"schema_version":1,"run_name":"invalid","top_p":NaN}\n',
+                encoding="utf-8",
+            )
+
+            with self.assertRaises(SystemExit):
+                parse_args(["--run-config", str(run_config_path)])
 
     def test_request_settings_use_config_and_explicit_override(self) -> None:
         """Load 4B request defaults and permit explicit run values."""
@@ -267,6 +339,51 @@ class TuneOllamaLogoTests(unittest.TestCase):
         self.assertTrue(str(trajectory).endswith("run-002.jsonl"))
         self.assertTrue(str(chat_directory).endswith("chats"))
 
+    def test_build_agent_command_supports_prompt_suite_config(self) -> None:
+        """Use suite, binary, and artifact paths from a run config."""
+        config = TuningConfig(
+            model=MODEL,
+            base_model=MODEL,
+            num_thread=None,
+            prompt="Prompt suite: prompts.jsonl",
+            runs=1,
+            ollama_url="http://127.0.0.1:11434",
+            output_root=Path("/tmp/tuning"),
+            dry_run=True,
+            context_sweep=False,
+            model_config_path=Path("/tmp/ollama.json"),
+            summarize_run=None,
+            agent_path=Path("/tmp/logo-agent.py"),
+            temperature=0.05,
+            top_p=1.0,
+            num_ctx=4096,
+            num_predict=512,
+            prompts_file=Path("/tmp/prompts.jsonl"),
+            logo_binary=Path("/tmp/ucblogo"),
+            dataset_tag="top-p-tuning",
+            agent_version="candidate-commit",
+        )
+
+        command, _trajectory, _chat_directory = build_agent_command(
+            config,
+            Path("/tmp/tuning-run"),
+            1,
+        )
+
+        self.assertIn("--prompts-file", command)
+        self.assertNotIn("--prompt", command)
+        self.assertIn("/tmp/prompts.jsonl", command)
+        self.assertIn("--logo-bin", command)
+        self.assertIn("/tmp/ucblogo", command)
+        self.assertEqual(
+            command[command.index("--dataset-tag") + 1],
+            "top-p-tuning",
+        )
+        self.assertEqual(
+            command[command.index("--agent-version") + 1],
+            "candidate-commit",
+        )
+
     def test_context_chart_writes_csv_and_svg(self) -> None:
         """Write a machine-readable and visual context comparison."""
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -352,6 +469,60 @@ class TuneOllamaLogoTests(unittest.TestCase):
             self.assertIn("summary_created", events)
             composed_path = run_directory / "composed-model-config.json"
             self.assertTrue(composed_path.is_file())
+
+    def test_dry_run_preserves_run_config_artifact(self) -> None:
+        """Persist the source manifest and fingerprint with the run."""
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            directory = Path(temporary_directory)
+            prompts_path = directory / "prompts.jsonl"
+            prompts_path.write_text(
+                '{"prompt":"print hello world"}\n',
+                encoding="utf-8",
+            )
+            source_config = directory / "source-run-config.json"
+            source_config.write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "run_name": "configured-dry-run",
+                    "prompts_file": prompts_path.name,
+                    "output_root": ".",
+                    "dry_run": True,
+                }, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            config = parse_args(["--run-config", str(source_config)])
+            with (
+                patch.object(
+                    module,
+                    "snapshot_hardware",
+                    return_value={"cpu": "test"},
+                ),
+                patch.object(
+                    module,
+                    "snapshot_ollama",
+                    return_value={"version": "test"},
+                ),
+            ):
+                run_directory = run_baseline(config)
+
+            artifact = run_directory / "run-config.json"
+            self.assertEqual(
+                artifact.read_bytes(),
+                source_config.read_bytes(),
+            )
+            ledger_record = json.loads(
+                (run_directory / "tuning-ledger.jsonl")
+                .read_text(encoding="utf-8")
+                .splitlines()[0]
+            )
+            self.assertEqual(
+                ledger_record["run_config_artifact_path"],
+                str(artifact),
+            )
+            self.assertEqual(
+                ledger_record["run_config_sha256"],
+                hashlib.sha256(source_config.read_bytes()).hexdigest(),
+            )
 
     def test_summary_reuses_agent_trajectory_and_chat_paths(self) -> None:
         """Summarize outcomes without copying agent response data."""
