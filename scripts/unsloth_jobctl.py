@@ -70,14 +70,7 @@ def load_package(
     script_path = script_path.expanduser().resolve()
     manifest_path = manifest_path.expanduser().resolve()
     jobctl_path = Path(__file__).resolve()
-    repository_root = repository_root_for(manifest_path)
-    for path in (script_path, jobctl_path, manifest_path):
-        try:
-            path.relative_to(repository_root)
-        except ValueError as exc:
-            raise ValueError(
-                f"Package path is outside the Git worktree: {path}"
-            ) from exc
+    repository_root = repository_root_for(jobctl_path)
     manifest = as_object(
         json.loads(manifest_path.read_text(encoding="utf-8")),
         "Job manifest",
