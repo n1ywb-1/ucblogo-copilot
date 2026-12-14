@@ -168,10 +168,17 @@ def run_trials(
     max_attempts: int,
     telemetry_path: Path,
     accepted_output: Path,
+    timeout_seconds: int = 180,
 ) -> GateRunResult:
     """Run generation and gating until one response is accepted."""
     if max_attempts <= 0:
         raise ValueError("max_attempts must be positive.")
+    if timeout_seconds <= 0:
+        raise ValueError("timeout_seconds must be positive.")
+    if accepted_output.exists() or accepted_output.is_symlink():
+        if accepted_output.is_dir() and not accepted_output.is_symlink():
+            raise ValueError("accepted_output must not be a directory.")
+        accepted_output.unlink()
     prompt_sha256 = hashlib.sha256(
         prompt.encode("utf-8"),
     ).hexdigest()
@@ -203,6 +210,7 @@ def run_trials(
             ).hexdigest(),
             "prompt_cycle": (attempt - 1) // 3 + 1,
             "prompt_cycle_attempt": (attempt - 1) % 3 + 1,
+            "timeout_seconds": timeout_seconds,
         }
         try:
             generated = subprocess.run(
@@ -210,7 +218,14 @@ def run_trials(
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=timeout_seconds,
             )
+        except subprocess.TimeoutExpired:
+            record.update({
+                "generator_result": "timeout",
+                "failure_category": "generator_timeout",
+                "gate_result": "skipped",
+            })
         except OSError:
             record.update({
                 "generator_result": "error",
@@ -238,27 +253,40 @@ def run_trials(
                     if kind == "object"
                     else [*gate_command, kind]
                 )
-                gated = subprocess.run(
-                    gate_args,
-                    input=generated.stdout,
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
-                record.update({
-                    "gate_result": (
-                        "passed"
-                        if gated.returncode == 0
-                        else "failed"
-                    ),
-                    "gate_exit_code": gated.returncode,
-                })
-                if gated.returncode == 0:
-                    record["failure_category"] = None
-                else:
-                    record["failure_category"] = gate_failure_category(
-                        gated.stderr,
+                try:
+                    gated = subprocess.run(
+                        gate_args,
+                        input=generated.stdout,
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                        timeout=timeout_seconds,
                     )
+                except subprocess.TimeoutExpired:
+                    record.update({
+                        "gate_result": "timeout",
+                        "failure_category": "gate_timeout",
+                    })
+                except OSError:
+                    record.update({
+                        "gate_result": "error",
+                        "failure_category": "gate_launch",
+                    })
+                else:
+                    record.update({
+                        "gate_result": (
+                            "passed"
+                            if gated.returncode == 0
+                            else "failed"
+                        ),
+                        "gate_exit_code": gated.returncode,
+                    })
+                    if gated.returncode == 0:
+                        record["failure_category"] = None
+                    else:
+                        record["failure_category"] = gate_failure_category(
+                            gated.stderr,
+                        )
         record["finished_at"] = utc_now()
         record["elapsed_ms"] = round(
             (time.perf_counter() - started) * 1000,
@@ -315,6 +343,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--attempts", type=int, default=10)
+    parser.add_argument("--timeout", type=int, default=180)
     parser.add_argument(
         "--telemetry",
         type=Path,
@@ -354,6 +383,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_attempts=args.attempts,
             telemetry_path=args.telemetry,
             accepted_output=args.accepted_output,
+            timeout_seconds=args.timeout,
         )
     except (GateRunError, OSError, ValueError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)

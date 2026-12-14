@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,6 +20,26 @@ from prepare_hf_dataset import prepare_dataset  # noqa: E402
 
 class PrepareHFDatasetTests(unittest.TestCase):
     """Exercise smoke-dataset ShareGPT conversion."""
+
+    def test_package_style_help_imports_shared_helper(self) -> None:
+        """Support execution through the scripts namespace package."""
+        repository_root = Path(__file__).resolve().parent.parent
+
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "scripts.prepare_hf_dataset",
+                "--help",
+            ],
+            cwd=repository_root,
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_prepare_dataset_requires_28_rows(self) -> None:
         """Reject exports that are incomplete or over-expanded."""

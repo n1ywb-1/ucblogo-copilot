@@ -5,10 +5,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Sequence, TypeAlias
 
-from hashing import sha256_bytes
+
+SCRIPT_DIRECTORY = Path(__file__).resolve().parent
+if str(SCRIPT_DIRECTORY) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIRECTORY))
+
+from hashing import sha256_bytes  # noqa: E402
 
 
 JsonObject: TypeAlias = dict[str, object]

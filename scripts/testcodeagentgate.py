@@ -194,6 +194,7 @@ class CodeAgentGateTests(unittest.TestCase):
             directory = Path(directory_name)
             telemetry = directory / "telemetry.jsonl"
             accepted = directory / "accepted.py"
+            accepted.write_text("stale accepted source", encoding="utf-8")
             with patch(
                 "codeagentgate.subprocess.run",
                 side_effect=attempts,
@@ -219,9 +220,103 @@ class CodeAgentGateTests(unittest.TestCase):
             records = telemetry.read_text(
                 encoding="utf-8",
             ).splitlines()
+            self.assertFalse(accepted.exists())
 
         self.assertEqual(len(records), 3)
-        self.assertFalse(accepted.exists())
+
+    def test_retries_gate_launch_and_records_timeout_failures(self) -> None:
+        """Bound child execution and preserve safe failure telemetry."""
+        attempts = [
+            completed(0, stdout="generated source"),
+            OSError("gate launch failed"),
+            completed(0, stdout="generated source"),
+            subprocess.TimeoutExpired(["gate"], 17),
+            completed(0, stdout="accepted source"),
+            completed(0, stdout="PASS"),
+        ]
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            telemetry = directory / "telemetry.jsonl"
+            accepted = directory / "accepted.py"
+            with patch(
+                "codeagentgate.subprocess.run",
+                side_effect=attempts,
+            ) as run:
+                result = run_trials(
+                    generator_command=["generator"],
+                    gate_command=["gate"],
+                    kind="file",
+                    model="test-model",
+                    language="Python",
+                    runtime="CPython",
+                    prompt_variant="minimal",
+                    prompt_profile="generic",
+                    prompt="private task text",
+                    max_attempts=3,
+                    timeout_seconds=17,
+                    telemetry_path=telemetry,
+                    accepted_output=accepted,
+                )
+            records = [
+                json.loads(line)
+                for line in telemetry.read_text(
+                    encoding="utf-8",
+                ).splitlines()
+            ]
+
+        self.assertEqual(result.attempt, 3)
+        self.assertEqual(
+            [record["failure_category"] for record in records],
+            ["gate_launch", "gate_timeout", None],
+        )
+        self.assertEqual(records[2]["generator_result"], "passed")
+        self.assertTrue(all(
+            call.kwargs["timeout"] == 17
+            for call in run.call_args_list
+        ))
+
+    def test_retries_generator_timeout_with_telemetry(self) -> None:
+        """Continue after a bounded generator timeout."""
+        attempts = [
+            subprocess.TimeoutExpired(["generator"], 9),
+            completed(0, stdout="accepted source"),
+            completed(0, stdout="PASS"),
+        ]
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            telemetry = directory / "telemetry.jsonl"
+            with patch(
+                "codeagentgate.subprocess.run",
+                side_effect=attempts,
+            ):
+                result = run_trials(
+                    generator_command=["generator"],
+                    gate_command=["gate"],
+                    kind="file",
+                    model="test-model",
+                    language="Python",
+                    runtime="CPython",
+                    prompt_variant="minimal",
+                    prompt_profile="generic",
+                    prompt="private task text",
+                    max_attempts=2,
+                    timeout_seconds=9,
+                    telemetry_path=telemetry,
+                    accepted_output=directory / "accepted.py",
+                )
+            records = [
+                json.loads(line)
+                for line in telemetry.read_text(
+                    encoding="utf-8",
+                ).splitlines()
+            ]
+
+        self.assertEqual(result.attempt, 2)
+        self.assertEqual(
+            records[0]["failure_category"],
+            "generator_timeout",
+        )
+        self.assertEqual(records[0]["gate_result"], "skipped")
 
 
 if __name__ == "__main__":
