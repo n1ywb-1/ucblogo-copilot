@@ -83,6 +83,30 @@ class CheckJsonHelperTests(unittest.TestCase):
                 with self.assertRaises(SnippetError):
                     validate_snippet(source)
 
+    def test_rejects_pep695_type_parameters(self) -> None:
+        """Reject function type parameters before executing generated code."""
+        sources = (
+            (
+                "def as_object[T](value: object, label: str) -> "
+                "dict[str, object]:\n"
+                "    if not isinstance(value, dict):\n"
+                '        raise ValueError(f"{label} must be a JSON object.")\n'
+                "    return {str(key): item for key, item in value.items()}\n"
+            ),
+            (
+                "def as_object[T: marker()](value: object, label: str) -> "
+                "dict[str, object]:\n"
+                "    if not isinstance(value, dict):\n"
+                '        raise ValueError(f"{label} must be a JSON object.")\n'
+                "    return {str(key): item for key, item in value.items()}\n"
+            ),
+        )
+
+        for source in sources:
+            with self.subTest(source=source):
+                with self.assertRaises(SnippetError):
+                    validate_snippet(source)
+
 
 if __name__ == "__main__":
     unittest.main()

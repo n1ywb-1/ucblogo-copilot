@@ -125,6 +125,8 @@ def validate_snippet(source: str) -> ast.Module:
     function = module.body[0]
     if function.name != "as_object":
         raise SnippetError("Function must be named as_object.")
+    if function.type_params:
+        raise SnippetError("Function type parameters are not allowed.")
     if function.decorator_list:
         raise SnippetError("Function must not have decorators.")
     arguments = function.args

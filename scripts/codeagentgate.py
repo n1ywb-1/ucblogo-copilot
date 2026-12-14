@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -64,6 +65,31 @@ def append_telemetry(path: Path, record: JsonObject) -> None:
         handle.write(encoded)
         handle.flush()
         os.fsync(handle.fileno())
+
+
+def atomic_write_text(path: Path, text: str) -> None:
+    """Atomically publish UTF-8 text and sync it before replacement."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    file_descriptor, temporary_name = tempfile.mkstemp(
+        dir=path.parent,
+        prefix=f".{path.name}.",
+    )
+    temporary_path = Path(temporary_name)
+    try:
+        with os.fdopen(file_descriptor, "w", encoding="utf-8") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        temporary_path.replace(path)
+        directory_descriptor = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory_descriptor)
+        finally:
+            os.close(directory_descriptor)
+    except BaseException:
+        if temporary_path.exists():
+            temporary_path.unlink()
+        raise
 
 
 def gate_failure_category(stderr: str) -> str:
@@ -178,7 +204,12 @@ def run_trials(
     if accepted_output.exists() or accepted_output.is_symlink():
         if accepted_output.is_dir() and not accepted_output.is_symlink():
             raise ValueError("accepted_output must not be a directory.")
-        accepted_output.unlink()
+        try:
+            accepted_output.unlink()
+        except OSError as exc:
+            raise GateRunError(
+                "could not remove stale accepted output"
+            ) from exc
     prompt_sha256 = hashlib.sha256(
         prompt.encode("utf-8"),
     ).hexdigest()
@@ -291,7 +322,6 @@ def run_trials(
         record["elapsed_ms"] = round(
             (time.perf_counter() - started) * 1000,
         )
-        append_telemetry(telemetry_path, record)
         failure_category = record.get("failure_category")
         previous_category = (
             failure_category
@@ -299,15 +329,23 @@ def run_trials(
             else None
         )
         if record.get("gate_result") == "passed":
-            accepted_output.parent.mkdir(parents=True, exist_ok=True)
-            accepted_output.write_text(
-                generated.stdout,
-                encoding="utf-8",
-            )
+            try:
+                atomic_write_text(accepted_output, generated.stdout)
+            except OSError as exc:
+                record.update({
+                    "gate_result": "write_error",
+                    "failure_category": "accepted_output_write",
+                })
+                append_telemetry(telemetry_path, record)
+                raise GateRunError(
+                    "could not publish accepted output"
+                ) from exc
+            append_telemetry(telemetry_path, record)
             return GateRunResult(
                 attempt=attempt,
                 output_length=len(generated.stdout),
             )
+        append_telemetry(telemetry_path, record)
 
     raise GateRunError(
         f"No generated response passed the gate after {max_attempts} attempts."
