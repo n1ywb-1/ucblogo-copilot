@@ -381,11 +381,11 @@ Before planning or implementation:
 
 **Stopped at:** 2026-12-14
 
-**Host HEAD:** `ba609dfe47eb05427b9c9e416e5ac8dbaf14c370`
+**Original stopped HEAD:** `ba609dfe47eb05427b9c9e416e5ac8dbaf14c370`
 
 **Package hashes:**
 
-- `scripts/unsloth_phase0_smoke.py`: `f4b2f06f38efa82bcb22a3e4ac3692606525cb743d23e4207a1ddf70f0fbe39`
+- `scripts/unsloth_phase0_smoke.py`: `f4b2f06f38efa82bcb22a3e4ac3692606525cb743d23e4207a1dd7f70f0fbe39`
 - `scripts/unsloth_jobctl.py`: `200bb1d0e2a08fba046415c738f07733e66a09a8bb640eb80b6bc963be05bbfa`
 - `config/phase0-unsloth-smoke-job.json`: `0d67d30fffc852a4f78434c04a7ef5347c147b77e7b6c952317732017c848514`
 
@@ -413,3 +413,9 @@ No fifth paid Job was submitted.
 **Next owner:** Do not submit until the exact package, public revisions,
 worktree, QA PASS, human approval, live dry-run, and issue handoff are all
 verified. Preserve the pre-existing `ucblogo-code` submodule state.
+
+**Gate defect resolution:** QA and human approval must bind to an immutable
+`package_commit`, not to the live repository HEAD. Evidence-only commits may
+advance HEAD after the package is frozen. The submit controller verifies that
+the script, controller, and manifest blobs still match the recorded package
+commit, and any package-file mutation requires fresh QA and approval.
