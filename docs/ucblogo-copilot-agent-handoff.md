@@ -376,3 +376,40 @@ Before planning or implementation:
     unassigned path conflict.
 
 <!-- Co-authored by GitHub Copilot. Scope: UCBLogo Copilot agent handoff. Active model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs. Partial-task elapsed time: 21 minutes 35 seconds, measured from 2026-12-04 15:07:05 UTC to 15:28:40 UTC. -->
+
+## Handoff: UCBLogo HF Phase 0 Smoke Training
+
+**Stopped at:** 2026-12-14
+
+**Host HEAD:** `ba609dfe47eb05427b9c9e416e5ac8dbaf14c370`
+
+**Package hashes:**
+
+- `scripts/unsloth_phase0_smoke.py`: `f4b2f06f38efa82bcb22a3e4ac3692606525cb743d23e4207a1ddf70f0fbe39`
+- `scripts/unsloth_jobctl.py`: `200bb1d0e2a08fba046415c738f07733e66a09a8bb640eb80b6bc963be05bbfa`
+- `config/phase0-unsloth-smoke-job.json`: `0d67d30fffc852a4f78434c04a7ef5347c147b77e7b6c952317732017c848514`
+
+**Public dataset:** [n1ywb-1/ucblogo-4b-phase0-smoke-v1](https://huggingface.co/datasets/n1ywb-1/ucblogo-4b-phase0-smoke-v1)
+contains 28 rows: 16 seed and 12 validation.
+
+**Existing Jobs:**
+
+1. `6b1fea75cc12545d656a6da9` — ERROR, torch/torchao mismatch.
+2. `6b1feb28cc12545d656a6fdf` — CANCELED, namespace typo.
+3. `6b1feb4ccc12545d656a7066` — ERROR, TRL `tokenizer=` incompatibility.
+4. `6b202144cc12545d656ae776` — ERROR, Triton dependency resolution conflict.
+
+No fifth paid Job was submitted.
+
+**Remaining blockers:**
+
+- exact public script/Jobctl/manifest revision binding;
+- independent QA PASS artifact;
+- exact human approval artifact;
+- fresh live dry-run and no-active-Job verification;
+- issue [#78](https://github.com/n1ywb-1/ucblogo-copilot/issues/78),
+  open with deferred closure.
+
+**Next owner:** Do not submit until the exact package, public revisions,
+worktree, QA PASS, human approval, live dry-run, and issue handoff are all
+verified. Preserve the pre-existing `ucblogo-code` submodule state.
