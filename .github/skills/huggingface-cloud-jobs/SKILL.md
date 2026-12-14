@@ -84,6 +84,31 @@ Treat a failed Job as a diagnosis problem, not a permission to retry.
   scheduling Job immediately and preserve the failed Job ID.
 - Do not repeat the same paid attempt under another name only to disguise it.
 
+## Post-Training Ollama Export
+
+Keep the paid Job at the reproducible PEFT-adapter boundary. Do not add local
+merge, GGUF conversion, quantization, Ollama import, or benchmarking to a
+touchy paid training launcher.
+
+After a successful adapter Job:
+
+1. Download the adapter by pinned revision and verify the expected tensor
+   SHA-256.
+2. Run `scripts/phase0export.py` with the exact base GGUF, pinned llama.cpp
+   checkout, repository `.venv` Python, and one worker.
+3. Preserve and hash the converted adapter GGUF, merged GGUF, final quantized
+   GGUF, and export manifest.
+4. Treat `--allow-requantize` as a warning-bearing fallback when the exact base
+   is already quantized. The released GGUF should prefer a full-precision or
+   directly quantizable base when feasible.
+5. Import the final GGUF into Ollama, run an executable UCBLogo smoke prompt,
+   then run the frozen benchmark profile comparison.
+6. Do not promote a model merely because conversion or import succeeded;
+   require held-out benchmark and human artifact review.
+
+Future model, quantization, or architecture changes require a newly proven
+export path and focused tests before updating this procedure.
+
 ## Output
 
 Return:

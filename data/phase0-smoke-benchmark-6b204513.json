@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "job_id": "6b20451383f78225c4a76103",
+  "adapter_repo": "n1ywb-1/ucblogo-4b-phase0-smoke-v1-adapter",
+  "adapter_revision": "509a8da00353423b03db6a5d37313e7d26682255",
+  "adapter_sha256": "01179b27e335fa2cec5e6d63666ae9f6f5fbe61c046018afbed29f61932d2903",
+  "base_ollama_model": "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL",
+  "base_gguf_sha256": "b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7",
+  "llama_cpp_revision": "f5b4584c7f76af92728f642124a0043436cafbc3",
+  "adapter_gguf_sha256": "c08b3fe278173ce0adb8f145d1db8f044854da858124f6dcc88cec8d4802be3c",
+  "merged_f16_sha256": "aab8d27dbc1f603bf207c1c979c3e08263ee2ab10dd191a36e5766a664845a62",
+  "final_gguf_sha256": "b840cee4b7cb9364da8508e0981959354082ed0811ab71a229cc757af04eccfe",
+  "quantization": "Q4_K_M",
+  "worker_count": 1,
+  "requantization_warning": "The exact base GGUF was already mixed-quantized, so llama-quantize required --allow-requantize. Treat this artifact as benchmark-only, not a release model.",
+  "suite": "phase0-calibration-v1",
+  "suite_sha256": "339358cc4f1d154d5ad81f680bd9bcddb986c79144305d7a529b7f87dc646cdb",
+  "baseline": {
+    "none": {
+      "matched": 6,
+      "held_out_matched": 2,
+      "total": 40
+    },
+    "minimal": {
+      "matched": 8,
+      "held_out_matched": 5,
+      "total": 40
+    }
+  },
+  "candidate": {
+    "none": {
+      "matched": 7,
+      "held_out_matched": 2,
+      "mismatched": 26,
+      "not_evaluated": 7,
+      "total": 40,
+      "run_directory": "/home/jeff/ucblogo-pipeline/logo-role-runs/student-20261214T202327Z"
+    },
+    "minimal": {
+      "matched": 9,
+      "held_out_matched": 3,
+      "mismatched": 26,
+      "not_evaluated": 5,
+      "total": 40,
+      "run_directory": "/home/jeff/ucblogo-pipeline/logo-role-runs/student-20261214T203146Z"
+    }
+  },
+  "delta": {
+    "none": {
+      "matched": 1,
+      "held_out_matched": 0
+    },
+    "minimal": {
+      "matched": 1,
+      "held_out_matched": -2
+    }
+  },
+  "promotion": "REJECT",
+  "conclusion": "The smoke model made a negligible total gain and no held-out gain under the primary no-prompt profile; it regressed held-out performance under the diagnostic minimal profile.",
+  "attribution": "Recorded by GitHub Copilot from pinned model artifacts and frozen baseline/post-training trajectories."
+}
