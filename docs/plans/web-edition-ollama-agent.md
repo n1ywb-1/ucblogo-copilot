@@ -750,6 +750,75 @@ The first shipped slice is complete when:
 10. an independent review finds no unresolved high-risk correctness, safety,
     or evaluator-reentry defect.
 
+## Independent Review Notes
+
+Independent design/code review requested on 2026-12-14. These findings are
+recorded as unresolved planning risks; no implementation is authorized or
+claimed as complete.
+
+### High: In-process timeout prerequisite is missing
+
+Phase 5 currently requires a bounded in-process Logo execution deadline and
+accepts an infinite loop only if it reaches a structured timeout. Cooperative
+yielding and the current UI event queue do not by themselves provide a timeout
+event, arm/disarm contract, stale-event cancellation, or a way to interrupt a
+blocking primitive.
+
+Before Phase 5 is approved for implementation:
+
+- define the browser timer and evaluator-safe timeout event path;
+- verify stale timeout cancellation and request identity;
+- define structured timeout result ownership;
+- verify whether blocking C primitives can be interrupted; and
+- provide an outer watchdog/termination design for operations that cannot
+  consume evaluator events.
+
+If a safe in-process deadline cannot be proven, defer `ASKLOGORUN` execution
+until the isolated Worker runtime exists. Merely setting a JavaScript timer
+or HTTP timeout does not satisfy this requirement.
+
+### Medium: Worker isolation needs a proof phase
+
+Phase 7 requires a fresh WebAssembly UCBLogo runtime in a Worker, snapshot
+replay, graphics transfer, hard termination, and capability isolation. The
+current Web Edition has Web and Node profiles, not a verified headless Worker
+profile, and the existing UI-oriented initialization cannot yet be assumed to
+instantiate there.
+
+Before Phase 7 is approved for implementation, prove:
+
+- the headless Worker build/entrypoint;
+- Worker initialization without terminal or DOM dependencies;
+- a versioned workspace snapshot schema;
+- supported and `snapshot-incomplete` state rules;
+- graphics/SVG result transfer;
+- Worker CSP and asset-loading behavior;
+- one fresh worker per run and hard termination;
+- output and memory limits; and
+- network and virtual-filesystem capability boundaries.
+
+This proof should be a separate reviewed gate rather than an assumption hidden
+inside the Phase 7 implementation.
+
+### Medium: Tool-loop history representation is ambiguous
+
+The initial `MODELREQUEST` contract says successful history gains exactly the
+user and assistant messages. The later tool loop requires assistant tool-call
+messages and tool-result messages to be sent back to Ollama. `updated-history`
+therefore cannot currently represent both contracts unambiguously.
+
+Before Phase 0 is complete, choose one explicitly documented model:
+
+1. keep caller-visible conversation history separate from the internal
+   Ollama/tool-loop message list; or
+2. include tool-call and tool-result records in `updated-history`, update the
+   exact-append rule, and define their Logo representation.
+
+The request, fixture, result, and test schemas shall use that one choice
+consistently. The first option is the current recommendation because it keeps
+the simple `MODELREQUEST` contract while allowing the agent controller to own
+transient tool rounds.
+
 ## Open Decisions
 
 The implementation stages shall resolve these before the affected exit gate:
@@ -763,6 +832,9 @@ The implementation stages shall resolve these before the affected exit gate:
 7. Which live workspace state can be represented in the worker snapshot.
 8. How much thinking output is displayed or retained.
 9. Whether local capture is deferred beyond Phase 8.
+10. Whether in-process execution is deferred until the independent Worker
+    runtime, based on the timeout prerequisite above.
+11. Which public/internal history split is adopted for tool loops.
 
 ## Execution Guard
 
@@ -771,3 +843,4 @@ implementation phase requires its own explicit authorization, focused test
 plan, independent review, and exact source scope.
 
 <!-- Co-authored by GitHub Copilot. Active model and reasoning-effort setting unavailable. Scope: Web Edition Ollama agent plan. Wall-clock time: 3m 44s measured from 2026-12-14 13:52:23 UTC to 13:56:07 UTC. Energy (kWh) and CO2: unavailable. -->
+<!-- Co-authored by GitHub Copilot. Active model and reasoning-effort setting unavailable. Scope: independent-review notes. Partial wall-clock time: 30s measured from 2026-12-14 03:12:05 UTC to 03:12:35 UTC. Energy (kWh) and CO2: unavailable. -->
