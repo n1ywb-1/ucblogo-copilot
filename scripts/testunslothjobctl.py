@@ -148,9 +148,9 @@ class UnslothJobCtlTests(unittest.TestCase):
                         text=True,
                     ).stdout.strip(),
                     "worktree_clean": True,
-                    "public_script_commit": "public-script",
-                    "public_manifest_commit": "public-manifest",
-                    "public_jobctl_commit": "public-jobctl",
+                    "public_script_commit": "a" * 40,
+                    "public_manifest_commit": "b" * 40,
+                    "public_jobctl_commit": "c" * 40,
                     "qa_pass_sha256": "qa-pass",
                     "dry_run_output_sha256": "dry-run",
                     "andon_issue": (

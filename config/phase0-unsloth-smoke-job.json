@@ -3,7 +3,7 @@
   "run_type": "smoke-only",
   "provider": "hugging-face-jobs",
   "script_sha256": "048fce43f125bd8f219ba31dc35e76f08e4718970c499e6acd917a7018897928",
-  "jobctl_sha256": "2a726f5e3b4186e1c75c4ff2b5bdd4e914cade0d469aee5cdcc9279271f37f02",
+  "jobctl_sha256": "d4a6abd8ea137b50a41849d3cdd7efcce365b77c7fd33753fea04c78526cf4ba",
   "hardware_flavor": "a10g-small",
   "timeout": "1h",
   "base_model": "unsloth/Qwen3.5-4B",
