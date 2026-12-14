@@ -21,6 +21,7 @@ from codeagentgate import (  # noqa: E402
     build_attempt_prompt,
     gate_failure_category,
     run_trials,
+    select_gate,
 )
 
 
@@ -70,12 +71,70 @@ class CodeAgentGateTests(unittest.TestCase):
         self.assertNotIn("Import+FunctionDef", prompts[1])
         self.assertIn("structure:Import+FunctionDef", prompts[2])
 
+    def test_selects_gate_by_generated_task_kind(self) -> None:
+        """Route object helpers separately from hashing helpers."""
+        self.assertEqual(
+            select_gate("object").name,
+            "checkjsonhelper.py",
+        )
+        self.assertEqual(
+            select_gate("text").name,
+            "checkhashing.py",
+        )
+
+    def test_object_gate_receives_no_hashing_kind_argument(self) -> None:
+        """Do not append a hashing-only selector to the JSON gate."""
+        attempts = [
+            completed(0, stdout="generated source"),
+            completed(0, stdout="PASS"),
+        ]
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            with patch(
+                "codeagentgate.subprocess.run",
+                side_effect=attempts,
+            ) as run:
+                run_trials(
+                    generator_command=["generator"],
+                    gate_command=["json-gate"],
+                    kind="object",
+                    model="test-model",
+                    language="Python",
+                    runtime="CPython",
+                    prompt_variant="minimal",
+                    prompt_profile="generic",
+                    prompt="private task text",
+                    max_attempts=1,
+                    telemetry_path=directory / "telemetry.jsonl",
+                    accepted_output=directory / "accepted.py",
+                )
+
+        self.assertEqual(
+            run.call_args_list[1].args[0],
+            ["json-gate"],
+        )
+
     def test_records_direct_expression_category(self) -> None:
         """Preserve the expression family without generated text."""
         category = gate_failure_category(
             "FAIL: Return expression category: direct_sha256."
         )
         self.assertEqual(category, "expression:direct_sha256")
+
+    def test_records_json_gate_categories(self) -> None:
+        """Classify JSON helper failures without retaining output."""
+        self.assertEqual(
+            gate_failure_category(
+                "FAIL: Guard must raise one ValueError."
+            ),
+            "guard_shape",
+        )
+        self.assertEqual(
+            gate_failure_category(
+                "FAIL: Valid dictionary behavior is incorrect."
+            ),
+            "behavior:valid_object",
+        )
 
     def test_retries_until_gate_passes_and_discards_failure(self) -> None:
         """Stop after the first accepted response."""

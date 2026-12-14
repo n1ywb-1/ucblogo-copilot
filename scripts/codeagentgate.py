@@ -19,6 +19,7 @@ from typing import Sequence, TypeAlias
 SCRIPT_DIRECTORY = Path(__file__).resolve().parent
 DEFAULT_GENERATOR = SCRIPT_DIRECTORY / "code-agent.py"
 DEFAULT_GATE = SCRIPT_DIRECTORY / "checkhashing.py"
+DEFAULT_JSON_GATE = SCRIPT_DIRECTORY / "checkjsonhelper.py"
 DEFAULT_MODEL = (
     "hf.co/sylvester-francis/"
     "typescript-slm-1.5b-full:Q4_K_M"
@@ -39,6 +40,13 @@ class GateRunResult:
 
     attempt: int
     output_length: int
+
+
+def select_gate(kind: str) -> Path:
+    """Return the strict gate for one generated task family."""
+    if kind == "object":
+        return DEFAULT_JSON_GATE
+    return DEFAULT_GATE
 
 
 def utc_now() -> str:
@@ -90,12 +98,29 @@ def gate_failure_category(stderr: str) -> str:
         ("Snippet must contain exactly one function.", "structure"),
         ("Function must be named", "function_name"),
         ("Function must be undecorated", "signature"),
+        ("Function must not have decorators.", "signature"),
         ("Return annotation must", "return_annotation"),
+        ("Function must return dict[str, object].", "return_annotation"),
         ("Function must have one simple argument.", "argument_shape"),
+        ("Function must have two simple arguments.", "argument_shape"),
+        ("Function arguments are incorrect.", "argument_shape"),
+        ("Function argument annotations are incorrect.", "argument_type"),
         ("Function argument annotation is incorrect.", "argument_type"),
         ("Function body must contain one return.", "body_shape"),
+        ("Function body must contain a guard and return.", "body_shape"),
+        ("Function must begin with a dict guard.", "guard_shape"),
+        ("Guard must raise one ValueError.", "guard_shape"),
+        ("Guard must raise ValueError.", "guard_shape"),
+        ("Guard must not have an else branch.", "guard_shape"),
+        ("Function must return a normalized dictionary.",
+         "return_expression"),
+        ("Function must return a dictionary comprehension.",
+         "return_expression"),
         ("Function must return a value.", "missing_value"),
         ("Return expression does not match", "expression"),
+        ("Valid dictionary behavior is incorrect.", "behavior:valid_object"),
+        ("ValueError message is incorrect.", "behavior:error_message"),
+        ("Non-dict input was accepted.", "behavior:invalid_object"),
         ("Behavior returned", "behavior"),
     )
     for marker, category in markers:
@@ -208,8 +233,13 @@ def run_trials(
                     "gate_result": "skipped",
                 })
             else:
+                gate_args = (
+                    gate_command
+                    if kind == "object"
+                    else [*gate_command, kind]
+                )
                 gated = subprocess.run(
-                    [*gate_command, kind],
+                    gate_args,
                     input=generated.stdout,
                     capture_output=True,
                     text=True,
@@ -263,7 +293,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "kind",
-        choices=("bytes", "text", "file"),
+        choices=("bytes", "text", "file", "object"),
     )
     parser.add_argument(
         "accepted_output",
@@ -313,7 +343,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         result = run_trials(
             generator_command=generator_command,
-            gate_command=[sys.executable, str(DEFAULT_GATE)],
+            gate_command=[sys.executable, str(select_gate(args.kind))],
             kind=args.kind,
             model=args.model,
             language=args.language,
