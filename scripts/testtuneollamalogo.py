@@ -350,6 +350,8 @@ class TuneOllamaLogoTests(unittest.TestCase):
             self.assertIn("planned_run", events)
             self.assertEqual(events.count("planned_run"), 2)
             self.assertIn("summary_created", events)
+            composed_path = run_directory / "composed-model-config.json"
+            self.assertTrue(composed_path.is_file())
 
     def test_summary_reuses_agent_trajectory_and_chat_paths(self) -> None:
         """Summarize outcomes without copying agent response data."""

@@ -17,9 +17,20 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Sequence, TypeAlias
+
+SCRIPT_DIRECTORY = Path(__file__).resolve().parent
+if str(SCRIPT_DIRECTORY) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIRECTORY))
+
+from ollama_config import (  # noqa: E402
+    ModelRequestSettings,
+    build_composed_model_config,
+    read_model_config,
+    resolve_model_request_settings,
+)
 
 
 MODEL = "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL"
@@ -54,6 +65,7 @@ class TuningConfig:
     top_p: float
     num_ctx: int
     num_predict: int
+    explicit_overrides: JsonObject = field(default_factory=dict)
 
 
 def timestamp_slug() -> str:
@@ -588,69 +600,26 @@ def resolve_tuning_request_settings(
     config_path: Path,
 ) -> tuple[float, float, int, int]:
     """Resolve tuning request values from config and explicit overrides."""
-    try:
-        payload = json.loads(config_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        raise ValueError(
-            f"Invalid model settings JSON in {config_path}: {exc}"
-        ) from exc
-    if not isinstance(payload, dict):
-        raise ValueError(
-            f"Model settings in {config_path} must be a JSON object."
-        )
+    payload = read_model_config(config_path)
     models = payload.get("models")
-    defaults = payload.get("default")
-    if not isinstance(models, dict) or not isinstance(defaults, dict):
-        raise ValueError(
-            f"Model settings in {config_path} require default and models objects."
-        )
-    selected = dict(defaults)
-    for model_name in (candidate_model, base_model):
-        model_settings = models.get(model_name)
-        if isinstance(model_settings, dict):
-            selected.update(model_settings)
-
-    if "temperature" not in selected:
-        selected["temperature"] = 0.05
-    if "top_p" not in selected:
-        selected["top_p"] = 0.9
-    if "num_ctx" not in selected:
-        selected["num_ctx"] = 8192
-    if "num_predict" not in selected:
-        selected["num_predict"] = 512
-
-    temperature = selected.get("temperature")
-    top_p = selected.get("top_p")
-    num_ctx = selected.get("num_ctx")
-    num_predict = selected.get("num_predict")
-    if (
-        not isinstance(temperature, (int, float))
-        or isinstance(temperature, bool)
-        or not isinstance(top_p, (int, float))
-        or isinstance(top_p, bool)
-        or not isinstance(num_ctx, int)
-        or isinstance(num_ctx, bool)
-        or num_ctx <= 0
-        or not isinstance(num_predict, int)
-        or isinstance(num_predict, bool)
-        or num_predict <= 0
-    ):
-        raise ValueError(
-            f"Model settings in {config_path} contain invalid request values."
-        )
+    model_name = (
+        candidate_model
+        if isinstance(models, dict) and candidate_model in models
+        else base_model
+    )
+    settings, _overrides = resolve_model_request_settings(
+        model_name,
+        explicit_temperature,
+        explicit_top_p,
+        explicit_num_ctx,
+        explicit_num_predict,
+        config_path,
+    )
     return (
-        explicit_temperature
-        if explicit_temperature is not None
-        else float(temperature),
-        explicit_top_p
-        if explicit_top_p is not None
-        else float(top_p),
-        explicit_num_ctx
-        if explicit_num_ctx is not None
-        else num_ctx,
-        explicit_num_predict
-        if explicit_num_predict is not None
-        else num_predict,
+        settings.temperature,
+        settings.top_p,
+        settings.num_ctx,
+        settings.num_predict,
     )
 
 
@@ -789,6 +758,15 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         )
     except (OSError, ValueError) as exc:
         parser.error(f"Invalid --model-config: {exc}")
+    explicit_overrides: JsonObject = {}
+    if args.temperature is not None:
+        explicit_overrides["temperature"] = args.temperature
+    if args.top_p is not None:
+        explicit_overrides["top_p"] = args.top_p
+    if args.num_ctx is not None:
+        explicit_overrides["num_ctx"] = args.num_ctx
+    if args.num_predict is not None:
+        explicit_overrides["num_predict"] = args.num_predict
     return TuningConfig(
         model=candidate_model,
         base_model=args.base_model,
@@ -806,6 +784,7 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         top_p=top_p,
         num_ctx=num_ctx,
         num_predict=num_predict,
+        explicit_overrides=explicit_overrides,
     )
 
 
@@ -1189,6 +1168,64 @@ def run_baseline(config: TuningConfig) -> Path:
         json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
+    if config.model_config_path.is_file():
+        model_settings = ModelRequestSettings(
+            temperature=config.temperature,
+            top_p=config.top_p,
+            num_ctx=config.num_ctx,
+            num_predict=config.num_predict,
+        )
+        composed_model_config = build_composed_model_config(
+            config.model,
+            config.model_config_path,
+            model_settings,
+            config.explicit_overrides,
+            config.ollama_url,
+            "generate",
+            False,
+            [],
+            "terminal",
+            False,
+        )
+    else:
+        composed_model_config = {
+            "schema_version": 1,
+            "model": config.model,
+            "model_config": {
+                "path": str(config.model_config_path),
+                "status": "not_found",
+                "sha256": None,
+                "payload": None,
+            },
+            "explicit_overrides": config.explicit_overrides,
+            "effective_request": {
+                "temperature": config.temperature,
+                "top_p": config.top_p,
+                "num_ctx": config.num_ctx,
+                "num_predict": config.num_predict,
+                "think": False,
+                "generate_stop": [],
+            },
+            "ollama": {
+                "base_url": config.ollama_url,
+                "api": "generate",
+            },
+            "logo": {
+                "backend": "terminal",
+                "persistent_terminal": False,
+            },
+        }
+    composed_config_path = (
+        run_directory / "composed-model-config.json"
+    )
+    composed_config_path.write_text(
+        json.dumps(
+            composed_model_config,
+            indent=2,
+            ensure_ascii=False,
+        ) + "\n",
+        encoding="utf-8",
+    )
 
     append_jsonl(
         ledger,
@@ -1214,6 +1251,9 @@ def run_baseline(config: TuningConfig) -> Path:
                 "num_ctx": config.num_ctx,
                 "num_predict": config.num_predict,
             },
+            "explicit_overrides": config.explicit_overrides,
+            "composed_model_config": composed_model_config,
+            "composed_model_config_path": str(composed_config_path),
             "snapshot_path": str(run_directory / "snapshot.json"),
             "dry_run": config.dry_run,
         },

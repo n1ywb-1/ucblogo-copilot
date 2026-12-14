@@ -25,6 +25,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Protocol, TypeAlias, cast
 
+SCRIPT_DIRECTORY = Path(__file__).resolve().parent
+if str(SCRIPT_DIRECTORY) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIRECTORY))
+
+from ollama_config import (  # noqa: E402
+    build_composed_model_config,
+    resolve_model_request_settings,
+)
+
 OLLAMA_CHAT_URL = "http://localhost:11434/api/chat"
 OLLAMA_GENERATE_URL = "http://localhost:11434/api/generate"
 OLLAMA_URL = OLLAMA_CHAT_URL
@@ -84,16 +93,6 @@ _DANGEROUS_LOGO_WORD_PATTERN = re.compile(
 
 JsonObject: TypeAlias = dict[str, object]
 ToolCall: TypeAlias = tuple[str, JsonObject]
-
-
-@dataclass(frozen=True)
-class ModelRequestSettings:
-    """Request defaults loaded for one Ollama model."""
-
-    temperature: float
-    top_p: float
-    num_ctx: int
-    num_predict: int
 
 
 @dataclass(frozen=True)
@@ -792,6 +791,7 @@ def create_chat_log(
     backend: str,
     model: str,
     verbosity: str,
+    model_request_config: JsonObject | None = None,
 ) -> Path:
     """Create a timestamped Markdown chat transcript."""
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -810,6 +810,14 @@ def create_chat_log(
         f"- Backend: `{backend}`\n"
         f"- Verbosity: `{verbosity}`\n\n"
     )
+    if model_request_config is not None:
+        header += "## Model Request Configuration\n\n```json\n"
+        header += json.dumps(
+            model_request_config,
+            indent=2,
+            ensure_ascii=False,
+        )
+        header += "\n```\n\n"
     path.write_text(header, encoding="utf-8")
     return path
 
@@ -2350,112 +2358,21 @@ def execute_terminal_logo(
     )
 
 
-def resolve_model_request_settings(
-    model: str,
-    explicit_temperature: float | None,
-    explicit_top_p: float | None,
-    explicit_num_ctx: int | None,
-    explicit_num_predict: int | None,
-    config_path: Path,
-) -> ModelRequestSettings:
-    """Resolve request settings from JSON, model overrides, and CLI values."""
-    try:
-        payload = json.loads(config_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        raise ValueError(
-            f"Invalid model settings JSON in {config_path}: {exc}"
-        ) from exc
-    if not isinstance(payload, dict):
-        raise ValueError(
-            f"Model settings in {config_path} must be a JSON object."
-        )
-    models = payload.get("models")
-    if not isinstance(models, dict):
-        raise ValueError(
-            f"Model settings in {config_path} must contain a models object."
-        )
-    default_settings = payload.get("default")
-    if not isinstance(default_settings, dict):
-        raise ValueError(
-            f"Model settings in {config_path} must contain a default object."
-        )
-
-    selected = dict(default_settings)
-    model_settings = models.get(model)
-    if isinstance(model_settings, dict):
-        selected.update(model_settings)
-
-    if "temperature" not in selected:
-        selected["temperature"] = DEFAULT_TEMPERATURE
-    if "top_p" not in selected:
-        selected["top_p"] = DEFAULT_TOP_P
-    if "num_ctx" not in selected:
-        selected["num_ctx"] = DEFAULT_NUM_CTX
-    if "num_predict" not in selected:
-        selected["num_predict"] = DEFAULT_NUM_PREDICT
-
-    temperature = selected.get("temperature")
-    top_p = selected.get("top_p")
-    num_ctx = selected.get("num_ctx")
-    num_predict = selected.get("num_predict")
-    if (
-        not isinstance(temperature, (int, float))
-        or isinstance(temperature, bool)
-        or not isinstance(top_p, (int, float))
-        or isinstance(top_p, bool)
-        or not isinstance(num_ctx, int)
-        or isinstance(num_ctx, bool)
-        or num_ctx <= 0
-        or not isinstance(num_predict, int)
-        or isinstance(num_predict, bool)
-        or num_predict <= 0
-    ):
-        raise ValueError(
-            f"Model settings in {config_path} contain invalid request values."
-        )
-
-    resolved_temperature = (
-        explicit_temperature
-        if explicit_temperature is not None
-        else float(temperature)
-    )
-    resolved_top_p = (
-        explicit_top_p
-        if explicit_top_p is not None
-        else float(top_p)
-    )
-    resolved_num_ctx = (
-        explicit_num_ctx
-        if explicit_num_ctx is not None
-        else num_ctx
-    )
-    resolved_num_predict = (
-        explicit_num_predict
-        if explicit_num_predict is not None
-        else num_predict
-    )
-    return ModelRequestSettings(
-        temperature=resolved_temperature,
-        top_p=resolved_top_p,
-        num_ctx=resolved_num_ctx,
-        num_predict=resolved_num_predict,
-    )
-
-
 def resolve_model_num_ctx(
     model: str,
     explicit_num_ctx: int | None,
     config_path: Path,
 ) -> int:
     """Resolve only context for compatibility with focused callers/tests."""
-    return resolve_model_request_settings(
+    settings, _overrides = resolve_model_request_settings(
         model,
         None,
         None,
         explicit_num_ctx,
         None,
         config_path,
-    ).num_ctx
+    )
+    return settings.num_ctx
 
 
 def resolve_ollama_api(
@@ -2999,6 +2916,7 @@ def append_trajectory_record(
     messages: list[JsonObject],
     tracker: TrajectoryTracker,
     generate_stop: list[str] | None = None,
+    model_request_config: JsonObject | None = None,
 ) -> None:
     """Append one standalone task record to JSONL."""
     trajectory_file.parent.mkdir(parents=True, exist_ok=True)
@@ -3091,6 +3009,7 @@ def append_trajectory_record(
                 else {}
             ),
         },
+        "model_request_config": model_request_config,
         "prompt_oracle": {
             "expected_stdout": prompt.expected_stdout,
             "expected_source_kind": prompt.expected_source_kind,
@@ -3388,7 +3307,7 @@ def main() -> int:
         raise SystemExit(f"Invalid --ollama-url: {exc}") from exc
 
     try:
-        model_settings = resolve_model_request_settings(
+        model_settings, explicit_overrides = resolve_model_request_settings(
             args.model,
             args.temperature,
             args.top_p,
@@ -3402,12 +3321,41 @@ def main() -> int:
     effective_top_p = model_settings.top_p
     effective_num_ctx = model_settings.num_ctx
     effective_num_predict = model_settings.num_predict
+    startup_ollama_api = resolve_ollama_api(
+        args.ollama_api,
+        args.verbosity,
+    )
+    composed_model_config = build_composed_model_config(
+        args.model,
+        args.model_config.expanduser(),
+        model_settings,
+        explicit_overrides,
+        args.ollama_url,
+        startup_ollama_api,
+        args.think,
+        args.generate_stop,
+        args.backend,
+        args.persistent_terminal,
+    )
 
     trajectory_file = (
         Path(args.trajectory_file).expanduser()
         if args.trajectory_file is not None
         else None
     )
+    if trajectory_file is not None:
+        trajectory_file.parent.mkdir(parents=True, exist_ok=True)
+        composed_config_path = (
+            trajectory_file.parent / "composed-model-config.json"
+        )
+        composed_config_path.write_text(
+            json.dumps(
+                composed_model_config,
+                indent=2,
+                ensure_ascii=False,
+            ) + "\n",
+            encoding="utf-8",
+        )
     teacher_model = args.teacher_model or args.model
     batch_prompt_specs: list[PromptSpec] = []
     if args.prompts_file is not None:
@@ -3434,6 +3382,7 @@ def main() -> int:
                 args.backend,
                 args.model,
                 args.verbosity,
+                composed_model_config,
             )
             print(f"Chat log: {chat_log}")
         except OSError as exc:
@@ -3489,10 +3438,6 @@ def main() -> int:
         f"Ollama: temperature={effective_temperature}, "
         f"top_p={effective_top_p}, num_ctx={effective_num_ctx}, "
         f"num_predict={effective_num_predict}"
-    )
-    startup_ollama_api = resolve_ollama_api(
-        args.ollama_api,
-        args.verbosity,
     )
     print(f"Ollama API: {startup_ollama_api}")
     if trajectory_file is not None:
@@ -3938,6 +3883,7 @@ def main() -> int:
                 messages=messages,
                 tracker=tracker,
                 generate_stop=args.generate_stop,
+                model_request_config=composed_model_config,
             )
 
         if one_shot_prompt is not None:
