@@ -171,7 +171,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     dataset = dataset.filter(
-        lambda row: row.get("split") in {"seed", "validation"}
+        lambda row: row.get("split") == "seed"
     )
 
     model, tokenizer = FastLanguageModel.from_pretrained(

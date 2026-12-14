@@ -306,6 +306,10 @@ def load_qa_pass(
         "worktree_clean",
         "public_script_commit",
         "public_manifest_commit",
+        "public_jobctl_commit",
+        "qa_pass_sha256",
+        "dry_run_output_sha256",
+        "andon_issue",
     )
     missing = [field for field in required_fields if field not in payload]
     if missing:
@@ -368,6 +372,7 @@ def load_qa_pass(
 def load_human_approval(
     path: Path,
     package: JobPackage,
+    qa_pass_sha256: str | None = None,
 ) -> JsonObject:
     """Read a human approval tied to one exact package."""
     payload = as_object(
@@ -383,6 +388,31 @@ def load_human_approval(
     jobctl_sha256 = sha256_file(Path(__file__).resolve())
     if payload.get("jobctl_sha256") != jobctl_sha256:
         raise ValueError("Human approval is bound to a different jobctl.")
+    required_fields = (
+        "public_script_commit",
+        "public_manifest_commit",
+        "public_jobctl_commit",
+        "qa_pass_sha256",
+        "dry_run_passed",
+        "independent_qa",
+        "andon_clear",
+        "worktree_clean",
+        "head_sha",
+    )
+    missing = [
+        field
+        for field in required_fields
+        if field not in payload
+    ]
+    if missing:
+        raise ValueError(
+            "Human approval missing fields: " + ", ".join(missing)
+        )
+    if qa_pass_sha256 is not None:
+        if payload.get("qa_pass_sha256") != qa_pass_sha256:
+            raise ValueError(
+                "Human approval does not bind to the QA PASS file."
+            )
     for field in ("public_script_commit", "public_manifest_commit"):
         if not isinstance(payload.get(field), str):
             raise ValueError(
@@ -523,6 +553,9 @@ def verify_public_package(
         raise ValueError("QA PASS public_script_commit is missing.")
     if not isinstance(public_manifest_commit, str):
         raise ValueError("QA PASS public_manifest_commit is missing.")
+    public_jobctl_commit = qa_pass.get("public_jobctl_commit")
+    if not isinstance(public_jobctl_commit, str):
+        raise ValueError("QA PASS public_jobctl_commit is missing.")
     with tempfile.TemporaryDirectory() as directory_name:
         directory = Path(directory_name)
         script_result = run_command([
@@ -560,6 +593,38 @@ def verify_public_package(
         public_manifest = directory / "phase0-unsloth-smoke-job.json"
         if sha256_file(public_manifest) != package.manifest_sha256:
             raise ValueError("Public manifest does not match package SHA.")
+
+        jobctl_result = run_command([
+            ".venv/bin/hf",
+            "download",
+            "n1ywb-1/ucblogo-4b-phase0-smoke-v1",
+            "unsloth_jobctl.py",
+            "--repo-type",
+            "dataset",
+            "--revision",
+            public_jobctl_commit,
+            "--local-dir",
+            str(directory),
+        ])
+        if jobctl_result.returncode != 0:
+            raise ValueError("Could not verify public Job controller.")
+        public_jobctl = directory / "unsloth_jobctl.py"
+        if sha256_file(public_jobctl) != sha256_file(
+            Path(__file__).resolve()
+        ):
+            raise ValueError(
+                "Public Job controller does not match package SHA."
+            )
+
+
+def verify_live_dry_run(package: JobPackage) -> None:
+    """Require a live, exact, no-submit HF Jobs dry-run."""
+    command = build_dry_run_command(package)
+    result = run_command(command)
+    sys.stdout.write(result.stdout)
+    sys.stderr.write(result.stderr)
+    if result.returncode != 0:
+        raise ValueError("Live HF Jobs dry-run failed.")
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -613,11 +678,24 @@ def main(argv: Sequence[str] | None = None) -> int:
                 Path(args.qa_pass).expanduser().resolve(),
                 package,
             )
-            load_human_approval(
+            qa_pass_path = Path(args.qa_pass).expanduser().resolve()
+            qa_pass_sha = sha256_file(qa_pass_path)
+            human = load_human_approval(
                 Path(args.human_approval).expanduser().resolve(),
                 package,
+                qa_pass_sha,
             )
+            for field in (
+                "public_script_commit",
+                "public_manifest_commit",
+                "public_jobctl_commit",
+            ):
+                if human.get(field) != qa_pass.get(field):
+                    raise ValueError(
+                        f"Human approval public commit mismatch: {field}"
+                    )
             validate_worktree_package(package)
+            verify_live_dry_run(package)
             verify_no_retry4_or_active_job()
             verify_public_package(package, qa_pass)
             command = build_submit_command(package)
