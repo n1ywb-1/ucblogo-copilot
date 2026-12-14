@@ -26,7 +26,9 @@ Job, sandbox startup, or other billable/chargeable action SHALL execute until:
 3. the exact script, Job controller, manifest, and dataset revisions are
    uploaded or published;
 4. live public parity verifies every staged package file and dataset;
-5. `hf jobs uv run --dry-run` passes for the exact staged configuration;
+5. the full dependency graph resolves for the exact staged launcher and
+   target environment, and `hf jobs uv run --dry-run` passes for the exact
+   staged configuration;
 6. no Job is running or scheduling;
 7. independent Development QA returns a fresh `PASS` for the exact staged
    package and no QA package changes follow;
@@ -62,7 +64,8 @@ Before a paid run, record:
 - public script, Job controller, manifest, and dataset revisions;
 - base model and output repo;
 - flavor, live availability, estimated price, timeout, and arguments;
-- Job dry-run output;
+- target dependency resolution, available install/startup check results (or
+  explicit limits), and Job dry-run output;
 - independent QA verdict and timestamp;
 - human approval, exact scope, and maximum chargeable duration.
 

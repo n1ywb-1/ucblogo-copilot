@@ -258,8 +258,8 @@ def validate_package(package: JobPackage) -> None:
         raise ValueError("Pinned Unsloth version must be 2026.12.8.")
     if package.manifest["unsloth_zoo_version"] != "2026.12.6":
         raise ValueError("Pinned Unsloth Zoo version must be 2026.12.6.")
-    if package.manifest["datasets_version"] != "5.2.0":
-        raise ValueError("Pinned datasets version must be 5.2.0.")
+    if package.manifest["datasets_version"] != "4.6.0":
+        raise ValueError("Pinned datasets version must be 4.6.0.")
     if package.manifest["tensorboard_version"] != "2.22.0":
         raise ValueError("Pinned tensorboard version must be 2.22.0.")
     if package.manifest["huggingface_hub_version"] != "1.33.0":
@@ -286,7 +286,7 @@ def validate_package(package: JobPackage) -> None:
         '"trl==0.22.2"',
         '"unsloth==2026.12.8"',
         '"unsloth_zoo==2026.12.6"',
-        '"datasets==5.2.0"',
+        '"datasets==4.6.0"',
         '"huggingface_hub==1.33.0"',
         '"tensorboard==2.22.0"',
         '"torchao==0.18.0"',
@@ -956,7 +956,24 @@ def verify_public_package(
 
 
 def verify_live_dry_run(package: JobPackage) -> None:
-    """Require a live, exact, no-submit HF Jobs dry-run."""
+    """Resolve the launcher dependencies before checking the HF job config."""
+    resolution = run_command([
+        "uv",
+        "--no-config",
+        "pip",
+        "compile",
+        str(package.script_path),
+        "--python-version",
+        str(package.manifest["python_version"]),
+        "--python-platform",
+        "x86_64-manylinux_2_36",
+        "--no-header",
+    ])
+    sys.stdout.write(resolution.stdout)
+    sys.stderr.write(resolution.stderr)
+    if resolution.returncode != 0:
+        raise ValueError("Smoke launcher dependency resolution failed.")
+
     command = build_dry_run_command(package)
     result = run_command(command)
     sys.stdout.write(result.stdout)
@@ -1002,11 +1019,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return 0
         if args.action == "dry-run":
-            command = build_dry_run_command(package)
-            result = run_command(command)
-            sys.stdout.write(result.stdout)
-            sys.stderr.write(result.stderr)
-            return result.returncode
+            verify_live_dry_run(package)
+            return 0
         if args.action == "submit":
             if not args.qa_pass or not args.human_approval:
                 raise ValueError(
