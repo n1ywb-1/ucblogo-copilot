@@ -531,7 +531,59 @@ After capture is stable, the next post-training phase shall:
 - keep RTFM-assisted core examples in a named, reviewed slice with source
   citations and a count fixed in the dataset manifest.
 
-### 6. Local GGUF Export And Publication
+### 6. Phase 1 Full-Corpus SFT Preparation
+
+The completed smoke run proved the paid launcher and the local export path. It
+did not prove useful quality: 16 seed rows, one epoch, and the resulting local
+benchmark produced only a negligible total gain and no primary held-out gain.
+The next paid training experiment shall therefore be a bounded Phase 1 corpus
+run, not a repetition or relabeling of the smoke package.
+
+The row target is not fixed at 100. Select the largest accepted corpus that is
+verified, provenance-clean, balanced, and likely to fit the approved one-hour
+Job envelope. The measured smoke run completed four optimizer steps in about
+98 seconds. A 100-row, two-epoch run is therefore a useful planning estimate,
+but the final row count shall come from the admitted data and reviewed step
+estimate rather than from an arbitrary milestone.
+
+Before the Phase 1 paid-approval checkpoint:
+
+1. expand the prompt inventory across the existing task families while keeping
+   the 12 frozen held-out prompts and near-duplicates out of training;
+2. generate candidates with the calibrated local 35B teacher, thinking off and
+   `none` as the target profile;
+3. preserve raw prompts, responses, retry attempts, sampling values, model
+   identity, and source or curriculum provenance;
+4. execute every candidate in the pinned UCBLogo runtime and admit only
+   executable, oracle-verified results; retain failed and repair data only in
+   their explicitly labeled slices;
+5. deduplicate exact and near-semantic examples, balance families and
+   difficulty, and verify any replay data's license and provenance;
+6. freeze the accepted corpus, row counts, split counts, manifest, and hashes;
+7. upload and verify public dataset parity and held-out absence;
+8. create a separate Phase 1 script, launch manifest, Job name, and output
+   repository; do not modify or overwrite the smoke identities;
+9. train the full accepted corpus at the reviewed epoch count, nominally two
+   epochs, with all hyperparameters and the exact `--num-epochs`, row count,
+   effective batch size, and estimated steps recorded;
+10. run focused tests, strict typing, manifest/hash validation, target
+    dependency resolution, and an exact no-submit HF Jobs dry-run;
+11. freeze and stage the package, prove public byte parity, verify no active
+    Job, and run independent Development QA; and
+12. present the exact corpus count, hashes, dataset/public revisions, model,
+    hardware, timeout, estimated duration, and maximum charge for fresh human
+    approval.
+
+No Phase 1 paid Job shall be submitted before every item above is complete.
+The earlier smoke QA and approval records authorize only the smoke Job and
+shall not be reused.
+
+The first Phase 1 checkpoint is successful only if the no-prompt candidate
+improves held-out pass@1 over the 6/40 stock 4B baseline without material
+regression in the reviewed task families. A total-only gain is not promotion
+evidence when held-out performance is flat or lower.
+
+### 7. Local GGUF Export And Publication
 
 Future GPU-backed post-training jobs shall keep a narrow responsibility:
 train the model and publish the exact reproducible LoRA artifact. Do not add
@@ -611,7 +663,7 @@ deferred until the next phase is executed and the exact cloud conversion tool
 chain has been proven. This plan change authorizes neither a new paid Job nor
 a change to existing training or benchmark skills.
 
-### 7. Curriculum Expansion After The General Model
+### 8. Curriculum Expansion After The General Model
 
 After the general post-training and benchmark gates are stable, admit future
 corpora as separate, attributable phases rather than one undifferentiated

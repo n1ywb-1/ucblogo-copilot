@@ -301,6 +301,13 @@ A few thousand high-quality examples beat a large noisy set.
    only, packed sequences up to 2048.
 3. Train one 4B SFT checkpoint first. Add other sizes only after the 4B
    checkpoint proves no-prompt gains on the held-out suite (Issue 6).
+4. Keep the first successful 16-row Job as smoke evidence only. Before the
+   next paid run, build a larger deduplicated, oracle-verified corpus and a
+   separate launch package. The row count is selected from accepted quality
+   and the one-hour step estimate, not from an informal 100-row target.
+5. The frozen held-out examples shall never enter this corpus. Require fresh
+   package identity, public dataset parity, exact dry-run, independent QA, and
+   human approval for the Phase 1 Job.
 
 ### Step 4: Optional improvement rounds
 
@@ -315,13 +322,19 @@ A few thousand high-quality examples beat a large noisy set.
 
 ### Step 5: Export and ship
 
-1. Merge the LoRA into the base weights, convert with llama.cpp
-   `convert_hf_to_gguf.py`, quantize with `llama-quantize` using the Logo
-   importance matrix (Issue 1), and rerun the full eval on the quantized file.
-2. Publish GGUFs, the dataset, scripts, and a model card (license, training data
-   provenance, eval numbers, known weaknesses) on Hugging Face.
-3. Pin file hashes in `agent.js` and record the training commit and eval score
-   per release.
+1. Keep cloud training at the raw LoRA boundary so export cannot make a paid
+   launcher fail after training.
+2. Locally convert the pinned LoRA with llama.cpp, merge it into the exact base
+   GGUF, quantize with `llama-quantize` at one worker when required, and rerun
+   the full eval on the quantized file. `scripts/phase0export.py` records this
+   measured pipeline and its hashes.
+3. Treat `--allow-requantize` as a warning-bearing benchmark-only fallback when
+   the available base GGUF is already mixed-quantized; prefer a
+   directly-quantizable or full-precision base for a release.
+4. Publish the dataset, raw adapter, final GGUF, scripts, export manifest, and a
+   model card with license, provenance, evaluation, and known weaknesses.
+5. Pin file hashes in `agent.js` and record the training commit and evaluation
+   score per release.
 
 ### Where things live
 
