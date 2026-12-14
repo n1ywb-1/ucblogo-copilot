@@ -2,7 +2,7 @@
 """Run the one-pass 28-row Phase 0 smoke training job on Hugging Face."""
 
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.12,<3.13"
 # dependencies = [
 #     "torch==2.11.0",
 #     "torchvision==0.26.0",
@@ -11,9 +11,9 @@
 #     "trl==0.22.2",
 #     "unsloth==2026.12.8",
 #     "unsloth_zoo==2026.12.6",
-#     "datasets",
+#     "datasets==5.2.0",
 #     "huggingface_hub==1.33.0",
-#     "tensorboard",
+#     "tensorboard==2.22.0",
 #     "torchcodec==0.7.0",
 #     "torchao==0.18.0",
 #     "triton==3.4.0",
