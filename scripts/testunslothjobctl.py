@@ -176,10 +176,10 @@ class UnslothJobCtlTests(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as directory_name:
             directory = Path(directory_name)
-            script_path = directory / "unsloth.py"
-            script_path.write_text(
-                "processing_class=tokenizer\n",
-                encoding="utf-8",
+            script_path = (
+                repository_root
+                / "scripts"
+                / "unsloth_phase0_smoke.py"
             )
             wrong_manifest = dict(manifest)
             wrong_manifest["hardware_flavor"] = "a100-large"
