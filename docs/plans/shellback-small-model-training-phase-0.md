@@ -531,64 +531,76 @@ After capture is stable, the next post-training phase shall:
 - keep RTFM-assisted core examples in a named, reviewed slice with source
   citations and a count fixed in the dataset manifest.
 
-### 6. Cloud GGUF Export And Publication
+### 6. Local GGUF Export And Publication
 
-Future GPU-backed post-training jobs shall publish the exact reproducible
-training result and an Ollama-ready derivative as separate artifacts. The
-training Job shall not be considered complete merely because it uploaded a PEFT
-LoRA adapter.
+Future GPU-backed post-training jobs shall keep a narrow responsibility:
+train the model and publish the exact reproducible LoRA artifact. Do not add
+merge, conversion, quantization, or GGUF publication to the paid training
+script. Those extra steps increase failure risk in a touchy paid launcher and
+do not require accelerator compute.
 
 The cloud Job shall:
 
 1. publish the raw LoRA adapter, configuration, tokenizer/processor files, and
    exact base-model revision;
-2. merge the LoRA into the exact base checkpoint and publish or retain the
-   merged checkpoint needed to reproduce the conversion;
-3. convert the merged checkpoint with a pinned llama.cpp revision and pinned
-   conversion command to an unquantized or target-format GGUF;
-4. quantize the GGUF with the reviewed quantization name and pinned quantizer
-   version;
-5. verify that the final GGUF contains the expected architecture, context
-   metadata, chat template, tokenizer, projector requirements, and parameter
-   shape;
-6. compute and publish SHA-256 values for the raw adapter, merged artifact,
-   intermediate GGUF when retained, final quantized GGUF, and conversion
-   metadata;
-7. perform a no-training inference smoke test of the final GGUF in the cloud
-   Job environment, including an executable UCBLogo prompt, before publication
-   is marked complete; and
-8. publish a model card and release manifest identifying the training dataset
+2. publish the training command, dependency lock or metadata, dataset
+   identities, terminal status, and Job evidence; and
+3. finish at the reproducible adapter boundary.
+
+After the cloud Job completes, a separate uncharged local export phase shall:
+
+1. download the adapter by pinned revision and verify its exact model-tensor
+   SHA-256;
+2. obtain the exact base GGUF and preserve its filename, revision or layer
+   identity, and SHA-256;
+3. convert the LoRA to the pinned llama.cpp GGUF adapter format;
+4. merge the GGUF adapter into the exact base GGUF with a pinned
+   `llama-export-lora` build;
+5. quantize if the target output differs from the base model's deployment
+   quantization;
+6. verify final GGUF architecture, context metadata, chat template, tokenizer,
+   projector requirements, and parameter shape;
+7. perform a no-training inference smoke test, including an executable UCBLogo
+   prompt, before publication is marked complete;
+8. compute and publish SHA-256 values for the raw adapter, intermediate adapter
+   GGUF, final merged GGUF, and conversion metadata; and
+9. publish a model card and release manifest identifying the training dataset
    SHA-256, base-model revision, LoRA configuration, quantization, conversion
    tool revisions, commands, licenses, known limitations, and benchmark entry
    point.
 
-The Job plan shall budget GPU time, CPU conversion time, disk space, upload
-time, and peak memory for merge, conversion, quantization, validation, and
-publication. A 4B merged checkpoint and related GGUF artifacts can require
-substantially more local Job storage than the raw adapter, so export capacity
-shall be verified before a paid launch is approved. Training timeout and export
-timeout shall be recorded independently when the provider supports separate
-limits.
+The local export plan shall budget disk space and peak memory for adapter
+conversion, merge, quantization, validation, and publication. A 4B merged model
+is much larger than the raw adapter, but it is handled after the paid Job so
+export time does not consume training credits or expand the submission
+launcher.
 
 Build and conversion concurrency shall be explicit in the recorded command.
 The current local host is observed to be memory-bandwidth bound, so local
-preparation shall default to one compiler or conversion worker; parallel local
+preparation shall default to one compiler or conversion worker. Parallel local
 work shall require paired evidence that it improves wall time without creating
-memory pressure. Cloud concurrency remains separately measurable and shall not
-inherit the local assumption.
+memory pressure.
 
-Ollama delivery shall consume the final GGUF directly. It shall not depend on
-an `ADAPTER` Modelfile directive because Ollama support for loading PEFT
-adapters is not a stable deployment contract. The raw LoRA remains the
+Ollama delivery shall consume the final merged GGUF directly. It shall not
+depend on an `ADAPTER` Modelfile directive because Ollama support for loading
+PEFT adapters is not a stable deployment contract. The raw LoRA remains the
 reproducible fine-tuning artifact; the merged quantized GGUF is the local
 benchmark and distribution artifact.
 
-The paid-run success gate shall require all of the following:
+The paid training-run success gate shall require:
 
 - exact training package and public staging parity;
 - successful training and terminal Job status;
-- raw adapter and final GGUF both present in their recorded revisions;
+- raw adapter present in its recorded revision;
 - independently verified artifact hashes;
+- no unresolved training, publication, or model-identity defect; and
+- a retained local-export input manifest.
+
+The separate local export-and-benchmark success gate shall require:
+
+- exact base and adapter identities;
+- successful adapter conversion and merge;
+- final GGUF present in its recorded release;
 - final-GGUF load and inference smoke-test evidence;
 - no unresolved export, quantization, publication, or model-identity defect;
 - a fresh benchmark comparison against the pinned pretraining baseline; and
@@ -598,6 +610,74 @@ Skill and operational automation updates for this GGUF export path are
 deferred until the next phase is executed and the exact cloud conversion tool
 chain has been proven. This plan change authorizes neither a new paid Job nor
 a change to existing training or benchmark skills.
+
+### 7. Curriculum Expansion After The General Model
+
+After the general post-training and benchmark gates are stable, admit future
+corpora as separate, attributable phases rather than one undifferentiated
+training set. Each phase shall begin from a recorded prior checkpoint so that
+its benefit and regressions can be measured independently.
+
+The planned expansion order is:
+
+1. foundational, project-authored UCBLogo curriculum and verified local-teacher
+   trajectories;
+2. broad verified instructional and executable UCBLogo tasks that use the
+   existing provenance and held-out protocol;
+3. a CSLS phase authorized by Brian Harvey's explicit written permission and
+   conducted in collaboration with him;
+4. later licensed Logo collections, admitted one major source family at a
+   time; and
+5. repeated post-training and local-export cycles for other reviewed base
+   models or deployment sizes.
+
+For every corpus or model expansion phase:
+
+- verify that the applicable license and permission allow the intended
+  training and release;
+- preserve source repository or publication identity, commit or edition,
+  attribution, license text, and retrieval manifest;
+- exclude material with unknown, ambiguous, or incompatible terms;
+- classify dialect, portability, historical significance, executable status,
+  and relationship to modern UCBLogo;
+- deduplicate exact and near-equivalent examples across all admitted phases;
+- split held-out examples at whole program, source-family, or concept-family
+  level so related material cannot leak into training;
+- generate bulk candidate examples with the reviewed local Ollama teacher,
+  never by mechanically exporting Copilot conversation content;
+- record exact teacher model, prompt, sampling settings, source citation, and
+  candidate hashes;
+- execute candidates against the pinned UCBLogo runtime when possible and
+  require the same structured oracle evidence as earlier phases;
+- use human review for accepted curriculum, disputed provenance, and
+  collaboration-sensitive material; and
+- publish corpus counts, hashes, excluded-row counts, exclusions, and model
+  comparison evidence.
+
+CSLS shall receive a dedicated pilot before broad admission. The pilot shall
+stratify by program family, preserve Brian Harvey's authorship and
+collaboration status, separate code from explanatory prose, and generate
+novel questions, debugging tasks, completions, refactorings, explanations, and
+execution checks rather than relying on raw-source imitation. Full CSLS
+training shall proceed only if the pilot improves novel behavior without
+washing out the general UCBLogo checkpoint or creating held-out regressions.
+
+The later licensed-code discovery phases shall not assume that a public
+repository or permissive-looking file is training-compatible. Unverified
+licensing, source ownership, generated-code provenance, or historical dialect
+identity is a blocker for that source until the responsible human resolves it.
+
+For each future base model, repeat the same paid-training boundary, local GGUF
+export pipeline, artifact hashes, benchmark profiles, and promotion gate. Do
+not compare heterogeneous model sizes or quantizations without recording their
+capacity, latency, memory, and quantization differences. A stronger model is
+not automatically the new baseline; the previous model remains comparable
+evidence until a human approves promotion.
+
+The final-stage goal is a small, honest, reproducible UCBLogo collaborator
+measured on frozen and novel tasks. Do not claim human-equivalent rank or
+worldwide superiority without an independent evaluation design that establishes
+such a claim and a direct human-approved decision to publish it.
 
 ### Role Architecture
 
