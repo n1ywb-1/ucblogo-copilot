@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "suite_id": "phase0-calibration-v1",
+  "suite_sha256": "339358cc4f1d154d5ad81f680bd9bcddb986c79144305d7a529b7f87dc646cdb",
+  "teacher": {
+    "model": "hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL",
+    "prompt_profile": "full",
+    "matched": 40,
+    "mismatched": 0,
+    "not_evaluated": 0,
+    "run_directory": "~/ucblogo-pipeline/logo-role-runs/teacher-20261214T073010Z"
+  },
+  "student_none": {
+    "model": "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL",
+    "prompt_profile": "none",
+    "matched": 6,
+    "mismatched": 18,
+    "not_evaluated": 16,
+    "split": {
+      "seed": {
+        "matched": 2,
+        "mismatched": 6,
+        "not_evaluated": 8
+      },
+      "validation": {
+        "matched": 2,
+        "mismatched": 6,
+        "not_evaluated": 4
+      },
+      "held-out": {
+        "matched": 2,
+        "mismatched": 6,
+        "not_evaluated": 4
+      }
+    },
+    "run_directory": "~/ucblogo-pipeline/logo-role-runs/student-20261214T080202Z"
+  },
+  "student_minimal": {
+    "model": "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL",
+    "prompt_profile": "minimal",
+    "matched": 8,
+    "mismatched": 28,
+    "not_evaluated": 4,
+    "split": {
+      "seed": {
+        "matched": 2,
+        "mismatched": 13,
+        "not_evaluated": 1
+      },
+      "validation": {
+        "matched": 1,
+        "mismatched": 10,
+        "not_evaluated": 1
+      },
+      "held-out": {
+        "matched": 5,
+        "mismatched": 5,
+        "not_evaluated": 2
+      }
+    },
+    "run_directory": "~/ucblogo-pipeline/logo-role-runs/student-20261214T111047Z"
+  },
+  "delta_minimal_minus_none": {
+    "matched": 2,
+    "mismatched": 10,
+    "not_evaluated": -12,
+    "held_out_matched": 3
+  }
+}
