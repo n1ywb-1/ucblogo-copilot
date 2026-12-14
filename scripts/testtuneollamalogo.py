@@ -48,6 +48,10 @@ run_baseline = cast(
     Callable[[object], Path],
     namespace["run_baseline"],
 )
+create_thread_variant = cast(
+    Callable[[object, Path], str],
+    namespace["create_thread_variant"],
+)
 write_summary = cast(
     Callable[[Path, object], Path],
     namespace["write_summary"],
@@ -87,6 +91,54 @@ class TuneOllamaLogoTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             parse_args(["--runs", "0"])
 
+    def test_parse_args_accepts_four_thread_variant(self) -> None:
+        """Derive the 4-thread model name from hardware direction."""
+        config = parse_args(["--num-thread", "4"])
+        model = cast(str, getattr(config, "model"))
+        num_thread = cast(int | None, getattr(config, "num_thread"))
+        self.assertEqual(model, "ucblogo-4b-t4")
+        self.assertEqual(num_thread, 4)
+
+    def test_create_thread_variant_writes_modelfile(self) -> None:
+        """Create a one-change derived Ollama model from the 4B base."""
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            modelfile = Path(temporary_directory) / "Modelfile"
+            config = TuningConfig(
+                model="ucblogo-4b-t4",
+                base_model=MODEL,
+                num_thread=4,
+                prompt="print hello world",
+                runs=3,
+                ollama_url="http://127.0.0.1:11434",
+                output_root=Path(temporary_directory),
+                dry_run=False,
+                summarize_run=None,
+                agent_path=Path("/tmp/logo-agent.py"),
+                temperature=0.05,
+                top_p=0.9,
+                num_ctx=8192,
+                num_predict=512,
+            )
+            with patch.object(
+                module,
+                "run_command",
+                return_value=subprocess.CompletedProcess(
+                    args=[],
+                    returncode=0,
+                    stdout="",
+                    stderr="",
+                ),
+            ) as mock_run:
+                modelfile_text = create_thread_variant(
+                    config,
+                    modelfile,
+                )
+
+        self.assertIn(f"FROM {MODEL}", modelfile_text)
+        self.assertIn("PARAMETER num_thread 4", modelfile_text)
+        args = mock_run.call_args.args[0]
+        self.assertIn("ucblogo-4b-t4", args)
+
     def test_fetch_loaded_models_uses_api_ps(self) -> None:
         """Decode `/api/ps` model records."""
         response = MagicMock()
@@ -119,6 +171,8 @@ class TuneOllamaLogoTests(unittest.TestCase):
         """Preserve the exact endpoint, mode, and prompt contract."""
         config = TuningConfig(
             model=MODEL,
+            base_model=MODEL,
+            num_thread=None,
             prompt="print hello world",
             runs=3,
             ollama_url="http://127.0.0.1:11434",
@@ -150,6 +204,8 @@ class TuneOllamaLogoTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             config = TuningConfig(
                 model=MODEL,
+                base_model=MODEL,
+                num_thread=None,
                 prompt="print hello world",
                 runs=2,
                 ollama_url="http://127.0.0.1:11434",
@@ -237,6 +293,8 @@ class TuneOllamaLogoTests(unittest.TestCase):
             )
             config = TuningConfig(
                 model=MODEL,
+                base_model=MODEL,
+                num_thread=None,
                 prompt="print hello world",
                 runs=1,
                 ollama_url="http://127.0.0.1:11434",

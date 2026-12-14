@@ -33,6 +33,8 @@ class TuningConfig:
     """One hardware-tuning invocation."""
 
     model: str
+    base_model: str
+    num_thread: int | None
     prompt: str
     runs: int
     ollama_url: str
@@ -396,6 +398,12 @@ def write_summary(run_directory: Path, config: TuningConfig) -> Path:
         "# Ollama 4B Baseline",
         "",
         f"- Model: `{config.model}`",
+        f"- Base model: `{config.base_model}`",
+        (
+            f"- num_thread: `{config.num_thread}`"
+            if config.num_thread is not None
+            else "- num_thread: baseline/default"
+        ),
         f"- Prompt: `{config.prompt}`",
         "- API: `/api/generate`",
         f"- Temperature: `{config.temperature}`",
@@ -575,6 +583,17 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         help="Regenerate summary.md from an existing tuning run directory.",
     )
     parser.add_argument(
+        "--base-model",
+        default=MODEL,
+        help=f"Source GGUF model (default: {MODEL}).",
+    )
+    parser.add_argument(
+        "--num-thread",
+        type=int,
+        default=None,
+        help="Create a derived model with an Ollama num_thread parameter.",
+    )
+    parser.add_argument(
         "--temperature",
         type=float,
         default=0.05,
@@ -609,13 +628,22 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         parser.error("--num-ctx must be greater than zero.")
     if args.num_predict <= 0:
         parser.error("--num-predict must be greater than zero.")
+    if args.num_thread is not None and args.num_thread <= 0:
+        parser.error("--num-thread must be greater than zero.")
     try:
         ollama_url = normalize_ollama_url(args.ollama_url)
     except ValueError as exc:
         parser.error(f"Invalid --ollama-url: {exc}")
 
+    candidate_model = (
+        f"ucblogo-4b-t{args.num_thread}"
+        if args.num_thread is not None
+        else MODEL
+    )
     return TuningConfig(
-        model=MODEL,
+        model=candidate_model,
+        base_model=args.base_model,
+        num_thread=args.num_thread,
         prompt=PROMPT,
         runs=args.runs,
         ollama_url=ollama_url,
@@ -630,6 +658,36 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
     )
 
 
+def create_thread_variant(
+    config: TuningConfig,
+    modelfile_path: Path,
+) -> str:
+    """Create one derived model that fixes Ollama num_thread."""
+    if config.num_thread is None:
+        return config.model
+    modelfile_text = (
+        f"FROM {config.base_model}\n"
+        f"PARAMETER num_thread {config.num_thread}\n"
+    )
+    modelfile_path.write_text(modelfile_text, encoding="utf-8")
+    result = run_command(
+        [
+            "ollama",
+            "create",
+            config.model,
+            "--file",
+            str(modelfile_path),
+        ],
+        ollama_url=config.ollama_url,
+        timeout_seconds=300,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"Could not create {config.model}: {result.stderr.strip()}"
+        )
+    return modelfile_text
+
+
 def run_baseline(config: TuningConfig) -> Path:
     """Run matched 4B baselines and append one tuning ledger."""
     run_directory = (
@@ -639,6 +697,11 @@ def run_baseline(config: TuningConfig) -> Path:
     )
     run_directory.mkdir(parents=True, exist_ok=True)
     ledger = run_directory / "tuning-ledger.jsonl"
+    if config.num_thread is not None and not config.dry_run:
+        create_thread_variant(
+            config,
+            run_directory / "Modelfile",
+        )
     snapshot = {
         "hardware": snapshot_hardware(),
         "ollama": snapshot_ollama(config),
@@ -660,6 +723,12 @@ def run_baseline(config: TuningConfig) -> Path:
             "prompt": config.prompt,
             "phase": "baseline",
             "runs": config.runs,
+            "base_model": config.base_model,
+            **(
+                {"num_thread": config.num_thread}
+                if config.num_thread is not None
+                else {}
+            ),
             "sampling": {
                 "temperature": config.temperature,
                 "top_p": config.top_p,
