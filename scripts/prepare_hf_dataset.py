@@ -77,6 +77,7 @@ def prepare_dataset(
             "tag",
             "source",
             "provenance",
+            "source_pair_sha256",
             "expected_source_kind",
             "teacher",
         ):

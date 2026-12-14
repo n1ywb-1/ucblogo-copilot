@@ -29,11 +29,22 @@ def build_seed_corpus(
     manifest_path: Path,
     output_path: Path,
     output_manifest_path: Path,
+    corpus_id: str = "phase0-teacher-seed-v1",
+    suite_path: Path | None = None,
+    held_out_suite_path: Path | None = None,
 ) -> dict[str, object]:
     """Call the corpus builder through a typed test wrapper."""
     builder = cast(
         Callable[
-            [Path, Path, Path, Path],
+            [
+                Path,
+                Path,
+                Path,
+                Path,
+                str,
+                Path | None,
+                Path | None,
+            ],
             dict[str, object],
         ],
         getattr(module, "build_seed_corpus"),
@@ -43,6 +54,9 @@ def build_seed_corpus(
         manifest_path,
         output_path,
         output_manifest_path,
+        corpus_id,
+        suite_path,
+        held_out_suite_path,
     )
 
 
@@ -149,6 +163,95 @@ class BuildSeedCorpusTests(unittest.TestCase):
             ],
         )
         self.assertNotIn("system", corpus_rows[0]["messages"][0])
+
+    def test_phase1_builder_freezes_dedup_and_held_out_rules(self) -> None:
+        """Reject exact duplicates and held-out-near prompts in Phase 1."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            suite_path = directory / "phase1-corpus-inventory-v1.jsonl"
+            suite_path.write_text(
+                '{"prompt":"PRINT 11","prompt_id":"phase1-001"}\n',
+                encoding="utf-8",
+            )
+            import hashlib
+
+            suite_sha256 = hashlib.sha256(
+                suite_path.read_bytes(),
+            ).hexdigest()
+            manifest_path = directory / "phase1-corpus-manifest.json"
+            manifest_path.write_text(
+                json.dumps({
+                    "suite_id": "phase1-corpus-inventory-v1",
+                    "suite_path": suite_path.name,
+                    "suite_sha256": suite_sha256,
+                }),
+                encoding="utf-8",
+            )
+            held_out_path = directory / "held-out.jsonl"
+            held_out_path.write_text(
+                (
+                    '{"prompt":"Return UCBLogo source that shows '
+                    '[hello world] exactly.","prompt_id":"held-out-001"}\n'
+                ),
+                encoding="utf-8",
+            )
+            records = []
+            for prompt_id, prompt in (
+                ("phase1-001", "PRINT 11"),
+                ("phase1-001-copy", "PRINT 11"),
+                (
+                    "phase1-near-held-out",
+                    "Return UCBLogo source that shows [hello world] exactly.",
+                ),
+            ):
+                records.append({
+                    "run_role": "teacher",
+                    "prompt_profile": "full",
+                    "ollama": {"think": False},
+                    "split": "seed",
+                    "prompt_id": prompt_id,
+                    "tag": ["arithmetic"],
+                    "difficulty": "easy",
+                    "provenance": "project-authored-phase1-v1",
+                    "suite_id": "phase1-corpus-inventory-v1",
+                    "prompt_suite": {"sha256": suite_sha256},
+                    "prompt_oracle": {"match": True},
+                    "outcome": {"status": "success"},
+                    "messages": [
+                        {"role": "system", "content": "full prompt"},
+                        {"role": "user", "content": prompt},
+                        {"role": "assistant", "content": prompt},
+                    ],
+                })
+            trajectory_path = directory / "teacher.jsonl"
+            trajectory_path.write_text(
+                "".join(json.dumps(record) + "\n" for record in records),
+                encoding="utf-8",
+            )
+            output_path = directory / "phase1.jsonl"
+            output_manifest_path = directory / "phase1-manifest.json"
+
+            corpus = build_seed_corpus(
+                trajectory_path,
+                manifest_path,
+                output_path,
+                output_manifest_path,
+                corpus_id="phase1-teacher-corpus-v1",
+                suite_path=suite_path,
+                held_out_suite_path=held_out_path,
+            )
+
+        self.assertEqual(corpus["record_count"], 1)
+        excluded_counts = cast(
+            dict[str, int],
+            corpus["excluded_counts"],
+        )
+        self.assertEqual(excluded_counts["exact_duplicate"], 1)
+        self.assertEqual(excluded_counts["held_out"], 1)
+        self.assertEqual(
+            corpus["corpus_id"],
+            "phase1-teacher-corpus-v1",
+        )
 
     def test_repository_seed_corpus_is_verified(self) -> None:
         """Require the checked-in seed corpus to stay held-out-free."""

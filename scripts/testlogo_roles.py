@@ -193,6 +193,28 @@ class LogoRolesTests(unittest.TestCase):
             cast(str, minimal[0]["content"]),
         )
 
+    def test_prompt_loader_preserves_phase1_provenance(self) -> None:
+        """Carry project-authored Phase 1 provenance into trajectories."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            prompts_path = Path(directory_name) / "phase1.jsonl"
+            prompts_path.write_text(
+                json.dumps({
+                    "prompt": "PRINT 17",
+                    "prompt_id": "phase1-arith-001",
+                    "split": "seed",
+                    "provenance": "project-authored-phase1-v1",
+                }) + "\n",
+                encoding="utf-8",
+            )
+
+            prompts = load_prompts(prompts_path)
+
+        self.assertEqual(len(prompts), 1)
+        self.assertEqual(
+            prompts[0].provenance,
+            "project-authored-phase1-v1",
+        )
+
     def test_repository_role_manifests_are_resolvable(self) -> None:
         """Keep checked-in teacher and student entry manifests valid."""
         repository_root = Path(__file__).resolve().parent.parent

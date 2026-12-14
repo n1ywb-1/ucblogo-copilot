@@ -50,6 +50,7 @@ class RolePrompt:
     expected_source_kind: str | None = None
     difficulty: str | None = None
     suite_id: str | None = None
+    provenance: str | None = None
 
 
 @dataclass(frozen=True)
@@ -407,6 +408,11 @@ def load_prompts(path: Path) -> list[RolePrompt]:
             raise ValueError(
                 f"Prompt at {path}:{line_number} has invalid suite_id."
             )
+        provenance = payload.get("provenance")
+        if provenance is not None and not isinstance(provenance, str):
+            raise ValueError(
+                f"Prompt at {path}:{line_number} has invalid provenance."
+            )
         prompts.append(RolePrompt(
             prompt=prompt,
             prompt_id=prompt_id.strip(),
@@ -416,6 +422,7 @@ def load_prompts(path: Path) -> list[RolePrompt]:
             expected_source_kind=expected_source_kind,
             difficulty=difficulty,
             suite_id=suite_id,
+            provenance=provenance,
         ))
     if not prompts:
         raise ValueError(f"Prompt suite contains no prompts: {path}")
@@ -591,6 +598,7 @@ def run_role(config: RoleRunConfig) -> Path:
             "difficulty": prompt.difficulty,
             "expected_source_kind": prompt.expected_source_kind,
             "suite_id": prompt.suite_id,
+            "provenance": prompt.provenance,
             "prompt_profile": config.prompt_profile,
             "prompt_profile_version": PROMPT_PROFILE_VERSION,
             "prompt_sha256": prompt_fingerprint(system_prompt),
