@@ -43,6 +43,46 @@ class CheckJsonHelperTests(unittest.TestCase):
         with self.assertRaises(SnippetError):
             validate_snippet(source)
 
+    def test_rejects_side_effecting_ast_variants_before_exec(self) -> None:
+        """Require the exact safe guard, raise, and comprehension contract."""
+        unsafe_sources = (
+            (
+                "def as_object(value: object, label: str) -> "
+                "dict[str, object]:\n"
+                "    if not isinstance(value, dict) or marker():\n"
+                '        raise ValueError(f"{label} must be a JSON object.")\n'
+                "    return {str(key): item for key, item in value.items()}\n"
+            ),
+            (
+                "def as_object(value: object, label: str) -> "
+                "dict[str, object]:\n"
+                "    if not isinstance(value, dict):\n"
+                "        raise ValueError(marker())\n"
+                "    return {str(key): item for key, item in value.items()}\n"
+            ),
+            (
+                "def as_object(value: object, label: str) -> "
+                "dict[str, object]:\n"
+                "    if not isinstance(value, dict):\n"
+                '        raise ValueError(f"{label} must be a JSON object.")\n'
+                "    return {marker(str(key)): item "
+                "for key, item in value.items()}\n"
+            ),
+            (
+                "def as_object(value: object, label: str) -> "
+                "dict[str, object]:\n"
+                "    if not isinstance(value, dict):\n"
+                '        raise ValueError(f"{label} must be a JSON object.")\n'
+                "    return {str(key): item "
+                "for key, item in marker(value).items()}\n"
+            ),
+        )
+
+        for source in unsafe_sources:
+            with self.subTest(source=source):
+                with self.assertRaises(SnippetError):
+                    validate_snippet(source)
+
 
 if __name__ == "__main__":
     unittest.main()

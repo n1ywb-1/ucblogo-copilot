@@ -18,6 +18,96 @@ def annotation_text(annotation: ast.expr) -> str:
     return ast.unparse(annotation)
 
 
+def same_shape(actual: ast.AST, expected: ast.expr) -> bool:
+    """Return whether two expression trees have the same safe shape."""
+    return ast.dump(actual, include_attributes=False) == ast.dump(
+        expected,
+        include_attributes=False,
+    )
+
+
+def validate_guard_test(test: ast.expr) -> None:
+    """Require the exact non-dictionary predicate."""
+    expected = ast.UnaryOp(
+        op=ast.Not(),
+        operand=ast.Call(
+            func=ast.Name(id="isinstance", ctx=ast.Load()),
+            args=[
+                ast.Name(id="value", ctx=ast.Load()),
+                ast.Name(id="dict", ctx=ast.Load()),
+            ],
+            keywords=[],
+        ),
+    )
+    if not same_shape(test, expected):
+        raise SnippetError("Guard predicate is not allowed.")
+
+
+def validate_raise(raised: ast.expr | None) -> None:
+    """Require the exact fixed ValueError construction."""
+    if not isinstance(raised, ast.Call):
+        raise SnippetError("Guard must raise ValueError.")
+    expected_message = ast.JoinedStr(values=[
+        ast.FormattedValue(
+            value=ast.Name(id="label", ctx=ast.Load()),
+            conversion=-1,
+            format_spec=None,
+        ),
+        ast.Constant(value=" must be a JSON object."),
+    ])
+    expected = ast.Call(
+        func=ast.Name(id="ValueError", ctx=ast.Load()),
+        args=[expected_message],
+        keywords=[],
+    )
+    if not same_shape(raised, expected):
+        raise SnippetError("ValueError construction is not allowed.")
+
+
+def validate_comprehension(result: ast.DictComp) -> None:
+    """Require one side-effect-free dict-items normalization."""
+    if len(result.generators) != 1:
+        raise SnippetError("Dictionary comprehension must have one loop.")
+    generator = result.generators[0]
+    if generator.is_async or generator.ifs:
+        raise SnippetError("Dictionary comprehension filters are not allowed.")
+    if (
+        not isinstance(generator.target, ast.Tuple)
+        or len(generator.target.elts) != 2
+        or not all(
+            isinstance(element, ast.Name)
+            and isinstance(element.ctx, ast.Store)
+            for element in generator.target.elts
+        )
+    ):
+        raise SnippetError("Dictionary comprehension target is invalid.")
+    key_target = cast(ast.Name, generator.target.elts[0])
+    value_target = cast(ast.Name, generator.target.elts[1])
+    if key_target.id == value_target.id:
+        raise SnippetError("Dictionary comprehension targets must differ.")
+    expected_iter = ast.Call(
+        func=ast.Attribute(
+            value=ast.Name(id="value", ctx=ast.Load()),
+            attr="items",
+            ctx=ast.Load(),
+        ),
+        args=[],
+        keywords=[],
+    )
+    expected_key = ast.Call(
+        func=ast.Name(id="str", ctx=ast.Load()),
+        args=[ast.Name(id=key_target.id, ctx=ast.Load())],
+        keywords=[],
+    )
+    expected_value = ast.Name(id=value_target.id, ctx=ast.Load())
+    if not same_shape(generator.iter, expected_iter):
+        raise SnippetError("Dictionary iterable is not allowed.")
+    if not same_shape(result.key, expected_key):
+        raise SnippetError("Dictionary key expression is not allowed.")
+    if not same_shape(result.value, expected_value):
+        raise SnippetError("Dictionary value expression is not allowed.")
+
+
 def validate_snippet(source: str) -> ast.Module:
     """Validate source structure and return its parsed module."""
     try:
@@ -71,13 +161,11 @@ def validate_snippet(source: str) -> ast.Module:
         ast.Raise,
     ):
         raise SnippetError("Guard must raise one ValueError.")
+    validate_guard_test(guard.test)
     raised = guard.body[0].exc
-    if (
-        not isinstance(raised, ast.Call)
-        or not isinstance(raised.func, ast.Name)
-        or raised.func.id != "ValueError"
-    ):
-        raise SnippetError("Guard must raise ValueError.")
+    validate_raise(raised)
+    if guard.body[0].cause is not None:
+        raise SnippetError("Guard raise cause is not allowed.")
     if guard.orelse:
         raise SnippetError("Guard must not have an else branch.")
     result = function.body[1]
@@ -85,12 +173,20 @@ def validate_snippet(source: str) -> ast.Module:
         raise SnippetError("Function must return a normalized dictionary.")
     if not isinstance(result.value, ast.DictComp):
         raise SnippetError("Function must return a dictionary comprehension.")
+    validate_comprehension(result.value)
     return module
 
 
 def check_behavior(module: ast.Module) -> None:
     """Execute the validated helper against deterministic object shapes."""
-    namespace: dict[str, object] = {}
+    safe_builtins = {
+        "ValueError": ValueError,
+        "dict": dict,
+        "isinstance": isinstance,
+        "object": object,
+        "str": str,
+    }
+    namespace: dict[str, object] = {"__builtins__": safe_builtins}
     exec(compile(module, "<generated-json-helper>", "exec"), namespace)
     function = cast(
         Callable[[object, str], dict[str, object]],
