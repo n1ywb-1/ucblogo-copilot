@@ -10,13 +10,14 @@ import json
 import os
 import platform
 import re
+import statistics
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Sequence, TypeAlias
 
@@ -40,6 +41,7 @@ class TuningConfig:
     ollama_url: str
     output_root: Path
     dry_run: bool
+    context_sweep: bool
     summarize_run: Path | None
     agent_path: Path
     temperature: float
@@ -597,6 +599,11 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         help="Create the run directory and print the sequence without running.",
     )
     parser.add_argument(
+        "--context-sweep",
+        action="store_true",
+        help="Run 1K, 2K, 4K, 8K, 16K, and 32K contexts with 5 runs each.",
+    )
+    parser.add_argument(
         "--summarize-run",
         type=Path,
         default=None,
@@ -669,6 +676,7 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         ollama_url=ollama_url,
         output_root=args.output_root,
         dry_run=args.dry_run,
+        context_sweep=args.context_sweep,
         summarize_run=args.summarize_run,
         agent_path=args.agent_path.expanduser(),
         temperature=args.temperature,
@@ -708,12 +716,340 @@ def create_thread_variant(
     return modelfile_text
 
 
+def read_run_records(run_directory: Path) -> list[JsonObject]:
+    """Read one tuning ledger as typed JSON objects."""
+    ledger_path = run_directory / "tuning-ledger.jsonl"
+    records: list[JsonObject] = []
+    if not ledger_path.is_file():
+        return records
+    for line in ledger_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        record = as_object(json.loads(line))
+        if record is not None:
+            records.append(record)
+    return records
+
+
+def context_summary(run_directory: Path, num_ctx: int) -> JsonObject:
+    """Summarize wall latency and success for one context candidate."""
+    records = read_run_records(run_directory)
+    wall_values: list[float] = []
+    for record in records:
+        if record.get("event") != "baseline_run":
+            continue
+        wall_value = record.get("wall_seconds")
+        if isinstance(wall_value, (int, float)):
+            wall_values.append(float(wall_value))
+    success_count = 0
+    for record in records:
+        if record.get("event") != "baseline_run":
+            continue
+        trajectory_value = record.get("trajectory_path")
+        if not isinstance(trajectory_value, str):
+            continue
+        trajectory = Path(trajectory_value)
+        if not trajectory.is_file():
+            continue
+        for line in trajectory.read_text(encoding="utf-8").splitlines():
+            trajectory_record = as_object(json.loads(line))
+            if trajectory_record is None:
+                continue
+            outcome = as_object(trajectory_record.get("outcome"))
+            if outcome is not None and outcome.get("status") == "success":
+                success_count += 1
+
+    mean_wall = (
+        statistics.mean(wall_values)
+        if wall_values
+        else None
+    )
+    median_wall = (
+        statistics.median(wall_values)
+        if wall_values
+        else None
+    )
+    return {
+        "num_ctx": num_ctx,
+        "runs": len(wall_values),
+        "successes": success_count,
+        "mean_wall_seconds": mean_wall,
+        "median_wall_seconds": median_wall,
+        "min_wall_seconds": min(wall_values) if wall_values else None,
+        "max_wall_seconds": max(wall_values) if wall_values else None,
+        "wall_seconds": wall_values,
+        "run_directory": str(run_directory),
+    }
+
+
+def write_context_chart(
+    sweep_directory: Path,
+    summaries: list[JsonObject],
+) -> tuple[Path, Path]:
+    """Write CSV and SVG context comparison artifacts."""
+    csv_path = sweep_directory / "context-comparison.csv"
+    csv_lines = [
+        "num_ctx,runs,successes,mean_wall_seconds,"
+        "median_wall_seconds,min_wall_seconds,max_wall_seconds,"
+        "wall_seconds,run_directory"
+    ]
+    for summary in summaries:
+        wall_values = summary.get("wall_seconds")
+        wall_text = (
+            ";".join(str(value) for value in wall_values)
+            if isinstance(wall_values, list)
+            else ""
+        )
+        csv_lines.append(
+            ",".join(
+                (
+                    str(summary["num_ctx"]),
+                    str(summary["runs"]),
+                    str(summary["successes"]),
+                    str(summary["mean_wall_seconds"]),
+                    str(summary["median_wall_seconds"]),
+                    str(summary["min_wall_seconds"]),
+                    str(summary["max_wall_seconds"]),
+                    wall_text,
+                    str(summary["run_directory"]),
+                )
+            )
+        )
+    csv_path.write_text(
+        "\n".join(csv_lines) + "\n",
+        encoding="utf-8",
+    )
+
+    svg_path = sweep_directory / "context-comparison.svg"
+    chart_width = 960
+    chart_height = 560
+    left = 90
+    right = 40
+    top = 70
+    bottom = 90
+    plot_width = chart_width - left - right
+    plot_height = chart_height - top - bottom
+    means = [
+        float(summary["mean_wall_seconds"])
+        for summary in summaries
+        if isinstance(summary["mean_wall_seconds"], float)
+    ]
+    maximum = max(means) if means else 1.0
+    axis_max = maximum * 1.15
+    svg_lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        (
+            f'<svg xmlns="http://www.w3.org/2000/svg" '
+            f'width="{chart_width}" height="{chart_height}" '
+            f'viewBox="0 0 {chart_width} {chart_height}">'
+        ),
+        '<rect width="100%" height="100%" fill="#ffffff"/>',
+        (
+            '<text x="480" y="36" text-anchor="middle" '
+            'font-family="sans-serif" font-size="24" '
+            'font-weight="bold">4B Ollama Request Context vs Latency</text>'
+        ),
+        (
+            '<text x="480" y="58" text-anchor="middle" '
+            'font-family="sans-serif" font-size="14" '
+            'fill="#555555">5 matched runs per context; '
+            'print hello world; /api/generate</text>'
+        ),
+    ]
+    for grid_index in range(6):
+        grid_value = axis_max * grid_index / 5
+        y = top + plot_height - (
+            plot_height * grid_value / axis_max
+        )
+        svg_lines.append(
+            (
+                f'<line x1="{left}" y1="{y:.1f}" '
+                f'x2="{chart_width - right}" y2="{y:.1f}" '
+                'stroke="#dddddd" stroke-width="1"/>'
+            )
+        )
+        svg_lines.append(
+            (
+                f'<text x="{left - 12}" y="{y + 5:.1f}" '
+                'text-anchor="end" font-family="sans-serif" '
+                f'font-size="12">{grid_value:.1f}s</text>'
+            )
+        )
+
+    band_width = plot_width / len(summaries)
+    bar_width = band_width * 0.55
+    for index, summary in enumerate(summaries):
+        mean_value = summary["mean_wall_seconds"]
+        min_value = summary["min_wall_seconds"]
+        max_value = summary["max_wall_seconds"]
+        summary_num_ctx = summary["num_ctx"]
+        if not isinstance(summary_num_ctx, int):
+            continue
+        if not isinstance(mean_value, float):
+            continue
+        center = left + band_width * (index + 0.5)
+        bar_height = plot_height * mean_value / axis_max
+        bar_x = center - bar_width / 2
+        bar_y = top + plot_height - bar_height
+        svg_lines.append(
+            (
+                f'<rect x="{bar_x:.1f}" y="{bar_y:.1f}" '
+                f'width="{bar_width:.1f}" height="{bar_height:.1f}" '
+                'fill="#3b82f6"/>'
+            )
+        )
+        if isinstance(min_value, float) and isinstance(max_value, float):
+            min_y = top + plot_height - (
+                plot_height * min_value / axis_max
+            )
+            max_y = top + plot_height - (
+                plot_height * max_value / axis_max
+            )
+            svg_lines.append(
+                (
+                    f'<line x1="{center:.1f}" y1="{max_y:.1f}" '
+                    f'x2="{center:.1f}" y2="{min_y:.1f}" '
+                    'stroke="#1f2937" stroke-width="2"/>'
+                )
+            )
+            svg_lines.append(
+                (
+                    f'<line x1="{center - 8:.1f}" y1="{min_y:.1f}" '
+                    f'x2="{center + 8:.1f}" y2="{min_y:.1f}" '
+                    'stroke="#1f2937" stroke-width="2"/>'
+                )
+            )
+            svg_lines.append(
+                (
+                    f'<line x1="{center - 8:.1f}" y1="{max_y:.1f}" '
+                    f'x2="{center + 8:.1f}" y2="{max_y:.1f}" '
+                    'stroke="#1f2937" stroke-width="2"/>'
+                )
+            )
+        svg_lines.append(
+            (
+                f'<text x="{center:.1f}" y="{bar_y - 8:.1f}" '
+                'text-anchor="middle" font-family="sans-serif" '
+                f'font-size="12" font-weight="bold">'
+                f'{mean_value:.1f}s</text>'
+            )
+        )
+        svg_lines.append(
+            (
+                f'<text x="{center:.1f}" y="{top + plot_height + 28:.1f}" '
+                'text-anchor="middle" font-family="sans-serif" '
+                f'font-size="12">'
+                f'{summary_num_ctx // 1024}K</text>'
+            )
+        )
+    svg_lines.extend(
+        (
+            (
+                f'<text x="{left + plot_width / 2:.1f}" '
+                f'y="{chart_height - 24}" text-anchor="middle" '
+                'font-family="sans-serif" font-size="15">'
+                'Request context (num_ctx)</text>'
+            ),
+            '</svg>',
+        )
+    )
+    svg_path.write_text(
+        "\n".join(svg_lines) + "\n",
+        encoding="utf-8",
+    )
+    return csv_path, svg_path
+
+
+def run_context_sweep(config: TuningConfig) -> Path:
+    """Run six matched context candidates and write one comparison set."""
+    sweep_root = (
+        config.output_root
+        / "ollama-tuning"
+        / f"{timestamp_slug()}-4b-context-sweep"
+    )
+    sweep_root.mkdir(parents=True, exist_ok=True)
+    run_directories: list[Path] = []
+    for num_ctx in (1024, 2048, 4096, 8192, 16384, 32768):
+        candidate = replace(
+            config,
+            num_ctx=num_ctx,
+            runs=5,
+            dry_run=config.dry_run,
+            output_root=sweep_root,
+        )
+        run_directory = run_baseline(candidate)
+        run_directories.append(run_directory)
+
+    summaries = [
+        context_summary(
+            run_directory,
+            num_ctx,
+        )
+        for run_directory, num_ctx in zip(
+            run_directories,
+            (1024, 2048, 4096, 8192, 16384, 32768),
+        )
+    ]
+    csv_path, svg_path = write_context_chart(
+        sweep_root,
+        summaries,
+    )
+    summary_lines = [
+        "# Ollama 4B Context Sweep",
+        "",
+        f"- Model: `{config.model}`",
+        "- Prompt: `print hello world`",
+        "- API: `/api/generate`",
+        "- Runs per context: `5`",
+        "",
+        "| Context | Mean wall (s) | Median (s) | Min (s) | Max (s) | Successes |",
+        "|---:|---:|---:|---:|---:|---:|",
+    ]
+    for summary in summaries:
+        mean_value = summary["mean_wall_seconds"]
+        median_value = summary["median_wall_seconds"]
+        min_value = summary["min_wall_seconds"]
+        max_value = summary["max_wall_seconds"]
+        summary_num_ctx = summary["num_ctx"]
+        if not isinstance(summary_num_ctx, int):
+            continue
+        summary_lines.append(
+            "| "
+            + " | ".join(
+                (
+                    f"{summary_num_ctx} ({summary_num_ctx // 1024}K)",
+                    f"{mean_value:.3f}" if isinstance(mean_value, float) else "-",
+                    f"{median_value:.3f}" if isinstance(median_value, float) else "-",
+                    f"{min_value:.3f}" if isinstance(min_value, float) else "-",
+                    f"{max_value:.3f}" if isinstance(max_value, float) else "-",
+                    f"{summary['successes']}/{summary['runs']}",
+                )
+            )
+            + " |"
+        )
+    summary_lines.extend(
+        (
+            "",
+            "## Chart And Data",
+            "",
+            f"- SVG: `{svg_path}`",
+            f"- CSV: `{csv_path}`",
+            "",
+        )
+    )
+    (sweep_root / "context-sweep-summary.md").write_text(
+        "\n".join(summary_lines),
+        encoding="utf-8",
+    )
+    return sweep_root
+
+
 def run_baseline(config: TuningConfig) -> Path:
     """Run matched 4B baselines and append one tuning ledger."""
     run_directory = (
         config.output_root
         / "ollama-tuning"
-        / f"{timestamp_slug()}-4b-baseline"
+        / f"{timestamp_slug()}-4b-numctx-{config.num_ctx}"
     )
     run_directory.mkdir(parents=True, exist_ok=True)
     ledger = run_directory / "tuning-ledger.jsonl"
@@ -884,6 +1220,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             summary_path = write_summary(config.summarize_run, config)
             print(f"Ollama 4B tuning summary: {summary_path}")
+            return 0
+        if config.context_sweep:
+            if config.dry_run:
+                raise RuntimeError(
+                    "Context sweep dry-run is not implemented; "
+                    "run without --dry-run."
+                )
+            sweep_directory = run_context_sweep(config)
+            print(f"Ollama 4B context sweep: {sweep_directory}")
             return 0
         if not config.agent_path.is_file():
             raise RuntimeError(

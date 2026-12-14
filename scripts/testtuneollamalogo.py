@@ -56,6 +56,10 @@ write_summary = cast(
     Callable[[Path, object], Path],
     namespace["write_summary"],
 )
+write_context_chart = cast(
+    Callable[[Path, list[dict[str, object]]], tuple[Path, Path]],
+    namespace["write_context_chart"],
+)
 
 
 class TuneOllamaLogoTests(unittest.TestCase):
@@ -91,6 +95,15 @@ class TuneOllamaLogoTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             parse_args(["--runs", "0"])
 
+    def test_parse_args_accepts_context_sweep(self) -> None:
+        """Enable the fixed 1K through 32K matched sweep."""
+        config = parse_args(["--context-sweep"])
+        context_sweep = cast(
+            bool,
+            getattr(config, "context_sweep"),
+        )
+        self.assertTrue(context_sweep)
+
     def test_parse_args_accepts_four_thread_variant(self) -> None:
         """Derive the 4-thread model name from hardware direction."""
         config = parse_args(["--num-thread", "4"])
@@ -112,6 +125,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
                 ollama_url="http://127.0.0.1:11434",
                 output_root=Path(temporary_directory),
                 dry_run=False,
+                context_sweep=False,
                 summarize_run=None,
                 agent_path=Path("/tmp/logo-agent.py"),
                 temperature=0.05,
@@ -178,6 +192,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
             ollama_url="http://127.0.0.1:11434",
             output_root=Path("/tmp/tuning"),
             dry_run=False,
+            context_sweep=False,
             summarize_run=None,
             agent_path=Path("/tmp/logo-agent.py"),
             temperature=0.05,
@@ -199,6 +214,35 @@ class TuneOllamaLogoTests(unittest.TestCase):
         self.assertTrue(str(trajectory).endswith("run-002.jsonl"))
         self.assertTrue(str(chat_directory).endswith("chats"))
 
+    def test_context_chart_writes_csv_and_svg(self) -> None:
+        """Write a machine-readable and visual context comparison."""
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            sweep_directory = Path(temporary_directory)
+            summaries = [
+                {
+                    "num_ctx": 1024,
+                    "runs": 5,
+                    "successes": 5,
+                    "mean_wall_seconds": 40.0,
+                    "median_wall_seconds": 40.0,
+                    "min_wall_seconds": 39.0,
+                    "max_wall_seconds": 41.0,
+                    "wall_seconds": [39.0, 40.0, 40.0, 40.0, 41.0],
+                    "run_directory": "/tmp/context-1024",
+                },
+            ]
+            csv_path, svg_path = write_context_chart(
+                sweep_directory,
+                summaries,
+            )
+            csv_text = csv_path.read_text(encoding="utf-8")
+            svg_text = svg_path.read_text(encoding="utf-8")
+
+        self.assertIn("num_ctx,runs,successes", csv_text)
+        self.assertIn("1024,5,5", csv_text)
+        self.assertIn("<svg", svg_text)
+        self.assertIn("1K", svg_text)
+
     def test_dry_run_creates_ledger_and_no_agent_runs(self) -> None:
         """Create evidence paths and plan each run without executing models."""
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -211,6 +255,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
                 ollama_url="http://127.0.0.1:11434",
                 output_root=Path(temporary_directory),
                 dry_run=True,
+                context_sweep=False,
                 summarize_run=None,
                 agent_path=Path("/tmp/logo-agent.py"),
                 temperature=0.05,
@@ -306,6 +351,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
                 ollama_url="http://127.0.0.1:11434",
                 output_root=run_directory,
                 dry_run=False,
+                context_sweep=False,
                 summarize_run=None,
                 agent_path=Path("/tmp/logo-agent.py"),
                 temperature=0.05,
