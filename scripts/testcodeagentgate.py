@@ -318,6 +318,131 @@ class CodeAgentGateTests(unittest.TestCase):
         )
         self.assertEqual(records[0]["gate_result"], "skipped")
 
+    def test_retries_generator_launch_failure_with_telemetry(self) -> None:
+        """Continue after a generator launch failure."""
+        attempts = [
+            OSError("generator launch failed"),
+            completed(0, stdout="accepted source"),
+            completed(0, stdout="PASS"),
+        ]
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            telemetry = directory / "telemetry.jsonl"
+            with patch(
+                "codeagentgate.subprocess.run",
+                side_effect=attempts,
+            ):
+                result = run_trials(
+                    generator_command=["generator"],
+                    gate_command=["gate"],
+                    kind="file",
+                    model="test-model",
+                    language="Python",
+                    runtime="CPython",
+                    prompt_variant="minimal",
+                    prompt_profile="generic",
+                    prompt="private task text",
+                    max_attempts=2,
+                    telemetry_path=telemetry,
+                    accepted_output=directory / "accepted.py",
+                )
+            records = [
+                json.loads(line)
+                for line in telemetry.read_text(
+                    encoding="utf-8",
+                ).splitlines()
+            ]
+
+        self.assertEqual(result.attempt, 2)
+        self.assertEqual(
+            records[0]["failure_category"],
+            "generator_launch",
+        )
+        self.assertEqual(records[0]["gate_result"], "skipped")
+
+    def test_stale_output_unlink_failure_stops_before_generation(self) -> None:
+        """Reject stale output that cannot be safely invalidated."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            accepted = directory / "accepted.py"
+            accepted.write_text("stale accepted source", encoding="utf-8")
+            with patch(
+                "codeagentgate.Path.unlink",
+                side_effect=OSError("unlink failed"),
+            ), patch(
+                "codeagentgate.subprocess.run",
+            ) as run:
+                with self.assertRaisesRegex(
+                    GateRunError,
+                    "could not remove stale accepted output",
+                ):
+                    run_trials(
+                        generator_command=["generator"],
+                        gate_command=["gate"],
+                        kind="file",
+                        model="test-model",
+                        language="Python",
+                        runtime="CPython",
+                        prompt_variant="minimal",
+                        prompt_profile="generic",
+                        prompt="private task text",
+                        max_attempts=1,
+                        telemetry_path=directory / "telemetry.jsonl",
+                        accepted_output=accepted,
+                    )
+
+        run.assert_not_called()
+
+    def test_atomic_output_write_precedes_pass_telemetry(self) -> None:
+        """Do not record PASS until accepted output is durable."""
+        attempts = [
+            completed(0, stdout="accepted source"),
+            completed(0, stdout="PASS"),
+        ]
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            telemetry = directory / "telemetry.jsonl"
+            accepted = directory / "accepted.py"
+            with patch(
+                "codeagentgate.subprocess.run",
+                side_effect=attempts,
+            ), patch(
+                "codeagentgate.atomic_write_text",
+                side_effect=OSError("write failed"),
+            ):
+                with self.assertRaisesRegex(
+                    GateRunError,
+                    "could not publish accepted output",
+                ):
+                    run_trials(
+                        generator_command=["generator"],
+                        gate_command=["gate"],
+                        kind="file",
+                        model="test-model",
+                        language="Python",
+                        runtime="CPython",
+                        prompt_variant="minimal",
+                        prompt_profile="generic",
+                        prompt="private task text",
+                        max_attempts=1,
+                        telemetry_path=telemetry,
+                        accepted_output=accepted,
+                    )
+            records = [
+                json.loads(line)
+                for line in telemetry.read_text(
+                    encoding="utf-8",
+                ).splitlines()
+            ]
+
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["gate_result"], "write_error")
+        self.assertEqual(
+            records[0]["failure_category"],
+            "accepted_output_write",
+        )
+        self.assertFalse(accepted.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
