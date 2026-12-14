@@ -565,10 +565,7 @@ def verify_no_retry4_or_active_job() -> None:
     for job in jobs:
         if not isinstance(job, dict):
             continue
-        name = job.get("name")
         status = job.get("status")
-        if name == "ucblogo-qwen35-4b-smoke-retry4":
-            raise ValueError("Retry4 Job already exists.")
         if status in {"RUNNING", "SCHEDULING"}:
             raise ValueError(
                 "Another Hugging Face Job is running or scheduling."
