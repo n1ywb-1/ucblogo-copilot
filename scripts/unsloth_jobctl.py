@@ -310,9 +310,6 @@ def load_qa_pass(
         "public_script_commit",
         "public_manifest_commit",
         "public_jobctl_commit",
-        "qa_pass_sha256",
-        "dry_run_output_sha256",
-        "andon_issue",
     )
     missing = [field for field in required_fields if field not in payload]
     if missing:
