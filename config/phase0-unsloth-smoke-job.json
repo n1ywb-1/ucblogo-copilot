@@ -32,6 +32,7 @@
   "datasets_version": "5.2.0",
   "tensorboard_version": "2.22.0",
   "huggingface_hub_version": "1.33.0",
+  "torchcodec_version": "0.7.0",
   "unsloth_version": "2026.12.8",
   "unsloth_zoo_version": "2026.12.6",
   "estimated_cost_usd": 1.0,

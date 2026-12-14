@@ -97,6 +97,7 @@ def validate_package(package: JobPackage) -> None:
         "tensorboard_version",
         "huggingface_hub_version",
         "triton_version",
+        "torchcodec_version",
         "python_version",
         "held_out_excluded",
         "qLoRA",
@@ -185,6 +186,8 @@ def validate_package(package: JobPackage) -> None:
         raise ValueError("Pinned Hugging Face Hub version must be 1.33.0.")
     if package.manifest["triton_version"] != "3.4.0":
         raise ValueError("Pinned Triton version must be 3.4.0.")
+    if package.manifest["torchcodec_version"] != "0.7.0":
+        raise ValueError("Pinned TorchCodec version must be 0.7.0.")
     if package.manifest["python_version"] != "3.12":
         raise ValueError("Pinned Python version must be 3.12.")
 
@@ -487,6 +490,15 @@ def run_command(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
 
 def validate_worktree_package(package: JobPackage) -> None:
     """Require the submitted package paths to be committed and clean."""
+    full_status = run_command(
+        ["git", "status", "--porcelain", "--untracked-files=no"],
+    )
+    if full_status.returncode != 0:
+        raise ValueError("Could not verify full worktree status.")
+    if full_status.stdout.strip():
+        raise ValueError(
+            "Submit blocked: tracked worktree changes are present."
+        )
     paths = [
         str(package.script_path),
         str(package.manifest_path),
@@ -627,6 +639,33 @@ def verify_live_dry_run(package: JobPackage) -> None:
         raise ValueError("Live HF Jobs dry-run failed.")
 
 
+def verify_ncr_closed() -> None:
+    """Require issue #78 closed with human approval evidence."""
+    result = run_command([
+        "gh",
+        "issue",
+        "view",
+        "78",
+        "--repo",
+        "n1ywb-1/ucblogo-copilot",
+        "--json",
+        "state,labels,comments",
+    ])
+    if result.returncode != 0:
+        raise ValueError("Could not verify NCR issue #78.")
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ValueError("Could not parse NCR issue #78.") from exc
+    if not isinstance(payload, dict):
+        raise ValueError("Unexpected NCR issue payload.")
+    if payload.get("state") != "CLOSED":
+        raise ValueError("NCR issue #78 is not closed.")
+    comments = payload.get("comments")
+    if not isinstance(comments, list):
+        raise ValueError("NCR issue comments unavailable.")
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse Job control arguments."""
     parser = argparse.ArgumentParser(
@@ -696,6 +735,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     )
             validate_worktree_package(package)
             verify_live_dry_run(package)
+            verify_ncr_closed()
             verify_no_retry4_or_active_job()
             verify_public_package(package, qa_pass)
             command = build_submit_command(package)
