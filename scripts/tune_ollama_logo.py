@@ -394,14 +394,34 @@ def write_summary(run_directory: Path, config: TuningConfig) -> Path:
                 if record_object is not None:
                     ledger_records.append(record_object)
 
+    summary_model = config.model
+    summary_base_model = config.base_model
+    summary_num_thread = config.num_thread
+    tuning_started = [
+        record
+        for record in ledger_records
+        if record.get("event") == "tuning_started"
+    ]
+    if tuning_started:
+        started = tuning_started[0]
+        model_value = started.get("model")
+        base_model_value = started.get("base_model")
+        num_thread_value = started.get("num_thread")
+        if isinstance(model_value, str):
+            summary_model = model_value
+        if isinstance(base_model_value, str):
+            summary_base_model = base_model_value
+        if isinstance(num_thread_value, int):
+            summary_num_thread = num_thread_value
+
     summary_lines = [
         "# Ollama 4B Baseline",
         "",
-        f"- Model: `{config.model}`",
-        f"- Base model: `{config.base_model}`",
+        f"- Model: `{summary_model}`",
+        f"- Base model: `{summary_base_model}`",
         (
-            f"- num_thread: `{config.num_thread}`"
-            if config.num_thread is not None
+            f"- num_thread: `{summary_num_thread}`"
+            if summary_num_thread is not None
             else "- num_thread: baseline/default"
         ),
         f"- Prompt: `{config.prompt}`",

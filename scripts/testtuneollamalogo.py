@@ -282,6 +282,12 @@ class TuneOllamaLogoTests(unittest.TestCase):
             ledger = run_directory / "tuning-ledger.jsonl"
             ledger.write_text(
                 json.dumps({
+                    "event": "tuning_started",
+                    "model": "ucblogo-4b-t4",
+                    "base_model": MODEL,
+                    "num_thread": 4,
+                }) + "\n" +
+                json.dumps({
                     "event": "baseline_run",
                     "run_number": 1,
                     "agent_returncode": 0,
@@ -311,6 +317,8 @@ class TuneOllamaLogoTests(unittest.TestCase):
             text = summary.read_text(encoding="utf-8")
 
         self.assertIn("hello world", text)
+        self.assertIn("ucblogo-4b-t4", text)
+        self.assertIn("num_thread: `4`", text)
         self.assertIn("12", text)
         self.assertIn("| 3 |", text)
         self.assertIn("1.250", text)
