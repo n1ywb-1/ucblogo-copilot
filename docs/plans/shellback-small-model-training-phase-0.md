@@ -396,6 +396,12 @@ The first materialized seed corpus is
 is `a402de79a3f023fa67e95e307c13bb8375d04ed3c07c4d5e0dbef3994550dfe3`;
 it uses no system message and is therefore labeled for the `none` profile.
 
+The 2026-12-14 local host check found no NVIDIA GPU and no installed SFT
+toolchain (`unsloth`, `axolotl`, `trl`, `transformers`, `datasets`, `peft`,
+or `accelerate`). SFT shall therefore remain deferred until a GPU-backed
+training node or the approved fallback plan is available. Do not treat CPU
+training or an unprovisioned environment as Phase 0 acceptance evidence.
+
 Before selection:
 
 1. deduplicate exact prompt text;
