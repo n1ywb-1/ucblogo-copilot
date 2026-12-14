@@ -6,9 +6,9 @@ Date: 2026-11-15
 ## Objective
 
 Add an on-device coding agent to the Web Edition that writes, explains, and
-repairs UCB Logo code using a small open-weight model (candidate:
-[Qwen2.5-Coder-3B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct-GGUF))
-post-trained on UCB Logo. It must:
+repairs UCB Logo code using a small open-weight model. The current training
+target is `Qwen/Qwen3.5-4B`, with smaller/larger deployment tiers still pending
+evaluation. It must:
 
 - work offline on lower-end phones after a one-time explicit download;
 - be 100% usable from the Logo command line, with no GUI beyond HTML-formatted
@@ -50,17 +50,16 @@ tab. Throughput on phone CPUs through Wasm is likely a few tokens per second
 for 3B. These are estimates to be measured in Spike C.
 
 Plan:
-1. Train the same dataset into three sizes and ship tiers selected by
-   `agent.install`:
-   - `"small`: Qwen2.5-Coder-0.5B-Instruct (about 0.4 GB), very low-end only.
-   - `"medium` (default): Qwen2.5-Coder-1.5B-Instruct (about 1.1 GB).
-   - `"large`: Qwen2.5-Coder-3B-Instruct (about 2 GB), opt-in, 6 GB+ devices.
-2. Expect a Logo-tuned 1.5B to beat an untuned 3B on Logo; the eval harness
-   (Issue 6) decides the default, not assumption.
-3. Check licenses before committing. As I recall, the 0.5B/1.5B Qwen2.5-Coder
-   models are Apache 2.0 but the 3B uses the Qwen Research License, which
-   restricts commercial use. Verify on each model card; if that is unacceptable
-   for 3B, use Qwen3-4B or SmolLM3-3B (both Apache 2.0) as the large tier.
+1. Use `Qwen/Qwen3.5-4B` as the first student checkpoint. Evaluate smaller
+   checkpoints only if the 4B deployment budget cannot fit the target devices.
+2. Expect a Logo-tuned 4B model to beat a similarly sized untuned baseline on
+   no-prompt UCBLogo tasks; the eval harness (Issue 6) decides deployment tiers,
+   not assumption.
+3. Exact current target verification:
+   `unsloth/Qwen3.5-4B-GGUF` and `Qwen/Qwen3.5-4B` declare Apache-2.0.
+   Pin the base repository commit and GGUF layer hashes, retain the license and
+   notices, and mark modified/quantized artifacts. Verify these values again
+   immediately before a release; model tags are not immutable.
 4. Quantization: Q4_K_M by default; Q4_0 is worth testing for ARM speed. Compute
    an importance matrix (`llama-imatrix`) over Logo text so low-bit rounding
    preserves Logo-specific tokens, then re-run the eval on the quantized file.
@@ -164,11 +163,13 @@ Decisions:
 ## Issue 5: Agent loop, context, and safety
 
 Plan:
-1. Context budget: 4096 tokens max on phones. Fixed system prompt of about 100
-   tokens (fine-tuning removes the need for a long dialect cheat sheet; this is
-   the biggest prefill saving), the task, and at most N lines of workspace
-   context. Keep the system prompt identical across calls so its KV cache can
-   be reused.
+1. Context budget: 4096 tokens max on phones. The target inference path is no
+   Logo dialect system prompt: only the user's task and at most N lines of
+   workspace context. A fixed protocol-only prompt may be retained temporarily
+   if an engine requires an output envelope, but it must be measured separately
+   and removed when the tuned model is reliable without it. Eliminating the
+   current long prompt is a primary post-training acceptance criterion and the
+   largest prefill saving.
 2. Retrieval: build a small lexical (BM25) index over
    [help/docs.json](../../help/docs.json) on first use and inject the top two or
    three primitive entries (about 300 tokens). No embedding model.
@@ -211,8 +212,10 @@ Plan:
    include file primitives. Prefer a container for bulk runs.
 4. Split by task family, not by example, so the held-out set tests
    generalization. Keep the existing `tests/*.lg` suites out of training data.
-5. Report baselines in order: stock model with plain prompt; stock with
-   few-shot plus retrieval; tuned; tuned plus lint-repair; tuned and quantized.
+5. Report baselines in order: stock model with no dialect prompt; stock with a
+   minimal protocol prompt; stock with the current full prompt and optional
+   retrieval; tuned under all three prompt profiles; tuned plus lint-repair;
+   tuned and quantized. No-prompt pass@1 is the primary comparison.
 
 ## Issue 7: Post-training on UCB Logo (primer and recipe)
 
@@ -230,19 +233,31 @@ Use what the repo already has:
 [helpfiles/](../../helpfiles) (per-primitive docs and examples),
 [docs/ucblogo.texi](../../docs/ucblogo.texi), [logolib/](../../logolib),
 [csls/](../../csls), [contrib/](../../contrib), `tests/*.lg`, the demos, and
-[webedition.md](../../webedition.md). Check each source's license before
-training and before publishing a dataset (CSLS and the user manual are
-Berkeley/Harvey material; Rosetta Code Logo is CC BY-SA/GFDL; public GitHub
-Logo is mostly other dialects). Keep a provenance field on every record.
+[webedition.md](../../webedition.md). Brian Harvey has explicitly authorized
+training on CSLS and his other works through written email permission; record
+that authorization as provenance. Classify all unrelated third-party material
+individually. Do not copy a non-cleared example into a public dataset, and do
+not assume that permission to train grants unlimited redistribution of copied
+source. Keep source URL, author, license or authorization, revision,
+modifications, and accepted-use status on every record.
 
 ### Step 2: Generate verified training data
 
 A few thousand high-quality examples beat a large noisy set.
 
-1. Use a stronger teacher model (one whose license allows training on its
-   output, such as Qwen2.5-Coder-32B or a DeepSeek model) to write tasks and
-   solutions, giving it the relevant help entries and a few real programs in
-   context.
+1. Use the installed self-hosted
+   `hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL` as the primary teacher.
+   It is Apache-2.0 and keeps data local. The installed 9B variants are
+   secondary bulk teachers only after a quality calibration. Do not use
+   GitHub Copilot, MAI, or any hosted assistant as a bulk training-data
+   teacher, and do not export those conversations mechanically into SFT data.
+   Copilot may assist a human in authoring a small, reviewed core curriculum.
+   One mode is RTFM generation: Copilot first reads cited `helpfiles`, manuals,
+   implementation, and tests, then authors prompts, solutions, and executable
+   checks grounded in that evidence. A second mode is direct human/Copilot
+   curriculum authoring. Commit the resulting prompts, examples, tests,
+   citations, and rationales as project-authored source artifacts rather than
+   treating chat output as a licensed bulk corpus.
 2. Run every solution in the Node build against a test (the teacher also writes
    the test). Keep only candidates that pass. Failed ones that the teacher can
    repair become "error then fix" examples. This execution filter is the key
@@ -252,28 +267,40 @@ A few thousand high-quality examples beat a large noisy set.
    precedence, parenthesized vararg calls, procedure `to ... end` layout, dynamic
    scope, quoting and escaping (`"word`, `|...|`, backslash), and Web words.
    Fixtures come from the verified semantics TODO below, not from memory. Add examples of refusing or translating other dialects.
-4. Format as chat JSONL using exactly the runtime prompt and the model's chat
-   template (ChatML for Qwen), so training and inference match:
+4. Generate primarily with no Logo-specific system prompt. A separate
+   `minimal-prompt` slice may include only the response-envelope contract. Use
+   the long current agent prompt only as an explicitly tagged `full-prompt`
+   teacher slice for difficult examples. Preserve raw output before retry or
+   normalization, and record prompt profile, exact prompt bytes/hash, teacher
+   model, artifact hashes, and all execution results. Format accepted examples
+   for the target model's native chat template:
    ```json
    {"messages":[
-     {"role":"system","content":"UCB Logo coding agent."},
      {"role":"user","content":"Define square :size and draw four rotated squares."},
      {"role":"assistant","content":"Four squares, each turned 90 degrees.\n```logo\nto square :size\n  repeat 4 [fd :size rt 90]\nend\nrepeat 4 [square 50 rt 90]\n```"}],
     "source":"synthetic","verified":true}
    ```
-5. Include 10-20% general code or instruction data as replay so the model does
-   not forget how to follow instructions.
+5. Prefer an absent system message for the primary dataset, as shown above.
+6. Include 10-20% general code or instruction data as replay so the model does
+   not forget how to follow instructions. Keep that data's own license and
+   provenance explicit.
+7. Tag manually authored Copilot-assisted core records with reviewer identity,
+   source commit, cited reference files, and `copilot-assisted: true`. Limit
+   this slice by a count fixed in the dataset manifest and review each item. It
+   is curriculum authoring, including RTFM-derived examples, not automated
+   teacher usage.
 
 ### Step 3: Fine-tune (SFT with LoRA/QLoRA)
 
 1. Tools: [Unsloth](https://github.com/unslothai/unsloth),
    [Axolotl](https://github.com/axolotl-ai-cloud/axolotl), or Hugging Face
-   [TRL](https://github.com/huggingface/trl). The 0.5B/1.5B/3B sizes fit QLoRA on
-   a free Colab or Kaggle T4, or a single rented 24 GB GPU.
+   [TRL](https://github.com/huggingface/trl). Test whether the 4B target fits
+   QLoRA on the available GPU; a single rented 24 GB GPU is the fallback.
 2. Starting hyperparameters (adjust on eval): LoRA rank 16 to 64 on all linear
    layers, learning rate 1e-4 to 2e-4, 2 to 3 epochs, loss on assistant tokens
    only, packed sequences up to 2048.
-3. Train the three sizes from the same data; evaluate each (Issue 6).
+3. Train one 4B SFT checkpoint first. Add other sizes only after the 4B
+   checkpoint proves no-prompt gains on the held-out suite (Issue 6).
 
 ### Step 4: Optional improvement rounds
 
@@ -432,3 +459,7 @@ Outputs of this TODO:
 5. Hosting org and repo for GGUFs and dataset, and dataset license.
 6. Whether to fund a rented GPU for the later RL stage or stop at SFT plus
    rejection sampling.
+
+<!-- Co-authored by GitHub Copilot. Scope: post-training plan update. Active
+model and reasoning-effort setting unavailable. Energy (kWh) and CO2
+unavailable. Elapsed wall-clock time for this edit: about 4 minutes. -->

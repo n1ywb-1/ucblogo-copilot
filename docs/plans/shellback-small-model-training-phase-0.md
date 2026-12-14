@@ -8,10 +8,20 @@ the existing Python terminal agent in `scripts/logo-agent.py`.
 This phase does **not** implement the wx agent, alter interpreter internals,
 train a model, or authorize a push or release. The wx agent remains deferred.
 
-The primary teacher is MAI Code 2 Flash through GitHub Copilot Max. MAI Code 2
-is used for hard prompts and error-recovery examples. Local Ollama models,
-starting with a 1.7B target and considering 3B/4B variants, are baselines for
-before-and-after UCBLogo benchmarks.
+The primary teacher is the locally installed
+`hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL`. The 9B local variants may be
+used for calibrated bulk generation if the 35B-A3B teacher remains too slow.
+The 4B local model is the initial student and pre/post-training baseline.
+
+GitHub Copilot and MAI models may assist a human in authoring a small,
+high-value core curriculum that is reviewed, verified, and committed as
+project-authored material. This includes a RTFM mode in which Copilot reads
+referenced help, manuals, implementation, and tests, then authors prompts,
+solutions, and executable checks from that evidence. It also includes direct
+human/Copilot curriculum authoring. They must not be used as bulk teachers,
+and chat transcripts must not be exported mechanically into the SFT corpus.
+The committed source examples, tests, citations, and rationales—not Copilot
+conversation history—are the proposed training-data artifacts.
 
 ## Goals
 
@@ -22,6 +32,10 @@ before-and-after UCBLogo benchmarks.
 5. Record execution metadata without relying only on result-text heuristics.
 6. Provide a held-out prompt suite with executable correctness oracles.
 7. Keep interactive chat unchanged unless capture is explicitly enabled.
+8. Measure behavior with no, minimal, and full system prompts so post-training
+   success does not depend on the existing dialect cheat sheet.
+9. Record enough model, prompt, and source provenance to reproduce and audit
+   every accepted training example.
 
 ## Training Target Formats
 
@@ -36,6 +50,16 @@ The raw JSONL format is the source of truth. Conversion to Unsloth, chat
 templates, SFT, or DPO happens only after capture and filtering.
 
 Model `"thinking"` content is excluded from SFT messages by default.
+
+The primary training distribution uses the `none` prompt profile. A bounded
+`minimal` profile may state only the output envelope and API limitations needed
+to make a stateless request parseable. The existing long `full` prompt is
+teacher-only and must be tagged separately. Do not admit a full-prompt
+trajectory to SFT without also testing its task under the no-prompt profile.
+
+The success criterion for post-training is no-prompt UCBLogo behavior, not
+prompt-conditioned imitation. Inference prompt length, prompt tokens, wall
+latency, and memory use are first-class evaluation metrics.
 
 ## CLI
 
@@ -52,9 +76,13 @@ Add these options without changing existing defaults:
   trajectory JSONL only when explicitly requested.
 - `--ollama-api <mode>`: select `auto`, `chat`, or `generate`; auto uses
   generate for source verbosity and chat for terse/verbose.
+- `--prompt-profile <none|minimal|full>`: record and select the exact system
+  prompt policy. `none` is the default for dataset-generation jobs.
 - `--generate-stop <text>`: repeatable stop text for `/api/generate`.
 - `--agent-version <version>`: record the agent revision or release identity
   in trajectory metadata.
+- `--run-config <path>`: load one reviewed JSON manifest and preserve that
+  exact manifest and its SHA-256 with the run artifacts.
 
 Capture is off unless `--trajectory-file` is present. Interactive capture is
 off even when `--trajectory-file` is present. Only `--prompt` and
@@ -116,9 +144,17 @@ Each record represents one completed standalone task:
   "timestamp": "2026-12-13T18:00:00Z",
   "prompt_id": "factorial-001",
   "tag": ["recursion", "reporter"],
+  "prompt_profile": "none",
+  "prompt_sha256": null,
   "teacher": {
-    "model": "MAI Code 2 Flash",
-    "backend": "github-copilot"
+    "model": "hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL",
+    "backend": "ollama"
+  },
+  "provenance": {
+    "prompt_suite": "factorial-v1.jsonl",
+    "source_ids": ["project-authored"],
+    "permissions": ["Brian Harvey email authorization"],
+    "accepted_for": ["sft"]
   },
   "backend": "terminal",
   "persistent_logo": false,
@@ -151,7 +187,14 @@ Each record represents one completed standalone task:
 Required invariants:
 
 - `tools` is the exact tool schema sent to the teacher backend.
-- `messages` contains `system`, `user`, `assistant`, and `tool` records.
+- `messages` contains the applicable `system`, `user`, `assistant`, and `tool`
+  records. No-prompt records contain no `system` record.
+- `prompt_profile`, exact system-message bytes or a hash, and a prompt profile
+  version are recorded for every request. A no-prompt run records no system
+  message and a null prompt hash.
+- `teacher` identifies a local, immutable Ollama/Hugging Face artifact. Record
+  repository commit, model and projector SHA-256 values, quantization tag, and
+  Ollama identifier.
 - Every tool-role record contains a `name`.
 - `_stats` and other runtime-only fields are excluded from `messages`.
 - Tool argument names remain actual agent names, especially `code`.
@@ -206,6 +249,18 @@ is insufficient.
 Failures remain in raw capture for later rejected-pair work. They are not
 automatically admitted to SFT.
 
+Keep the following labels distinct:
+
+- `clean-first-shot`: no prompt crutch, one model turn, verified result;
+- `no-prompt-repaired`: no prompt crutch, verified after bounded retries;
+- `minimal-prompt`: protocol-only system prompt;
+- `full-prompt-teacher`: the long current agent prompt was present;
+- `failed`: no verified final result;
+- `rejected-pair`: a failed response paired with a verified correction.
+
+For SFT, prioritize clean no-prompt and no-prompt-repaired examples. Full-prompt
+teacher output is bootstrap evidence, not the target distribution.
+
 ## Per-Prompt Isolation
 
 Every standalone task gets a fresh:
@@ -244,18 +299,41 @@ Before selection:
 1. deduplicate exact prompt text;
 2. hash normalized source and execution result pairs;
 3. reject near-duplicate prompts from held-out and training sets;
-4. freeze prompt-suite and schema versions.
+4. freeze prompt-suite and schema versions;
+5. split the corpus by task family and source lineage;
+6. ensure held-out tasks never enter the teacher or replay context.
+
+Evaluate every checkpoint under `none`, `minimal`, and `full` prompt profiles.
+The plan's primary metric is `none` pass@1; `full` is a diagnostic ceiling that
+must not conceal no-prompt regressions.
 
 ## Privacy and Safety
 
 Capture is opt-in and writes only to an explicitly named local file.
 
-Do not collect secrets or nonlocal Ollama traffic by default. Do not enable
+Do not collect secrets or send local Ollama traffic off-host. Do not enable
 dangerous primitives for seed generation. State clearly whether generated
 JSONL is considered private/local data.
 
-`teacher.backend` identifies whether the source is Ollama or GitHub Copilot.
-Do not send raw training records to another service during capture.
+`teacher.backend` must identify a self-hosted local Ollama teacher for bulk
+generation. A small manually reviewed corpus may be assisted by GitHub Copilot
+and committed to the repository as project-authored curriculum. Record
+`copilot-assisted: true`, the human reviewer, and the source commit; do not
+claim that a hosted model or its conversation transcript is the dataset
+license. Do not send raw training records to another service during capture.
+
+Brian Harvey has explicitly authorized training on CSLS and his other works,
+including through written email permission, and the project records that
+authorization. Record the permission and provenance per applicable item;
+continue to classify unrelated third-party material individually. Authorization
+to train does not imply that external material should be copied verbatim into a
+public dataset or distributed without its provenance.
+
+The exact base model, `Qwen/Qwen3.5-4B`, and the current Unsloth GGUF are
+Apache-2.0. Published derivatives must carry the Apache-2.0 text, mark
+modifications, retain applicable notices, and avoid trademark endorsement.
+Keep the license URL, model repository commit, layer SHA-256 values, and
+retrieval date in every dataset/model release manifest.
 
 ## Implementation Plan
 
@@ -266,6 +344,8 @@ Do not send raw training records to another service during capture.
 - Load plain text and JSONL prompt items.
 - Validate item-level verbosity and required prompt fields.
 - Record a stable prompt ID and inherited/overridden tag.
+- Add `--prompt-profile none|minimal|full` with `none` as the dataset default.
+- Preserve each raw assistant response before source extraction or normalization.
 
 ### 2. Execution and Tracking
 
@@ -274,6 +354,8 @@ Do not send raw training records to another service during capture.
 - Add tool names to every tool-role message.
 - Remove `_stats` from captured assistant messages.
 - Record actual stdout, stderr, timeout, validation, and blocked state.
+- Normalize terminal banners and procedure-definition notices only for oracle
+  comparison, never by rewriting raw source or raw output.
 
 ### 3. Batch Loop
 
@@ -309,11 +391,15 @@ After capture is stable:
 
 - compare each small local Ollama model against its pre/post-training baseline;
 - measure pass@1 and pass@k on the frozen held-out suite;
+- report pass@1 separately for `none`, `minimal`, and `full` prompt profiles;
+- measure prompt bytes, prompt tokens, generation latency, and peak memory;
 - measure syntax validity, execution success, expected-result correctness,
   primitive/dialect correctness, help-call correctness, retries, latency, and
   memory use;
-- compare against MAI Code 2 as a teacher/ceiling only as a separate
-  benchmark, not as the small-model local baseline.
+- compare the 35B-A3B local teacher as a separate ceiling, not as the student
+  baseline; no mechanical hosted Copilot/MAI output export enters the dataset.
+- keep RTFM-assisted core examples in a named, reviewed slice with source
+  citations and a count fixed in the dataset manifest.
 
 Training and hyperparameter selection are out of scope for this phase.
 
@@ -331,3 +417,17 @@ Phase 0 is complete only when:
 8. A representative held-out suite has an executable oracle.
 9. Existing `testlogoagent.py` behavior passes plus focused capture tests.
 10. Strict type checking passes for every changed Python file.
+11. `none`, `minimal`, and `full` prompt profiles emit distinct, auditable
+    records.
+12. Bulk teacher records are from self-hosted models with pinned license and
+    artifact identity.
+13. Every accepted example has source/provenance and prompt-mode metadata.
+14. Any Copilot-assisted core examples are a small, manually reviewed, committed
+    curriculum rather than a mechanical conversation export or bulk teacher
+    run.
+15. RTFM-assisted records name every help/manual/source/test citation used to
+    author them and pass the same execution oracle as local-teacher records.
+
+<!-- Co-authored by GitHub Copilot. Scope: post-training plan update. Active
+model and reasoning-effort setting unavailable. Energy (kWh) and CO2
+unavailable. Elapsed wall-clock time for this edit: about 4 minutes. -->
