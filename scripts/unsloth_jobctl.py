@@ -351,6 +351,19 @@ def load_qa_pass(
             "QA PASS does not bind to package fields: "
             + ", ".join(mismatches)
         )
+    for field in (
+        "public_script_commit",
+        "public_manifest_commit",
+        "public_jobctl_commit",
+    ):
+        commit = payload.get(field)
+        if (
+            not isinstance(commit, str)
+            or re.fullmatch(r"[0-9a-f]{40}", commit) is None
+        ):
+            raise ValueError(
+                f"QA PASS {field} must be a 40-character SHA."
+            )
     for field in ("dry_run_passed", "independent_qa", "andon_clear"):
         if payload.get(field) is not True:
             raise ValueError(
@@ -422,10 +435,21 @@ def load_human_approval(
             raise ValueError(
                 "Human approval does not bind to the QA PASS file."
             )
-    for field in ("public_script_commit", "public_manifest_commit"):
+    for field in (
+        "public_script_commit",
+        "public_manifest_commit",
+        "public_jobctl_commit",
+    ):
         if not isinstance(payload.get(field), str):
             raise ValueError(
                 f"Human approval missing {field}."
+            )
+        if re.fullmatch(
+            r"[0-9a-f]{40}",
+            str(payload.get(field)),
+        ) is None:
+            raise ValueError(
+                f"Human approval {field} must be a 40-character SHA."
             )
     for field in ("public_script_commit", "public_manifest_commit"):
         if not isinstance(payload.get(field), str):
