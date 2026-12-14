@@ -4,28 +4,29 @@
 # /// script
 # requires-python = ">=3.10"
 # dependencies = [
-#     "torch==2.8.0",
-#     "torchvision",
-#     "torchaudio==2.8.0",
+#     "torch==2.11.0",
+#     "torchvision==0.26.0",
+#     "torchaudio==2.11.0",
 #     "transformers==5.2.0",
 #     "trl==0.22.2",
-#     "unsloth",
-#     "unsloth_zoo",
+#     "unsloth==2026.12.8",
+#     "unsloth_zoo==2026.12.6",
 #     "datasets",
-#     "huggingface_hub[hf_transfer]",
+#     "huggingface_hub==1.33.0",
 #     "tensorboard",
 #     "torchcodec==0.7.0",
-#     "torchao==0.16.0",
-#     "xformers==0.0.32.post2",
-#     "triton>=3.3.0",
+#     "torchao==0.18.0",
+#     "triton==3.4.0",
 # ]
 # ///
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Sequence
 
@@ -33,6 +34,10 @@ from typing import Sequence
 DATASET_ID = "n1ywb-1/ucblogo-4b-phase0-smoke-v1"
 BASE_MODEL = "unsloth/Qwen3.5-4B"
 OUTPUT_REPO = "n1ywb-1/ucblogo-4b-phase0-smoke-v1-adapter"
+BASE_MODEL_REVISION = "3764fa359b9082ea5a1e4a5e3ac3aaf6e9671636"
+DATASET_SHA256 = (
+    "e325247d900b741dbbbd2bbf65434640abc72cfce8a7c810d1666ac40b92f03f"
+)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -41,7 +46,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         description="Run one verified 28-row Qwen3.5-4B LoRA smoke job.",
     )
     parser.add_argument("--dataset", default=DATASET_ID)
+    parser.add_argument("--dataset-sha256", default=DATASET_SHA256)
     parser.add_argument("--base-model", default=BASE_MODEL)
+    parser.add_argument(
+        "--base-model-revision",
+        default=BASE_MODEL_REVISION,
+    )
     parser.add_argument("--output-repo", default=OUTPUT_REPO)
     parser.add_argument("--max-seq-length", type=int, default=2048)
     parser.add_argument("--num-epochs", type=int, default=1)
@@ -54,47 +64,119 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def validate_smoke_dataset_rows(
+    rows: Iterable[object],
+) -> dict[str, int]:
+    """Validate and count one frozen seed/validation smoke dataset."""
+    split_counts = {"seed": 0, "validation": 0}
+    row_count = 0
+    for row in rows:
+        row_count += 1
+        if not isinstance(row, dict):
+            raise ValueError("Dataset row must be an object.")
+        if row.get("prompt_profile") != "none":
+            raise ValueError(
+                "Dataset row is not marked prompt_profile=none."
+            )
+        split = row.get("split")
+        if split not in split_counts:
+            raise ValueError(
+                "Held-out or unknown split found in smoke dataset."
+            )
+        if row.get("verified") is not True:
+            raise ValueError("Unverified dataset row found.")
+        split_counts[str(split)] += 1
+    if row_count != 28:
+        raise ValueError(
+            f"Expected exactly 28 smoke rows, found {row_count}.",
+        )
+    if split_counts != {"seed": 16, "validation": 12}:
+        raise ValueError(
+            "Dataset split counts differ from the frozen smoke suite.",
+        )
+    return split_counts
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Validate dataset and run the first smoke training attempt."""
     args = parse_args(argv)
     try:
         import torch  # type: ignore[import-not-found]
         from datasets import load_dataset  # type: ignore[import-not-found]
-        from huggingface_hub import create_repo  # type: ignore[import-not-found]
+        from huggingface_hub import (  # type: ignore[import-not-found]
+            create_repo,
+            hf_hub_download,
+        )
         from trl import SFTConfig, SFTTrainer  # type: ignore[import-not-found]
         from unsloth import FastLanguageModel  # type: ignore[import-not-found]
     except ImportError as exc:
-        print(f"ERROR: Missing smoke-training dependency: {exc}", file=sys.stderr)
+        print(
+            f"ERROR: Missing smoke-training dependency: {exc}",
+            file=sys.stderr,
+        )
         return 1
 
     if not torch.cuda.is_available():
-        print("ERROR: CUDA GPU is required for smoke training.", file=sys.stderr)
+        print(
+            "ERROR: CUDA GPU is required for smoke training.",
+            file=sys.stderr,
+        )
+        return 1
+    if not torch.cuda.is_bf16_supported():
+        print(
+            "ERROR: bf16 is required for this smoke package.",
+            file=sys.stderr,
+        )
         return 1
     token = os.environ.get("HF_TOKEN")
     if not token:
-        print("ERROR: HF_TOKEN must be provided as a Job secret.", file=sys.stderr)
+        print(
+            "ERROR: HF_TOKEN must be provided as a Job secret.",
+            file=sys.stderr,
+        )
         return 1
 
-    dataset = load_dataset(args.dataset, split="train")
+    local_dataset = hf_hub_download(
+        repo_id=args.dataset,
+        repo_type="dataset",
+        filename="hf-phase0-teacher-seed-v1.jsonl",
+        revision="main",
+    )
+    downloaded_sha256 = hashlib.sha256(
+        Path(local_dataset).read_bytes(),
+    ).hexdigest()
+    if downloaded_sha256 != args.dataset_sha256:
+        print(
+            "ERROR: Downloaded dataset SHA-256 mismatch: "
+            f"expected {args.dataset_sha256}, got {downloaded_sha256}.",
+            file=sys.stderr,
+        )
+        return 1
+
+    dataset = load_dataset(
+        "json",
+        data_files={"train": str(local_dataset)},
+        split="train",
+    )
     if len(dataset) != 28:
         print(
             f"ERROR: Expected exactly 28 smoke rows, found {len(dataset)}.",
             file=sys.stderr,
         )
         return 1
-    for row in dataset:
-        if row.get("prompt_profile") != "none":
-            print("ERROR: Dataset row is not marked prompt_profile=none.", file=sys.stderr)
-            return 1
-        if row.get("split") not in {"seed", "validation"}:
-            print("ERROR: Held-out or unknown split found in smoke dataset.", file=sys.stderr)
-            return 1
-        if row.get("verified") is not True:
-            print("ERROR: Unverified dataset row found.", file=sys.stderr)
-            return 1
+    try:
+        validate_smoke_dataset_rows(dataset)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    dataset = dataset.filter(
+        lambda row: row.get("split") in {"seed", "validation"}
+    )
 
     model, tokenizer = FastLanguageModel.from_pretrained(
         model_name=args.base_model,
+        revision=args.base_model_revision,
         max_seq_length=args.max_seq_length,
         load_in_4bit=False,
         load_in_16bit=True,
@@ -152,8 +234,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         model=model,
         processing_class=tokenizer,
         train_dataset=formatted,
-        dataset_text_field="text",
-        max_seq_length=args.max_seq_length,
         args=SFTConfig(
             output_dir=str(output_dir),
             per_device_train_batch_size=args.batch_size,
@@ -162,8 +242,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             learning_rate=args.learning_rate,
             warmup_steps=1,
             logging_steps=1,
-            bf16=torch.cuda.is_bf16_supported(),
-            fp16=not torch.cuda.is_bf16_supported(),
+            dataset_text_field="text",
+            max_length=args.max_seq_length,
+            bf16=True,
+            fp16=False,
             optim="adamw_8bit",
             seed=args.seed,
             save_strategy="no",

@@ -1,0 +1,466 @@
+#!/usr/bin/env python3
+"""Hardened Hugging Face Jobs submission and monitoring."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Sequence, TypeAlias
+
+
+JsonObject: TypeAlias = dict[str, object]
+
+
+@dataclass(frozen=True)
+class JobPackage:
+    """One frozen, QA-gated Hugging Face Job package."""
+
+    script_path: Path
+    manifest_path: Path
+    script_sha256: str
+    manifest_sha256: str
+    manifest: JsonObject
+
+
+def as_object(value: object, label: str) -> JsonObject:
+    """Return a JSON object or raise a package-validation error."""
+    if not isinstance(value, dict):
+        raise ValueError(f"{label} must be a JSON object.")
+    return {str(key): item for key, item in value.items()}
+
+
+def sha256_file(path: Path) -> str:
+    """Return the SHA-256 fingerprint of a file."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_package(
+    script_path: Path,
+    manifest_path: Path,
+) -> JobPackage:
+    """Load and fingerprint one smoke Job package."""
+    script_path = script_path.expanduser().resolve()
+    manifest_path = manifest_path.expanduser().resolve()
+    manifest = as_object(
+        json.loads(manifest_path.read_text(encoding="utf-8")),
+        "Job manifest",
+    )
+    return JobPackage(
+        script_path=script_path,
+        manifest_path=manifest_path,
+        script_sha256=sha256_file(script_path),
+        manifest_sha256=sha256_file(manifest_path),
+        manifest=manifest,
+    )
+
+
+def validate_package(package: JobPackage) -> None:
+    """Verify package invariants before a dry run or submit."""
+    required = {
+        "run_type",
+        "provider",
+        "hardware_flavor",
+        "timeout",
+        "base_model",
+        "dataset",
+        "dataset_sha256",
+        "output_repo",
+        "num_epochs",
+        "batch_size",
+        "gradient_accumulation",
+        "learning_rate",
+        "max_seq_length",
+        "lora_r",
+        "lora_alpha",
+        "lora_dropout",
+        "seed",
+        "dataset_sha256",
+        "base_model",
+        "base_model_revision",
+        "output_repo",
+        "trl_version",
+        "transformers_version",
+        "torch_version",
+        "torchvision_version",
+        "torchaudio_version",
+        "torchao_version",
+        "unsloth_version",
+        "unsloth_zoo_version",
+        "held_out_excluded",
+        "qLoRA",
+        "precision",
+    }
+    missing = sorted(required - set(package.manifest))
+    if missing:
+        raise ValueError(
+            "Job manifest missing fields: " + ", ".join(missing)
+        )
+    if package.manifest["run_type"] != "smoke-only":
+        raise ValueError("Only smoke-only Jobs are permitted.")
+    if package.manifest["provider"] != "hugging-face-jobs":
+        raise ValueError("Provider must be hugging-face-jobs.")
+    if package.manifest["hardware_flavor"] != "a10g-small":
+        raise ValueError("Smoke hardware must be a10g-small.")
+    if package.manifest["timeout"] != "1h":
+        raise ValueError("Smoke timeout must be 1h.")
+    if package.manifest["held_out_excluded"] is not True:
+        raise ValueError("Held-out records must be excluded.")
+    if package.manifest["qLoRA"] is not False:
+        raise ValueError("This package permits bf16 LoRA only.")
+    if package.manifest["precision"] != "bf16":
+        raise ValueError("Precision must be bf16.")
+    if package.manifest["num_epochs"] != 1:
+        raise ValueError("Smoke run must use exactly one epoch.")
+    if package.manifest["lora_r"] != 16:
+        raise ValueError("LoRA rank must be 16.")
+    if package.manifest["lora_alpha"] != 16:
+        raise ValueError("LoRA alpha must be 16.")
+    if package.manifest["lora_dropout"] != 0:
+        raise ValueError("LoRA dropout must be 0.")
+    if package.manifest["max_seq_length"] != 2048:
+        raise ValueError("Max sequence length must be 2048.")
+    if package.manifest["batch_size"] != 1:
+        raise ValueError("Per-device batch size must be 1.")
+    if package.manifest["gradient_accumulation"] != 4:
+        raise ValueError("Gradient accumulation must be 4.")
+    if package.manifest["learning_rate"] != 0.0002:
+        raise ValueError("Learning rate must be 0.0002.")
+    if package.manifest["seed"] != 3407:
+        raise ValueError("Seed must be 3407.")
+    if package.manifest["base_model"] != "unsloth/Qwen3.5-4B":
+        raise ValueError("Base model must be unsloth/Qwen3.5-4B.")
+    if package.manifest["base_model_revision"] != (
+        "3764fa359b9082ea5a1e4a5e3ac3aaf6e9671636"
+    ):
+        raise ValueError("Base model revision is not the frozen revision.")
+    if (
+        package.manifest["output_repo"]
+        != "n1ywb-1/ucblogo-4b-phase0-smoke-v1-adapter"
+    ):
+        raise ValueError("Output repo namespace or name is incorrect.")
+    if package.manifest["dataset"] != (
+        "n1ywb-1/ucblogo-4b-phase0-smoke-v1"
+    ):
+        raise ValueError("Dataset repo is incorrect.")
+    dataset_sha256 = str(package.manifest["dataset_sha256"])
+    if (
+        dataset_sha256
+        != "e325247d900b741dbbbd2bbf65434640abc72cfce8a7c810d1666ac40b92f03f"
+        or re.fullmatch(r"[0-9a-f]{64}", dataset_sha256) is None
+    ):
+        raise ValueError("Dataset SHA-256 is not the frozen smoke SHA.")
+    if package.manifest["trl_version"] != "0.22.2":
+        raise ValueError("Pinned TRL version must be 0.22.2.")
+    if package.manifest["transformers_version"] != "5.2.0":
+        raise ValueError("Pinned Transformers version must be 5.2.0.")
+    if package.manifest["torch_version"] != "2.11.0":
+        raise ValueError("Pinned torch version must be 2.11.0.")
+    if package.manifest["torchvision_version"] != "0.26.0":
+        raise ValueError("Pinned torchvision version must be 0.26.0.")
+    if package.manifest["torchaudio_version"] != "2.11.0":
+        raise ValueError("Pinned torchaudio version must be 2.11.0.")
+    if package.manifest["torchao_version"] != "0.18.0":
+        raise ValueError("Pinned torchao version must be 0.18.0.")
+    if package.manifest["unsloth_version"] != "2026.12.8":
+        raise ValueError("Pinned Unsloth version must be 2026.12.8.")
+    if package.manifest["unsloth_zoo_version"] != "2026.12.6":
+        raise ValueError("Pinned Unsloth Zoo version must be 2026.12.6.")
+
+    script = package.script_path.read_text(encoding="utf-8")
+    if "tokenizer=tokenizer" in script:
+        raise ValueError(
+            "Unsupported TRL constructor field: tokenizer=tokenizer"
+        )
+    if "processing_class=tokenizer" not in script:
+        raise ValueError("Smoke script must use processing_class=tokenizer.")
+
+
+def build_submit_command(package: JobPackage) -> list[str]:
+    """Build the exact approved Hugging Face Job command."""
+    manifest = package.manifest
+    return [
+        ".venv/bin/hf",
+        "jobs",
+        "uv",
+        "run",
+        "--detach",
+        "--flavor",
+        str(manifest["hardware_flavor"]),
+        "--timeout",
+        str(manifest["timeout"]),
+        "--secrets",
+        "HF_TOKEN",
+        "--name",
+        "ucblogo-qwen35-4b-smoke-retry4",
+        str(package.script_path),
+        "--dataset",
+        str(manifest["dataset"]),
+        "--base-model",
+        str(manifest["base_model"]),
+        "--base-model-revision",
+        str(manifest["base_model_revision"]),
+        "--output-repo",
+        str(manifest["output_repo"]),
+        "--num-epochs",
+        str(manifest["num_epochs"]),
+        "--dataset-sha256",
+        str(manifest["dataset_sha256"]),
+        "--max-seq-length",
+        str(manifest["max_seq_length"]),
+        "--batch-size",
+        str(manifest["batch_size"]),
+        "--gradient-accumulation",
+        str(manifest["gradient_accumulation"]),
+        "--learning-rate",
+        str(manifest["learning_rate"]),
+        "--lora-r",
+        str(manifest["lora_r"]),
+        "--lora-alpha",
+        str(manifest["lora_alpha"]),
+        "--seed",
+        str(manifest["seed"]),
+    ]
+
+
+def build_dry_run_command(package: JobPackage) -> list[str]:
+    """Build the exact no-submit HF Jobs dry-run command."""
+    command = build_submit_command(package)
+    submit_index = command.index("--detach")
+    command.pop(submit_index)
+    command.insert(submit_index, "--dry-run")
+    return command
+
+
+def load_qa_pass(
+    path: Path,
+    package: JobPackage,
+) -> JsonObject:
+    """Read one independent QA PASS record."""
+    payload = as_object(
+        json.loads(path.read_text(encoding="utf-8")),
+        "QA PASS",
+    )
+    if payload.get("result") != "PASS":
+        raise ValueError("QA PASS record does not contain result=PASS.")
+    required_fields = (
+        "script_sha256",
+        "manifest_sha256",
+        "dataset",
+        "dataset_sha256",
+        "base_model",
+        "base_model_revision",
+        "output_repo",
+        "hardware_flavor",
+        "timeout",
+        "dry_run_passed",
+        "independent_qa",
+        "andon_clear",
+        "head_sha",
+    )
+    missing = [field for field in required_fields if field not in payload]
+    if missing:
+        raise ValueError(
+            "QA PASS missing fields: " + ", ".join(missing)
+        )
+    exact_fields = {
+        "script_sha256": package.script_sha256,
+        "manifest_sha256": package.manifest_sha256,
+        "dataset": str(package.manifest["dataset"]),
+        "dataset_sha256": str(package.manifest["dataset_sha256"]),
+        "base_model": str(package.manifest["base_model"]),
+        "base_model_revision": str(
+            package.manifest["base_model_revision"]
+        ),
+        "output_repo": str(package.manifest["output_repo"]),
+        "hardware_flavor": str(package.manifest["hardware_flavor"]),
+        "timeout": str(package.manifest["timeout"]),
+    }
+    mismatches = [
+        field
+        for field, expected in exact_fields.items()
+        if payload.get(field) != expected
+    ]
+    if mismatches:
+        raise ValueError(
+            "QA PASS does not bind to package fields: "
+            + ", ".join(mismatches)
+        )
+    for field in ("dry_run_passed", "independent_qa", "andon_clear"):
+        if payload.get(field) is not True:
+            raise ValueError(
+                f"QA PASS gate field {field} must be true."
+            )
+    head_sha = payload.get("head_sha")
+    if not isinstance(head_sha, str) or re.fullmatch(
+        r"[0-9a-f]{40}",
+        head_sha,
+    ) is None:
+        raise ValueError("QA PASS head_sha must be a 40-character SHA.")
+    try:
+        current_head = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except subprocess.SubprocessError as exc:
+        raise ValueError("Could not verify current Git HEAD.") from exc
+    if head_sha != current_head:
+        raise ValueError("QA PASS head_sha does not match the current HEAD.")
+    return payload
+
+
+def load_human_approval(
+    path: Path,
+    package: JobPackage,
+) -> JsonObject:
+    """Read a human approval tied to one exact package."""
+    payload = as_object(
+        json.loads(path.read_text(encoding="utf-8")),
+        "Human approval",
+    )
+    if payload.get("approved") is not True:
+        raise ValueError("Human approval record is not approved.")
+    if payload.get("script_sha256") != package.script_sha256:
+        raise ValueError("Human approval is bound to a different script.")
+    if payload.get("manifest_sha256") != package.manifest_sha256:
+        raise ValueError("Human approval is bound to a different manifest.")
+    exact_fields = {
+        "dataset": str(package.manifest["dataset"]),
+        "dataset_sha256": str(package.manifest["dataset_sha256"]),
+        "base_model": str(package.manifest["base_model"]),
+        "base_model_revision": str(
+            package.manifest["base_model_revision"]
+        ),
+        "output_repo": str(package.manifest["output_repo"]),
+        "hardware_flavor": str(package.manifest["hardware_flavor"]),
+        "timeout": str(package.manifest["timeout"]),
+    }
+    mismatches = [
+        field
+        for field, expected in exact_fields.items()
+        if payload.get(field) != expected
+    ]
+    if mismatches:
+        raise ValueError(
+            "Human approval does not bind to package fields: "
+            + ", ".join(mismatches)
+        )
+    for field in ("dry_run_passed", "independent_qa", "andon_clear"):
+        if payload.get(field) is not True:
+            raise ValueError(
+                f"Human approval gate field {field} must be true."
+            )
+    head_sha = payload.get("head_sha")
+    if not isinstance(head_sha, str) or re.fullmatch(
+        r"[0-9a-f]{40}",
+        head_sha,
+    ) is None:
+        raise ValueError(
+            "Human approval head_sha must be a 40-character SHA."
+        )
+    try:
+        current_head = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except subprocess.SubprocessError as exc:
+        raise ValueError("Could not verify current Git HEAD.") from exc
+    if head_sha != current_head:
+        raise ValueError(
+            "Human approval head_sha does not match the current HEAD."
+        )
+    return payload
+
+
+def run_command(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
+    """Run one HF CLI command and preserve its result."""
+    return subprocess.run(
+        list(command),
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    """Parse Job control arguments."""
+    parser = argparse.ArgumentParser(
+        description="Validate and gate Hugging Face Job submissions.",
+    )
+    parser.add_argument(
+        "--script",
+        type=Path,
+        default=Path("scripts/unsloth_phase0_smoke.py"),
+    )
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=Path("config/phase0-unsloth-smoke-job.json"),
+    )
+    parser.add_argument(
+        "action",
+        choices=("validate", "dry-run", "submit"),
+    )
+    parser.add_argument("--qa-pass")
+    parser.add_argument("--human-approval")
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run one hardened Job control action."""
+    args = parse_args(argv)
+    try:
+        package = load_package(args.script, args.manifest)
+        validate_package(package)
+        if args.action == "validate":
+            print(
+                f"Package valid: script={package.script_sha256} "
+                f"manifest={package.manifest_sha256}",
+            )
+            return 0
+        if args.action == "dry-run":
+            command = build_dry_run_command(package)
+            result = run_command(command)
+            sys.stdout.write(result.stdout)
+            sys.stderr.write(result.stderr)
+            return result.returncode
+        if args.action == "submit":
+            if not args.qa_pass or not args.human_approval:
+                raise ValueError(
+                    "Submit requires --qa-pass and --human-approval."
+                )
+            load_qa_pass(
+                Path(args.qa_pass).expanduser().resolve(),
+                package,
+            )
+            load_human_approval(
+                Path(args.human_approval).expanduser().resolve(),
+                package,
+            )
+            command = build_submit_command(package)
+            result = run_command(command)
+            sys.stdout.write(result.stdout)
+            sys.stderr.write(result.stderr)
+            return result.returncode
+    except (
+        json.JSONDecodeError,
+        OSError,
+        subprocess.SubprocessError,
+        ValueError,
+    ) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
