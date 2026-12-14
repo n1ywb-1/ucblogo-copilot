@@ -16,10 +16,9 @@ The primary teacher is the locally installed
 `hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL`. The 9B local variants may be
 used for calibrated bulk generation if the 35B-A3B teacher remains too slow.
 The 4B local model is the initial student and pre/post-training baseline.
-Its configured Phase 0 host is the backup laptop Ollama service at
-`192.168.1.172:11434`. `scripts/bootstrap_ollama.py --role worker
---ollama-host http://192.168.1.172:11434` installed the pinned 4B artifact on
-that private host on 2026-12-14.
+Its operational Phase 0 host is now local Ollama at
+`127.0.0.1:11434`. The backup laptop may no longer be used for student runs
+because it freezes during sustained calibration.
 
 The teacher role requires a versioned `full` system-prompt artifact and always
 runs with Ollama thinking disabled. The student role requires `none` or
@@ -70,12 +69,16 @@ oracle-checked role smoke run. A short run on 2026-12-14 met this gate:
   availability and basic correctness as Phase 0 blockers; throughput remains
   a measured capacity metric rather than an unqualified assumption.
   After warm model loading, the final role run completed in about 11 seconds.
-
-  The separated student smoke run on 2026-12-14 reached the private backup laptop,
-  recorded `prompt_profile: none` and a null prompt hash, executed the raw 4B
-  response in native UCBLogo, and correctly reported an oracle mismatch. That
-  failure is the intended pre-training baseline and confirms that the student
-  evaluation path is not silently inheriting the teacher prompt.
+- The frozen 40-prompt suite, SHA-256
+  `339358cc4f1d154d5ad81f680bd9bcddb986c79144305d7a529b7f87dc646cdb`,
+  passed 40/40 with the 35B teacher: 16/16 seed, 12/12 validation, and
+  12/12 held-out. Every prompt had a successful structured execution and
+  matched stdout oracle.
+- The local 4B student baseline passed 6/40: 2/16 seed, 2/12 validation,
+  and 2/12 held-out. It had 18 oracle mismatches, 16 malformed-source
+  responses, and one execution timeout. This is the pre-training no-prompt
+  baseline and confirms that the student run does not inherit the teacher
+  system prompt.
 
 The 35B run also established the operational rule: never enable model thinking
 for bulk teacher or smoke runs. Thinking is not a quality requirement and its
@@ -349,6 +352,21 @@ The suite should contain separate seed, validation, and held-out groups:
 - intentionally blocked primitives;
 - direct tutoring and explanation prompts.
 
+The frozen Phase 0 calibration suite is
+`config/phase0-calibration-prompts.jsonl`, identified as
+`phase0-calibration-v1` and pinned by the SHA-256 in
+`config/phase0-calibration-manifest.json`. It contains 40 unique prompt IDs:
+16 seed, 12 validation, and 12 held-out. Every item has `expected_stdout`,
+`expected_source_kind`, `difficulty`, `split`, and `suite_id`, so all records
+have an executable result oracle and can be split at prompt-ID level.
+
+Run it with the role manifests:
+
+- teacher: `python3 scripts/logo-teacher.py --run-config
+  config/teacher-calibration.json`
+- student, no-prompt baseline: `python3 scripts/logo-student.py --run-config
+  config/student-calibration-none.json`
+
 Before selection:
 
 1. deduplicate exact prompt text;
@@ -368,10 +386,10 @@ Capture is opt-in and writes only to an explicitly named local file.
 
 Do not collect secrets or send Ollama traffic to a public host. Training roles
 may use only loopback or private-network Ollama endpoints explicitly recorded
-in their manifests. The configured student endpoint is the private backup
-laptop at `192.168.1.172:11434`; the teacher remains loopback. Do not enable
-dangerous primitives for seed generation. State clearly whether generated
-JSONL is considered private/local data.
+in their manifests. The configured student endpoint is local Ollama at `127.0.0.1:11434`; private
+LAN endpoints remain supported by the shared runner but are opt-in in manifests.
+The teacher also remains loopback. Do not enable dangerous primitives for seed
+generation. State clearly whether generated JSONL is considered private/local data.
 
 `teacher.backend` must identify a self-hosted local Ollama teacher for bulk
 generation. A small manually reviewed corpus may be assisted by GitHub Copilot
@@ -491,6 +509,8 @@ Phase 0 is complete only when:
 6. Blocked primitives and timeouts come from execution status.
 7. Prompt-level splits and deduplication rules are frozen.
 8. A representative held-out suite has an executable oracle.
+   The checked-in `phase0-calibration-v1` suite contains 40 prompts with 16
+   seed, 12 validation, and 12 held-out items; every item has expected stdout.
 9. Existing `testlogoagent.py` behavior passes plus focused capture tests.
 10. Strict type checking passes for every changed Python file.
 11. `none`, `minimal`, and `full` prompt profiles emit distinct, auditable

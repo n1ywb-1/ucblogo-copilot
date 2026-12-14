@@ -4,7 +4,7 @@
   "model": "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL",
   "prompt_profile": "none",
   "prompts_file": "student-smoke-prompts.jsonl",
-  "ollama_url": "http://192.168.1.172:11434",
+  "ollama_url": "http://127.0.0.1:11434",
   "output_root": "~/ucblogo-pipeline",
   "logo_binary": "../ucblogo-code/ucblogo",
   "temperature": 0.05,

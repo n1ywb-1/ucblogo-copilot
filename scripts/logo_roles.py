@@ -39,6 +39,10 @@ class RolePrompt:
     prompt_id: str
     tag: str | list[str] | None = None
     expected_stdout: str | None = None
+    split: str | None = None
+    expected_source_kind: str | None = None
+    difficulty: str | None = None
+    suite_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -314,6 +318,8 @@ def build_system_messages(
 def load_prompts(path: Path) -> list[RolePrompt]:
     """Read and validate one JSONL role prompt suite."""
     prompts: list[RolePrompt] = []
+    prompt_ids: set[str] = set()
+    prompt_text: set[str] = set()
     for line_number, raw_line in enumerate(
         path.read_text(encoding="utf-8").splitlines(),
         start=1,
@@ -341,6 +347,18 @@ def load_prompts(path: Path) -> list[RolePrompt]:
             raise ValueError(
                 f"Prompt at {path}:{line_number} has an invalid prompt_id."
             )
+        normalized_prompt_id = prompt_id.strip()
+        if normalized_prompt_id in prompt_ids:
+            raise ValueError(
+                f"Duplicate prompt_id {normalized_prompt_id!r} in {path}"
+            )
+        normalized_prompt = " ".join(prompt.lower().split())
+        if normalized_prompt in prompt_text:
+            raise ValueError(
+                f"Duplicate prompt text in {path} at line {line_number}"
+            )
+        prompt_ids.add(normalized_prompt_id)
+        prompt_text.add(normalized_prompt)
         tag = payload.get("tag")
         if tag is not None and not (
             isinstance(tag, str)
@@ -360,11 +378,44 @@ def load_prompts(path: Path) -> list[RolePrompt]:
             raise ValueError(
                 f"Prompt at {path}:{line_number} has invalid expected_stdout."
             )
+        split = payload.get("split")
+        if split is not None:
+            if not isinstance(split, str) or split not in {
+                "seed",
+                "validation",
+                "held-out",
+            }:
+                raise ValueError(
+                    f"Prompt at {path}:{line_number} has invalid split."
+                )
+        expected_source_kind = payload.get("expected_source_kind")
+        if expected_source_kind is not None and not isinstance(
+            expected_source_kind,
+            str,
+        ):
+            raise ValueError(
+                f"Prompt at {path}:{line_number} has invalid "
+                "expected_source_kind."
+            )
+        difficulty = payload.get("difficulty")
+        if difficulty is not None and not isinstance(difficulty, str):
+            raise ValueError(
+                f"Prompt at {path}:{line_number} has invalid difficulty."
+            )
+        suite_id = payload.get("suite_id")
+        if suite_id is not None and not isinstance(suite_id, str):
+            raise ValueError(
+                f"Prompt at {path}:{line_number} has invalid suite_id."
+            )
         prompts.append(RolePrompt(
             prompt=prompt,
             prompt_id=prompt_id.strip(),
             tag=tag,
             expected_stdout=expected_stdout,
+            split=split,
+            expected_source_kind=expected_source_kind,
+            difficulty=difficulty,
+            suite_id=suite_id,
         ))
     if not prompts:
         raise ValueError(f"Prompt suite contains no prompts: {path}")
@@ -536,6 +587,10 @@ def run_role(config: RoleRunConfig) -> Path:
             "run_role": config.role.value,
             "prompt_id": prompt.prompt_id,
             "tag": prompt.tag,
+            "split": prompt.split,
+            "difficulty": prompt.difficulty,
+            "expected_source_kind": prompt.expected_source_kind,
+            "suite_id": prompt.suite_id,
             "prompt_profile": config.prompt_profile,
             "prompt_profile_version": PROMPT_PROFILE_VERSION,
             "prompt_sha256": prompt_fingerprint(system_prompt),
@@ -600,6 +655,71 @@ def run_role(config: RoleRunConfig) -> Path:
             {"passed": all_passed, "trajectory_path": str(trajectory_path)},
             indent=2,
         ) + "\n",
+        encoding="utf-8",
+    )
+    trajectory_records: list[JsonObject] = []
+    with trajectory_path.open("r", encoding="utf-8") as handle:
+        for raw_line in handle:
+            if raw_line.strip():
+                trajectory_records.append(
+                    as_object(json.loads(raw_line), "Trajectory record")
+                )
+
+    split_summary: dict[str, dict[str, int]] = {}
+    status_summary: dict[str, int] = {}
+    matched_count = 0
+    mismatched_count = 0
+    for record in trajectory_records:
+        prompt_oracle = record.get("prompt_oracle")
+        outcome = record.get("outcome")
+        split = record.get("split")
+        if not isinstance(prompt_oracle, dict) or not isinstance(outcome, dict):
+            continue
+        matched = prompt_oracle.get("match")
+        if matched is True:
+            matched_count += 1
+        elif matched is False:
+            mismatched_count += 1
+        status = outcome.get("status")
+        if isinstance(status, str):
+            status_summary[status] = status_summary.get(status, 0) + 1
+        if isinstance(split, str):
+            split_entry = split_summary.setdefault(
+                split,
+                {
+                    "count": 0,
+                    "matched": 0,
+                    "mismatched": 0,
+                    "not_evaluated": 0,
+                },
+            )
+            split_entry["count"] = split_entry["count"] + 1
+            if matched is True:
+                split_entry["matched"] = split_entry["matched"] + 1
+            elif matched is False:
+                split_entry["mismatched"] = split_entry["mismatched"] + 1
+            else:
+                split_entry["not_evaluated"] = (
+                    split_entry["not_evaluated"] + 1
+                )
+
+    calibration_summary: JsonObject = {
+        "schema_version": 1,
+        "role": config.role.value,
+        "passed": all_passed,
+        "prompt_count": len(trajectory_records),
+        "matched": matched_count,
+        "mismatched": mismatched_count,
+        "not_evaluated": len(trajectory_records) - (
+            matched_count + mismatched_count
+        ),
+        "split": split_summary,
+        "status": status_summary,
+        "trajectory_path": str(trajectory_path),
+        "suite_path": str(config.prompts_file),
+    }
+    (run_directory / "calibration-summary.json").write_text(
+        json.dumps(calibration_summary, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
     return run_directory
