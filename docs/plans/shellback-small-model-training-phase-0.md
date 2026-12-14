@@ -377,6 +377,25 @@ Run it with the role manifests:
 - student, minimal-prompt diagnostic: `python3 scripts/logo-student.py
   --run-config config/student-calibration-minimal.json`
 
+Materialize a seed corpus only after a successful 35B teacher run:
+
+- `python3 scripts/build_seed_corpus.py --trajectory-file
+  ~/ucblogo-pipeline/logo-role-runs/<teacher-run>/trajectories.jsonl`
+- The builder accepts only `seed` and `validation` records;
+- `held-out` records are excluded unconditionally;
+- mismatched or unsuccessful trajectories are excluded;
+- source records contain only `user` and `assistant` messages, never the teacher
+  system message;
+- the corpus manifest records suite SHA-256, source trajectory, split counts,
+  corpus SHA-256, target `none` profile, and teacher provenance.
+
+The first materialized seed corpus is
+`data/phase0-teacher-seed-v1.jsonl`, frozen with manifest
+`data/phase0-teacher-seed-v1-manifest.json`. It contains 28 verified records:
+16 seed and 12 validation. No held-out prompt is admitted. Its corpus SHA-256
+is `a402de79a3f023fa67e95e307c13bb8375d04ed3c07c4d5e0dbef3994550dfe3`;
+it uses no system message and is therefore labeled for the `none` profile.
+
 Before selection:
 
 1. deduplicate exact prompt text;
