@@ -112,23 +112,119 @@ def build_generate_request(
     num_predict: int,
     temperature: float,
     top_p: float,
+    prompt_variant: str = "baseline",
+    prompt_profile: str = "auto",
 ) -> JsonObject:
     """Build a stateless code-only Ollama generate request."""
-    system_prompt = (
-        "You are a code-generation assistant. "
-        "Return source code only. "
-        "Do not add prose, Markdown fences, labels, or explanations. "
-        f"Target language: {language}. "
-        f"Target runtime: {runtime}."
-    )
+    if prompt_profile == "browser-esm":
+        system_prompt = (
+            "Browser JavaScript ES module. Return code only. "
+            "No prose or Markdown fences."
+        )
+        prompt_text = f"Task: {prompt}"
+    elif prompt_profile == "dom-aria":
+        system_prompt = (
+            "Browser JavaScript DOM snippet. Return code only. "
+            "Use native DOM methods and ARIA attributes. "
+            "No prose or fences."
+        )
+        prompt_text = f"Task: {prompt}"
+    elif prompt_profile == "node-cjs":
+        system_prompt = (
+            "Node.js JavaScript CommonJS. Return code only. "
+            "Use module.exports. No prose or fences."
+        )
+        prompt_text = f"Task: {prompt}"
+    elif prompt_profile == "web-component":
+        system_prompt = (
+            "Browser JavaScript Custom Element. Return code only. "
+            "Use native Custom Elements and Shadow DOM. "
+            "No prose or fences."
+        )
+        prompt_text = f"Task: {prompt}"
+    elif prompt_profile == "html-css":
+        system_prompt = (
+            "HTML/CSS fragment. Return code only. "
+            "Use native elements and CSS. No full document, prose, or fences."
+        )
+        prompt_text = f"Task: {prompt}"
+    elif prompt_profile == "cpp":
+        system_prompt = (
+            "C++17 only. Return one small function or snippet. "
+            "No main or prose unless explicitly required."
+        )
+        prompt_text = f"Task: {prompt}"
+    elif prompt_profile == "python":
+        system_prompt = (
+            "Python 3 only. Return one small function or snippet. "
+            "Include one focused assert when useful. No prose or fences."
+        )
+        prompt_text = f"Task: {prompt}"
+    elif prompt_profile == "auto":
+        if prompt_variant == "hybrid":
+            if "html" in language.lower():
+                system_prompt = (
+                    "HTML/CSS fragment. Return code only. "
+                    "Use native elements and CSS. "
+                    "No full document, prose, or fences."
+                )
+                prompt_text = f"Task: {prompt}"
+            elif "python" in language.lower():
+                system_prompt = (
+                    "Python 3 only. Return one small function or snippet. "
+                    "Include one focused assert when useful. "
+                    "No prose or fences."
+                )
+                prompt_text = f"Task: {prompt}"
+            else:
+                system_prompt = (
+                    f"Output only {language} code for {runtime}. "
+                    "No prose or fences."
+                )
+                prompt_text = prompt
+        elif prompt_variant == "compact":
+            system_prompt = (
+                f"Return one self-contained {language} snippet for "
+                f"{runtime}. Source code only. No prose or Markdown fences."
+            )
+            prompt_text = f"Task: {prompt}"
+        elif prompt_variant == "minimal":
+            system_prompt = (
+                f"Output only {language} code for {runtime}. "
+                "No prose or fences."
+            )
+            prompt_text = prompt
+        elif prompt_variant == "baseline":
+            system_prompt = (
+                "You are a code-generation assistant. "
+                "Return source code only. "
+                "Do not add prose, Markdown fences, labels, or explanations. "
+                f"Target language: {language}. "
+                f"Target runtime: {runtime}."
+            )
+            prompt_text = (
+                f"Language: {language}\n"
+                f"Runtime: {runtime}\n"
+                f"Task:\n{prompt}"
+            )
+        else:
+            raise ValueError(
+                "Prompt variant must be baseline, compact, or minimal."
+            )
+    elif prompt_profile == "generic":
+        system_prompt = (
+            f"Output one small {language} snippet for {runtime}. "
+            "Code only. No prose or fences."
+        )
+        prompt_text = prompt
+    else:
+        raise ValueError(
+            "Unknown prompt profile."
+        )
     return {
         "model": model,
         "system": system_prompt,
-        "prompt": (
-            f"Language: {language}\n"
-            f"Runtime: {runtime}\n"
-            f"Task:\n{prompt}"
-        ),
+        "prompt": prompt_text,
         "stream": False,
         "options": {
             "temperature": temperature,
@@ -150,6 +246,8 @@ def generate_with_ollama(
     num_predict: int = 256,
     temperature: float = 0.05,
     top_p: float = 0.9,
+    prompt_variant: str = "baseline",
+    prompt_profile: str = "auto",
 ) -> JsonObject:
     """Generate one complete code response from Ollama."""
     endpoint = resolve_ollama_endpoint(ollama_url, "generate")
@@ -162,6 +260,8 @@ def generate_with_ollama(
         num_predict=num_predict,
         temperature=temperature,
         top_p=top_p,
+        prompt_variant=prompt_variant,
+        prompt_profile=prompt_profile,
     )
     request = urllib.request.Request(
         endpoint,
@@ -269,6 +369,26 @@ def parse_args(
     parser.add_argument("--temperature", type=float, default=0.05)
     parser.add_argument("--top-p", type=float, default=0.9)
     parser.add_argument(
+        "--prompt-variant",
+        choices=("baseline", "compact", "minimal", "hybrid"),
+        default="hybrid",
+    )
+    parser.add_argument(
+        "--prompt-profile",
+        choices=(
+            "auto",
+            "browser-esm",
+            "dom-aria",
+            "node-cjs",
+            "web-component",
+            "html-css",
+            "cpp",
+            "python",
+            "generic",
+        ),
+        default="auto",
+    )
+    parser.add_argument(
         "--timeout",
         type=int,
         default=DEFAULT_TIMEOUT_SECONDS,
@@ -320,6 +440,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             num_predict=args.num_predict,
             temperature=args.temperature,
             top_p=args.top_p,
+            prompt_variant=args.prompt_variant,
+            prompt_profile=args.prompt_profile,
         )
     except (CodeAgentError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
