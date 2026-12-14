@@ -129,6 +129,7 @@ class UnslothJobCtlTests(unittest.TestCase):
                 json.dumps({
                     "result": "PASS",
                     "script_sha256": "wrong",
+                    "jobctl_sha256": "wrong",
                     "manifest_sha256": "wrong",
                     "dataset": "wrong",
                     "dataset_sha256": "wrong",
@@ -146,6 +147,9 @@ class UnslothJobCtlTests(unittest.TestCase):
                         capture_output=True,
                         text=True,
                     ).stdout.strip(),
+                    "worktree_clean": True,
+                    "public_script_commit": "public-script",
+                    "public_manifest_commit": "public-manifest",
                 }),
                 encoding="utf-8",
             )

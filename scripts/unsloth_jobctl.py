@@ -9,6 +9,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence, TypeAlias
@@ -92,6 +93,11 @@ def validate_package(package: JobPackage) -> None:
         "torchao_version",
         "unsloth_version",
         "unsloth_zoo_version",
+        "datasets_version",
+        "tensorboard_version",
+        "huggingface_hub_version",
+        "triton_version",
+        "python_version",
         "held_out_excluded",
         "qLoRA",
         "precision",
@@ -171,6 +177,16 @@ def validate_package(package: JobPackage) -> None:
         raise ValueError("Pinned Unsloth version must be 2026.12.8.")
     if package.manifest["unsloth_zoo_version"] != "2026.12.6":
         raise ValueError("Pinned Unsloth Zoo version must be 2026.12.6.")
+    if package.manifest["datasets_version"] != "5.2.0":
+        raise ValueError("Pinned datasets version must be 5.2.0.")
+    if package.manifest["tensorboard_version"] != "2.22.0":
+        raise ValueError("Pinned tensorboard version must be 2.22.0.")
+    if package.manifest["huggingface_hub_version"] != "1.33.0":
+        raise ValueError("Pinned Hugging Face Hub version must be 1.33.0.")
+    if package.manifest["triton_version"] != "3.4.0":
+        raise ValueError("Pinned Triton version must be 3.4.0.")
+    if package.manifest["python_version"] != "3.12":
+        raise ValueError("Pinned Python version must be 3.12.")
 
     script = package.script_path.read_text(encoding="utf-8")
     if "tokenizer=tokenizer" in script:
@@ -179,6 +195,30 @@ def validate_package(package: JobPackage) -> None:
         )
     if "processing_class=tokenizer" not in script:
         raise ValueError("Smoke script must use processing_class=tokenizer.")
+    dependency_pins = (
+        '"torch==2.11.0"',
+        '"torchvision==0.26.0"',
+        '"torchaudio==2.11.0"',
+        '"transformers==5.2.0"',
+        '"trl==0.22.2"',
+        '"unsloth==2026.12.8"',
+        '"unsloth_zoo==2026.12.6"',
+        '"datasets==5.2.0"',
+        '"huggingface_hub==1.33.0"',
+        '"tensorboard==2.22.0"',
+        '"torchao==0.18.0"',
+        '"triton==3.4.0"',
+    )
+    missing_pins = [
+        dependency
+        for dependency in dependency_pins
+        if dependency not in script
+    ]
+    if missing_pins:
+        raise ValueError(
+            "Script dependency pins missing: "
+            + ", ".join(missing_pins)
+        )
 
 
 def build_submit_command(package: JobPackage) -> list[str]:
@@ -250,6 +290,7 @@ def load_qa_pass(
         raise ValueError("QA PASS record does not contain result=PASS.")
     required_fields = (
         "script_sha256",
+        "jobctl_sha256",
         "manifest_sha256",
         "dataset",
         "dataset_sha256",
@@ -262,6 +303,9 @@ def load_qa_pass(
         "independent_qa",
         "andon_clear",
         "head_sha",
+        "worktree_clean",
+        "public_script_commit",
+        "public_manifest_commit",
     )
     missing = [field for field in required_fields if field not in payload]
     if missing:
@@ -270,6 +314,9 @@ def load_qa_pass(
         )
     exact_fields = {
         "script_sha256": package.script_sha256,
+        "jobctl_sha256": sha256_file(
+            Path(__file__).resolve()
+        ),
         "manifest_sha256": package.manifest_sha256,
         "dataset": str(package.manifest["dataset"]),
         "dataset_sha256": str(package.manifest["dataset_sha256"]),
@@ -296,6 +343,8 @@ def load_qa_pass(
             raise ValueError(
                 f"QA PASS gate field {field} must be true."
             )
+    if payload.get("worktree_clean") is not True:
+        raise ValueError("QA PASS worktree_clean must be true.")
     head_sha = payload.get("head_sha")
     if not isinstance(head_sha, str) or re.fullmatch(
         r"[0-9a-f]{40}",
@@ -331,6 +380,19 @@ def load_human_approval(
         raise ValueError("Human approval is bound to a different script.")
     if payload.get("manifest_sha256") != package.manifest_sha256:
         raise ValueError("Human approval is bound to a different manifest.")
+    jobctl_sha256 = sha256_file(Path(__file__).resolve())
+    if payload.get("jobctl_sha256") != jobctl_sha256:
+        raise ValueError("Human approval is bound to a different jobctl.")
+    for field in ("public_script_commit", "public_manifest_commit"):
+        if not isinstance(payload.get(field), str):
+            raise ValueError(
+                f"Human approval missing {field}."
+            )
+    for field in ("public_script_commit", "public_manifest_commit"):
+        if not isinstance(payload.get(field), str):
+            raise ValueError(
+                f"Human approval missing {field}."
+            )
     exact_fields = {
         "dataset": str(package.manifest["dataset"]),
         "dataset_sha256": str(package.manifest["dataset_sha256"]),
@@ -357,6 +419,8 @@ def load_human_approval(
             raise ValueError(
                 f"Human approval gate field {field} must be true."
             )
+    if payload.get("worktree_clean") is not True:
+        raise ValueError("Human approval worktree_clean must be true.")
     head_sha = payload.get("head_sha")
     if not isinstance(head_sha, str) or re.fullmatch(
         r"[0-9a-f]{40}",
@@ -389,6 +453,113 @@ def run_command(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
     )
+
+
+def validate_worktree_package(package: JobPackage) -> None:
+    """Require the submitted package paths to be committed and clean."""
+    paths = [
+        str(package.script_path),
+        str(package.manifest_path),
+        str(Path(__file__).resolve()),
+    ]
+    relative_paths = [
+        path
+        .replace(str(Path.cwd().resolve()) + "/", "")
+        for path in paths
+    ]
+    status = run_command(
+        ["git", "status", "--porcelain", "--", *relative_paths],
+    )
+    if status.returncode != 0:
+        raise ValueError("Could not verify package worktree status.")
+    if status.stdout.strip():
+        raise ValueError(
+            "Submit blocked: package files are dirty or untracked."
+        )
+    for path in relative_paths:
+        diff = run_command(
+            ["git", "diff", "--quiet", "HEAD", "--", path],
+        )
+        if diff.returncode != 0:
+            raise ValueError(
+                f"Submit blocked: package file differs from HEAD: {path}"
+            )
+
+
+def verify_no_retry4_or_active_job() -> None:
+    """Block submit if retry4 or another active smoke Job exists."""
+    result = run_command(
+        [".venv/bin/hf", "jobs", "ls", "-a", "--format", "json"],
+    )
+    if result.returncode != 0:
+        raise ValueError("Could not verify current Hugging Face Jobs.")
+    try:
+        jobs = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ValueError("Could not parse Hugging Face Jobs JSON.") from exc
+    if not isinstance(jobs, list):
+        raise ValueError("Unexpected Hugging Face Jobs JSON.")
+    for job in jobs:
+        if not isinstance(job, dict):
+            continue
+        name = job.get("name")
+        status = job.get("status")
+        if name == "ucblogo-qwen35-4b-smoke-retry4":
+            raise ValueError("Retry4 Job already exists.")
+        if status in {"RUNNING", "SCHEDULING"}:
+            raise ValueError(
+                "Another Hugging Face Job is running or scheduling."
+            )
+
+
+def verify_public_package(
+    package: JobPackage,
+    qa_pass: JsonObject,
+) -> None:
+    """Verify public script and manifest bytes against the package."""
+    public_script_commit = qa_pass.get("public_script_commit")
+    public_manifest_commit = qa_pass.get("public_manifest_commit")
+    if not isinstance(public_script_commit, str):
+        raise ValueError("QA PASS public_script_commit is missing.")
+    if not isinstance(public_manifest_commit, str):
+        raise ValueError("QA PASS public_manifest_commit is missing.")
+    with tempfile.TemporaryDirectory() as directory_name:
+        directory = Path(directory_name)
+        script_result = run_command([
+            ".venv/bin/hf",
+            "download",
+            "n1ywb-1/ucblogo-4b-phase0-smoke-v1",
+            "unsloth_phase0_smoke.py",
+            "--repo-type",
+            "dataset",
+            "--revision",
+            public_script_commit,
+            "--local-dir",
+            str(directory),
+        ])
+        if script_result.returncode != 0:
+            raise ValueError("Could not verify public smoke script.")
+        public_script = directory / "unsloth_phase0_smoke.py"
+        if sha256_file(public_script) != package.script_sha256:
+            raise ValueError("Public script does not match package SHA.")
+
+        manifest_result = run_command([
+            ".venv/bin/hf",
+            "download",
+            "n1ywb-1/ucblogo-4b-phase0-smoke-v1",
+            "phase0-unsloth-smoke-job.json",
+            "--repo-type",
+            "dataset",
+            "--revision",
+            public_manifest_commit,
+            "--local-dir",
+            str(directory),
+        ])
+        if manifest_result.returncode != 0:
+            raise ValueError("Could not verify public smoke manifest.")
+        public_manifest = directory / "phase0-unsloth-smoke-job.json"
+        if sha256_file(public_manifest) != package.manifest_sha256:
+            raise ValueError("Public manifest does not match package SHA.")
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -438,7 +609,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise ValueError(
                     "Submit requires --qa-pass and --human-approval."
                 )
-            load_qa_pass(
+            qa_pass = load_qa_pass(
                 Path(args.qa_pass).expanduser().resolve(),
                 package,
             )
@@ -446,6 +617,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 Path(args.human_approval).expanduser().resolve(),
                 package,
             )
+            validate_worktree_package(package)
+            verify_no_retry4_or_active_job()
+            verify_public_package(package, qa_pass)
             command = build_submit_command(package)
             result = run_command(command)
             sys.stdout.write(result.stdout)
