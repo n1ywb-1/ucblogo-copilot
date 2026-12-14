@@ -1,0 +1,76 @@
+---
+name: huggingface-cloud-jobs
+description: "Prepare, dry-run, QA-gate, submit, monitor, and verify paid Hugging Face Jobs for SFT and evaluation."
+argument-hint: "Describe the Hugging Face Job, dataset, base model, output repo, and expected result."
+---
+
+# Hugging Face Cloud Jobs
+
+Use this skill for Hugging Face Jobs, HF Jobs billing, GPU jobs, public or
+private datasets, Qwen/Unsloth post-training, and adapter/model output repos.
+
+## Mandatory Gate
+
+Paid or billable Job submission is forbidden until independent Development QA
+returns a fresh `PASS` for the exact package.
+
+The QA package shall identify:
+
+- exact script path and SHA-256;
+- exact launch manifest path and SHA-256;
+- exact dataset repo and dataset SHA-256;
+- base model and output repo;
+- hardware flavor, timeout, and arguments;
+- first-party or third-party account/billing consequence;
+- current revision and worktree boundary;
+- observed prior failures and corrected diagnosis;
+- exact dry-run configuration;
+- no unresolved defect or active Andon.
+
+No role may approve its own package. The submitting role may not also perform
+independent QA.
+
+## Procedure
+
+1. Use a repository-local `.venv` and `hf auth whoami`.
+2. Verify the account, repo namespace, dataset, output repo, model ID, and
+   artifact identities.
+3. Keep secrets in the HF Job secret mechanism. Never put tokens in scripts,
+   manifests, command history, commits, logs, or source.
+4. Use `/venv/bin/hf jobs hardware` or the equivalent local CLI to record live
+   flavor, cost, and availability.
+5. Use `hf jobs uv run --dry-run` for the exact resolved configuration.
+6. Freeze the script and manifest revision.
+7. Run independent Development QA. A `BLOCKED` or `FAIL` result stops the line.
+8. Obtain explicit human approval for the exact paid Job after QA PASS.
+9. Submit once with `--detach` only when approved.
+10. Monitor with `hf jobs wait` and `hf jobs logs`; inspect the output repo and
+    exact terminal status.
+11. Record the Job ID, URL, cost signal, duration, outcome, and adapter/model
+    SHA-256 in the evidence package.
+
+## Retry Discipline
+
+Treat a failed Job as a diagnosis problem, not a permission to retry.
+
+- A missing dependency or API mismatch requires a new hypothesis and exact
+  package change.
+- Rerun unit/dry-run validation after the fix.
+- Re-run independent QA for the revised script and manifest.
+- Obtain fresh human approval for another chargeable attempt.
+- A typo or namespace mismatch is a defect. Cancel an unscheduled or
+  scheduling Job immediately and preserve the failed Job ID.
+- Do not repeat the same paid attempt under another name only to disguise it.
+
+## Output
+
+Return:
+
+- exact dataset and output URLs;
+- Job ID and URL;
+- hardware flavor and timeout;
+- terminal status and logs;
+- independent QA verdict;
+- human approval record;
+- adapter/model repo state;
+- residual risk and next step.

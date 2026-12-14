@@ -92,6 +92,25 @@ The 35B run also established the operational rule: never enable model thinking
 for bulk teacher or smoke runs. Thinking is not a quality requirement and its
 latency would make the capture loop substantially less predictable.
 
+## Cloud Post-Training Gate
+
+Hugging Face Jobs and Unsloth cloud training are chargeable operations, not
+ordinary validation commands. Before any paid submit or scheduled activation:
+
+1. freeze the script, launch manifest, dataset, base model, and output repo;
+2. prove the exact package with an HF Jobs dry run;
+3. obtain independent Development QA PASS for the exact script, manifest,
+   dataset, hardware, timeout, failure evidence, and account/repo namespace;
+4. obtain explicit human approval naming the exact Job and maximum chargeable
+   duration;
+5. submit once, monitor logs and terminal status, verify the output artifact,
+   and record the cost and runtime evidence.
+
+No prior Job success, account subscription, or dry run replaces the QA PASS.
+After an actual failure, diagnose it, change the smallest package block, rerun
+dry-run and QA, obtain fresh approval, and only then retry. A `FAIL` or
+`BLOCKED` QA result stops affected paid work.
+
 ## Training Target Formats
 
 Capture both formats:

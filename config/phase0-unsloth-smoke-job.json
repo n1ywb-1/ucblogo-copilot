@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "run_type": "smoke-only",
+  "provider": "hugging-face-jobs",
+  "hardware_flavor": "a10g-small",
+  "timeout": "1h",
+  "base_model": "unsloth/Qwen3.5-4B",
+  "dataset": "n1ywb-1/ucblogo-4b-phase0-smoke-v1",
+  "dataset_sha256": "e325247d900b741dbbbd2bbf65434640abc72cfce8a7c810d1666ac40b92f03f",
+  "output_repo": "n1ywb-1/ucblogo-4b-phase0-smoke-v1-adapter",
+  "max_seq_length": 2048,
+  "num_epochs": 1,
+  "batch_size": 1,
+  "gradient_accumulation": 4,
+  "learning_rate": 0.0002,
+  "lora_r": 16,
+  "lora_alpha": 16,
+  "lora_dropout": 0,
+  "seed": 3407,
+  "held_out_excluded": true,
+  "qLoRA": false,
+  "precision": "bf16",
+  "estimated_cost_usd": 1.0,
+  "dependency_fix": "torchao==0.16.0",
+  "attempts": [
+    {
+      "job_id": "6b1fea75cc12545d656a6da9",
+      "status": "ERROR",
+      "root_cause": "torchao incompatible with pinned torch 2.8.0"
+    },
+    {
+      "job_id": "6b1feb4ccc12545d656a7066",
+      "status": "ERROR",
+      "root_cause": "TRL SFTTrainer rejected tokenizer argument"
+    }
+  ]
+}
