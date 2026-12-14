@@ -124,6 +124,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
             ollama_url="http://127.0.0.1:11434",
             output_root=Path("/tmp/tuning"),
             dry_run=False,
+            summarize_run=None,
             agent_path=Path("/tmp/logo-agent.py"),
             temperature=0.05,
             top_p=0.9,
@@ -154,6 +155,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
                 ollama_url="http://127.0.0.1:11434",
                 output_root=Path(temporary_directory),
                 dry_run=True,
+                summarize_run=None,
                 agent_path=Path("/tmp/logo-agent.py"),
                 temperature=0.05,
                 top_p=0.9,
@@ -229,6 +231,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
                     "agent_returncode": 0,
                     "trajectory_path": str(trajectory),
                     "chat_log_directory": str(chat_directory),
+                    "chat_log_path": str(chat),
                 }) + "\n",
                 encoding="utf-8",
             )
@@ -239,6 +242,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
                 ollama_url="http://127.0.0.1:11434",
                 output_root=run_directory,
                 dry_run=False,
+                summarize_run=None,
                 agent_path=Path("/tmp/logo-agent.py"),
                 temperature=0.05,
                 top_p=0.9,
@@ -250,6 +254,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
 
         self.assertIn("hello world", text)
         self.assertIn("12", text)
+        self.assertIn("| 3 |", text)
         self.assertIn("1.250", text)
 
 

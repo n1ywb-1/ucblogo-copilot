@@ -38,6 +38,7 @@ class TuningConfig:
     ollama_url: str
     output_root: Path
     dry_run: bool
+    summarize_run: Path | None
     agent_path: Path
     temperature: float
     top_p: float
@@ -349,7 +350,12 @@ def markdown_value(value: object) -> str:
 def parse_chat_stats(chat_directory: Path) -> JsonObject:
     """Read Ollama counters from the Logo agent's existing chat logs."""
     stats: JsonObject = {}
-    for chat_path in sorted(chat_directory.glob("*.md")):
+    chat_paths = (
+        sorted(chat_directory.glob("*.md"))
+        if chat_directory.is_dir()
+        else [chat_directory]
+    )
+    for chat_path in chat_paths:
         text = chat_path.read_text(encoding="utf-8")
         for key in (
             "wall_latency_seconds",
@@ -361,7 +367,7 @@ def parse_chat_stats(chat_directory: Path) -> JsonObject:
             "total_duration",
         ):
             match = re.search(
-                rf"{re.escape(key)}:\s*([0-9]+(?:\.[0-9]+)?)",
+                rf"(?m)^{re.escape(key)}:\s*([0-9]+(?:\.[0-9]+)?)$",
                 text,
             )
             if match is not None:
@@ -452,10 +458,29 @@ def write_summary(run_directory: Path, config: TuningConfig) -> Path:
                                 if isinstance(stdout_value, str)
                                 else "-"
                             )
+                            final_stdout = (
+                                final_stdout.replace("|", "\\|")
+                                .replace("\n", " ")
+                            )
 
             stats: JsonObject = {}
-            if isinstance(chat_directory, str):
-                stats = parse_chat_stats(Path(chat_directory))
+            chat_log_path = run_record.get("chat_log_path")
+            if isinstance(chat_log_path, str):
+                stats = parse_chat_stats(Path(chat_log_path))
+            elif isinstance(chat_directory, str):
+                chat_directory_path = Path(chat_directory)
+                chat_paths = (
+                    sorted(chat_directory_path.glob("*.md"))
+                    if chat_directory_path.is_dir()
+                    else []
+                )
+                if (
+                    ledger_run_number > 0
+                    and ledger_run_number <= len(chat_paths)
+                ):
+                    stats = parse_chat_stats(
+                        chat_paths[ledger_run_number - 1]
+                    )
             prompt_tokens = stats.get("prompt_eval_count")
             output_tokens = stats.get("eval_count")
             wall_latency = stats.get("wall_latency_seconds")
@@ -544,6 +569,12 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         help="Create the run directory and print the sequence without running.",
     )
     parser.add_argument(
+        "--summarize-run",
+        type=Path,
+        default=None,
+        help="Regenerate summary.md from an existing tuning run directory.",
+    )
+    parser.add_argument(
         "--temperature",
         type=float,
         default=0.05,
@@ -590,6 +621,7 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         ollama_url=ollama_url,
         output_root=args.output_root,
         dry_run=args.dry_run,
+        summarize_run=args.summarize_run,
         agent_path=args.agent_path.expanduser(),
         temperature=args.temperature,
         top_p=args.top_p,
@@ -685,6 +717,11 @@ def run_baseline(config: TuningConfig) -> Path:
             run_directory,
             run_number,
         )
+        chat_directory.mkdir(parents=True, exist_ok=True)
+        chat_paths_before = {
+            chat_path.resolve()
+            for chat_path in chat_directory.glob("*.md")
+        }
         started = time.perf_counter()
         result = run_command(
             command,
@@ -694,6 +731,12 @@ def run_baseline(config: TuningConfig) -> Path:
         )
         wall_seconds = time.perf_counter() - started
         post_loaded = fetch_loaded_models(config.ollama_url)
+        chat_paths_after = {
+            chat_path.resolve()
+            for chat_path in chat_directory.glob("*.md")
+        }
+        new_chat_paths = sorted(chat_paths_after - chat_paths_before)
+        chat_log_path = new_chat_paths[0] if new_chat_paths else None
         append_jsonl(
             ledger,
             {
@@ -712,6 +755,11 @@ def run_baseline(config: TuningConfig) -> Path:
                 "post_loaded_models": post_loaded,
                 "trajectory_path": str(trajectory),
                 "chat_log_directory": str(chat_directory),
+                **(
+                    {"chat_log_path": str(chat_log_path)}
+                    if chat_log_path is not None
+                    else {}
+                ),
                 "command": command,
             },
         )
@@ -740,6 +788,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run 4B Ollama baseline tuning."""
     try:
         config = parse_args(argv)
+        if config.summarize_run is not None:
+            if not config.summarize_run.is_dir():
+                raise RuntimeError(
+                    f"Tuning run not found at {config.summarize_run}"
+                )
+            summary_path = write_summary(config.summarize_run, config)
+            print(f"Ollama 4B tuning summary: {summary_path}")
+            return 0
         if not config.agent_path.is_file():
             raise RuntimeError(
                 f"Logo agent not found at {config.agent_path}"
