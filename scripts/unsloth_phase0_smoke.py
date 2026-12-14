@@ -16,7 +16,7 @@
 #     "tensorboard==2.22.0",
 #     "torchcodec==0.7.0",
 #     "torchao==0.18.0",
-#     "triton==3.4.0",
+#     "triton==3.6.0",
 # ]
 # ///
 

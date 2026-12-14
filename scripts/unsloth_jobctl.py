@@ -193,8 +193,8 @@ def validate_package(package: JobPackage) -> None:
         raise ValueError("Pinned tensorboard version must be 2.22.0.")
     if package.manifest["huggingface_hub_version"] != "1.33.0":
         raise ValueError("Pinned Hugging Face Hub version must be 1.33.0.")
-    if package.manifest["triton_version"] != "3.4.0":
-        raise ValueError("Pinned Triton version must be 3.4.0.")
+    if package.manifest["triton_version"] != "3.6.0":
+        raise ValueError("Pinned Triton version must be 3.6.0.")
     if package.manifest["torchcodec_version"] != "0.7.0":
         raise ValueError("Pinned TorchCodec version must be 0.7.0.")
     if package.manifest["python_version"] != "3.12":
@@ -219,7 +219,7 @@ def validate_package(package: JobPackage) -> None:
         '"huggingface_hub==1.33.0"',
         '"tensorboard==2.22.0"',
         '"torchao==0.18.0"',
-        '"triton==3.4.0"',
+        '"triton==3.6.0"',
     )
     missing_pins = [
         dependency
