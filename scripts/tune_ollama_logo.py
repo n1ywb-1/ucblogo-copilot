@@ -418,6 +418,7 @@ def write_summary(run_directory: Path, config: TuningConfig) -> Path:
     summary_base_model = config.base_model
     summary_num_thread = config.num_thread
     summary_num_ctx = config.num_ctx
+    summary_num_predict = config.num_predict
     summary_runs = config.runs
     tuning_started = [
         record
@@ -444,6 +445,9 @@ def write_summary(run_directory: Path, config: TuningConfig) -> Path:
             ctx_value = sampling_value.get("num_ctx")
             if isinstance(ctx_value, int):
                 summary_num_ctx = ctx_value
+            predict_value = sampling_value.get("num_predict")
+            if isinstance(predict_value, int):
+                summary_num_predict = predict_value
 
     summary_lines = [
         "# Ollama 4B Baseline",
@@ -460,7 +464,7 @@ def write_summary(run_directory: Path, config: TuningConfig) -> Path:
         f"- Temperature: `{config.temperature}`",
         f"- Top-p: `{config.top_p}`",
         f"- num_ctx: `{summary_num_ctx}`",
-        f"- num_predict: `{config.num_predict}`",
+        f"- num_predict: `{summary_num_predict}`",
         f"- Planned runs: `{summary_runs}`",
         "",
         "| Run | Wall (s) | Agent return | Status | Final stdout | "
