@@ -60,6 +60,14 @@ sha256_file = cast(
     Callable[[Path], str],
     getattr(module, "sha256_file"),
 )
+validate_public_commit_revisions = cast(
+    Callable[[object, object, object, object], None],
+    getattr(module, "validate_public_commit_revisions"),
+)
+validate_timestamp = cast(
+    Callable[[object, str], None],
+    getattr(module, "validate_timestamp"),
+)
 
 
 class UnslothJobCtlTests(unittest.TestCase):
@@ -164,6 +172,8 @@ class UnslothJobCtlTests(unittest.TestCase):
                         "https://github.com/n1ywb-1/"
                         "ucblogo-copilot/issues/78"
                     ),
+                    "qa_verifier": "Development QA",
+                    "qa_timestamp": "2026-12-14T18:00:00Z",
                 }),
                 encoding="utf-8",
             )
@@ -198,6 +208,41 @@ class UnslothJobCtlTests(unittest.TestCase):
             package = load_package(script_path, wrong_path)
             with self.assertRaisesRegex(ValueError, "a10g-small"):
                 validate_package(package)
+
+    def test_public_commit_revisions_require_live_main(self) -> None:
+        """Reject public file revisions disconnected from live main."""
+        validate_public_commit_revisions(
+            "a" * 40,
+            "b" * 40,
+            "c" * 40,
+            "b" * 40,
+        )
+        with self.assertRaisesRegex(ValueError, "live public main"):
+            validate_public_commit_revisions(
+                "a" * 40,
+                "d" * 40,
+                "c" * 40,
+                "b" * 40,
+            )
+        with self.assertRaisesRegex(ValueError, "40-character SHA"):
+            validate_public_commit_revisions(
+                "wrong",
+                "b" * 40,
+                "c" * 40,
+                "b" * 40,
+            )
+
+    def test_evidence_timestamps_must_be_iso8601(self) -> None:
+        """Reject missing or malformed evidence timestamps."""
+        validate_timestamp(
+            "2026-12-14T18:00:00Z",
+            "QA timestamp",
+        )
+        with self.assertRaisesRegex(ValueError, "ISO-8601"):
+            validate_timestamp(
+                "not-a-time",
+                "QA timestamp",
+            )
 
     def test_package_commit_survives_evidence_only_commits(self) -> None:
         """Allow QA evidence after the frozen package commit."""
