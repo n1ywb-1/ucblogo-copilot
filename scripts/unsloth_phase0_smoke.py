@@ -100,6 +100,46 @@ def validate_smoke_dataset_rows(
 def main(argv: Sequence[str] | None = None) -> int:
     """Validate dataset and run the first smoke training attempt."""
     args = parse_args(argv)
+    exact_args = {
+        "dataset": DATASET_ID,
+        "dataset_sha256": DATASET_SHA256,
+        "base_model": BASE_MODEL,
+        "base_model_revision": BASE_MODEL_REVISION,
+        "output_repo": OUTPUT_REPO,
+        "max_seq_length": 2048,
+        "num_epochs": 1,
+        "batch_size": 1,
+        "gradient_accumulation": 4,
+        "learning_rate": 2e-4,
+        "lora_r": 16,
+        "lora_alpha": 16,
+        "seed": 3407,
+    }
+    actual_args = {
+        "dataset": args.dataset,
+        "dataset_sha256": args.dataset_sha256,
+        "base_model": args.base_model,
+        "base_model_revision": args.base_model_revision,
+        "output_repo": args.output_repo,
+        "max_seq_length": args.max_seq_length,
+        "num_epochs": args.num_epochs,
+        "batch_size": args.batch_size,
+        "gradient_accumulation": args.gradient_accumulation,
+        "learning_rate": args.learning_rate,
+        "lora_r": args.lora_r,
+        "lora_alpha": args.lora_alpha,
+        "seed": args.seed,
+    }
+    mismatches = [
+        name
+        for name, expected in exact_args.items()
+        if actual_args[name] != expected
+    ]
+    if mismatches:
+        raise SystemExit(
+            "ERROR: Smoke arguments differ from frozen invariants: "
+            + ", ".join(mismatches)
+        )
     try:
         import torch  # type: ignore[import-not-found]
         from datasets import load_dataset  # type: ignore[import-not-found]
