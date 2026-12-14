@@ -2,8 +2,8 @@
   "schema_version": 1,
   "run_type": "smoke-only",
   "provider": "hugging-face-jobs",
-  "script_sha256": "f4b2f06f38efa82bcb22a3e4ac3692606525cb743d23e4207a1dd7f70f0fbe39",
-  "jobctl_sha256": "03f811af2159a6d1ec8cf77833e6b9ab0de1a745fa30141835ed21dd0f22c20c",
+  "script_sha256": "babcbac16e7e11293109c3a2d16c924dc2bbdc816922676f58c828ec3b8f463a",
+  "jobctl_sha256": "82120ff23bf380df7666cbfa3ba4db87dc85dffd24854cf9c5c59ef71ce5c906",
   "hardware_flavor": "a10g-small",
   "timeout": "1h",
   "base_model": "unsloth/Qwen3.5-4B",
@@ -31,7 +31,7 @@
   "torchao_version": "0.18.0",
   "triton_version": "3.6.0",
   "python_version": "3.12",
-  "datasets_version": "5.2.0",
+  "datasets_version": "4.6.0",
   "tensorboard_version": "2.22.0",
   "huggingface_hub_version": "1.33.0",
   "torchcodec_version": "0.7.0",
@@ -65,6 +65,11 @@
       "job_id": "6b202144cc12545d656ae776",
       "status": "ERROR",
       "root_cause": "Triton 3.4 and torch 2.11 dependency resolution conflict"
+    },
+    {
+      "job_id": "6b2037b683f78225c4a741b2",
+      "status": "ERROR",
+      "root_cause": "Unsloth 2026.12.8 excludes datasets 5.2.0"
     }
   ]
 }

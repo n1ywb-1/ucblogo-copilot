@@ -11,7 +11,7 @@
 #     "trl==0.22.2",
 #     "unsloth==2026.12.8",
 #     "unsloth_zoo==2026.12.6",
-#     "datasets==5.2.0",
+#     "datasets==4.6.0",
 #     "huggingface_hub==1.33.0",
 #     "tensorboard==2.22.0",
 #     "torchcodec==0.7.0",

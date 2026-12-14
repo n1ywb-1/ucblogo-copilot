@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Callable, cast
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).with_name("unsloth_jobctl.py")
@@ -131,6 +132,28 @@ class UnslothJobCtlTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "different script"):
                 load_human_approval(approval_path, package)
+
+    def test_dry_run_stops_before_hf_on_resolution_failure(self) -> None:
+        """A resolver error prevents the provider configuration check."""
+        package = load_package(
+            SCRIPT.with_name("unsloth_phase0_smoke.py"),
+            SCRIPT.resolve().parent.parent / "config"
+            / "phase0-unsloth-smoke-job.json",
+        )
+        failed_resolution = subprocess.CompletedProcess(
+            ["uv"], 1, "", "",
+        )
+        with patch.object(
+            module, "run_command", return_value=failed_resolution,
+        ) as run:
+            with self.assertRaisesRegex(ValueError, "resolution failed"):
+                module.verify_live_dry_run(package)
+        run.assert_called_once_with([
+            "uv", "--no-config", "pip", "compile",
+            str(SCRIPT.resolve().with_name("unsloth_phase0_smoke.py")),
+            "--python-version", "3.12",
+            "--python-platform", "x86_64-manylinux_2_36", "--no-header",
+        ])
 
     def test_qa_pass_must_bind_exact_package(self) -> None:
         """Reject unrelated or stale QA PASS records."""

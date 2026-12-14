@@ -44,7 +44,13 @@ independent QA.
 6. Upload or publish the exact script, Job controller, manifest, and dataset
    revisions. Do not make another package change after staging.
 7. Verify live public parity for every published package file and dataset.
-8. Use `hf jobs uv run --dry-run` for the exact staged configuration.
+8. Resolve the exact staged launcher's full dependency graph for the target
+   platform and Python version, without running a Job. For the Phase 0
+   controller, `dry-run` checks the launcher's inline dependencies with uv
+   before it checks the HF configuration. When available, verify installation
+   and trainer startup on equivalent hardware without billing. Record any
+   checks that could not run: an HF dry-run checks configuration, not
+   dependency resolution or trainer startup.
 9. Verify that no Hugging Face Job is running or scheduling.
 10. Run independent Development QA for the exact staged package. A `BLOCKED`
     or `FAIL` stops the line. QA may add a signed result artifact only; it
