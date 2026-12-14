@@ -21,12 +21,17 @@ for chargeable training, evaluation, and batch-compute work.
 No `hf jobs uv run --detach`, `hf jobs uv run` without `--detach`, scheduled
 Job, sandbox startup, or other billable/chargeable action SHALL execute until:
 
-1. the exact script and launch manifest are frozen;
+1. the exact package files and immutable `package_commit` are frozen;
 2. the dataset identity and expected row/count/hash are frozen;
-3. `hf jobs uv run --dry-run` passes for the exact resolved configuration;
-4. independent Development QA returns a fresh `PASS`;
-5. a human explicitly approves the exact chargeable action and maximum timeout;
-6. no active Andon or unresolved NCR blocks the action.
+3. the exact script, Job controller, manifest, and dataset revisions are
+   uploaded or published;
+4. live public parity verifies every staged package file and dataset;
+5. `hf jobs uv run --dry-run` passes for the exact staged configuration;
+6. no Job is running or scheduling;
+7. independent Development QA returns a fresh `PASS` for the exact staged
+   package and no QA package changes follow;
+8. a human explicitly approves the exact chargeable action and maximum timeout;
+9. no active Andon or unresolved NCR blocks the action.
 
 If any condition is missing or stale, report BLOCKED and stop. A prior QA PASS,
 job success, account subscription, or dry-run success does not replace this
@@ -48,10 +53,13 @@ verdict.
 
 Before a paid run, record:
 
-- exact repository, worktree, branch, and HEAD;
+- exact repository, worktree, branch, immutable package commit, and final live
+  HEAD;
 - script path and SHA-256;
+- Job controller path and SHA-256;
 - manifest path and SHA-256;
 - dataset repo, file, and SHA-256;
+- public script, Job controller, manifest, and dataset revisions;
 - base model and output repo;
 - flavor, live availability, estimated price, timeout, and arguments;
 - Job dry-run output;
