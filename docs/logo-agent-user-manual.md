@@ -27,19 +27,19 @@ whether or not you install Ollama or use this script.
 ## High-Level Data Flow
 
 The agent sits between the person, the language model, and UCBLogo. Ollama
-does not execute Logo directly: it returns either ordinary text or a tool call,
-and the agent sends that tool call to the selected Logo backend.
+does not execute Logo directly: it returns ordinary text or, in chat mode, a
+tool call, and the agent sends executable source to the selected Logo backend.
 
 ```mermaid
 flowchart TD
     U["Person<br/>prompt or dictated text"]
     A["logo-agent.py<br/>validate, route, and log"]
-    O["Ollama /api/chat<br/>assistant reply or tool call"]
+    O["Ollama /api/chat or /api/generate"]
     L["UCBLogo<br/>terminal process<br/>or wx window"]
 
     U -->|prompt| A
-    A -->|conversation and tools| O
-    O -->|tool-call response| A
+    A -->|chat history and tools, or stateless generate prompt| O
+    O -->|source, prose, or tool call| A
     A -->|run_logo call| L
     L -->|output or dribble| A
     A -->|tool result| O
@@ -48,8 +48,16 @@ flowchart TD
 ```
 
 With the default URL, Ollama is local at `http://localhost:11434/api/chat`.
-A custom `--ollama-url` changes where the model conversation and tool results
-are sent. The UCBLogo executable remains local in both backends.
+Auto mode uses `/api/generate` for `--verbosity source` and `/api/chat` for
+terse or verbose responses. A custom `--ollama-url` changes which Ollama host
+or endpoint receives requests. The UCBLogo executable remains local in both
+backends.
+
+Use `--ollama-api generate` for stateless source or prose generation on
+every verbosity mode, or `--ollama-api chat` to keep function/tool calling
+enabled. Use repeatable `--generate-stop TEXT` options to stop generated
+output at a known marker. Source mode does not send tool schemas and emits
+source directly for the host agent to execute.
 
 ## Using The Agent As Assistive Technology
 
@@ -195,9 +203,9 @@ My computer:
 - Ollama version: [output of ollama --version]
 - UCBLogo target: [Linux or macOS terminal, or Linux wxWidgets/X11]
 
-The agent is scripts/logo-agent.py. It uses Ollama's native
-`/api/chat` streaming endpoint and function/tool-call schema. It needs a model
-that can:
+The agent is scripts/logo-agent.py. It supports Ollama's native
+`/api/generate` endpoint for source-oriented bulk generation and `/api/chat`
+streaming for function/tool-call trajectories. It needs a model that can:
 
 - follow exact UCBLogo dialect rules;
 - call a get_logo_help tool for primitive syntax;
@@ -671,6 +679,8 @@ before running the source.
 | `--model MODEL` | Ollama model tag |
 | `--prompt TEXT` | Send one request and exit |
 | `--verbosity {source,terse,verbose}` | Response style |
+| `--ollama-api {auto,chat,generate}` | Request API; auto uses generate for source |
+| `--generate-stop TEXT` | Repeatable `/api/generate` stop marker |
 | `--backend {terminal,wx}` | Execution backend |
 | `--logo-bin PATH` | Absolute Unix terminal executable |
 | `--no-persistent-logo` | Start a fresh terminal interpreter for every tool call |
@@ -792,8 +802,9 @@ From the host repository root:
 python3 scripts/testlogoagent.py
 ```
 
-The tests cover CLI options, Logo source validation, Ollama chat handling,
-chat logs, terminal binary discovery, wx dribble behavior, and safety checks.
+The tests cover CLI options, Logo source validation, Ollama chat and generate
+handling, chat logs, terminal binary discovery, wx dribble behavior, and safety
+checks.
 
 ## Appendix: Detailed Data Flow
 
@@ -804,8 +815,8 @@ beginning of the manual.
 ```mermaid
 flowchart TD
     User[Person] -->|prompt| Agent[logo-agent.py]
-    Agent -->|system instructions, conversation, and tools| Ollama[Ollama /api/chat]
-    Ollama -->|assistant text or tool call| Agent
+    Agent -->|chat history/tools or stateless generate prompt| Ollama[Ollama /api/chat or /api/generate]
+    Ollama -->|source, prose, or tool call| Agent
 
     Agent -->|validate and run Logo source| Backend{Execution backend}
     Backend -->|terminal| Terminal[Persistent or fresh UCBLogo process]

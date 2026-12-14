@@ -50,10 +50,21 @@ Add these options without changing existing defaults:
   Copilot, or another generation backend.
 - `--include-thinking`: retain raw assistant thinking fields in exported
   trajectory JSONL only when explicitly requested.
+- `--ollama-api <mode>`: select `auto`, `chat`, or `generate`; auto uses
+  generate for source verbosity and chat for terse/verbose.
+- `--generate-stop <text>`: repeatable stop text for `/api/generate`.
+- `--agent-version <version>`: record the agent revision or release identity
+  in trajectory metadata.
 
 Capture is off unless `--trajectory-file` is present. Interactive capture is
 off even when `--trajectory-file` is present. Only `--prompt` and
 `--prompts-file` are captured by default.
+
+Ollama `auto` mode uses `/api/generate` for source-only prompts and
+`/api/chat` for terse or verbose prompts. `/api/generate` records stateless
+source trajectories without tool-call schemas. `/api/chat` remains the
+tool-enabled path for `get_logo_help` and `run_logo` trajectories. Record the
+selected API in every trajectory.
 
 When an item supplies `expected_stdout`, capture must compare normalized
 stdout and record an explicit oracle match, mismatch, or not-evaluated status.

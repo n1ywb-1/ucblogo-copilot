@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import atexit
+import http.client
 import importlib
 import json
 import os
@@ -24,7 +25,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Protocol, TypeAlias, cast
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
+OLLAMA_CHAT_URL = "http://localhost:11434/api/chat"
+OLLAMA_GENERATE_URL = "http://localhost:11434/api/generate"
+OLLAMA_URL = OLLAMA_CHAT_URL
 DEFAULT_MODEL = "hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL"
 MAX_RETRIES = 5
 OLLAMA_TIMEOUT_SECONDS = 300
@@ -89,6 +92,8 @@ class PromptSpec:
     expected_stdout: str | None = None
     expected_source_kind: str | None = None
     difficulty: str | None = None
+    suite_id: str | None = None
+    suite_hash: str | None = None
 
 
 @dataclass(frozen=True)
@@ -267,6 +272,28 @@ Follow these strict UCBLogo rules when writing and debugging code:
 7. Do not use shell, process, environment, editor, or filesystem primitives. Stay within computation and turtle/printing operations.
 8. Assume UCBLogo is correct. If `run_logo` returns an error or unexpected output, diagnose the generated source and UCBLogo invocation, fix the source, and re-run `run_logo`.
 9. Do not speculate that UCBLogo has an interpreter bug. Correct the request, syntax, arity, state, or control flow instead."""
+
+
+def build_generate_system_prompt(verbosity: str) -> str:
+    """Build a stateless /api/generate system prompt without tool claims."""
+    if verbosity == "source":
+        response_contract = """
+Response mode: SOURCE ONLY.
+Return UCBLogo source code only.
+Do not add prose, Markdown fences, labels, summaries, or tool-call JSON.
+The source may be one or more complete UCBLogo instructions or procedure definitions.
+"""
+    else:
+        response_contract = VERBOSITY_PROMPTS[verbosity]
+    return """You are a UCBLogo programming assistant.
+
+Follow these strict UCBLogo rules when writing and debugging code:
+""" + UCB_DIALECT_CHEAT_SHEET + """
+""" + response_contract + """
+This endpoint does not provide tools. Do not emit tool-call JSON.
+Return only the response contract requested above. Any UCBLogo source you
+return may be executed by the host agent and reported back in a later turn.
+"""
 
 
 SYSTEM_PROMPT = build_system_prompt("terse")
@@ -2145,6 +2172,15 @@ def run_logo(
             output = proc.stdout.strip()
             if proc.stderr.strip():
                 output += f"\n[STDERR]\n{proc.stderr.strip()}"
+            if proc.returncode != 0:
+                exit_error = (
+                    f"Error: UCBLogo process exited with status "
+                    f"{proc.returncode}"
+                )
+                if "[STDERR]\n" in output:
+                    output += f"\n{exit_error}"
+                else:
+                    output += f"\n[STDERR]\n{exit_error}"
             return output or "(No output)"
         except subprocess.TimeoutExpired:
             return (
@@ -2190,6 +2226,7 @@ def classify_logo_execution(
     elif (
         raw_output.startswith("Error: UCBLogo process closed")
         or "[STDERR]\nError: UCBLogo process closed" in raw_output
+        or "[STDERR]\nError: UCBLogo process exited" in raw_output
     ):
         status = "process_closed"
     elif logo_result_needs_retry(raw_output):
@@ -2282,6 +2319,184 @@ def execute_terminal_logo(
         raw_output,
         duration_seconds,
     )
+
+
+def resolve_ollama_api(
+    ollama_api: str,
+    verbosity: str,
+) -> str:
+    """Resolve auto API selection for a response mode."""
+    if ollama_api == "auto":
+        return "generate" if verbosity == "source" else "chat"
+    return ollama_api
+
+
+def resolve_ollama_endpoint(
+    ollama_url: str,
+    ollama_api: str,
+) -> str:
+    """Return the Ollama chat or generate endpoint for a configured URL."""
+    normalized = ollama_url.strip().rstrip("/")
+    parsed = urllib.parse.urlparse(normalized)
+    path = parsed.path.rstrip("/")
+    if path.endswith("/api/chat") or path.endswith("/api/generate"):
+        suffix = "/api/chat" if ollama_api == "chat" else "/api/generate"
+        path = path.rsplit("/api/", 1)[0] + suffix
+        return urllib.parse.urlunparse((
+            parsed.scheme,
+            parsed.netloc,
+            path,
+            parsed.params,
+            parsed.query,
+            parsed.fragment,
+        ))
+    if not path:
+        return f"{normalized}/api/{ollama_api}"
+    if path == "/":
+        return f"{normalized}/api/{ollama_api}"
+    return f"{normalized}/api/{ollama_api}"
+
+
+def build_generate_messages(
+    messages: list[JsonObject],
+) -> tuple[str, str]:
+    """Convert chat history into system and prompt fields for /api/generate."""
+    system_prompt = ""
+    prompt_lines: list[str] = []
+    for message in messages:
+        role = message.get("role")
+        content = message.get("content")
+        if not isinstance(role, str) or not isinstance(content, str):
+            continue
+        if role == "system":
+            system_prompt = content
+        elif role == "user":
+            prompt_lines.append(f"User:\n{content}")
+        elif role == "assistant":
+            prompt_lines.append(f"Assistant:\n{content}")
+        elif role == "tool":
+            name = message.get("name")
+            tool_name = name if isinstance(name, str) and name else "tool"
+            prompt_lines.append(f"Tool ({tool_name}):\n{content}")
+    prompt_lines.append("Assistant:")
+    return system_prompt, "\n\n".join(prompt_lines)
+
+
+def stream_generate_with_ollama(
+    messages: list[JsonObject],
+    model: str,
+    think: bool,
+    ollama_url: str = OLLAMA_GENERATE_URL,
+    timeout_seconds: int = OLLAMA_TIMEOUT_SECONDS,
+    temperature: float = DEFAULT_TEMPERATURE,
+    top_p: float = DEFAULT_TOP_P,
+    num_ctx: int = DEFAULT_NUM_CTX,
+    num_predict: int = DEFAULT_NUM_PREDICT,
+    generate_stop: list[str] | None = None,
+) -> JsonObject:
+    """Stream one stateless Ollama /api/generate response."""
+    turn_started = time.perf_counter()
+    system_prompt, prompt = build_generate_messages(messages)
+    request_options: JsonObject = {
+        "temperature": temperature,
+        "top_p": top_p,
+        "num_ctx": num_ctx,
+        "num_predict": num_predict,
+    }
+    if generate_stop:
+        request_options["stop"] = generate_stop
+    req = urllib.request.Request(
+        ollama_url,
+        data=json.dumps({
+            "model": model,
+            "system": system_prompt,
+            "prompt": prompt,
+            "stream": True,
+            "think": think,
+            "options": request_options,
+        }).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+
+    full_response: list[str] = []
+    full_thinking: list[str] = []
+    turn_stats: JsonObject = {}
+    in_thinking = False
+    in_content = False
+
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+            for raw_line in resp:
+                line = raw_line.decode("utf-8").strip()
+                if not line:
+                    continue
+                chunk = _decode_json_object(line)
+                thinking_piece = chunk.get("thinking")
+                if isinstance(thinking_piece, str) and thinking_piece:
+                    if not in_thinking:
+                        print("\n  [Thinking]\n", end="", flush=True)
+                        in_thinking = True
+                    print(thinking_piece, end="", flush=True)
+                    full_thinking.append(thinking_piece)
+                response_piece = chunk.get("response")
+                if isinstance(response_piece, str) and response_piece:
+                    if in_thinking:
+                        print("\n  [/Thinking]\n", end="", flush=True)
+                        in_thinking = False
+                    if not in_content:
+                        print("\nQwen: ", end="", flush=True)
+                        in_content = True
+                    print(response_piece, end="", flush=True)
+                    full_response.append(response_piece)
+                if chunk.get("done") is True:
+                    for field_name in (
+                        "prompt_eval_count",
+                        "eval_count",
+                        "prompt_eval_duration",
+                        "eval_duration",
+                        "load_duration",
+                        "total_duration",
+                    ):
+                        if field_name in chunk:
+                            turn_stats[field_name] = chunk[field_name]
+                    if in_thinking:
+                        print("\n  [/Thinking]", flush=True)
+                    if in_content:
+                        print("\n", flush=True)
+                    break
+    except urllib.error.HTTPError as exc:
+        raise OllamaError(
+            f"Ollama HTTP error {exc.code}: {exc.reason}"
+        ) from exc
+    except urllib.error.URLError as exc:
+        raise OllamaError(
+            f"Could not connect to Ollama at {ollama_url}: {exc.reason}"
+        ) from exc
+    except TimeoutError as exc:
+        raise OllamaError(
+            f"Ollama request timed out after {timeout_seconds}s"
+        ) from exc
+    except (
+        http.client.HTTPException,
+        ConnectionResetError,
+        BrokenPipeError,
+        OSError,
+    ) as exc:
+        raise OllamaError(
+            f"Ollama generate stream failed at {ollama_url}: {exc}"
+        ) from exc
+
+    assembled_msg: JsonObject = {
+        "role": "assistant",
+        "content": "".join(full_response),
+    }
+    if full_thinking:
+        assembled_msg["thinking"] = "".join(full_thinking)
+    turn_stats["wall_latency_seconds"] = (
+        time.perf_counter() - turn_started
+    )
+    assembled_msg["_stats"] = turn_stats
+    return assembled_msg
 
 
 def stream_chat_with_ollama(
@@ -2388,6 +2603,15 @@ def stream_chat_with_ollama(
         raise OllamaError(
             f"Ollama request timed out after {timeout_seconds}s"
         ) from exc
+    except (
+        http.client.HTTPException,
+        ConnectionResetError,
+        BrokenPipeError,
+        OSError,
+    ) as exc:
+        raise OllamaError(
+            f"Ollama chat stream failed at {ollama_url}: {exc}"
+        ) from exc
 
     assembled_msg: JsonObject = {
         "role": "assistant",
@@ -2420,6 +2644,8 @@ def load_prompt_specs(
     path = Path(prompts_file).expanduser()
     if not path.is_file():
         raise SystemExit(f"--prompts-file is not a file: {path}")
+    suite_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+    suite_id = path.name
 
     specs: list[PromptSpec] = []
     if path.suffix.lower() == ".jsonl":
@@ -2518,6 +2744,8 @@ def load_prompt_specs(
                     expected_stdout=expected_stdout,
                     expected_source_kind=expected_source_kind,
                     difficulty=difficulty,
+                    suite_id=suite_id,
+                    suite_hash=suite_hash,
                 )
             )
     else:
@@ -2531,6 +2759,8 @@ def load_prompt_specs(
                     prompt=prompt,
                     tag=default_tag,
                     verbosity=default_verbosity,
+                    suite_id=suite_id,
+                    suite_hash=suite_hash,
                 )
             )
     return specs
@@ -2551,7 +2781,9 @@ def append_trajectory_record(
     prompt: PromptSpec,
     model: str,
     teacher_backend: str,
+    agent_version: str,
     backend: str,
+    ollama_api: str,
     persistent_terminal: bool,
     verbosity: str,
     think: bool,
@@ -2628,12 +2860,18 @@ def append_trajectory_record(
         "schema_version": 1,
         "timestamp": datetime.datetime.now().astimezone().isoformat(),
         "prompt_id": prompt.prompt_id,
+        "prompt_suite": {
+            "id": prompt.suite_id,
+            "sha256": prompt.suite_hash,
+        },
+        "agent_version": agent_version,
         "tag": prompt.tag,
         "teacher": {
             "model": model,
             "backend": teacher_backend,
         },
         "backend": backend,
+        "ollama_api": ollama_api,
         "persistent_logo": persistent_terminal,
         "verbosity": verbosity,
         "think": think,
@@ -2716,7 +2954,25 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--ollama-url",
         default=OLLAMA_URL,
-        help=f"Ollama chat API URL (default: {OLLAMA_URL}).",
+        help=(
+            "Ollama API host or chat/generate endpoint "
+            f"(default: {OLLAMA_URL})."
+        ),
+    )
+    parser.add_argument(
+        "--ollama-api",
+        choices=("auto", "chat", "generate"),
+        default="auto",
+        help=(
+            "Ollama request API: source verbosity uses generate in auto mode; "
+            "chat is used for terse and verbose, unless explicitly selected."
+        ),
+    )
+    parser.add_argument(
+        "--generate-stop",
+        action="append",
+        default=[],
+        help="Stop text for /api/generate requests (repeatable).",
     )
     parser.add_argument(
         "--logo-timeout",
@@ -2801,6 +3057,11 @@ def parse_args() -> argparse.Namespace:
         choices=("ollama", "github-copilot", "other"),
         default="ollama",
         help="Backend used to generate teacher trajectories.",
+    )
+    parser.add_argument(
+        "--agent-version",
+        default="development",
+        help="Agent revision or version recorded in trajectory metadata.",
     )
     parser.add_argument(
         "--log-interactive-trajectories",
@@ -2918,6 +3179,10 @@ def main() -> None:
             args.dataset_tag,
             args.verbosity,
         )
+        if not batch_prompt_specs:
+            raise SystemExit(
+                f"--prompts-file contains no prompts: {args.prompts_file}"
+            )
 
     logo_binary = (
         resolve_wx_binary(args.wx_bin)
@@ -2987,6 +3252,11 @@ def main() -> None:
         f"Ollama: temperature={args.temperature}, top_p={args.top_p}, "
         f"num_ctx={args.num_ctx}, num_predict={num_predict}"
     )
+    startup_ollama_api = resolve_ollama_api(
+        args.ollama_api,
+        args.verbosity,
+    )
+    print(f"Ollama API: {startup_ollama_api}")
     if trajectory_file is not None:
         capture_status = "ON" if (
             batch_prompt_specs
@@ -3113,20 +3383,54 @@ def main() -> None:
         tracker = TrajectoryTracker()
 
         for attempt in range(1, MAX_RETRIES + 1):
+            effective_ollama_api = resolve_ollama_api(
+                args.ollama_api,
+                effective_verbosity,
+            )
+            effective_ollama_url = resolve_ollama_endpoint(
+                args.ollama_url,
+                effective_ollama_api,
+            )
+            if (
+                effective_ollama_api == "generate"
+                and messages
+                and messages[0].get("role") == "system"
+            ):
+                messages[0] = {
+                    "role": "system",
+                    "content": build_generate_system_prompt(
+                        effective_verbosity
+                    ),
+                }
             try:
-                msg = stream_chat_with_ollama(
-                    messages,
-                    model=args.model,
-                    think=args.think,
-                    ollama_url=args.ollama_url,
-                    timeout_seconds=args.ollama_timeout,
-                    temperature=args.temperature,
-                    top_p=args.top_p,
-                    num_ctx=args.num_ctx,
-                    num_predict=effective_num_predict,
-                )
+                if effective_ollama_api == "generate":
+                    msg = stream_generate_with_ollama(
+                        messages,
+                        model=args.model,
+                        think=args.think,
+                        ollama_url=effective_ollama_url,
+                        timeout_seconds=args.ollama_timeout,
+                        temperature=args.temperature,
+                        top_p=args.top_p,
+                        num_ctx=args.num_ctx,
+                        num_predict=effective_num_predict,
+                        generate_stop=args.generate_stop,
+                    )
+                else:
+                    msg = stream_chat_with_ollama(
+                        messages,
+                        model=args.model,
+                        think=args.think,
+                        ollama_url=effective_ollama_url,
+                        timeout_seconds=args.ollama_timeout,
+                        temperature=args.temperature,
+                        top_p=args.top_p,
+                        num_ctx=args.num_ctx,
+                        num_predict=effective_num_predict,
+                    )
             except OllamaError as exc:
                 print(f"\n[Error]: {exc}\n")
+                tracker.record_error("ollama_error")
                 break
             except KeyboardInterrupt:
                 print("\n[Stopped: Interrupted]\n")
@@ -3168,18 +3472,20 @@ def main() -> None:
                                 "content": result,
                             })
                             logo_retry_result = result
-                            tracker.record_retry()
-                            instruction = build_logo_retry_instruction(result)
-                            append_chat_log(
-                                chat_log,
-                                "Retry",
-                                instruction,
-                            )
-                            messages.append({
-                                "role": "user",
-                                "content": instruction,
-                            })
-                            continue
+                            if attempt < MAX_RETRIES:
+                                tracker.record_retry()
+                                instruction = build_logo_retry_instruction(result)
+                                append_chat_log(
+                                    chat_log,
+                                    "Retry",
+                                    instruction,
+                                )
+                                messages.append({
+                                    "role": "user",
+                                    "content": instruction,
+                                })
+                                continue
+                            break
                         source = extract_source_only_response(content)
                         if source:
                             print(
@@ -3234,18 +3540,20 @@ def main() -> None:
                             })
                             if logo_result_needs_retry(result):
                                 logo_retry_result = result
-                                tracker.record_retry()
-                                instruction = build_logo_retry_instruction(result)
-                                append_chat_log(
-                                    chat_log,
-                                    "Retry",
-                                    instruction,
-                                )
-                                messages.append({
-                                    "role": "user",
-                                    "content": instruction,
-                                })
-                                continue
+                                if attempt < MAX_RETRIES:
+                                    tracker.record_retry()
+                                    instruction = build_logo_retry_instruction(result)
+                                    append_chat_log(
+                                        chat_log,
+                                        "Retry",
+                                        instruction,
+                                    )
+                                    messages.append({
+                                        "role": "user",
+                                        "content": instruction,
+                                    })
+                                    continue
+                                break
                             logo_retry_result = None
                 break
 
@@ -3337,13 +3645,14 @@ def main() -> None:
                     })
                     if logo_result_needs_retry(result):
                         logo_retry_result = result
-                        tracker.record_retry()
-                        instruction = build_logo_retry_instruction(result)
-                        append_chat_log(chat_log, "Retry", instruction)
-                        messages.append({
-                            "role": "user",
-                            "content": instruction,
-                        })
+                        if attempt < MAX_RETRIES:
+                            tracker.record_retry()
+                            instruction = build_logo_retry_instruction(result)
+                            append_chat_log(chat_log, "Retry", instruction)
+                            messages.append({
+                                "role": "user",
+                                "content": instruction,
+                            })
                         logo_retry_result = None
                     else:
                         logo_retry_result = None
@@ -3378,7 +3687,12 @@ def main() -> None:
                 prompt=current_prompt,
                 model=teacher_model,
                 teacher_backend=args.teacher_backend,
+                agent_version=args.agent_version,
                 backend=args.backend,
+                ollama_api=resolve_ollama_api(
+                    args.ollama_api,
+                    effective_verbosity,
+                ),
                 persistent_terminal=args.persistent_terminal,
                 verbosity=effective_verbosity,
                 think=args.think,

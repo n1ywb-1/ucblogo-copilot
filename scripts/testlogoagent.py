@@ -11,6 +11,7 @@ import tempfile
 import time
 import unittest
 import importlib.util
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Callable, cast
 from unittest.mock import MagicMock, patch
@@ -74,6 +75,18 @@ extract_source_only_response = cast(
 stream_chat_with_ollama = cast(
     Callable[..., dict[str, object]],
     namespace["stream_chat_with_ollama"],
+)
+stream_generate_with_ollama = cast(
+    Callable[..., dict[str, object]],
+    namespace["stream_generate_with_ollama"],
+)
+resolve_ollama_api = cast(
+    Callable[[str, str], str],
+    namespace["resolve_ollama_api"],
+)
+resolve_ollama_endpoint = cast(
+    Callable[[str, str], str],
+    namespace["resolve_ollama_endpoint"],
 )
 validate_logo_structure = cast(
     Callable[[str], str | None],
@@ -156,6 +169,10 @@ system_prompt = cast(str, namespace["SYSTEM_PROMPT"])
 build_system_prompt = cast(
     Callable[[str], str],
     namespace["build_system_prompt"],
+)
+build_generate_system_prompt = cast(
+    Callable[[str], str],
+    namespace["build_generate_system_prompt"],
 )
 format_turn_stats = cast(
     Callable[[dict[str, object]], str],
@@ -915,6 +932,16 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("PRINT [hello world]", system_prompt)
         self.assertIn("PRINT \"hello", system_prompt)
 
+    def test_generate_system_prompt_has_no_tool_claims(self) -> None:
+        """Keep stateless generate prompts free of tool-call instructions."""
+        source = build_generate_system_prompt("source")
+        terse = build_generate_system_prompt("terse")
+
+        self.assertIn("SOURCE ONLY", source)
+        self.assertIn("does not provide tools", source)
+        self.assertNotIn("run_logo", source)
+        self.assertIn("TERSE", terse)
+
     def test_build_system_prompt_supports_three_verbosity_modes(self) -> None:
         """Select source-only, terse, or verbose response contracts."""
         source = build_system_prompt("source")
@@ -925,6 +952,91 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("Do not add prose", source)
         self.assertIn("Response mode: TERSE", terse)
         self.assertIn("Response mode: VERBOSE", verbose)
+
+    def test_resolve_ollama_api_uses_generate_for_source(self) -> None:
+        """Select stateless generation automatically in source mode."""
+        self.assertEqual(resolve_ollama_api("auto", "source"), "generate")
+        self.assertEqual(resolve_ollama_api("auto", "terse"), "chat")
+        self.assertEqual(resolve_ollama_api("chat", "source"), "chat")
+        self.assertEqual(resolve_ollama_api("generate", "terse"), "generate")
+
+    def test_resolve_ollama_endpoint_replaces_chat_suffix(self) -> None:
+        """Derive the generate endpoint without changing the Ollama host."""
+        chat_url = "http://127.0.0.1:11434/api/chat"
+        generate_url = "http://127.0.0.1:11434/api/generate"
+        self.assertEqual(
+            resolve_ollama_endpoint(chat_url, "generate"),
+            generate_url,
+        )
+        self.assertEqual(
+            resolve_ollama_endpoint(generate_url, "chat"),
+            chat_url,
+        )
+        self.assertEqual(
+            resolve_ollama_endpoint("http://127.0.0.1:11434", "generate"),
+            generate_url,
+        )
+
+    def test_stream_generate_normalizes_connection_reset(self) -> None:
+        """Convert a mid-stream generate transport failure to OllamaError."""
+        def broken_lines() -> Iterator[bytes]:
+            yield b'{"response":"partial","done":false}\n'
+            raise ConnectionResetError("reset")
+
+        response = MagicMock()
+        response.__enter__.return_value = broken_lines()
+        with patch("urllib.request.urlopen", return_value=response):
+            with self.assertRaises(namespace["OllamaError"]):
+                stream_generate_with_ollama(
+                    [{"role": "user", "content": "Print 1"}],
+                    model="test-model",
+                    think=False,
+                    ollama_url="http://127.0.0.1:11434/api/generate",
+                )
+
+    def test_stream_generate_sends_stateless_request(self) -> None:
+        """Send a /api/generate request without chat tools or messages."""
+        response = MagicMock()
+        response.__enter__.return_value = [
+            b'{"done":true,"response":"print 2 + 3","prompt_eval_count":18,'
+            b'"eval_count":4}\n'
+        ]
+
+        with patch("urllib.request.Request") as request, patch(
+            "urllib.request.urlopen",
+            return_value=response,
+        ):
+            result = stream_generate_with_ollama(
+                [
+                    {"role": "system", "content": "Source only."},
+                    {"role": "user", "content": "Print 2 plus 3."},
+                ],
+                model="test-model",
+                think=False,
+                ollama_url="http://127.0.0.1:11434/api/generate",
+                temperature=0.05,
+                top_p=0.9,
+                num_ctx=8192,
+                num_predict=512,
+                generate_stop=["```", "<|im_end|>"],
+            )
+
+        request_data = json.loads(request.call_args.kwargs["data"])
+        self.assertEqual(request_data["system"], "Source only.")
+        self.assertIn("User:\nPrint 2 plus 3.", request_data["prompt"])
+        self.assertIn("Assistant:", request_data["prompt"])
+        self.assertNotIn("messages", request_data)
+        self.assertNotIn("tools", request_data)
+        self.assertEqual(
+            request_data["options"]["stop"],
+            ["```", "<|im_end|>"],
+        )
+        self.assertEqual(result["content"], "print 2 + 3")
+        raw_stats = result["_stats"]
+        self.assertIsInstance(raw_stats, dict)
+        stats = cast(dict[str, object], raw_stats)
+        self.assertEqual(stats["prompt_eval_count"], 18)
+        self.assertEqual(stats["eval_count"], 4)
 
     def test_stream_chat_sends_generation_tuning_options(self) -> None:
         """Send deterministic sampling and context settings in Ollama JSON."""
@@ -1081,6 +1193,27 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("hello", result)
         self.assertIn("[STDERR]", result)
         self.assertIn("warning", result)
+
+    def test_run_logo_reports_nonzero_process_exit(self) -> None:
+        """Return a nonzero interpreter exit as structured stderr evidence."""
+        completed = subprocess.CompletedProcess(
+            args=["ucblogo"],
+            returncode=7,
+            stdout="partial output\n",
+            stderr="",
+        )
+        with patch("subprocess.run", return_value=completed):
+            result = run_logo('print "hello', "/tmp/ucblogo", 10)
+
+        self.assertIn("partial output", result)
+        self.assertIn("[STDERR]", result)
+        self.assertIn("status 7", result)
+        classified = classify_logo_execution(
+            'print "hello',
+            result,
+            0.1,
+        )
+        self.assertEqual(getattr(classified, "status"), "process_closed")
 
     def test_run_logo_reports_timeout(self) -> None:
         """Convert a Logo timeout into an actionable model result."""
@@ -1430,6 +1563,8 @@ class LogoAgentTests(unittest.TestCase):
         self.assertEqual(getattr(specs[0], "prompt"), "print 2 + 3")
         self.assertEqual(getattr(specs[0], "tag"), "seed")
         self.assertEqual(getattr(specs[0], "verbosity"), "source")
+        self.assertEqual(getattr(specs[0], "suite_id"), "prompts.txt")
+        self.assertIsInstance(getattr(specs[0], "suite_hash"), str)
         self.assertEqual(
             getattr(specs[1], "prompt"),
             "print [hello world]",
@@ -1480,7 +1615,9 @@ class LogoAgentTests(unittest.TestCase):
                 prompt=prompt,
                 model="test-model",
                 teacher_backend="ollama",
+                agent_version="test",
                 backend="terminal",
+                ollama_api="chat",
                 persistent_terminal=False,
                 verbosity="terse",
                 think=False,
@@ -1542,7 +1679,9 @@ class LogoAgentTests(unittest.TestCase):
                 prompt=prompt,
                 model="test-model",
                 teacher_backend="ollama",
+                agent_version="test",
                 backend="terminal",
+                ollama_api="chat",
                 persistent_terminal=False,
                 verbosity="verbose",
                 think=True,
@@ -1588,7 +1727,9 @@ class LogoAgentTests(unittest.TestCase):
                 prompt=prompt,
                 model="test-model",
                 teacher_backend="ollama",
+                agent_version="test",
                 backend="terminal",
+                ollama_api="generate",
                 persistent_terminal=False,
                 verbosity="source",
                 think=False,
@@ -1626,6 +1767,28 @@ class LogoAgentTests(unittest.TestCase):
         self.assertTrue(getattr(timeout, "timed_out"))
         self.assertEqual(getattr(timeout, "status"), "timeout")
 
+    def test_empty_prompts_file_exits_cleanly(self) -> None:
+        """Do not fall through to interactive input for an empty batch."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "prompts.txt"
+            path.write_text("# comments only\n\n", encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--prompts-file",
+                    str(path),
+                    "--no-chat-log",
+                ],
+                capture_output=True,
+                check=False,
+                text=True,
+                timeout=5,
+            )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("contains no prompts", result.stderr)
+
     def test_prompt_and_prompt_file_modes_are_mutually_exclusive(self) -> None:
         """Reject ambiguous one-shot and batch prompt combinations."""
         result = subprocess.run(
@@ -1661,6 +1824,9 @@ class LogoAgentTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("--logo-bin", result.stdout)
         self.assertIn("--ollama-url", result.stdout)
+        self.assertIn("--ollama-api", result.stdout)
+        self.assertIn("--generate-stop", result.stdout)
+        self.assertIn("--agent-version", result.stdout)
         self.assertIn("--temperature", result.stdout)
         self.assertIn("--top-p", result.stdout)
         self.assertIn("--num-ctx", result.stdout)

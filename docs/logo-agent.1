@@ -100,12 +100,41 @@ Start a fresh Unix UCBLogo process for each
 tool call, then exit it after that call.
 .TP
 .BI \-\-ollama\-url " url"
-Send streaming Ollama chat requests to
+Send streaming Ollama requests to
 .IR url .
 The default is
 .BR http://localhost:11434/api/chat .
 A nonlocal URL changes where prompts, tool results, generated source, and
 subsequent conversation turns are sent.
+.TP
+.BI \-\-ollama\-api " mode"
+Select
+.BR auto ,
+.BR chat ,
+or
+.BR generate .
+The default is
+.BR auto .
+In
+.B auto
+mode, source-only verbosity uses
+.I /api/generate
+and terse or verbose verbosity uses
+.IR /api/chat .
+Use
+.B chat
+to retain function/tool support in every verbosity mode.
+.TP
+.BI \-\-generate\-stop " text"
+Add a stop text to
+.I /api/generate
+requests.
+Repeat this option for multiple stop texts.
+.TP
+.BI \-\-agent\-version " version"
+Record the agent revision or version in trajectory metadata.
+The default is
+.BR development .
 .TP
 .BI \-\-logo\-timeout " seconds"
 Limit each terminal-backend UCBLogo invocation to
@@ -280,10 +309,16 @@ Native Windows Python is not supported.
 Windows users can run the script in WSL with a Linux UCBLogo build, provided
 the configured Ollama endpoint is reachable from that environment.
 .PP
-Ollama must be running and the selected model must support tool calls through
-Ollama's native
-.I /api/chat
-streaming endpoint.
+Ollama must be running. Models used with
+.B chat
+mode must support Ollama native tool calls through
+.IR /api/chat .
+Models used with
+.B generate
+mode or
+.B source
+verbosity do not use tool-call function schemas, but should follow the selected
+UCBLogo response contract and stay within the configured output size.
 .SH INTERACTIVE USE
 Without
 .BR \-\-prompt ,
