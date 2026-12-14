@@ -150,6 +150,7 @@ class UnslothSmokeTests(unittest.TestCase):
         self.assertIn('"torchao==0.18.0"', launcher)
         self.assertIn('"unsloth==2026.12.8"', launcher)
         self.assertIn('"unsloth_zoo==2026.12.6"', launcher)
+        self.assertIn('"triton==3.6.0"', launcher)
         self.assertIn("processing_class=tokenizer", launcher)
         self.assertIn("dataset_text_field=\"text\"", launcher)
         self.assertIn("hf_hub_download", launcher)
