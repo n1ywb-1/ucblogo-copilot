@@ -60,6 +60,180 @@ before interpreting small differences.
 
 <!-- Co-authored by GitHub Copilot. Scope: local code agent prompt tuning report. Active model and reasoning-effort setting unavailable. -->
 
+## Session Retrospective: Ollama Tuning and UCBLogo Post-Training Planning
+
+Scope: the session work performed from the 2026-12-14 handoff at
+`/home/jeff/.copilot/session-state/33065f47-b590-49b8-8252-87794a68db5a/files/ollama-tuning-handoff.md`.
+The measured implementation interval ran from `2026-12-13T23:53:37-05:00`
+through commit `edf59c3` at `2026-12-14T00:28:37-05:00`, or 35 minutes.
+The first timestamp is late relative to the 23:50 handoff, so this is a
+partial measured interval.
+
+### Outcome
+
+Completed:
+
+- fixed prompt-oracle classification so terminal `<procedure> defined`
+  notices are filtered only when that procedure appears in the exact
+  executed source; raw model source and raw output remain unchanged;
+- added helper-level and trajectory-level regression coverage;
+- added `--run-config` support to the Ollama tuning driver so a reviewed JSON
+  manifest supplies prompt-suite, model, sampling, binary, tag, version, and
+  output settings and is preserved with the run;
+- stopped further `top_p` tuning because matched `0.9` and `1.0` trials had
+  identical behavior and the small latency difference was measurement noise;
+- verified the exact current 4B target is `unsloth/Qwen3.5-4B-GGUF`
+  `UD-Q4_K_XL`, based on `Qwen/Qwen3.5-4B`, with Apache-2.0 terms;
+- updated the post-training plans to use local Qwen teachers, exclude bulk
+  Copilot/MAI transcript distillation, allow a small reviewed Copilot-assisted
+  curriculum, target no-prompt behavior, and record prompt/source/license
+  provenance.
+
+Commits:
+
+- [9247725](https://github.com/n1ywb-1/ucblogo-copilot/commit/92477256d365806151354e5aabea74efb06e17b3):
+  oracle normalization and tests;
+- [2c9fde3](https://github.com/n1ywb-1/ucblogo-copilot/commit/2c9fde3f891dd92cedb5b78df4c8016831859294):
+  config-driven Ollama runs;
+- [edf59c3](https://github.com/n1ywb-1/ucblogo-copilot/commit/edf59c3fbe8d11519360a3cbbcfaf8928da027c1):
+  post-training plan revision.
+
+Not completed:
+
+- no SFT, LoRA, dataset export, or model publication was performed;
+- `--prompt-profile none|minimal|full` is planned but not implemented;
+- the 35B-A3B local teacher was identified but not benchmarked on the final
+  held-out Logo suite;
+- the frozen 200–300-task evaluation corpus, dataset generation pipeline,
+  training configuration, and reproducible export pipeline do not yet exist.
+
+### Repository State
+
+Observed at the retrospective check on 2026-12-14:
+
+- branch: `main`;
+- HEAD: `8f6e818d56526b1a788ac1cdd0f2275271758a87`;
+- upstream:
+  `59bd2715a799243c6b9e492c3d4942e1f3d70e91`;
+- ahead/behind: 26 commits ahead, 0 behind;
+- staged: unrelated `scripts/unsloth_jobctl.py`;
+- unstaged/tracked: none at the moment of the check;
+- untracked: none at the moment of the check;
+- submodule `ucblogo-code`: modified/dirty while remaining on commit
+  `7a03b048b59314e239ac17e27cee6520933ad68c`;
+- this report was subsequently edited for the present append;
+- no push, force-push, rebase, deployment, or publication occurred during the
+  scoped work.
+
+Unsaved editor buffers cannot be established from Git evidence. The repository
+state above is authoritative only for tracked and on-disk files; current
+editor buffers may differ.
+
+### QA and Review
+
+Developer validation performed:
+
+- 97 `scripts.testlogoagent` tests passed after the oracle fix;
+- 15 `scripts.testtuneollamalogo` tests passed after config-runner changes;
+- a combined run of 113 tests passed for the changed Python surfaces;
+- strict `mypy` passed for all four changed Python files;
+- `git diff --check` and the prose whitespace normalizer passed.
+
+Matched live evidence:
+
+- fixed-oracle `top_p=0.9` and `top_p=1.0`: all three prompts reached
+  successful oracle results with the same retry behavior;
+- both settings required three attempts for `print-hello` and one attempt for
+  `repeat-count` and `countdown`;
+- `1.0` was 5.438 seconds slower in aggregate, which was treated as
+  measurement noise rather than a tuning signal;
+- Ollama was unloaded after the trials.
+
+No official Development QA, code-review, or approval agent was requested or run
+for the scoped artifacts. Unit tests, strict typing, execution checks, and this
+retrospective are not substitutes for stage approval.
+
+### Defects and Process Findings
+
+#### Procedure-definition oracle mismatch
+
+- **Observed:** valid procedure output was classified as an oracle mismatch
+  because UCBLogo emits `<procedure> defined` before the requested output.
+  Existing normalization filtered startup/exit banners but had no regression
+  coverage for definition notices.
+- **Resolution status:** resolved.
+- **Work toward resolution:** commit
+  [9247725](https://github.com/n1ywb-1/ucblogo-copilot/commit/92477256d365806151354e5aabea74efb06e17b3)
+  derives procedure names from the exact executed source, filters only matching
+  definition lines during oracle comparison, preserves raw source/output, and
+  adds helper and trajectory tests. The complete 97-test module and strict
+  mypy passed.
+- **Process implication:** the earlier handoff overstated oracle normalization
+  as complete because its test did not cover procedure-definition output.
+- **NCR:** [#79](https://github.com/n1ywb-1/ucblogo-copilot/issues/79).
+
+#### Config-run ergonomics and reproducibility
+
+- **Observed:** live tuning initially used a long inline command that was hard
+  to review and reproduce.
+- **Resolution status:** resolved for the tuning driver.
+- **Work toward resolution:** commit
+  [2c9fde3](https://github.com/n1ywb-1/ucblogo-copilot/commit/2c9fde3f891dd92cedb5b78df4c8016831859294)
+  adds reviewed JSON run manifests, strict field validation, relative path
+  handling, command construction, manifest copying, and SHA-256 recording.
+- **Remaining action:** implement the separately planned prompt-profile field
+  in the agent.
+
+#### Measurement noise
+
+- **Observed:** CPU-only inference is slow and other host workloads can affect
+  latency, so the small `top_p=0.9` versus `1.0` difference was not a stable
+  signal.
+- **Resolution status:** resolved by decision, not by rerun.
+- **Work toward resolution:** retained `top_p=0.9`, stopped sampling, recorded
+  both outcomes, and moved tuning evidence requirements into the manifest.
+
+### Decisions
+
+- Keep the established request defaults: `num_ctx=4096`,
+  `num_predict=512`, `temperature=0.05`, `top_p=0.9`, thinking off, q8_0 KV
+  cache.
+- Use no Logo-specific system prompt as the primary post-training distribution.
+- Use the long current agent prompt only as a tagged teacher crutch.
+- Use the installed local 35B-A3B Qwen3.5 quantization as the bulk teacher and
+  the 4B Qwen3.5 model as the first student.
+- Use Copilot only for a small, human-reviewed, committed core curriculum,
+  including cited RTFM generation; do not mechanically export conversations
+  or use Copilot for bulk teacher sampling.
+- Treat Brian Harvey's explicit email authorization as sufficient for training
+  on CSLS and his other works while retaining provenance.
+- Treat the exact 4B Qwen/Unsloth checkpoint as Apache-2.0, with redistribution
+  duties to retain the license/notices and mark modifications.
+- Build the held-out evaluation and data/provenance pipeline before choosing
+  SFT hyperparameters or paying for training compute.
+
+### Andon and Next State
+
+No Andon was declared or remained open in this scoped work. The procedure
+oracle defect is recorded in [#79](https://github.com/n1ywb-1/ucblogo-copilot/issues/79)
+with exact correction and validation evidence.
+
+Next state:
+
+1. implement and test `--prompt-profile none|minimal|full`;
+2. build and freeze the 200–300-task held-out evaluation suite;
+3. benchmark the local 35B-A3B teacher on a small calibration subset;
+4. produce the first small, reviewed RTFM-assisted core curriculum;
+5. generate bulk examples locally only;
+6. require a human-approved dataset/provenance manifest before SFT;
+7. push, training, model publication, and release remain unapproved and were
+   not performed.
+
+<!-- Co-authored by GitHub Copilot. Scope: Ollama/UCBLogo session retrospective.
+Active model and reasoning-effort setting unavailable. Energy (kWh) and CO2
+unavailable. Original measured interval was 35 minutes; retrospective append
+elapsed time is partial and about 3 minutes. -->
+
 ## Session Retrospective
 
 ### Outcome
