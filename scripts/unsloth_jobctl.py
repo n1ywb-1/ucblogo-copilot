@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import hashlib
 import json
 import re
@@ -41,6 +42,51 @@ def as_object(value: object, label: str) -> JsonObject:
 def sha256_file(path: Path) -> str:
     """Return the SHA-256 fingerprint of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def validate_timestamp(value: object, label: str) -> None:
+    """Require one timezone-qualified ISO-8601 timestamp."""
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"{label} must be a timestamp.")
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(
+            f"{label} must be ISO-8601."
+        ) from exc
+
+
+def validate_public_commit_revisions(
+    public_script_commit: object,
+    public_manifest_commit: object,
+    public_jobctl_commit: object,
+    live_main_commit: object,
+) -> None:
+    """Bind public file commits to the live public main revision."""
+    commits = {
+        "public_script_commit": public_script_commit,
+        "public_manifest_commit": public_manifest_commit,
+        "public_jobctl_commit": public_jobctl_commit,
+    }
+    for field, commit in commits.items():
+        if (
+            not isinstance(commit, str)
+            or re.fullmatch(r"[0-9a-f]{40}", commit) is None
+        ):
+            raise ValueError(
+                f"QA PASS {field} must be a 40-character SHA."
+            )
+    if (
+        not isinstance(live_main_commit, str)
+        or re.fullmatch(r"[0-9a-f]{40}", live_main_commit) is None
+    ):
+        raise ValueError(
+            "Live public manifest commit must be a 40-character SHA."
+        )
+    if public_manifest_commit != live_main_commit:
+        raise ValueError(
+            "Public manifest commit does not match live public main."
+        )
 
 
 def repository_root_for(path: Path) -> Path:
@@ -426,6 +472,9 @@ def load_qa_pass(
         "public_script_commit",
         "public_manifest_commit",
         "public_jobctl_commit",
+        "qa_verifier",
+        "qa_timestamp",
+        "andon_issue",
     )
     missing = [field for field in required_fields if field not in payload]
     if missing:
@@ -474,6 +523,18 @@ def load_qa_pass(
             raise ValueError(
                 f"QA PASS gate field {field} must be true."
             )
+    if payload.get("qa_verifier") != "Development QA":
+        raise ValueError(
+            "QA PASS qa_verifier must identify Development QA."
+        )
+    validate_timestamp(payload.get("qa_timestamp"), "QA PASS qa_timestamp")
+    if payload.get("andon_issue") != (
+        "https://github.com/n1ywb-1/"
+        "ucblogo-copilot/issues/78"
+    ):
+        raise ValueError(
+            "QA PASS andon_issue must bind to NCR #78."
+        )
     if payload.get("package_worktree_clean") is not True:
         raise ValueError(
             "QA PASS package_worktree_clean must be true."
@@ -511,6 +572,12 @@ def load_human_approval(
         "andon_clear",
         "package_worktree_clean",
         "package_commit",
+        "approved_by",
+        "approval_timestamp",
+        "max_timeout",
+        "max_charge_usd",
+        "andon_issue",
+        "live_issue_closed",
     )
     missing = [
         field
@@ -573,6 +640,34 @@ def load_human_approval(
             raise ValueError(
                 f"Human approval gate field {field} must be true."
             )
+    approved_by = payload.get("approved_by")
+    if not isinstance(approved_by, str) or not approved_by.strip():
+        raise ValueError(
+            "Human approval approved_by must be identified."
+        )
+    validate_timestamp(
+        payload.get("approval_timestamp"),
+        "Human approval approval_timestamp",
+    )
+    if payload.get("max_timeout") != "1h":
+        raise ValueError(
+            "Human approval max_timeout must be 1h."
+        )
+    if payload.get("max_charge_usd") != 1.0:
+        raise ValueError(
+            "Human approval max_charge_usd must be 1.0."
+        )
+    if payload.get("andon_issue") != (
+        "https://github.com/n1ywb-1/"
+        "ucblogo-copilot/issues/78"
+    ):
+        raise ValueError(
+            "Human approval andon_issue must bind to NCR #78."
+        )
+    if payload.get("live_issue_closed") is not True:
+        raise ValueError(
+            "Human approval live_issue_closed must be true."
+        )
     if payload.get("package_worktree_clean") is not True:
         raise ValueError(
             "Human approval package_worktree_clean must be true."
@@ -666,6 +761,61 @@ def verify_no_retry4_or_active_job() -> None:
             )
 
 
+def get_live_dataset_main_commit() -> str:
+    """Return the live public dataset main commit SHA."""
+    result = run_command([
+        "curl",
+        "-fsS",
+        "https://huggingface.co/api/datasets/"
+        "n1ywb-1/ucblogo-4b-phase0-smoke-v1/revision/main",
+    ])
+    if result.returncode != 0:
+        raise ValueError(
+            "Could not verify live public dataset main revision."
+        )
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            "Could not parse live public dataset main revision."
+        ) from exc
+    if not isinstance(payload, dict):
+        raise ValueError(
+            "Unexpected live public dataset main revision."
+        )
+    commit = payload.get("sha")
+    if (
+        not isinstance(commit, str)
+        or re.fullmatch(r"[0-9a-f]{40}", commit) is None
+    ):
+        raise ValueError(
+            "Live public dataset main SHA is malformed."
+        )
+    return commit
+
+
+def verify_ncr_closed() -> None:
+    """Require the canonical Phase 0 NCR to be closed."""
+    result = run_command([
+        "gh",
+        "issue",
+        "view",
+        "78",
+        "--repo",
+        "n1ywb-1/ucblogo-copilot",
+        "--json",
+        "state",
+    ])
+    if result.returncode != 0:
+        raise ValueError("Could not verify NCR #78 state.")
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ValueError("Could not parse NCR #78 state.") from exc
+    if not isinstance(payload, dict) or payload.get("state") != "CLOSED":
+        raise ValueError("NCR #78 must be closed before submit.")
+
+
 def verify_public_package(
     package: JobPackage,
     qa_pass: JsonObject,
@@ -673,15 +823,24 @@ def verify_public_package(
     """Verify public script and manifest bytes against the package."""
     public_script_commit = qa_pass.get("public_script_commit")
     public_manifest_commit = qa_pass.get("public_manifest_commit")
+    public_jobctl_commit = qa_pass.get("public_jobctl_commit")
+    live_main_commit = get_live_dataset_main_commit()
+    validate_public_commit_revisions(
+        public_script_commit,
+        public_manifest_commit,
+        public_jobctl_commit,
+        live_main_commit,
+    )
     if not isinstance(public_script_commit, str):
         raise ValueError("QA PASS public_script_commit is missing.")
     if not isinstance(public_manifest_commit, str):
         raise ValueError("QA PASS public_manifest_commit is missing.")
-    public_jobctl_commit = qa_pass.get("public_jobctl_commit")
     if not isinstance(public_jobctl_commit, str):
         raise ValueError("QA PASS public_jobctl_commit is missing.")
     with tempfile.TemporaryDirectory() as directory_name:
         directory = Path(directory_name)
+        main_directory = directory / "main"
+        main_directory.mkdir()
         script_result = run_command([
             ".venv/bin/hf",
             "download",
@@ -699,6 +858,23 @@ def verify_public_package(
         public_script = directory / "unsloth_phase0_smoke.py"
         if sha256_file(public_script) != package.script_sha256:
             raise ValueError("Public script does not match package SHA.")
+        main_script_result = run_command([
+            ".venv/bin/hf",
+            "download",
+            "n1ywb-1/ucblogo-4b-phase0-smoke-v1",
+            "unsloth_phase0_smoke.py",
+            "--repo-type",
+            "dataset",
+            "--revision",
+            live_main_commit,
+            "--local-dir",
+            str(main_directory),
+        ])
+        if main_script_result.returncode != 0:
+            raise ValueError("Could not verify public smoke script on main.")
+        main_script = main_directory / "unsloth_phase0_smoke.py"
+        if sha256_file(main_script) != package.script_sha256:
+            raise ValueError("Public main script does not match package SHA.")
 
         manifest_result = run_command([
             ".venv/bin/hf",
@@ -717,6 +893,23 @@ def verify_public_package(
         public_manifest = directory / "phase0-unsloth-smoke-job.json"
         if sha256_file(public_manifest) != package.manifest_sha256:
             raise ValueError("Public manifest does not match package SHA.")
+        main_manifest_result = run_command([
+            ".venv/bin/hf",
+            "download",
+            "n1ywb-1/ucblogo-4b-phase0-smoke-v1",
+            "phase0-unsloth-smoke-job.json",
+            "--repo-type",
+            "dataset",
+            "--revision",
+            live_main_commit,
+            "--local-dir",
+            str(main_directory),
+        ])
+        if main_manifest_result.returncode != 0:
+            raise ValueError("Could not verify public manifest on main.")
+        main_manifest = main_directory / "phase0-unsloth-smoke-job.json"
+        if sha256_file(main_manifest) != package.manifest_sha256:
+            raise ValueError("Public main manifest does not match package SHA.")
 
         jobctl_result = run_command([
             ".venv/bin/hf",
@@ -738,6 +931,27 @@ def verify_public_package(
         ):
             raise ValueError(
                 "Public Job controller does not match package SHA."
+            )
+        main_jobctl_result = run_command([
+            ".venv/bin/hf",
+            "download",
+            "n1ywb-1/ucblogo-4b-phase0-smoke-v1",
+            "unsloth_jobctl.py",
+            "--repo-type",
+            "dataset",
+            "--revision",
+            live_main_commit,
+            "--local-dir",
+            str(main_directory),
+        ])
+        if main_jobctl_result.returncode != 0:
+            raise ValueError("Could not verify public Job controller on main.")
+        main_jobctl = main_directory / "unsloth_jobctl.py"
+        if sha256_file(main_jobctl) != sha256_file(
+            package.jobctl_path
+        ):
+            raise ValueError(
+                "Public main Job controller does not match package SHA."
             )
 
 
@@ -822,6 +1036,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise ValueError(
                     "Human approval package_commit does not match QA PASS."
                 )
+            verify_ncr_closed()
             validate_worktree_package(package)
             verify_live_dry_run(package)
             verify_no_retry4_or_active_job()

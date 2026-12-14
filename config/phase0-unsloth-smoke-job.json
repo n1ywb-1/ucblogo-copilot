@@ -3,7 +3,7 @@
   "run_type": "smoke-only",
   "provider": "hugging-face-jobs",
   "script_sha256": "f4b2f06f38efa82bcb22a3e4ac3692606525cb743d23e4207a1dd7f70f0fbe39",
-  "jobctl_sha256": "7cc01cd1dc04b874f7a43737f59608426b41b1657bed35ea9c5ef6690042a67c",
+  "jobctl_sha256": "03f811af2159a6d1ec8cf77833e6b9ab0de1a745fa30141835ed21dd0f22c20c",
   "hardware_flavor": "a10g-small",
   "timeout": "1h",
   "base_model": "unsloth/Qwen3.5-4B",
@@ -60,6 +60,11 @@
       "job_id": "6b1ff3a5cc12545d656a9091",
       "status": "ERROR",
       "root_cause": "TRL SFTTrainer rejected dataset_text_field argument"
+    },
+    {
+      "job_id": "6b202144cc12545d656ae776",
+      "status": "ERROR",
+      "root_cause": "Triton 3.4 and torch 2.11 dependency resolution conflict"
     }
   ]
 }
