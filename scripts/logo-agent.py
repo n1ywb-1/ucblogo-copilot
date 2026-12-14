@@ -1375,12 +1375,11 @@ def run_wx_logo(
     timeout_seconds: int = LOGO_TIMEOUT_SECONDS,
 ) -> str:
     """Send Logo to a persistent wx session and save a dribble transcript."""
-    normalized = normalize_logo_code(code)
-    structure_error = validate_logo_structure(normalized)
+    structure_error = validate_logo_structure(code)
     if structure_error is not None:
         return f"Error: Refusing unbalanced UCBLogo source: {structure_error}"
     if not allow_dangerous:
-        dangerous_word = find_dangerous_logo_word(normalized)
+        dangerous_word = find_dangerous_logo_word(code)
         if dangerous_word is not None:
             return (
                 f"Error: Refusing dangerous UCBLogo primitive '{dangerous_word}'. "
@@ -1404,7 +1403,7 @@ def run_wx_logo(
         return f"Error: {exc}"
     if wx_stdio:
         return run_wx_stdio_logo(
-            normalized,
+            code,
             timeout_seconds=timeout_seconds,
         )
     if not WX_DRIBBLE_ACTIVE:
@@ -1417,7 +1416,7 @@ def run_wx_logo(
         except RuntimeError as exc:
             return f"Error: {exc}"
 
-    for line in normalized.splitlines():
+    for line in code.splitlines():
         if line.strip() and not send_wx_line(
             window_id,
             line,
@@ -1518,26 +1517,6 @@ def find_dangerous_logo_word(code: str) -> str | None:
     if match is None:
         return None
     return match.group(1).lower()
-
-
-def normalize_logo_code(code: str) -> str:
-    """Normalize known ambiguous multiword PRINT and SHOW forms."""
-    normalized_lines: list[str] = []
-    pattern = re.compile(
-        r"(?P<indent>\s*)(?P<command>PRINT|PR|SHOW)\s+"
-        r'"(?P<phrase>[^"\[\]]*\s[^"\[\]]*)\s*$',
-        re.IGNORECASE,
-    )
-    for line in code.splitlines():
-        match = pattern.fullmatch(line)
-        if match is None:
-            normalized_lines.append(line)
-            continue
-        indent = match.group("indent")
-        command = match.group("command")
-        phrase = match.group("phrase").strip()
-        normalized_lines.append(f"{indent}{command} [{phrase}]")
-    return "\n".join(normalized_lines)
 
 
 def validate_logo_structure(code: str) -> str | None:
@@ -2096,7 +2075,6 @@ def run_persistent_logo(
     global TERMINAL_PROCESS
     global TERMINAL_MASTER_FD
 
-    code = normalize_logo_code(code)
     structure_error = validate_logo_structure(code)
     if structure_error is not None:
         return f"Error: Refusing unbalanced UCBLogo source: {structure_error}"
@@ -2162,7 +2140,6 @@ def run_logo(
     allow_dangerous: bool = False,
 ) -> str:
     """Execute a complete UCBLogo input and append a clean interpreter exit."""
-    code = normalize_logo_code(code)
     structure_error = validate_logo_structure(code)
     if structure_error is not None:
         return f"Error: Refusing unbalanced UCBLogo source: {structure_error}"
@@ -2302,7 +2279,7 @@ def execute_terminal_logo(
 ) -> LogoExecutionResult:
     """Execute source through one terminal-only structured result path."""
     started = time.perf_counter()
-    normalized_source = normalize_logo_code(code)
+    normalized_source = code
     validation_error = validate_logo_structure(normalized_source)
     if validation_error is not None:
         raw_output = (
@@ -2889,10 +2866,25 @@ def load_prompt_specs(
 
 def normalize_stdout_oracle(stdout: str) -> str:
     """Normalize a stdout value for prompt-oracle comparison."""
-    return "\n".join(
+    logo_banner_lines = {
+        "Welcome to Berkeley Logo",
+        "Thank you for using Logo.",
+        "Have a nice day.",
+    }
+    normalized_lines = [
         line.strip()
         for line in stdout.strip().splitlines()
         if line.strip()
+    ]
+    return "\n".join(
+        line
+        for line in normalized_lines
+        if not (
+            line in logo_banner_lines
+            or line.startswith("Welcome to Berkeley Logo")
+            or line.startswith("Thank you for using Logo.")
+            or line.startswith("Have a nice day.")
+        )
     )
 
 
@@ -3157,6 +3149,14 @@ def parse_args() -> argparse.Namespace:
         help=(
             "Allow shell and filesystem primitives. Disabled by default "
             "for terminal safety."
+        ),
+    )
+    parser.add_argument(
+        "--repair-invalid-logo",
+        action="store_true",
+        help=(
+            "Opt in to automatic model repair/retry after invalid Logo "
+            "(disabled by default for training-data capture)."
         ),
     )
     parser.add_argument(

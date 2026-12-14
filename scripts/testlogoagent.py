@@ -64,9 +64,9 @@ get_logo_help = cast(
     Callable[[str], str],
     namespace["get_logo_help"],
 )
-normalize_logo_code = cast(
+normalize_stdout_oracle = cast(
     Callable[[str], str],
-    namespace["normalize_logo_code"],
+    namespace["normalize_stdout_oracle"],
 )
 extract_source_only_response = cast(
     Callable[[str], str],
@@ -103,6 +103,10 @@ get_ollama_load_stats = cast(
 validate_logo_structure = cast(
     Callable[[str], str | None],
     namespace["validate_logo_structure"],
+)
+execute_terminal_logo = cast(
+    Callable[..., object],
+    namespace["execute_terminal_logo"],
 )
 logo_result_needs_retry = cast(
     Callable[[str], bool],
@@ -1270,20 +1274,33 @@ class LogoAgentTests(unittest.TestCase):
 
         self.assertIn("No help file", result)
 
-    def test_normalize_logo_code_repairs_multiword_print_and_show(self) -> None:
-        """Turn ambiguous quoted phrases into UCBLogo lists."""
-        self.assertEqual(
-            normalize_logo_code('print "hello world'),
-            "print [hello world]",
+    def test_ambiguous_print_source_is_not_repaired(self) -> None:
+        """Preserve model source instead of silently changing print syntax."""
+        source = 'print "hello world'
+        execution = execute_terminal_logo(
+            source,
+            logo_binary="/usr/bin/true",
+            persistent_terminal=False,
+            allow_dangerous=False,
+            timeout_seconds=1,
         )
-        self.assertEqual(
-            normalize_logo_code('show "good morning'),
-            "show [good morning]",
+        execution_result = execution
+        normalized_source = getattr(
+            execution_result,
+            "normalized_source",
+            None,
         )
-        self.assertEqual(
-            normalize_logo_code('print "hello'),
-            'print "hello',
+        self.assertEqual(normalized_source, source)
+
+    def test_normalize_stdout_oracle_removes_logo_banners(self) -> None:
+        """Ignore terminal banners while preserving Logo output lines."""
+        bannered = (
+            "Welcome to Berkeley Logo version 6.2.5\n"
+            "hello world\n"
+            "Thank you for using Logo.\n"
+            "Have a nice day."
         )
+        self.assertEqual(normalize_stdout_oracle(bannered), "hello world")
 
     def test_extract_source_only_response_removes_markdown_fence(self) -> None:
         """Strip an optional fence before source-only auto-execution."""
