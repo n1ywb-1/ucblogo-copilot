@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Tests for the Ollama 4B Logo-agent tuning driver."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Callable, cast
+from unittest.mock import MagicMock, patch
+
+
+SCRIPT = Path(__file__).with_name("tune_ollama_logo.py")
+module_spec = importlib.util.spec_from_file_location(
+    "tune_ollama_logo_test_module",
+    str(SCRIPT),
+)
+if module_spec is None or module_spec.loader is None:
+    raise RuntimeError("Could not load tune_ollama_logo.py for tests.")
+module = importlib.util.module_from_spec(module_spec)
+sys.modules[module_spec.name] = module
+module_spec.loader.exec_module(module)
+namespace = module.__dict__
+
+TuningConfig = namespace["TuningConfig"]
+MODEL = cast(str, namespace["MODEL"])
+normalize_ollama_url = cast(
+    Callable[[str], str],
+    namespace["normalize_ollama_url"],
+)
+parse_args = cast(
+    Callable[..., object],
+    namespace["parse_args"],
+)
+fetch_loaded_models = cast(
+    Callable[[str], list[dict[str, object]]],
+    namespace["fetch_loaded_models"],
+)
+build_agent_command = cast(
+    Callable[..., tuple[list[str], Path, Path]],
+    namespace["build_agent_command"],
+)
+run_baseline = cast(
+    Callable[[object], Path],
+    namespace["run_baseline"],
+)
+write_summary = cast(
+    Callable[[Path, object], Path],
+    namespace["write_summary"],
+)
+
+
+class TuneOllamaLogoTests(unittest.TestCase):
+    """Exercise host snapshots and single-model baseline sequencing."""
+
+    def test_normalizes_ollama_host(self) -> None:
+        """Normalize HTTP hosts and reject credentials or queries."""
+        self.assertEqual(
+            normalize_ollama_url("http://127.0.0.1:11434/"),
+            "http://127.0.0.1:11434",
+        )
+        with self.assertRaises(ValueError):
+            normalize_ollama_url("ftp://127.0.0.1:11434")
+        with self.assertRaises(ValueError):
+            normalize_ollama_url("http://user@127.0.0.1:11434")
+        with self.assertRaises(ValueError):
+            normalize_ollama_url("http://127.0.0.1:11434/api/ps")
+
+    def test_parse_args_fixed_to_default_4b_scope(self) -> None:
+        """Keep three fixed baseline runs and the 4B model by default."""
+        config = parse_args([])
+        model = cast(str, getattr(config, "model"))
+        runs = cast(int, getattr(config, "runs"))
+        prompt = cast(str, getattr(config, "prompt"))
+        dry_run = cast(bool, getattr(config, "dry_run"))
+        self.assertEqual(model, MODEL)
+        self.assertEqual(runs, 3)
+        self.assertEqual(prompt, "print hello world")
+        self.assertFalse(dry_run)
+
+    def test_parse_args_rejects_invalid_run_count(self) -> None:
+        """Reject non-positive run counts."""
+        with self.assertRaises(SystemExit):
+            parse_args(["--runs", "0"])
+
+    def test_fetch_loaded_models_uses_api_ps(self) -> None:
+        """Decode `/api/ps` model records."""
+        response = MagicMock()
+        response.read.return_value = json.dumps(
+            {
+                "models": [
+                    {
+                        "name": "model-a",
+                        "size": 100,
+                        "context_length": 8192,
+                    }
+                ]
+            }
+        ).encode("utf-8")
+        response_context = MagicMock()
+        response_context.__enter__.return_value = response
+
+        with patch.object(
+            module.urllib.request,
+            "urlopen",
+            return_value=response_context,
+        ) as mock_urlopen:
+            models = fetch_loaded_models("http://127.0.0.1:11434")
+
+        self.assertEqual(models[0]["name"], "model-a")
+        args = mock_urlopen.call_args.args
+        self.assertTrue(args[0].full_url.endswith("/api/ps"))
+
+    def test_build_agent_command_uses_generate_and_fixed_prompt(self) -> None:
+        """Preserve the exact endpoint, mode, and prompt contract."""
+        config = TuningConfig(
+            model=MODEL,
+            prompt="print hello world",
+            runs=3,
+            ollama_url="http://127.0.0.1:11434",
+            output_root=Path("/tmp/tuning"),
+            dry_run=False,
+            agent_path=Path("/tmp/logo-agent.py"),
+            temperature=0.05,
+            top_p=0.9,
+            num_ctx=8192,
+            num_predict=512,
+        )
+        command, trajectory, chat_directory = build_agent_command(
+            config,
+            Path("/tmp/tuning-run"),
+            2,
+        )
+        self.assertIn("--ollama-api", command)
+        api_index = command.index("--ollama-api")
+        self.assertEqual(command[api_index + 1], "generate")
+        prompt_index = command.index("--prompt")
+        self.assertEqual(command[prompt_index + 1], "print hello world")
+        self.assertTrue(str(trajectory).endswith("run-002.jsonl"))
+        self.assertTrue(str(chat_directory).endswith("chats"))
+
+    def test_dry_run_creates_ledger_and_no_agent_runs(self) -> None:
+        """Create evidence paths and plan each run without executing models."""
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            config = TuningConfig(
+                model=MODEL,
+                prompt="print hello world",
+                runs=2,
+                ollama_url="http://127.0.0.1:11434",
+                output_root=Path(temporary_directory),
+                dry_run=True,
+                agent_path=Path("/tmp/logo-agent.py"),
+                temperature=0.05,
+                top_p=0.9,
+                num_ctx=8192,
+                num_predict=512,
+            )
+            with (
+                patch.object(
+                    module,
+                    "snapshot_hardware",
+                    return_value={"cpu": "test"},
+                ),
+                patch.object(
+                    module,
+                    "snapshot_ollama",
+                    return_value={"version": "test"},
+                ),
+                patch.object(
+                    module,
+                    "run_command",
+                    return_value=subprocess.CompletedProcess(
+                        args=[],
+                        returncode=0,
+                        stdout="",
+                        stderr="",
+                    ),
+                ),
+            ):
+                run_directory = run_baseline(config)
+
+            ledger = run_directory / "tuning-ledger.jsonl"
+            self.assertTrue(ledger.is_file())
+            lines = ledger.read_text(encoding="utf-8").splitlines()
+            records = [json.loads(line) for line in lines]
+            events = [record["event"] for record in records]
+            self.assertIn("tuning_started", events)
+            self.assertIn("planned_run", events)
+            self.assertEqual(events.count("planned_run"), 2)
+            self.assertIn("summary_created", events)
+
+    def test_summary_reuses_agent_trajectory_and_chat_paths(self) -> None:
+        """Summarize outcomes without copying agent response data."""
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            run_directory = Path(temporary_directory)
+            trajectory = run_directory / "run-001.jsonl"
+            chat_directory = run_directory / "chats"
+            chat_directory.mkdir()
+            chat = chat_directory / "chat.md"
+            chat.write_text(
+                (
+                    "```text\n"
+                    "prompt_eval_count: 12\n"
+                    "eval_count: 3\n"
+                    "wall_latency_seconds: 1.25\n"
+                    "```\n"
+                ),
+                encoding="utf-8",
+            )
+            trajectory.write_text(
+                json.dumps({
+                    "outcome": {
+                        "status": "success",
+                        "final_stdout": "hello world",
+                    }
+                }) + "\n",
+                encoding="utf-8",
+            )
+            ledger = run_directory / "tuning-ledger.jsonl"
+            ledger.write_text(
+                json.dumps({
+                    "event": "baseline_run",
+                    "run_number": 1,
+                    "agent_returncode": 0,
+                    "trajectory_path": str(trajectory),
+                    "chat_log_directory": str(chat_directory),
+                }) + "\n",
+                encoding="utf-8",
+            )
+            config = TuningConfig(
+                model=MODEL,
+                prompt="print hello world",
+                runs=1,
+                ollama_url="http://127.0.0.1:11434",
+                output_root=run_directory,
+                dry_run=False,
+                agent_path=Path("/tmp/logo-agent.py"),
+                temperature=0.05,
+                top_p=0.9,
+                num_ctx=8192,
+                num_predict=512,
+            )
+            summary = write_summary(run_directory, config)
+            text = summary.read_text(encoding="utf-8")
+
+        self.assertIn("hello world", text)
+        self.assertIn("12", text)
+        self.assertIn("1.250", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

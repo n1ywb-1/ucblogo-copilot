@@ -53,6 +53,22 @@ The separate `scripts/tune_ollama_logo.py` driver will:
 No Ollama setting or model setting will change before the 4B baseline is
 presented for review.
 
+## Post-Training Data Contract
+
+The tuning ledger is append-only JSONL with a stable `schema_version`.
+Every record identifies the run, model, prompt, Ollama and Logo sampling
+settings, hardware/configuration fingerprints, loaded-model state, timestamps,
+process result, and paths to the existing Logo-agent chat and trajectory
+logs. Responses, Ollama token counters, Logo outcomes, and retry evidence stay
+in those existing agent-owned logs rather than being duplicated in the tuning
+ledger.
+
+The ledger and agent logs use explicit IDs and relative/absolute paths that
+remain linkable after the run directory is moved or archived. The JSON
+structure is intended to serve both as benchmark evidence and as future
+post-training data: prompt, response/oracle, execution outcome, configuration,
+hardware, and resource timing are separable and machine-readable.
+
 ## Optimization Gate
 
 Tune one dimension at a time only after baseline review:
