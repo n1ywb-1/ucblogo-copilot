@@ -2,8 +2,8 @@
   "schema_version": 1,
   "run_type": "smoke-only",
   "provider": "hugging-face-jobs",
-  "script_sha256": "babcbac16e7e11293109c3a2d16c924dc2bbdc816922676f58c828ec3b8f463a",
-  "jobctl_sha256": "82120ff23bf380df7666cbfa3ba4db87dc85dffd24854cf9c5c59ef71ce5c906",
+  "script_sha256": "a7b006a6df4cfb8ee7b5d7a0d9e44ad4bd9899f0b431942181256a64268e39d4",
+  "jobctl_sha256": "bf04297001b0233ec0645e692d0e0701a6c17f467257a24c31f73213e32832e0",
   "hardware_flavor": "a10g-small",
   "timeout": "1h",
   "base_model": "unsloth/Qwen3.5-4B",
@@ -38,7 +38,7 @@
   "unsloth_version": "2026.12.8",
   "unsloth_zoo_version": "2026.12.6",
   "estimated_cost_usd": 1.0,
-  "dependency_fix": "torch2.11.0/torchao0.18.0",
+  "dependency_fix": "datasets4.6.0/text-only-tokenizer",
   "ncr_issue": "https://github.com/n1ywb-1/ucblogo-copilot/issues/78",
   "attempts": [
     {
@@ -70,6 +70,11 @@
       "job_id": "6b2037b683f78225c4a741b2",
       "status": "ERROR",
       "root_cause": "Unsloth 2026.12.8 excludes datasets 5.2.0"
+    },
+    {
+      "job_id": "6b203c61cc12545d656b1c31",
+      "status": "ERROR",
+      "root_cause": "Qwen processor selected TRL vision collator for text-only data"
     }
   ]
 }

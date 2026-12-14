@@ -24,6 +24,10 @@ validate_smoke_dataset_rows = cast(
     Callable[[object], dict[str, int]],
     getattr(module, "validate_smoke_dataset_rows"),
 )
+select_text_processing_class = cast(
+    Callable[[object], object],
+    getattr(module, "select_text_processing_class"),
+)
 
 
 class UnslothSmokeTests(unittest.TestCase):
@@ -97,6 +101,23 @@ class UnslothSmokeTests(unittest.TestCase):
                 },
             ])
 
+    def test_multimodal_processor_uses_nested_text_tokenizer(self) -> None:
+        """Avoid TRL's image collator for a text-only dataset."""
+        text_tokenizer = object()
+        multimodal_processor = type(
+            "Processor",
+            (),
+            {"tokenizer": text_tokenizer},
+        )()
+
+        selected = select_text_processing_class(multimodal_processor)
+
+        self.assertIs(selected, text_tokenizer)
+        self.assertIs(
+            select_text_processing_class(text_tokenizer),
+            text_tokenizer,
+        )
+
     def test_manifest_uses_single_smoke_epoch(self) -> None:
         """Pin provider, model, dataset, precision, and LoRA settings."""
         repository_root = Path(__file__).resolve().parent.parent
@@ -151,7 +172,14 @@ class UnslothSmokeTests(unittest.TestCase):
         self.assertIn('"unsloth==2026.12.8"', launcher)
         self.assertIn('"unsloth_zoo==2026.12.6"', launcher)
         self.assertIn('"triton==3.6.0"', launcher)
-        self.assertIn("processing_class=tokenizer", launcher)
+        self.assertIn(
+            "processing_class=text_processing_class",
+            launcher,
+        )
+        self.assertIn(
+            "select_text_processing_class(tokenizer)",
+            launcher,
+        )
         self.assertIn("dataset_text_field=\"text\"", launcher)
         self.assertIn("hf_hub_download", launcher)
         self.assertIn("seed", launcher)

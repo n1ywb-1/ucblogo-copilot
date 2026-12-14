@@ -276,8 +276,14 @@ def validate_package(package: JobPackage) -> None:
         raise ValueError(
             "Unsupported TRL constructor field: tokenizer=tokenizer"
         )
-    if "processing_class=tokenizer" not in script:
-        raise ValueError("Smoke script must use processing_class=tokenizer.")
+    if "processing_class=text_processing_class" not in script:
+        raise ValueError(
+            "Smoke script must use its text-only processing class."
+        )
+    if "select_text_processing_class(tokenizer)" not in script:
+        raise ValueError(
+            "Smoke script must unwrap multimodal processors for text SFT."
+        )
     dependency_pins = (
         '"torch==2.11.0"',
         '"torchvision==0.26.0"',
