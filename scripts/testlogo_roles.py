@@ -204,6 +204,12 @@ class LogoRolesTests(unittest.TestCase):
             repository_root / "config" / "student-smoke.json",
             Role.STUDENT,
         )
+        student_minimal = load_role_config(
+            repository_root
+            / "config"
+            / "student-calibration-minimal.json",
+            Role.STUDENT,
+        )
 
         self.assertEqual(teacher.prompt_profile, "full")
         self.assertEqual(student.prompt_profile, "none")
@@ -211,6 +217,8 @@ class LogoRolesTests(unittest.TestCase):
             student.ollama_url,
             "http://127.0.0.1:11434",
         )
+        self.assertEqual(student_minimal.prompt_profile, "minimal")
+        self.assertIsNone(student_minimal.system_prompt)
         self.assertIsNone(student.system_prompt)
 
     def test_phase0_calibration_suite_is_frozen_and_executable(self) -> None:
@@ -261,6 +269,28 @@ class LogoRolesTests(unittest.TestCase):
             all(prompt.suite_id == "phase0-calibration-v1"
                 for prompt in prompts)
         )
+
+    def test_phase0_baseline_comparison_is_frozen(self) -> None:
+        """Pin the teacher, none, and minimal calibration counts."""
+        repository_root = Path(__file__).resolve().parent.parent
+        comparison_path = (
+            repository_root
+            / "config"
+            / "phase0-baseline-comparison.json"
+        )
+        comparison = json.loads(
+            comparison_path.read_text(encoding="utf-8"),
+        )
+
+        teacher = comparison["teacher"]
+        student_none = comparison["student_none"]
+        student_minimal = comparison["student_minimal"]
+        delta = comparison["delta_minimal_minus_none"]
+        self.assertEqual(teacher["matched"], 40)
+        self.assertEqual(student_none["matched"], 6)
+        self.assertEqual(student_minimal["matched"], 8)
+        self.assertEqual(delta["matched"], 2)
+        self.assertEqual(delta["held_out_matched"], 3)
 
 
 if __name__ == "__main__":

@@ -79,6 +79,14 @@ oracle-checked role smoke run. A short run on 2026-12-14 met this gate:
   responses, and one execution timeout. This is the pre-training no-prompt
   baseline and confirms that the student run does not inherit the teacher
   system prompt.
+- The local 4B minimal-prompt baseline passed 8/40: 2/16 seed, 1/12
+  validation, and 5/12 held-out. It had 28 oracle mismatches and 4
+  malformed-source responses. Relative to `none`, minimal improved total
+  matches from 6 to 8 and held-out matches from 2 to 5, but it also converted
+  12 not-evaluated responses into 10 mismatches and 2 matches.
+- The teacher, `none`, and `minimal` counts are frozen in
+  `config/phase0-baseline-comparison.json`. It identifies the exact suite SHA
+  and local run directories for audit and replay.
 
 The 35B run also established the operational rule: never enable model thinking
 for bulk teacher or smoke runs. Thinking is not a quality requirement and its
@@ -366,6 +374,8 @@ Run it with the role manifests:
   config/teacher-calibration.json`
 - student, no-prompt baseline: `python3 scripts/logo-student.py --run-config
   config/student-calibration-none.json`
+- student, minimal-prompt diagnostic: `python3 scripts/logo-student.py
+  --run-config config/student-calibration-minimal.json`
 
 Before selection:
 
