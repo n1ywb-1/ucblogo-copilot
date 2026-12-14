@@ -52,11 +52,36 @@ The following work informs this plan:
 - [Shell and HTTP research](../research/ucblogo-shell-ollama-http-2026-12-12.md)
   establishes why `SHELL` is unsuitable for a browser or reliable HTTP
   transport.
-- [Native wx MVP plan v2](native-wx-logo-agent-mvp-v2.md) freezes useful public
-  semantics, including `MODELREQUEST` and the non-executing `ASK` words.
+- [Native wx MVP plan](native-wx-logo-agent-mvp.md) is a superseded but still
+  useful record of explicit history, result, HTTP, and safety contracts.
+- [Native wx MVP test plan](native-wx-logo-agent-mvp-test-plan.md) records
+  deterministic fixtures and behavior-level acceptance cases from the original
+  MVP.
+- [Native wx MVP plan v2](native-wx-logo-agent-mvp-v2.md) records the later
+  blocking `HTTPPOST` experiment and freezes useful public semantics,
+  including `MODELREQUEST` and the non-executing `ASK` words.
+- [Shellback future-state specification](../specs/shellback-wx-logo-agent.md)
+  records the broader proposed request, tool, safety, capture, and execution
+  surface.
 - [Shellback feature-parity plan](shellback-feature-parity-plan.md) provides
   research on validation, tool calls, safety, capture, isolation, and retry
   classification.
+- [Shellback small-model training plan](shellback-small-model-training-phase-0.md)
+  records the local-model bootstrap, calibration, trajectory, and evaluation
+  work that may inform future Web Edition model quality.
+- [Logo timeout-actions draft](logo-timeout-actions-draft.md) is the dependency
+  reference for the evaluator-safe timeout concern raised by the independent
+  review.
+- Draft post
+  [“I Can Talk to the Turtle: A Local AI for UCB Logo”](../../logoturtlestuff/talking-to-the-turtle-blog.md)
+  documents the Python/wx demonstration and its user-facing product story.
+  Its generated Blogger fragment is
+  [talking-to-the-turtle-blog.html](../../logoturtlestuff/talking-to-the-turtle-blog.html).
+- Draft post
+  [“Talking to the Turtle: A Text and Speech Accessibility Workflow”](../../logoturtlestuff/talking-to-the-turtle-accessibility-blog.md)
+  records accessibility use cases and constraints. Its generated Blogger
+  fragment is
+  [talking-to-the-turtle-accessibility-blog.html](../../logoturtlestuff/talking-to-the-turtle-accessibility-blog.html).
 - The Web Edition
   [`wasm` branch](https://github.com/n1ywb-1/ucblogo-code/tree/wasm) already
   provides `runjs` Promise completion, Asyncify-based yielding, a UI event
@@ -844,3 +869,4 @@ plan, independent review, and exact source scope.
 
 <!-- Co-authored by GitHub Copilot. Active model and reasoning-effort setting unavailable. Scope: Web Edition Ollama agent plan. Wall-clock time: 3m 44s measured from 2026-12-14 13:52:23 UTC to 13:56:07 UTC. Energy (kWh) and CO2: unavailable. -->
 <!-- Co-authored by GitHub Copilot. Active model and reasoning-effort setting unavailable. Scope: independent-review notes. Partial wall-clock time: 30s measured from 2026-12-14 03:12:05 UTC to 03:12:35 UTC. Energy (kWh) and CO2: unavailable. -->
+<!-- Co-authored by GitHub Copilot. Active model and reasoning-effort setting unavailable. Scope: Shellback and drafted-blog reference links. Partial wall-clock time: 14s measured from 2026-12-14 03:15:50 UTC to 03:16:04 UTC. Energy (kWh) and CO2: unavailable. -->
