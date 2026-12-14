@@ -22,7 +22,9 @@ JsonObject: TypeAlias = dict[str, object]
 class JobPackage:
     """One frozen, QA-gated Hugging Face Job package."""
 
+    repository_root: Path
     script_path: Path
+    jobctl_path: Path
     manifest_path: Path
     script_sha256: str
     manifest_sha256: str
@@ -41,6 +43,25 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def repository_root_for(path: Path) -> Path:
+    """Resolve the Git worktree containing a package path."""
+    result = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(path.parent),
+            "rev-parse",
+            "--show-toplevel",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise ValueError("Package path is not inside a Git worktree.")
+    return Path(result.stdout.strip()).resolve()
+
+
 def load_package(
     script_path: Path,
     manifest_path: Path,
@@ -48,12 +69,23 @@ def load_package(
     """Load and fingerprint one smoke Job package."""
     script_path = script_path.expanduser().resolve()
     manifest_path = manifest_path.expanduser().resolve()
+    jobctl_path = Path(__file__).resolve()
+    repository_root = repository_root_for(manifest_path)
+    for path in (script_path, jobctl_path, manifest_path):
+        try:
+            path.relative_to(repository_root)
+        except ValueError as exc:
+            raise ValueError(
+                f"Package path is outside the Git worktree: {path}"
+            ) from exc
     manifest = as_object(
         json.loads(manifest_path.read_text(encoding="utf-8")),
         "Job manifest",
     )
     return JobPackage(
+        repository_root=repository_root,
         script_path=script_path,
+        jobctl_path=jobctl_path,
         manifest_path=manifest_path,
         script_sha256=sha256_file(script_path),
         manifest_sha256=sha256_file(manifest_path),
@@ -118,7 +150,7 @@ def validate_package(package: JobPackage) -> None:
         raise ValueError("Manifest script SHA does not match the script.")
     if (
         package.manifest["jobctl_sha256"]
-        != sha256_file(Path(__file__).resolve())
+        != sha256_file(package.jobctl_path)
     ):
         raise ValueError("Manifest jobctl SHA does not match the controller.")
     if package.manifest["hardware_flavor"] != "a10g-small":
@@ -289,6 +321,88 @@ def build_dry_run_command(package: JobPackage) -> list[str]:
     return command
 
 
+def sha256_git_blob(
+    repository_root: Path,
+    commit: str,
+    path: Path,
+) -> str:
+    """Return the SHA-256 of one file blob at a Git commit."""
+    try:
+        relative_path = path.relative_to(repository_root).as_posix()
+    except ValueError as exc:
+        raise ValueError(
+            f"Package path is outside the Git worktree: {path}"
+        ) from exc
+    result = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(repository_root),
+            "show",
+            f"{commit}:{relative_path}",
+        ],
+        check=False,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        raise ValueError(
+            f"Package commit does not contain {relative_path}."
+        )
+    return hashlib.sha256(result.stdout).hexdigest()
+
+
+def validate_package_commit(
+    package: JobPackage,
+    package_commit: object,
+) -> None:
+    """Verify the current package bytes are frozen at an ancestor commit."""
+    if not isinstance(package_commit, str) or re.fullmatch(
+        r"[0-9a-f]{40}",
+        package_commit,
+    ) is None:
+        raise ValueError(
+            "Evidence package_commit must be a 40-character SHA."
+        )
+    ancestor = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(package.repository_root),
+            "merge-base",
+            "--is-ancestor",
+            package_commit,
+            "HEAD",
+        ],
+        check=False,
+        capture_output=True,
+    )
+    if ancestor.returncode == 1:
+        raise ValueError(
+            "Evidence package_commit is not an ancestor of current HEAD."
+        )
+    if ancestor.returncode != 0:
+        raise ValueError("Could not verify evidence package_commit ancestry.")
+    expected_paths = (
+        (package.script_path, package.script_sha256, "script"),
+        (
+            package.jobctl_path,
+            sha256_file(package.jobctl_path),
+            "Job controller",
+        ),
+        (package.manifest_path, package.manifest_sha256, "manifest"),
+    )
+    for path, current_sha256, label in expected_paths:
+        committed_sha256 = sha256_git_blob(
+            package.repository_root,
+            package_commit,
+            path,
+        )
+        if committed_sha256 != current_sha256:
+            raise ValueError(
+                f"Current {label} does not match evidence package_commit."
+            )
+
+
 def load_qa_pass(
     path: Path,
     package: JobPackage,
@@ -314,8 +428,8 @@ def load_qa_pass(
         "dry_run_passed",
         "independent_qa",
         "andon_clear",
-        "head_sha",
-        "worktree_clean",
+        "package_commit",
+        "package_worktree_clean",
         "public_script_commit",
         "public_manifest_commit",
         "public_jobctl_commit",
@@ -327,9 +441,7 @@ def load_qa_pass(
         )
     exact_fields = {
         "script_sha256": package.script_sha256,
-        "jobctl_sha256": sha256_file(
-            Path(__file__).resolve()
-        ),
+        "jobctl_sha256": sha256_file(package.jobctl_path),
         "manifest_sha256": package.manifest_sha256,
         "dataset": str(package.manifest["dataset"]),
         "dataset_sha256": str(package.manifest["dataset_sha256"]),
@@ -369,25 +481,11 @@ def load_qa_pass(
             raise ValueError(
                 f"QA PASS gate field {field} must be true."
             )
-    if payload.get("worktree_clean") is not True:
-        raise ValueError("QA PASS worktree_clean must be true.")
-    head_sha = payload.get("head_sha")
-    if not isinstance(head_sha, str) or re.fullmatch(
-        r"[0-9a-f]{40}",
-        head_sha,
-    ) is None:
-        raise ValueError("QA PASS head_sha must be a 40-character SHA.")
-    try:
-        current_head = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-    except subprocess.SubprocessError as exc:
-        raise ValueError("Could not verify current Git HEAD.") from exc
-    if head_sha != current_head:
-        raise ValueError("QA PASS head_sha does not match the current HEAD.")
+    if payload.get("package_worktree_clean") is not True:
+        raise ValueError(
+            "QA PASS package_worktree_clean must be true."
+        )
+    validate_package_commit(package, payload.get("package_commit"))
     return payload
 
 
@@ -407,7 +505,7 @@ def load_human_approval(
         raise ValueError("Human approval is bound to a different script.")
     if payload.get("manifest_sha256") != package.manifest_sha256:
         raise ValueError("Human approval is bound to a different manifest.")
-    jobctl_sha256 = sha256_file(Path(__file__).resolve())
+    jobctl_sha256 = sha256_file(package.jobctl_path)
     if payload.get("jobctl_sha256") != jobctl_sha256:
         raise ValueError("Human approval is bound to a different jobctl.")
     required_fields = (
@@ -418,8 +516,8 @@ def load_human_approval(
         "dry_run_passed",
         "independent_qa",
         "andon_clear",
-        "worktree_clean",
-        "head_sha",
+        "package_worktree_clean",
+        "package_commit",
     )
     missing = [
         field
@@ -482,29 +580,11 @@ def load_human_approval(
             raise ValueError(
                 f"Human approval gate field {field} must be true."
             )
-    if payload.get("worktree_clean") is not True:
-        raise ValueError("Human approval worktree_clean must be true.")
-    head_sha = payload.get("head_sha")
-    if not isinstance(head_sha, str) or re.fullmatch(
-        r"[0-9a-f]{40}",
-        head_sha,
-    ) is None:
+    if payload.get("package_worktree_clean") is not True:
         raise ValueError(
-            "Human approval head_sha must be a 40-character SHA."
+            "Human approval package_worktree_clean must be true."
         )
-    try:
-        current_head = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-    except subprocess.SubprocessError as exc:
-        raise ValueError("Could not verify current Git HEAD.") from exc
-    if head_sha != current_head:
-        raise ValueError(
-            "Human approval head_sha does not match the current HEAD."
-        )
+    validate_package_commit(package, payload.get("package_commit"))
     return payload
 
 
@@ -521,17 +601,29 @@ def run_command(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
 def validate_worktree_package(package: JobPackage) -> None:
     """Require the submitted package paths to be committed and clean."""
     paths = [
-        str(package.script_path),
-        str(package.manifest_path),
-        str(Path(__file__).resolve()),
+        package.script_path,
+        package.manifest_path,
+        package.jobctl_path,
     ]
-    relative_paths = [
-        path
-        .replace(str(Path.cwd().resolve()) + "/", "")
-        for path in paths
-    ]
+    try:
+        relative_paths = [
+            path.relative_to(package.repository_root).as_posix()
+            for path in paths
+        ]
+    except ValueError as exc:
+        raise ValueError(
+            "Package path is outside the Git worktree."
+        ) from exc
     status = run_command(
-        ["git", "status", "--porcelain", "--", *relative_paths],
+        [
+            "git",
+            "-C",
+            str(package.repository_root),
+            "status",
+            "--porcelain",
+            "--",
+            *relative_paths,
+        ],
     )
     if status.returncode != 0:
         raise ValueError("Could not verify package worktree status.")
@@ -541,7 +633,16 @@ def validate_worktree_package(package: JobPackage) -> None:
         )
     for path in relative_paths:
         diff = run_command(
-            ["git", "diff", "--quiet", "HEAD", "--", path],
+            [
+                "git",
+                "-C",
+                str(package.repository_root),
+                "diff",
+                "--quiet",
+                "HEAD",
+                "--",
+                path,
+            ],
         )
         if diff.returncode != 0:
             raise ValueError(
@@ -640,7 +741,7 @@ def verify_public_package(
             raise ValueError("Could not verify public Job controller.")
         public_jobctl = directory / "unsloth_jobctl.py"
         if sha256_file(public_jobctl) != sha256_file(
-            Path(__file__).resolve()
+            package.jobctl_path
         ):
             raise ValueError(
                 "Public Job controller does not match package SHA."
@@ -724,6 +825,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     raise ValueError(
                         f"Human approval public commit mismatch: {field}"
                     )
+            if human.get("package_commit") != qa_pass.get("package_commit"):
+                raise ValueError(
+                    "Human approval package_commit does not match QA PASS."
+                )
             validate_worktree_package(package)
             verify_live_dry_run(package)
             verify_no_retry4_or_active_job()
