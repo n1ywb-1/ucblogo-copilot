@@ -39,14 +39,22 @@ independent QA.
    manifests, command history, commits, logs, or source.
 4. Use `/venv/bin/hf jobs hardware` or the equivalent local CLI to record live
    flavor, cost, and availability.
-5. Use `hf jobs uv run --dry-run` for the exact resolved configuration.
-6. Freeze the script and manifest revision.
-7. Run independent Development QA. A `BLOCKED` or `FAIL` result stops the line.
-8. Obtain explicit human approval for the exact paid Job after QA PASS.
-9. Submit once with `--detach` only when approved.
-10. Monitor with `hf jobs wait` and `hf jobs logs`; inspect the output repo and
+5. Freeze the exact package files and create one immutable
+   `package_commit`.
+6. Upload or publish the exact script, Job controller, manifest, and dataset
+   revisions. Do not make another package change after staging.
+7. Verify live public parity for every published package file and dataset.
+8. Use `hf jobs uv run --dry-run` for the exact staged configuration.
+9. Verify that no Hugging Face Job is running or scheduling.
+10. Run independent Development QA for the exact staged package. A `BLOCKED`
+    or `FAIL` stops the line. QA may add a signed result artifact only; it
+    must not edit or rewrite the package.
+11. Obtain explicit human approval for the exact staged package, public
+    revisions, live dry-run, hardware, timeout, and maximum charge.
+12. Submit once with `--detach` only after QA PASS and human approval.
+13. Monitor with `hf jobs wait` and `hf jobs logs`; inspect the output repo and
     exact terminal status.
-11. Record the Job ID, URL, cost signal, duration, outcome, and adapter/model
+14. Record the Job ID, URL, cost signal, duration, outcome, and adapter/model
     SHA-256 in the evidence package.
 
 The frozen package identity is a Git `package_commit`, not the repository's live
