@@ -15,17 +15,11 @@ if str(SCRIPT_DIRECTORY) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIRECTORY))
 
 from hashing import sha256_bytes, sha256_text  # noqa: E402
+from jsonhelpers import as_object  # noqa: E402
 
 
 JsonObject: TypeAlias = dict[str, object]
 ALLOWED_SPLITS = {"seed", "validation"}
-
-
-def as_object(value: object, label: str) -> JsonObject:
-    """Return a JSON object or raise a corpus-validation error."""
-    if not isinstance(value, dict):
-        raise ValueError(f"{label} must be a JSON object.")
-    return {str(key): item for key, item in value.items()}
 
 
 def read_manifest(path: Path) -> tuple[JsonObject, str]:
