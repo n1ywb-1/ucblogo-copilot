@@ -4,18 +4,14 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 from typing import Sequence, TypeAlias
 
+from hashing import sha256_bytes
+
 
 JsonObject: TypeAlias = dict[str, object]
-
-
-def sha256_text(text: str) -> str:
-    """Return the SHA-256 fingerprint of UTF-8 text."""
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def prepare_dataset(source: Path, output: Path) -> tuple[int, str]:
@@ -73,7 +69,7 @@ def prepare_dataset(source: Path, output: Path) -> tuple[int, str]:
     ).encode("utf-8")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(encoded)
-    return len(rows), hashlib.sha256(encoded).hexdigest()
+    return len(rows), sha256_bytes(encoded)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:

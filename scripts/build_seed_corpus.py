@@ -4,11 +4,17 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from pathlib import Path
 from typing import Sequence, TypeAlias
+
+
+SCRIPT_DIRECTORY = Path(__file__).resolve().parent
+if str(SCRIPT_DIRECTORY) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIRECTORY))
+
+from hashing import sha256_bytes, sha256_text  # noqa: E402
 
 
 JsonObject: TypeAlias = dict[str, object]
@@ -20,11 +26,6 @@ def as_object(value: object, label: str) -> JsonObject:
     if not isinstance(value, dict):
         raise ValueError(f"{label} must be a JSON object.")
     return {str(key): item for key, item in value.items()}
-
-
-def sha256_text(text: str) -> str:
-    """Return the SHA-256 fingerprint of UTF-8 text."""
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def read_manifest(path: Path) -> tuple[JsonObject, str]:
@@ -162,7 +163,7 @@ def build_seed_corpus(
         "held_out_excluded": True,
         "record_count": len(records),
         "split_counts": split_counts,
-        "corpus_sha256": hashlib.sha256(corpus_bytes).hexdigest(),
+        "corpus_sha256": sha256_bytes(corpus_bytes),
         "corpus_path": str(output_path.resolve()),
     }
     output_manifest_path.parent.mkdir(parents=True, exist_ok=True)
