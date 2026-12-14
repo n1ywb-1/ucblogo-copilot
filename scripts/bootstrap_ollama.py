@@ -32,7 +32,12 @@ class ModelCatalog:
 
     model_9b: str = "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL"
     model_4b: str = "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL"
-    legacy_36b: str = "Qwen3.6:35B-A3B"
+    model_9b_precision: str = (
+        "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q5_K_XL"
+    )
+    model_35b_curator: str = (
+        "hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL"
+    )
 
 
 @dataclass(frozen=True)
@@ -70,8 +75,16 @@ def normalize_ollama_host(ollama_host: str) -> str:
             "Ollama host must be an HTTP(S) URL "
             "(for example http://127.0.0.1:11434)"
         )
-    if not parsed.netloc or parsed.username or parsed.password:
-        raise ValueError("Ollama host must include a valid host and port")
+    if not parsed.hostname or parsed.username or parsed.password:
+        raise ValueError("Ollama host must include a valid host")
+    if any(char.isspace() for char in parsed.hostname):
+        raise ValueError("Ollama host contains whitespace")
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("Ollama host includes an invalid port") from exc
+    if port is not None and not 1 <= port <= 65535:
+        raise ValueError("Ollama host port must be from 1 through 65535")
     if parsed.path not in {"", "/"} or parsed.query or parsed.fragment:
         raise ValueError("Ollama host must not include a path, query, or fragment")
     return f"{parsed.scheme}://{parsed.netloc}"
@@ -80,9 +93,8 @@ def normalize_ollama_host(ollama_host: str) -> str:
 def ollama_cli_environment(ollama_host: str) -> dict[str, str]:
     """Build a child-process environment using the same Ollama host."""
     normalized = normalize_ollama_host(ollama_host)
-    parsed = urllib_parse.urlparse(normalized)
     environment = os.environ.copy()
-    environment["OLLAMA_HOST"] = parsed.netloc
+    environment["OLLAMA_HOST"] = normalized
     return environment
 
 
@@ -159,7 +171,11 @@ def target_models(config: BootstrapConfig) -> list[str]:
         return [config.catalog.model_9b]
     if config.role is NodeRole.WORKER:
         return [config.catalog.model_4b]
-    return [config.catalog.model_9b, config.catalog.model_4b]
+    return [
+        config.catalog.model_9b,
+        config.catalog.model_4b,
+        config.catalog.model_9b_precision,
+    ]
 
 
 def pull_models(ollama_host: str, models: Sequence[str]) -> None:
@@ -167,23 +183,6 @@ def pull_models(ollama_host: str, models: Sequence[str]) -> None:
     for model in models:
         print(f"Pulling {model}...")
         run_ollama(ollama_host, ["pull", model])
-
-
-def remove_legacy_if_present(
-    ollama_host: str,
-    model_name: str,
-    installed: set[str],
-) -> None:
-    """Remove the obsolete model when it is currently installed."""
-    if model_name not in installed:
-        return
-    print(f"Removing unused legacy model {model_name}...")
-    run_ollama(ollama_host, ["rm", model_name])
-
-
-def should_remove_legacy(config: BootstrapConfig) -> bool:
-    """Return whether a role owns legacy-model cleanup."""
-    return config.role in {NodeRole.DEV, NodeRole.ALL}
 
 
 def default_ollama_host() -> str:
@@ -235,13 +234,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         ensure_ollama_ready(cfg.ollama_host)
         prepare_workspace(cfg.workspace_dirs())
         pull_models(cfg.ollama_host, target_models(cfg))
-        if should_remove_legacy(cfg):
-            installed = list_installed_models(cfg.ollama_host)
-            remove_legacy_if_present(
-                cfg.ollama_host,
-                cfg.catalog.legacy_36b,
-                installed,
-            )
         run_ollama(cfg.ollama_host, ["list"])
     except (
         RuntimeError,

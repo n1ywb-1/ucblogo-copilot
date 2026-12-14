@@ -354,8 +354,22 @@ def get_ollama_load_stats(
     timeout_seconds: float = 5.0,
 ) -> list[JsonObject]:
     """Fetch currently loaded Ollama model and context statistics."""
-    parsed_url = urllib.parse.urlparse(ollama_url)
-    ps_url = parsed_url._replace(path="/api/ps", query="", fragment="").geturl()
+    try:
+        normalized_url = normalize_ollama_url(ollama_url)
+    except ValueError:
+        return []
+    parsed_url = urllib.parse.urlsplit(normalized_url)
+    base_path = parsed_url.path.rstrip("/")
+    if base_path.endswith("/api/chat") or base_path.endswith("/api/generate"):
+        base_path = base_path.rsplit("/api/", 1)[0].rstrip("/")
+    ps_path = f"{base_path}/api/ps" if base_path else "/api/ps"
+    ps_url = urllib.parse.urlunsplit((
+        parsed_url.scheme,
+        parsed_url.netloc,
+        ps_path,
+        "",
+        "",
+    ))
     req = urllib.request.Request(
         ps_url,
         headers={"Accept": "application/json"},
@@ -2331,30 +2345,67 @@ def resolve_ollama_api(
     return ollama_api
 
 
+def normalize_ollama_url(ollama_url: str) -> str:
+    """Validate and normalize an Ollama HTTP(S) base URL or API endpoint."""
+    candidate = ollama_url.strip().rstrip("/")
+    if "://" not in candidate:
+        candidate = f"http://{candidate}"
+    parsed = urllib.parse.urlsplit(candidate)
+    if parsed.scheme not in {"http", "https"}:
+        raise ValueError(
+            "Ollama URL must use HTTP or HTTPS "
+            "(for example http://127.0.0.1:11434)"
+        )
+    if not parsed.hostname:
+        raise ValueError("Ollama URL must include a valid host.")
+    if parsed.username or parsed.password:
+        raise ValueError("Ollama URL must not include embedded credentials.")
+    if parsed.query or parsed.fragment:
+        raise ValueError("Ollama URL must not include a query or fragment.")
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("Ollama URL includes an invalid port.") from exc
+    if port is not None and not 1 <= port <= 65535:
+        raise ValueError("Ollama URL port must be from 1 through 65535.")
+    path = parsed.path.rstrip("/")
+    return urllib.parse.urlunsplit((
+        parsed.scheme,
+        parsed.netloc,
+        path,
+        "",
+        "",
+    ))
+
+
 def resolve_ollama_endpoint(
     ollama_url: str,
     ollama_api: str,
 ) -> str:
     """Return the Ollama chat or generate endpoint for a configured URL."""
-    normalized = ollama_url.strip().rstrip("/")
-    parsed = urllib.parse.urlparse(normalized)
+    normalized = normalize_ollama_url(ollama_url)
+    parsed = urllib.parse.urlsplit(normalized)
     path = parsed.path.rstrip("/")
     if path.endswith("/api/chat") or path.endswith("/api/generate"):
         suffix = "/api/chat" if ollama_api == "chat" else "/api/generate"
-        path = path.rsplit("/api/", 1)[0] + suffix
-        return urllib.parse.urlunparse((
+        base_path = path.rsplit("/api/", 1)[0].rstrip("/")
+        path = f"{base_path}{suffix}"
+        return urllib.parse.urlunsplit((
             parsed.scheme,
             parsed.netloc,
             path,
-            parsed.params,
-            parsed.query,
-            parsed.fragment,
+            "",
+            "",
         ))
-    if not path:
-        return f"{normalized}/api/{ollama_api}"
-    if path == "/":
-        return f"{normalized}/api/{ollama_api}"
-    return f"{normalized}/api/{ollama_api}"
+    base_path = path.rstrip("/")
+    path = f"{base_path}/api/{ollama_api}" if base_path else f"/api/{ollama_api}"
+    return urllib.parse.urlunsplit((
+        parsed.scheme,
+        parsed.netloc,
+        path,
+        "",
+        "",
+    ))
 
 
 def build_generate_messages(
@@ -2423,6 +2474,8 @@ def stream_generate_with_ollama(
     turn_stats: JsonObject = {}
     in_thinking = False
     in_content = False
+    done_seen = False
+    done_reason: str | None = None
 
     try:
         with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
@@ -2449,6 +2502,10 @@ def stream_generate_with_ollama(
                     print(response_piece, end="", flush=True)
                     full_response.append(response_piece)
                 if chunk.get("done") is True:
+                    done_seen = True
+                    reason = chunk.get("done_reason")
+                    if isinstance(reason, str):
+                        done_reason = reason
                     for field_name in (
                         "prompt_eval_count",
                         "eval_count",
@@ -2485,6 +2542,15 @@ def stream_generate_with_ollama(
         raise OllamaError(
             f"Ollama generate stream failed at {ollama_url}: {exc}"
         ) from exc
+
+    if not done_seen:
+        raise OllamaError(
+            f"Ollama generate stream ended before done=true at {ollama_url}"
+        )
+    if done_reason in {"length", "cancelled", "error", "incomplete"}:
+        raise OllamaError(
+            f"Ollama generate stopped with done_reason={done_reason}"
+        )
 
     assembled_msg: JsonObject = {
         "role": "assistant",
@@ -2536,6 +2602,8 @@ def stream_chat_with_ollama(
     in_thinking = False
     in_content = False
     turn_stats: JsonObject = {}
+    done_seen = False
+    done_reason: str | None = None
 
     try:
         with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
@@ -2576,6 +2644,10 @@ def stream_chat_with_ollama(
                             tool_calls.append(call)
 
                 if chunk.get("done") is True:
+                    done_seen = True
+                    reason = chunk.get("done_reason")
+                    if isinstance(reason, str):
+                        done_reason = reason
                     for field in (
                         "prompt_eval_count",
                         "eval_count",
@@ -2612,6 +2684,15 @@ def stream_chat_with_ollama(
         raise OllamaError(
             f"Ollama chat stream failed at {ollama_url}: {exc}"
         ) from exc
+
+    if not done_seen:
+        raise OllamaError(
+            f"Ollama chat stream ended before done=true at {ollama_url}"
+        )
+    if done_reason in {"length", "cancelled", "error", "incomplete"}:
+        raise OllamaError(
+            f"Ollama chat stopped with done_reason={done_reason}"
+        )
 
     assembled_msg: JsonObject = {
         "role": "assistant",
@@ -2794,6 +2875,7 @@ def append_trajectory_record(
     num_predict: int,
     messages: list[JsonObject],
     tracker: TrajectoryTracker,
+    generate_stop: list[str] | None = None,
 ) -> None:
     """Append one standalone task record to JSONL."""
     trajectory_file.parent.mkdir(parents=True, exist_ok=True)
@@ -2880,6 +2962,11 @@ def append_trajectory_record(
             "top_p": top_p,
             "num_ctx": num_ctx,
             "num_predict": num_predict,
+            **(
+                {"stop": generate_stop}
+                if ollama_api == "generate" and generate_stop
+                else {}
+            ),
         },
         "prompt_oracle": {
             "expected_stdout": prompt.expected_stdout,
@@ -2889,7 +2976,7 @@ def append_trajectory_record(
             "match": oracle_match,
         },
         "assistant_thinking": assistant_thinking,
-        "tools": TOOLS,
+        "tools": TOOLS if ollama_api == "chat" else [],
         "messages": clean_messages,
         "outcome": {
             "status": status,
@@ -3134,7 +3221,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> None:
+def main() -> int:
     """Run the interactive terminal chat loop."""
     args = parse_args()
     if args.prompt is not None and args.prompts_file is not None:
@@ -3157,6 +3244,10 @@ def main() -> None:
         raise SystemExit("--num-ctx must be greater than zero.")
     if args.num_predict is not None and args.num_predict <= 0:
         raise SystemExit("--num-predict must be greater than zero.")
+    try:
+        args.ollama_url = normalize_ollama_url(args.ollama_url)
+    except ValueError as exc:
+        raise SystemExit(f"Invalid --ollama-url: {exc}") from exc
 
     num_predict = args.num_predict
     if num_predict is None:
@@ -3313,6 +3404,7 @@ def main() -> None:
 
     one_shot_prompt = args.prompt
     batch_prompt_index = 0
+    request_failures = 0
     while True:
         current_prompt: PromptSpec | None = None
         effective_verbosity = args.verbosity
@@ -3361,7 +3453,7 @@ def main() -> None:
                 break
             except KeyboardInterrupt:
                 print("\n[Stopped: Interrupted]\n")
-                return
+                return 130
 
             if readline_module is not None and user_input:
                 readline_module.add_history(user_input)
@@ -3431,10 +3523,11 @@ def main() -> None:
             except OllamaError as exc:
                 print(f"\n[Error]: {exc}\n")
                 tracker.record_error("ollama_error")
+                request_failures += 1
                 break
             except KeyboardInterrupt:
                 print("\n[Stopped: Interrupted]\n")
-                return
+                return 130
 
             tracker.record_model_turn()
             raw_stats = msg.get("_stats")
@@ -3512,7 +3605,7 @@ def main() -> None:
                                         )
                                     except KeyboardInterrupt:
                                         print("\n[Stopped: Interrupted]\n")
-                                        return
+                                        return 130
                             else:
                                 try:
                                     execution = execute_terminal_logo(
@@ -3524,7 +3617,7 @@ def main() -> None:
                                     )
                                 except KeyboardInterrupt:
                                     print("\n[Stopped: Interrupted]\n")
-                                    return
+                                    return 130
                                 tracker.record_execution(execution)
                                 result = execution.raw_output
                             print(f"\n  Logo output:\n{result}\n")
@@ -3580,7 +3673,7 @@ def main() -> None:
                             result = get_logo_help(word)
                         except KeyboardInterrupt:
                             print("\n[Stopped: Interrupted]\n")
-                            return
+                            return 130
                     print(f"  [Help]: {result}\n")
                     append_chat_log(chat_log, "Tool: get_logo_help", result)
                     messages.append({
@@ -3621,7 +3714,7 @@ def main() -> None:
                                     )
                                 except KeyboardInterrupt:
                                     print("\n[Stopped: Interrupted]\n")
-                                    return
+                                    return 130
                         else:
                             try:
                                 execution = execute_terminal_logo(
@@ -3633,7 +3726,7 @@ def main() -> None:
                                 )
                             except KeyboardInterrupt:
                                 print("\n[Stopped: Interrupted]\n")
-                                return
+                                return 130
                             tracker.record_execution(execution)
                             result = execution.raw_output
                     print(f"\n  Logo output:\n{result}\n")
@@ -3703,11 +3796,13 @@ def main() -> None:
                 num_predict=effective_num_predict,
                 messages=messages,
                 tracker=tracker,
+                generate_stop=args.generate_stop,
             )
 
         if one_shot_prompt is not None:
             break
+    return 1 if request_failures else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

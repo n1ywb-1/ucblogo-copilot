@@ -57,14 +57,6 @@ ensure_ollama_ready = cast(
     Callable[[str], None],
     namespace["ensure_ollama_ready"],
 )
-remove_legacy_if_present = cast(
-    Callable[[str, str, set[str]], None],
-    namespace["remove_legacy_if_present"],
-)
-should_remove_legacy = cast(
-    Callable[[object], bool],
-    namespace["should_remove_legacy"],
-)
 
 
 class BootstrapOllamaTests(unittest.TestCase):
@@ -87,13 +79,32 @@ class BootstrapOllamaTests(unittest.TestCase):
             normalize_ollama_host("127.0.0.1:11434")
         with self.assertRaises(ValueError):
             normalize_ollama_host("ftp://127.0.0.1:11434")
+        with self.assertRaises(ValueError):
+            normalize_ollama_host("http://127.0.0.1:notaport")
+        with self.assertRaises(ValueError):
+            normalize_ollama_host("http://127.0.0.1:0")
+        with self.assertRaises(ValueError):
+            normalize_ollama_host("http://bad host:11434")
 
     def test_cli_environment_matches_http_host(self) -> None:
         """Supply the same host to Ollama HTTP and CLI operations."""
         environment = ollama_cli_environment(
             "http://127.0.0.1:11434/",
         )
-        self.assertEqual(environment["OLLAMA_HOST"], "127.0.0.1:11434")
+        self.assertEqual(
+            environment["OLLAMA_HOST"],
+            "http://127.0.0.1:11434",
+        )
+
+    def test_cli_environment_preserves_https_host(self) -> None:
+        """Preserve HTTPS scheme for Ollama CLI operations."""
+        environment = ollama_cli_environment(
+            "https://ollama.example.test/",
+        )
+        self.assertEqual(
+            environment["OLLAMA_HOST"],
+            "https://ollama.example.test",
+        )
 
     def test_role_selects_expected_models(self) -> None:
         """Select 9B for dev, 4B for worker, and both for all."""
@@ -104,34 +115,68 @@ class BootstrapOllamaTests(unittest.TestCase):
 
         self.assertEqual(
             target_models(dev),
-            [catalog.model_9b],
+            ["hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL"],
         )
         self.assertEqual(
             target_models(worker),
-            [catalog.model_4b],
+            ["hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL"],
         )
         self.assertEqual(
             target_models(all_nodes),
-            [catalog.model_9b, catalog.model_4b],
+            [
+                "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
+                "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL",
+                "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q5_K_XL",
+            ],
         )
 
-    def test_cleanup_roles_include_dev_and_all(self) -> None:
-        """Remove the legacy model for dev and all, but not worker."""
+    def test_catalog_preserves_curator_and_documents_precision_tier(self) -> None:
+        """Keep 35B and 9B Q5 in the catalog without automatic cleanup."""
         catalog = ModelCatalog()
-        self.assertTrue(
-            should_remove_legacy(
-                BootstrapConfig(role=NodeRole.DEV, catalog=catalog),
-            )
+        self.assertEqual(
+            catalog.model_35b_curator,
+            "hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL",
         )
-        self.assertTrue(
-            should_remove_legacy(
-                BootstrapConfig(role=NodeRole.ALL, catalog=catalog),
-            )
+        self.assertEqual(
+            catalog.model_9b_precision,
+            "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q5_K_XL",
         )
-        self.assertFalse(
-            should_remove_legacy(
-                BootstrapConfig(role=NodeRole.WORKER, catalog=catalog),
+
+    def test_all_role_main_pulls_exact_three_models(self) -> None:
+        """All-role orchestration pulls only the three tier-1 models."""
+        with (
+            patch.object(module, "ensure_ollama_ready") as ensure_ready,
+            patch.object(module, "prepare_workspace") as prepare_workspace,
+            patch.object(module, "pull_models") as pull_models,
+            patch.object(module, "run_ollama") as run_ollama,
+        ):
+            status = cast(Callable[..., int], module.main)(
+                [
+                    "--role",
+                    "all",
+                    "--work-root",
+                    "/tmp/ucblogo-test-root",
+                    "--ollama-host",
+                    "http://127.0.0.1:11434",
+                ],
             )
+
+        self.assertEqual(status, 0)
+        ensure_ready.assert_called_once_with(
+            "http://127.0.0.1:11434",
+        )
+        prepare_workspace.assert_called_once()
+        pull_models.assert_called_once_with(
+            "http://127.0.0.1:11434",
+            [
+                "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
+                "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL",
+                "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q5_K_XL",
+            ],
+        )
+        run_ollama.assert_called_once_with(
+            "http://127.0.0.1:11434",
+            ["list"],
         )
 
     def test_parse_args_accepts_values_and_environment(self) -> None:
@@ -182,7 +227,7 @@ class BootstrapOllamaTests(unittest.TestCase):
         kwargs = mock_run.call_args.kwargs
         self.assertEqual(
             kwargs["env"]["OLLAMA_HOST"],
-            "127.0.0.1:11434",
+            "http://127.0.0.1:11434",
         )
 
     @patch("subprocess.run")
@@ -210,32 +255,7 @@ class BootstrapOllamaTests(unittest.TestCase):
         self.assertEqual(kwargs["check"], True)
         self.assertEqual(
             kwargs["env"]["OLLAMA_HOST"],
-            "127.0.0.1:11434",
-        )
-
-    def test_remove_legacy_skips_uninstalled_model(self) -> None:
-        """Do not call ollama rm for an absent legacy model."""
-        mock_run = MagicMock()
-        with patch.object(module, "run_ollama", mock_run):
-            remove_legacy_if_present(
-                "http://127.0.0.1:11434",
-                "Qwen3.6:35B-A3B",
-                {"other-model:latest"},
-            )
-        mock_run.assert_not_called()
-
-    def test_remove_legacy_removes_installed_model(self) -> None:
-        """Call ollama rm for an installed legacy model."""
-        mock_run = MagicMock()
-        with patch.object(module, "run_ollama", mock_run):
-            remove_legacy_if_present(
-                "http://127.0.0.1:11434",
-                "Qwen3.6:35B-A3B",
-                {"Qwen3.6:35B-A3B"},
-            )
-        mock_run.assert_called_once_with(
             "http://127.0.0.1:11434",
-            ["rm", "Qwen3.6:35B-A3B"],
         )
 
     def test_ensure_ollama_ready_accepts_models_list(self) -> None:

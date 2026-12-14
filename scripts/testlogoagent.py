@@ -88,6 +88,14 @@ resolve_ollama_endpoint = cast(
     Callable[[str, str], str],
     namespace["resolve_ollama_endpoint"],
 )
+normalize_ollama_url = cast(
+    Callable[[str], str],
+    namespace["normalize_ollama_url"],
+)
+get_ollama_load_stats = cast(
+    Callable[..., list[dict[str, object]]],
+    namespace["get_ollama_load_stats"],
+)
 validate_logo_structure = cast(
     Callable[[str], str | None],
     namespace["validate_logo_structure"],
@@ -977,6 +985,68 @@ class LogoAgentTests(unittest.TestCase):
             generate_url,
         )
 
+    def test_normalize_ollama_url_rejects_invalid_targets(self) -> None:
+        """Reject schemeless values and query-bearing Ollama targets."""
+        self.assertEqual(
+            normalize_ollama_url("127.0.0.1:11434"),
+            "http://127.0.0.1:11434",
+        )
+        with self.assertRaises(ValueError):
+            normalize_ollama_url("http://127.0.0.1:notaport")
+        with self.assertRaises(ValueError):
+            normalize_ollama_url("http://127.0.0.1:11434?token=x")
+        with self.assertRaises(ValueError):
+            normalize_ollama_url("ftp://127.0.0.1:11434")
+        with self.assertRaises(ValueError):
+            normalize_ollama_url("http://127.0.0.1:0")
+
+    def test_load_stats_preserve_reverse_proxy_path(self) -> None:
+        """Request load stats below a configured Ollama proxy path."""
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.read.return_value = b'{"models":[]}'
+        with patch("urllib.request.urlopen", return_value=response) as urlopen:
+            models = get_ollama_load_stats(
+                "https://proxy.example.test/ollama/api/chat"
+            )
+
+        self.assertEqual(models, [])
+        request = urlopen.call_args.args[0]
+        self.assertEqual(
+            request.full_url,
+            "https://proxy.example.test/ollama/api/ps",
+        )
+
+    def test_stream_generate_rejects_truncated_response(self) -> None:
+        """Reject generate streams that end before done=true."""
+        response = MagicMock()
+        response.__enter__.return_value = [
+            b'{"response":"partial","done":false}\n'
+        ]
+        with patch("urllib.request.urlopen", return_value=response):
+            with self.assertRaises(namespace["OllamaError"]):
+                stream_generate_with_ollama(
+                    [{"role": "user", "content": "Print 1"}],
+                    model="test-model",
+                    think=False,
+                    ollama_url="http://127.0.0.1:11434/api/generate",
+                )
+
+    def test_stream_generate_rejects_length_truncation(self) -> None:
+        """Reject done=true responses that stop for token-length limits."""
+        response = MagicMock()
+        response.__enter__.return_value = [
+            b'{"response":"partial","done":true,"done_reason":"length"}\n'
+        ]
+        with patch("urllib.request.urlopen", return_value=response):
+            with self.assertRaises(namespace["OllamaError"]):
+                stream_generate_with_ollama(
+                    [{"role": "user", "content": "Print 1"}],
+                    model="test-model",
+                    think=False,
+                    ollama_url="http://127.0.0.1:11434/api/generate",
+                )
+
     def test_stream_generate_normalizes_connection_reset(self) -> None:
         """Convert a mid-stream generate transport failure to OllamaError."""
         def broken_lines() -> Iterator[bytes]:
@@ -1070,6 +1140,21 @@ class LogoAgentTests(unittest.TestCase):
             },
         )
         self.assertEqual(result["content"], "pong")
+
+    def test_stream_chat_rejects_truncated_response(self) -> None:
+        """Reject chat streams that end before done=true."""
+        response = MagicMock()
+        response.__enter__.return_value = [
+            b'{"done":false,"message":{"content":"partial"}}\n'
+        ]
+        with patch("urllib.request.urlopen", return_value=response):
+            with self.assertRaises(namespace["OllamaError"]):
+                stream_chat_with_ollama(
+                    [{"role": "user", "content": "Reply"}],
+                    model="test-model",
+                    think=False,
+                    ollama_url="http://127.0.0.1:11434/api/chat",
+                )
 
     def test_stream_chat_includes_done_chunk_token_stats(self) -> None:
         """Capture prompt/output token counters and wall latency."""
@@ -1657,6 +1742,7 @@ class LogoAgentTests(unittest.TestCase):
         self.assertNotIn("_stats", assistant)
         self.assertNotIn("thinking", assistant)
         self.assertEqual(record["messages"][3]["name"], "run_logo")
+        self.assertEqual(len(record["tools"]), 2)
         self.assertEqual(record["outcome"]["status"], "success")
         self.assertEqual(record["outcome"]["final_stdout"], "5")
 
@@ -1740,6 +1826,7 @@ class LogoAgentTests(unittest.TestCase):
                 num_predict=512,
                 messages=[{"role": "user", "content": prompt.prompt}],
                 tracker=tracker,
+                generate_stop=["```", "<|im_end|>"],
             )
 
             record = json.loads(path.read_text(encoding="utf-8").strip())
@@ -1747,6 +1834,11 @@ class LogoAgentTests(unittest.TestCase):
         self.assertEqual(record["outcome"]["status"], "oracle_mismatch")
         self.assertEqual(record["prompt_oracle"]["status"], "mismatch")
         self.assertFalse(record["prompt_oracle"]["match"])
+        self.assertEqual(record["tools"], [])
+        self.assertEqual(
+            record["sampling"]["stop"],
+            ["```", "<|im_end|>"],
+        )
 
     def test_classify_blocked_and_timeout_execution_results(self) -> None:
         """Classify blocked primitives and timeouts structurally."""
@@ -1766,6 +1858,50 @@ class LogoAgentTests(unittest.TestCase):
         self.assertEqual(getattr(blocked, "blocked_primitive"), "shell")
         self.assertTrue(getattr(timeout, "timed_out"))
         self.assertEqual(getattr(timeout, "status"), "timeout")
+
+    def test_ollama_transport_failure_exits_nonzero(self) -> None:
+        """Return nonzero when a one-shot Ollama request cannot connect."""
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--ollama-url",
+                "http://127.0.0.1:1",
+                "--ollama-timeout",
+                "1",
+                "--prompt",
+                "print 1",
+                "--no-chat-log",
+            ],
+            capture_output=True,
+            check=False,
+            text=True,
+            timeout=10,
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("[Error]", result.stdout)
+
+    def test_invalid_ollama_url_exits_cleanly(self) -> None:
+        """Reject malformed Ollama URLs through CLI validation."""
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--ollama-url",
+                "http://127.0.0.1:notaport",
+                "--prompt",
+                "print 1",
+                "--no-chat-log",
+            ],
+            capture_output=True,
+            check=False,
+            text=True,
+            timeout=5,
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Invalid --ollama-url", result.stderr)
 
     def test_empty_prompts_file_exits_cleanly(self) -> None:
         """Do not fall through to interactive input for an empty batch."""
