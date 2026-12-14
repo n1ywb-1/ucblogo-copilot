@@ -20,6 +20,13 @@ from types import ModuleType
 from typing import Sequence, TypeAlias
 
 
+SCRIPT_DIRECTORY = Path(__file__).resolve().parent
+if str(SCRIPT_DIRECTORY) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIRECTORY))
+
+from jsonhelpers import as_object  # noqa: E402
+
+
 JsonObject: TypeAlias = dict[str, object]
 PROMPT_PROFILE_VERSION = "logo-role-v1"
 
@@ -64,13 +71,6 @@ class RoleRunConfig:
     top_p: float
     num_ctx: int
     num_predict: int
-
-
-def as_object(value: object, label: str) -> JsonObject:
-    """Return a JSON object or raise a role-manifest error."""
-    if not isinstance(value, dict):
-        raise ValueError(f"{label} must be a JSON object.")
-    return {str(key): item for key, item in value.items()}
 
 
 def require_string(payload: JsonObject, key: str) -> str:
