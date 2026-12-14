@@ -20,7 +20,11 @@ from hashing import sha256_bytes  # noqa: E402
 JsonObject: TypeAlias = dict[str, object]
 
 
-def prepare_dataset(source: Path, output: Path) -> tuple[int, str]:
+def prepare_dataset(
+    source: Path,
+    output: Path,
+    expected_row_count: int = 28,
+) -> tuple[int, str]:
     """Write ShareGPT-style messages and return row count and SHA-256."""
     rows: list[JsonObject] = []
     for line_number, raw_line in enumerate(
@@ -60,15 +64,29 @@ def prepare_dataset(source: Path, output: Path) -> tuple[int, str]:
                 "from": sharegpt_role,
                 "value": content,
             })
-        rows.append({
+        row: JsonObject = {
             "messages": sharegpt_messages,
             "prompt_id": payload.get("prompt_id"),
             "split": payload.get("split"),
             "verified": True,
             "prompt_profile": "none",
-        })
-    if len(rows) != 28:
-        raise ValueError(f"Expected 28 smoke rows, found {len(rows)}.")
+        }
+        for field in (
+            "suite_id",
+            "difficulty",
+            "tag",
+            "source",
+            "provenance",
+            "expected_source_kind",
+            "teacher",
+        ):
+            if field in payload:
+                row[field] = payload[field]
+        rows.append(row)
+    if len(rows) != expected_row_count:
+        raise ValueError(
+            f"Expected {expected_row_count} rows, found {len(rows)}."
+        )
     encoded = "".join(
         json.dumps(row, ensure_ascii=False) + "\n"
         for row in rows
@@ -81,7 +99,7 @@ def prepare_dataset(source: Path, output: Path) -> tuple[int, str]:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse Hugging Face dataset export arguments."""
     parser = argparse.ArgumentParser(
-        description="Prepare a ShareGPT Hugging Face seed export.",
+        description="Prepare a ShareGPT Hugging Face SFT export.",
     )
     parser.add_argument(
         "--source",
@@ -93,15 +111,27 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=Path,
         default=Path("data/hf-phase0-teacher-seed-v1.jsonl"),
     )
+    parser.add_argument(
+        "--expected-row-count",
+        type=int,
+        default=28,
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Generate the HF ShareGPT export."""
     args = parse_args(argv)
-    row_count, corpus_sha256 = prepare_dataset(args.source, args.output)
+    if args.expected_row_count <= 0:
+        print("ERROR: --expected-row-count must be positive.", file=sys.stderr)
+        return 1
+    row_count, corpus_sha256 = prepare_dataset(
+        args.source,
+        args.output,
+        args.expected_row_count,
+    )
     print(
-        f"HF smoke dataset: {args.output} "
+        f"HF dataset: {args.output} "
         f"({row_count} rows, SHA-256 {corpus_sha256})",
     )
     return 0

@@ -41,8 +41,8 @@ class PrepareHFDatasetTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_prepare_dataset_requires_28_rows(self) -> None:
-        """Reject exports that are incomplete or over-expanded."""
+    def test_prepare_dataset_requires_exact_row_count(self) -> None:
+        """Reject exports that do not match the frozen row count."""
         with tempfile.TemporaryDirectory() as directory_name:
             directory = Path(directory_name)
             source = directory / "seed.jsonl"
@@ -59,7 +59,7 @@ class PrepareHFDatasetTests(unittest.TestCase):
             )
             output = directory / "hf.jsonl"
 
-            with self.assertRaisesRegex(ValueError, "28 smoke rows"):
+            with self.assertRaisesRegex(ValueError, "Expected 28 rows"):
                 prepare_dataset(source, output)
 
     def test_prepare_dataset_converts_chat_messages(self) -> None:
@@ -104,6 +104,51 @@ class PrepareHFDatasetTests(unittest.TestCase):
         )
         self.assertTrue(
             all(row["prompt_profile"] == "none" for row in exported)
+        )
+
+    def test_prepare_dataset_supports_phase1_row_count(self) -> None:
+        """Prepare a distinct frozen Phase 1 export with the caller's count."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            source = directory / "phase1.jsonl"
+            rows = [
+                {
+                    "messages": [
+                        {"role": "user", "content": f"Prompt {index}"},
+                        {"role": "assistant", "content": f"Answer {index}"},
+                    ],
+                    "prompt_id": f"phase1-{index:03d}",
+                    "split": "seed",
+                    "source": "teacher",
+                    "provenance": "project-authored-phase1-v1",
+                    "difficulty": "medium",
+                }
+                for index in range(200)
+            ]
+            source.write_text(
+                "".join(json.dumps(row) + "\n" for row in rows),
+                encoding="utf-8",
+            )
+            output = directory / "hf-phase1.jsonl"
+
+            row_count, corpus_sha256 = prepare_dataset(
+                source,
+                output,
+                expected_row_count=200,
+            )
+            exported = [
+                json.loads(line)
+                for line in output.read_text(
+                    encoding="utf-8",
+                ).splitlines()
+                if line
+            ]
+
+        self.assertEqual(row_count, 200)
+        self.assertEqual(len(corpus_sha256), 64)
+        self.assertEqual(
+            exported[0]["provenance"],
+            "project-authored-phase1-v1",
         )
 
 
