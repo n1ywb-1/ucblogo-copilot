@@ -5,23 +5,33 @@
   "hardware_flavor": "a10g-small",
   "timeout": "1h",
   "base_model": "unsloth/Qwen3.5-4B",
+  "base_model_revision": "3764fa359b9082ea5a1e4a5e3ac3aaf6e9671636",
   "dataset": "n1ywb-1/ucblogo-4b-phase0-smoke-v1",
   "dataset_sha256": "e325247d900b741dbbbd2bbf65434640abc72cfce8a7c810d1666ac40b92f03f",
   "output_repo": "n1ywb-1/ucblogo-4b-phase0-smoke-v1-adapter",
   "max_seq_length": 2048,
-  "num_epochs": 1,
   "batch_size": 1,
   "gradient_accumulation": 4,
   "learning_rate": 0.0002,
+  "seed": 3407,
+  "num_epochs": 1,
   "lora_r": 16,
   "lora_alpha": 16,
   "lora_dropout": 0,
-  "seed": 3407,
   "held_out_excluded": true,
   "qLoRA": false,
   "precision": "bf16",
+  "trl_version": "0.22.2",
+  "transformers_version": "5.2.0",
+  "torch_version": "2.11.0",
+  "torchvision_version": "0.26.0",
+  "torchaudio_version": "2.11.0",
+  "torchao_version": "0.18.0",
+  "unsloth_version": "2026.12.8",
+  "unsloth_zoo_version": "2026.12.6",
   "estimated_cost_usd": 1.0,
-  "dependency_fix": "torchao==0.16.0",
+  "dependency_fix": "torch2.11.0/torchao0.18.0",
+  "ncr_issue": "https://github.com/n1ywb-1/ucblogo-copilot/issues/78",
   "attempts": [
     {
       "job_id": "6b1fea75cc12545d656a6da9",
@@ -29,9 +39,19 @@
       "root_cause": "torchao incompatible with pinned torch 2.8.0"
     },
     {
+      "job_id": "6b1feb28cc12545d656a6fdf",
+      "status": "CANCELED",
+      "root_cause": "Namespace typo n1yyb-1 prevented GPU startup"
+    },
+    {
       "job_id": "6b1feb4ccc12545d656a7066",
       "status": "ERROR",
       "root_cause": "TRL SFTTrainer rejected tokenizer argument"
+    },
+    {
+      "job_id": "6b1ff3a5cc12545d656a9091",
+      "status": "ERROR",
+      "root_cause": "TRL SFTTrainer rejected dataset_text_field argument"
     }
   ]
 }
