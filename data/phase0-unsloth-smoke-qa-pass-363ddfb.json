@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "qa_verifier": "Development QA",
+  "qa_timestamp": "2026-12-14T19:25:17Z",
+  "qa_agent_id": "52a5a9ad-ba8f-4a46-ad5f-50c9d519ab1e",
+  "script_sha256": "97b8ec3f2582cd43bdd73ac60113bf65ebc7f1c834124a50928a19ed7f005bf1",
+  "jobctl_sha256": "bf04297001b0233ec0645e692d0e0701a6c17f467257a24c31f73213e32832e0",
+  "manifest_sha256": "3773530be5ff26a9e08965f35b3c121ee964e3676b0ec58e072682fc9a5373b5",
+  "dataset": "n1ywb-1/ucblogo-4b-phase0-smoke-v1",
+  "dataset_sha256": "e325247d900b741dbbbd2bbf65434640abc72cfce8a7c810d1666ac40b92f03f",
+  "base_model": "unsloth/Qwen3.5-4B",
+  "base_model_revision": "3764fa359b9082ea5a1e4a5e3ac3aaf6e9671636",
+  "output_repo": "n1ywb-1/ucblogo-4b-phase0-smoke-v1-adapter",
+  "hardware_flavor": "a10g-small",
+  "timeout": "1h",
+  "dry_run_passed": true,
+  "independent_qa": true,
+  "andon_clear": true,
+  "package_commit": "363ddfbdcf413ea5a1182eb9a3c58f0bfe3ab4fd",
+  "package_worktree_clean": true,
+  "public_script_commit": "5d4989c3eac9e7615d8e32a5ca69d779033da9fc",
+  "public_manifest_commit": "5d4989c3eac9e7615d8e32a5ca69d779033da9fc",
+  "public_jobctl_commit": "5d4989c3eac9e7615d8e32a5ca69d779033da9fc",
+  "andon_issue": "https://github.com/n1ywb-1/ucblogo-copilot/issues/78",
+  "validation": [
+    "Strict mypy passed for four Python files",
+    "14 focused tests passed",
+    "Controller validation and 114-package target resolution passed",
+    "Exact public parity and Hugging Face dry-run passed"
+  ],
+  "correction": "The nested text tokenizer is used so TRL 0.22.2 selects DataCollatorForLanguageModeling instead of its vision collator.",
+  "residual_risk": "Live GPU trainer startup, bf16 execution, and adapter publication remain unverified until a paid Job runs."
+}
