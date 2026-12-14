@@ -2,7 +2,7 @@
   "schema_version": 1,
   "run_type": "smoke-only",
   "provider": "hugging-face-jobs",
-  "script_sha256": "a7b006a6df4cfb8ee7b5d7a0d9e44ad4bd9899f0b431942181256a64268e39d4",
+  "script_sha256": "97b8ec3f2582cd43bdd73ac60113bf65ebc7f1c834124a50928a19ed7f005bf1",
   "jobctl_sha256": "bf04297001b0233ec0645e692d0e0701a6c17f467257a24c31f73213e32832e0",
   "hardware_flavor": "a10g-small",
   "timeout": "1h",
