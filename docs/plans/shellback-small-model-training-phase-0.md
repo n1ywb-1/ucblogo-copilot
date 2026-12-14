@@ -517,7 +517,7 @@ No model endpoint should be required for unit tests.
 
 ### 5. Benchmark Preparation
 
-After capture is stable:
+After capture is stable, the next post-training phase shall:
 
 - compare each small local Ollama model against its pre/post-training baseline;
 - measure pass@1 and pass@k on the frozen held-out suite;
@@ -531,7 +531,73 @@ After capture is stable:
 - keep RTFM-assisted core examples in a named, reviewed slice with source
   citations and a count fixed in the dataset manifest.
 
-Training and hyperparameter selection are out of scope for this phase.
+### 6. Cloud GGUF Export And Publication
+
+Future GPU-backed post-training jobs shall publish the exact reproducible
+training result and an Ollama-ready derivative as separate artifacts. The
+training Job shall not be considered complete merely because it uploaded a PEFT
+LoRA adapter.
+
+The cloud Job shall:
+
+1. publish the raw LoRA adapter, configuration, tokenizer/processor files, and
+   exact base-model revision;
+2. merge the LoRA into the exact base checkpoint and publish or retain the
+   merged checkpoint needed to reproduce the conversion;
+3. convert the merged checkpoint with a pinned llama.cpp revision and pinned
+   conversion command to an unquantized or target-format GGUF;
+4. quantize the GGUF with the reviewed quantization name and pinned quantizer
+   version;
+5. verify that the final GGUF contains the expected architecture, context
+   metadata, chat template, tokenizer, projector requirements, and parameter
+   shape;
+6. compute and publish SHA-256 values for the raw adapter, merged artifact,
+   intermediate GGUF when retained, final quantized GGUF, and conversion
+   metadata;
+7. perform a no-training inference smoke test of the final GGUF in the cloud
+   Job environment, including an executable UCBLogo prompt, before publication
+   is marked complete; and
+8. publish a model card and release manifest identifying the training dataset
+   SHA-256, base-model revision, LoRA configuration, quantization, conversion
+   tool revisions, commands, licenses, known limitations, and benchmark entry
+   point.
+
+The Job plan shall budget GPU time, CPU conversion time, disk space, upload
+time, and peak memory for merge, conversion, quantization, validation, and
+publication. A 4B merged checkpoint and related GGUF artifacts can require
+substantially more local Job storage than the raw adapter, so export capacity
+shall be verified before a paid launch is approved. Training timeout and export
+timeout shall be recorded independently when the provider supports separate
+limits.
+
+Build and conversion concurrency shall be explicit in the recorded command.
+The current local host is observed to be memory-bandwidth bound, so local
+preparation shall default to one compiler or conversion worker; parallel local
+work shall require paired evidence that it improves wall time without creating
+memory pressure. Cloud concurrency remains separately measurable and shall not
+inherit the local assumption.
+
+Ollama delivery shall consume the final GGUF directly. It shall not depend on
+an `ADAPTER` Modelfile directive because Ollama support for loading PEFT
+adapters is not a stable deployment contract. The raw LoRA remains the
+reproducible fine-tuning artifact; the merged quantized GGUF is the local
+benchmark and distribution artifact.
+
+The paid-run success gate shall require all of the following:
+
+- exact training package and public staging parity;
+- successful training and terminal Job status;
+- raw adapter and final GGUF both present in their recorded revisions;
+- independently verified artifact hashes;
+- final-GGUF load and inference smoke-test evidence;
+- no unresolved export, quantization, publication, or model-identity defect;
+- a fresh benchmark comparison against the pinned pretraining baseline; and
+- human review of the artifact identities before the derivative is promoted.
+
+Skill and operational automation updates for this GGUF export path are
+deferred until the next phase is executed and the exact cloud conversion tool
+chain has been proven. This plan change authorizes neither a new paid Job nor
+a change to existing training or benchmark skills.
 
 ### Role Architecture
 
