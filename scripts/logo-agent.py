@@ -37,6 +37,11 @@ DEFAULT_TOP_P = 0.9
 DEFAULT_NUM_CTX = 8192
 DEFAULT_NUM_PREDICT = 512
 SOURCE_NUM_PREDICT = 512
+DEFAULT_MODEL_CONFIG_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "config"
+    / "ollama-model-settings.json"
+)
 
 DANGEROUS_LOGO_WORDS = (
     "close",
@@ -79,6 +84,16 @@ _DANGEROUS_LOGO_WORD_PATTERN = re.compile(
 
 JsonObject: TypeAlias = dict[str, object]
 ToolCall: TypeAlias = tuple[str, JsonObject]
+
+
+@dataclass(frozen=True)
+class ModelRequestSettings:
+    """Request defaults loaded for one Ollama model."""
+
+    temperature: float
+    top_p: float
+    num_ctx: int
+    num_predict: int
 
 
 @dataclass(frozen=True)
@@ -2335,6 +2350,114 @@ def execute_terminal_logo(
     )
 
 
+def resolve_model_request_settings(
+    model: str,
+    explicit_temperature: float | None,
+    explicit_top_p: float | None,
+    explicit_num_ctx: int | None,
+    explicit_num_predict: int | None,
+    config_path: Path,
+) -> ModelRequestSettings:
+    """Resolve request settings from JSON, model overrides, and CLI values."""
+    try:
+        payload = json.loads(config_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Invalid model settings JSON in {config_path}: {exc}"
+        ) from exc
+    if not isinstance(payload, dict):
+        raise ValueError(
+            f"Model settings in {config_path} must be a JSON object."
+        )
+    models = payload.get("models")
+    if not isinstance(models, dict):
+        raise ValueError(
+            f"Model settings in {config_path} must contain a models object."
+        )
+    default_settings = payload.get("default")
+    if not isinstance(default_settings, dict):
+        raise ValueError(
+            f"Model settings in {config_path} must contain a default object."
+        )
+
+    selected = dict(default_settings)
+    model_settings = models.get(model)
+    if isinstance(model_settings, dict):
+        selected.update(model_settings)
+
+    if "temperature" not in selected:
+        selected["temperature"] = DEFAULT_TEMPERATURE
+    if "top_p" not in selected:
+        selected["top_p"] = DEFAULT_TOP_P
+    if "num_ctx" not in selected:
+        selected["num_ctx"] = DEFAULT_NUM_CTX
+    if "num_predict" not in selected:
+        selected["num_predict"] = DEFAULT_NUM_PREDICT
+
+    temperature = selected.get("temperature")
+    top_p = selected.get("top_p")
+    num_ctx = selected.get("num_ctx")
+    num_predict = selected.get("num_predict")
+    if (
+        not isinstance(temperature, (int, float))
+        or isinstance(temperature, bool)
+        or not isinstance(top_p, (int, float))
+        or isinstance(top_p, bool)
+        or not isinstance(num_ctx, int)
+        or isinstance(num_ctx, bool)
+        or num_ctx <= 0
+        or not isinstance(num_predict, int)
+        or isinstance(num_predict, bool)
+        or num_predict <= 0
+    ):
+        raise ValueError(
+            f"Model settings in {config_path} contain invalid request values."
+        )
+
+    resolved_temperature = (
+        explicit_temperature
+        if explicit_temperature is not None
+        else float(temperature)
+    )
+    resolved_top_p = (
+        explicit_top_p
+        if explicit_top_p is not None
+        else float(top_p)
+    )
+    resolved_num_ctx = (
+        explicit_num_ctx
+        if explicit_num_ctx is not None
+        else num_ctx
+    )
+    resolved_num_predict = (
+        explicit_num_predict
+        if explicit_num_predict is not None
+        else num_predict
+    )
+    return ModelRequestSettings(
+        temperature=resolved_temperature,
+        top_p=resolved_top_p,
+        num_ctx=resolved_num_ctx,
+        num_predict=resolved_num_predict,
+    )
+
+
+def resolve_model_num_ctx(
+    model: str,
+    explicit_num_ctx: int | None,
+    config_path: Path,
+) -> int:
+    """Resolve only context for compatibility with focused callers/tests."""
+    return resolve_model_request_settings(
+        model,
+        None,
+        None,
+        explicit_num_ctx,
+        None,
+        config_path,
+    ).num_ctx
+
+
 def resolve_ollama_api(
     ollama_api: str,
     verbosity: str,
@@ -3076,20 +3199,29 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--temperature",
         type=float,
-        default=DEFAULT_TEMPERATURE,
-        help=f"Ollama sampling temperature (default: {DEFAULT_TEMPERATURE}).",
+        default=None,
+        help="Ollama sampling temperature (overrides model config).",
     )
     parser.add_argument(
         "--top-p",
         type=float,
-        default=DEFAULT_TOP_P,
-        help=f"Ollama nucleus sampling value (default: {DEFAULT_TOP_P}).",
+        default=None,
+        help="Ollama nucleus sampling value (overrides model config).",
     )
     parser.add_argument(
         "--num-ctx",
         type=int,
-        default=DEFAULT_NUM_CTX,
-        help=f"Ollama context window size (default: {DEFAULT_NUM_CTX}).",
+        default=None,
+        help=(
+            "Ollama context window size "
+            "(overrides model-config/default context selection)."
+        ),
+    )
+    parser.add_argument(
+        "--model-config",
+        type=Path,
+        default=DEFAULT_MODEL_CONFIG_PATH,
+        help=f"Model settings JSON (default: {DEFAULT_MODEL_CONFIG_PATH}).",
     )
     parser.add_argument(
         "--num-predict",
@@ -3236,11 +3368,17 @@ def main() -> int:
         raise SystemExit("--logo-timeout must be greater than zero.")
     if args.ollama_timeout <= 0:
         raise SystemExit("--ollama-timeout must be greater than zero.")
-    if not 0.0 <= args.temperature <= 2.0:
+    if (
+        args.temperature is not None
+        and not 0.0 <= args.temperature <= 2.0
+    ):
         raise SystemExit("--temperature must be from 0.0 through 2.0.")
-    if not 0.0 < args.top_p <= 1.0:
+    if (
+        args.top_p is not None
+        and not 0.0 < args.top_p <= 1.0
+    ):
         raise SystemExit("--top-p must be greater than 0.0 and at most 1.0.")
-    if args.num_ctx <= 0:
+    if args.num_ctx is not None and args.num_ctx <= 0:
         raise SystemExit("--num-ctx must be greater than zero.")
     if args.num_predict is not None and args.num_predict <= 0:
         raise SystemExit("--num-predict must be greater than zero.")
@@ -3249,13 +3387,21 @@ def main() -> int:
     except ValueError as exc:
         raise SystemExit(f"Invalid --ollama-url: {exc}") from exc
 
-    num_predict = args.num_predict
-    if num_predict is None:
-        num_predict = (
-            SOURCE_NUM_PREDICT
-            if args.verbosity == "source"
-            else DEFAULT_NUM_PREDICT
+    try:
+        model_settings = resolve_model_request_settings(
+            args.model,
+            args.temperature,
+            args.top_p,
+            args.num_ctx,
+            args.num_predict,
+            args.model_config.expanduser(),
         )
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Invalid --model-config: {exc}") from exc
+    effective_temperature = model_settings.temperature
+    effective_top_p = model_settings.top_p
+    effective_num_ctx = model_settings.num_ctx
+    effective_num_predict = model_settings.num_predict
 
     trajectory_file = (
         Path(args.trajectory_file).expanduser()
@@ -3340,8 +3486,9 @@ def main() -> int:
         f"| Max turns: {MAX_RETRIES}"
     )
     print(
-        f"Ollama: temperature={args.temperature}, top_p={args.top_p}, "
-        f"num_ctx={args.num_ctx}, num_predict={num_predict}"
+        f"Ollama: temperature={effective_temperature}, "
+        f"top_p={effective_top_p}, num_ctx={effective_num_ctx}, "
+        f"num_predict={effective_num_predict}"
     )
     startup_ollama_api = resolve_ollama_api(
         args.ollama_api,
@@ -3408,7 +3555,7 @@ def main() -> int:
     while True:
         current_prompt: PromptSpec | None = None
         effective_verbosity = args.verbosity
-        effective_num_predict = num_predict
+        effective_num_predict = model_settings.num_predict
         effective_tag = args.dataset_tag
         if batch_prompt_specs:
             if batch_prompt_index >= len(batch_prompt_specs):
@@ -3420,12 +3567,6 @@ def main() -> int:
                 if current_prompt.verbosity is not None
                 else args.verbosity
             )
-            if args.num_predict is None:
-                effective_num_predict = (
-                    SOURCE_NUM_PREDICT
-                    if effective_verbosity == "source"
-                    else DEFAULT_NUM_PREDICT
-                )
             effective_tag = (
                 current_prompt.tag
                 if current_prompt.tag is not None
@@ -3502,9 +3643,9 @@ def main() -> int:
                         think=args.think,
                         ollama_url=effective_ollama_url,
                         timeout_seconds=args.ollama_timeout,
-                        temperature=args.temperature,
-                        top_p=args.top_p,
-                        num_ctx=args.num_ctx,
+                        temperature=effective_temperature,
+                        top_p=effective_top_p,
+                        num_ctx=effective_num_ctx,
                         num_predict=effective_num_predict,
                         generate_stop=args.generate_stop,
                     )
@@ -3515,9 +3656,9 @@ def main() -> int:
                         think=args.think,
                         ollama_url=effective_ollama_url,
                         timeout_seconds=args.ollama_timeout,
-                        temperature=args.temperature,
-                        top_p=args.top_p,
-                        num_ctx=args.num_ctx,
+                        temperature=effective_temperature,
+                        top_p=effective_top_p,
+                        num_ctx=effective_num_ctx,
                         num_predict=effective_num_predict,
                     )
             except OllamaError as exc:
@@ -3790,9 +3931,9 @@ def main() -> int:
                 verbosity=effective_verbosity,
                 think=args.think,
                 include_thinking=args.include_thinking,
-                temperature=args.temperature,
-                top_p=args.top_p,
-                num_ctx=args.num_ctx,
+                temperature=effective_temperature,
+                top_p=effective_top_p,
+                num_ctx=effective_num_ctx,
                 num_predict=effective_num_predict,
                 messages=messages,
                 tracker=tracker,

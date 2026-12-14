@@ -60,6 +60,10 @@ write_context_chart = cast(
     Callable[[Path, list[dict[str, object]]], tuple[Path, Path]],
     namespace["write_context_chart"],
 )
+resolve_tuning_request_settings = cast(
+    Callable[..., tuple[float, float, int, int]],
+    namespace["resolve_tuning_request_settings"],
+)
 
 
 class TuneOllamaLogoTests(unittest.TestCase):
@@ -85,10 +89,12 @@ class TuneOllamaLogoTests(unittest.TestCase):
         runs = cast(int, getattr(config, "runs"))
         prompt = cast(str, getattr(config, "prompt"))
         dry_run = cast(bool, getattr(config, "dry_run"))
+        num_ctx = cast(int, getattr(config, "num_ctx"))
         self.assertEqual(model, MODEL)
         self.assertEqual(runs, 3)
         self.assertEqual(prompt, "print hello world")
         self.assertFalse(dry_run)
+        self.assertEqual(num_ctx, 4096)
 
     def test_parse_args_rejects_invalid_run_count(self) -> None:
         """Reject non-positive run counts."""
@@ -103,6 +109,51 @@ class TuneOllamaLogoTests(unittest.TestCase):
             getattr(config, "context_sweep"),
         )
         self.assertTrue(context_sweep)
+
+    def test_request_settings_use_config_and_explicit_override(self) -> None:
+        """Load 4B request defaults and permit explicit run values."""
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            config_path = Path(temporary_directory) / "ollama.json"
+            config_path.write_text(
+                json.dumps({
+                    "default": {
+                        "temperature": 0.05,
+                        "top_p": 0.9,
+                        "num_ctx": 8192,
+                        "num_predict": 512,
+                    },
+                    "models": {
+                        MODEL: {
+                            "temperature": 0.05,
+                            "top_p": 0.9,
+                            "num_ctx": 4096,
+                            "num_predict": 512,
+                        },
+                    },
+                }),
+                encoding="utf-8",
+            )
+            settings = resolve_tuning_request_settings(
+                MODEL,
+                MODEL,
+                None,
+                None,
+                None,
+                None,
+                config_path,
+            )
+            override_settings = resolve_tuning_request_settings(
+                MODEL,
+                MODEL,
+                0.2,
+                0.8,
+                2048,
+                256,
+                config_path,
+            )
+
+        self.assertEqual(settings, (0.05, 0.9, 4096, 512))
+        self.assertEqual(override_settings, (0.2, 0.8, 2048, 256))
 
     def test_parse_args_accepts_four_thread_variant(self) -> None:
         """Derive the 4-thread model name from hardware direction."""
@@ -126,6 +177,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
                 output_root=Path(temporary_directory),
                 dry_run=False,
                 context_sweep=False,
+                model_config_path=Path("/tmp/ollama.json"),
                 summarize_run=None,
                 agent_path=Path("/tmp/logo-agent.py"),
                 temperature=0.05,
@@ -193,6 +245,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
             output_root=Path("/tmp/tuning"),
             dry_run=False,
             context_sweep=False,
+            model_config_path=Path("/tmp/ollama.json"),
             summarize_run=None,
             agent_path=Path("/tmp/logo-agent.py"),
             temperature=0.05,
@@ -256,6 +309,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
                 output_root=Path(temporary_directory),
                 dry_run=True,
                 context_sweep=False,
+                model_config_path=Path("/tmp/ollama.json"),
                 summarize_run=None,
                 agent_path=Path("/tmp/logo-agent.py"),
                 temperature=0.05,
@@ -354,6 +408,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
                 output_root=run_directory,
                 dry_run=False,
                 context_sweep=False,
+                model_config_path=Path("/tmp/ollama.json"),
                 summarize_run=None,
                 agent_path=Path("/tmp/logo-agent.py"),
                 temperature=0.05,

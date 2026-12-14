@@ -88,6 +88,10 @@ resolve_ollama_endpoint = cast(
     Callable[[str, str], str],
     namespace["resolve_ollama_endpoint"],
 )
+resolve_model_num_ctx = cast(
+    Callable[[str, int | None, Path], int],
+    namespace["resolve_model_num_ctx"],
+)
 normalize_ollama_url = cast(
     Callable[[str], str],
     namespace["normalize_ollama_url"],
@@ -967,6 +971,49 @@ class LogoAgentTests(unittest.TestCase):
         self.assertEqual(resolve_ollama_api("auto", "terse"), "chat")
         self.assertEqual(resolve_ollama_api("chat", "source"), "chat")
         self.assertEqual(resolve_ollama_api("generate", "terse"), "generate")
+
+    def test_model_config_uses_model_context_and_explicit_override(self) -> None:
+        """Load model-specific context from JSON and prefer explicit CLI."""
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            config_path = Path(temporary_directory) / "ollama.json"
+            config_path.write_text(
+                json.dumps({
+                    "default": {"num_ctx": 8192},
+                    "models": {
+                        "worker-model": {"num_ctx": 4096},
+                    },
+                }),
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                resolve_model_num_ctx(
+                    "worker-model",
+                    None,
+                    config_path,
+                ),
+                4096,
+            )
+            self.assertEqual(
+                resolve_model_num_ctx(
+                    "worker-model",
+                    2048,
+                    config_path,
+                ),
+                2048,
+            )
+        repository_config = (
+            Path(__file__).resolve().parent.parent
+            / "config"
+            / "ollama-model-settings.json"
+        )
+        self.assertEqual(
+            resolve_model_num_ctx(
+                "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL",
+                None,
+                repository_config,
+            ),
+            4096,
+        )
 
     def test_resolve_ollama_endpoint_replaces_chat_suffix(self) -> None:
         """Derive the generate endpoint without changing the Ollama host."""

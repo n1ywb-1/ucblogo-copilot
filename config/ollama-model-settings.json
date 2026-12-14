@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "default": {
+    "temperature": 0.05,
+    "top_p": 0.9,
+    "num_ctx": 8192,
+    "num_predict": 512
+  },
+  "models": {
+    "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL": {
+      "temperature": 0.05,
+      "top_p": 0.9,
+      "num_ctx": 4096,
+      "num_predict": 512
+    }
+  }
+}

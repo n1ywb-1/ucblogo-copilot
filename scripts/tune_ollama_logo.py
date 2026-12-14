@@ -26,6 +26,11 @@ MODEL = "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL"
 PROMPT = "print hello world"
 OLLAMA_URL = "http://127.0.0.1:11434"
 LEDGER_SCHEMA_VERSION = 1
+DEFAULT_MODEL_CONFIG_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "config"
+    / "ollama-model-settings.json"
+)
 JsonObject: TypeAlias = dict[str, object]
 
 
@@ -42,6 +47,7 @@ class TuningConfig:
     output_root: Path
     dry_run: bool
     context_sweep: bool
+    model_config_path: Path
     summarize_run: Path | None
     agent_path: Path
     temperature: float
@@ -572,6 +578,82 @@ def write_summary(run_directory: Path, config: TuningConfig) -> Path:
     return summary_path
 
 
+def resolve_tuning_request_settings(
+    candidate_model: str,
+    base_model: str,
+    explicit_temperature: float | None,
+    explicit_top_p: float | None,
+    explicit_num_ctx: int | None,
+    explicit_num_predict: int | None,
+    config_path: Path,
+) -> tuple[float, float, int, int]:
+    """Resolve tuning request values from config and explicit overrides."""
+    try:
+        payload = json.loads(config_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Invalid model settings JSON in {config_path}: {exc}"
+        ) from exc
+    if not isinstance(payload, dict):
+        raise ValueError(
+            f"Model settings in {config_path} must be a JSON object."
+        )
+    models = payload.get("models")
+    defaults = payload.get("default")
+    if not isinstance(models, dict) or not isinstance(defaults, dict):
+        raise ValueError(
+            f"Model settings in {config_path} require default and models objects."
+        )
+    selected = dict(defaults)
+    for model_name in (candidate_model, base_model):
+        model_settings = models.get(model_name)
+        if isinstance(model_settings, dict):
+            selected.update(model_settings)
+
+    if "temperature" not in selected:
+        selected["temperature"] = 0.05
+    if "top_p" not in selected:
+        selected["top_p"] = 0.9
+    if "num_ctx" not in selected:
+        selected["num_ctx"] = 8192
+    if "num_predict" not in selected:
+        selected["num_predict"] = 512
+
+    temperature = selected.get("temperature")
+    top_p = selected.get("top_p")
+    num_ctx = selected.get("num_ctx")
+    num_predict = selected.get("num_predict")
+    if (
+        not isinstance(temperature, (int, float))
+        or isinstance(temperature, bool)
+        or not isinstance(top_p, (int, float))
+        or isinstance(top_p, bool)
+        or not isinstance(num_ctx, int)
+        or isinstance(num_ctx, bool)
+        or num_ctx <= 0
+        or not isinstance(num_predict, int)
+        or isinstance(num_predict, bool)
+        or num_predict <= 0
+    ):
+        raise ValueError(
+            f"Model settings in {config_path} contain invalid request values."
+        )
+    return (
+        explicit_temperature
+        if explicit_temperature is not None
+        else float(temperature),
+        explicit_top_p
+        if explicit_top_p is not None
+        else float(top_p),
+        explicit_num_ctx
+        if explicit_num_ctx is not None
+        else num_ctx,
+        explicit_num_predict
+        if explicit_num_predict is not None
+        else num_predict,
+    )
+
+
 def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
     """Parse hardware-tuning command-line options."""
     parser = argparse.ArgumentParser(
@@ -626,6 +708,12 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         help=f"Source GGUF model (default: {MODEL}).",
     )
     parser.add_argument(
+        "--model-config",
+        type=Path,
+        default=DEFAULT_MODEL_CONFIG_PATH,
+        help=f"Model settings JSON (default: {DEFAULT_MODEL_CONFIG_PATH}).",
+    )
+    parser.add_argument(
         "--num-thread",
         type=int,
         default=None,
@@ -634,37 +722,43 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
     parser.add_argument(
         "--temperature",
         type=float,
-        default=0.05,
-        help="Fixed baseline temperature (default: 0.05).",
+        default=None,
+        help="Fixed baseline temperature (overrides model config).",
     )
     parser.add_argument(
         "--top-p",
         type=float,
-        default=0.9,
-        help="Fixed baseline top-p (default: 0.9).",
+        default=None,
+        help="Fixed baseline top-p (overrides model config).",
     )
     parser.add_argument(
         "--num-ctx",
         type=int,
-        default=8192,
-        help="Fixed baseline context window (default: 8192).",
+        default=None,
+        help="Fixed baseline context window (overrides model config).",
     )
     parser.add_argument(
         "--num-predict",
         type=int,
-        default=512,
-        help="Fixed baseline output token limit (default: 512).",
+        default=None,
+        help="Fixed baseline output token limit (overrides model config).",
     )
     args = parser.parse_args(argv)
     if args.runs <= 0:
         parser.error("--runs must be greater than zero.")
-    if not 0.0 <= args.temperature <= 2.0:
+    if (
+        args.temperature is not None
+        and not 0.0 <= args.temperature <= 2.0
+    ):
         parser.error("--temperature must be from 0.0 through 2.0.")
-    if not 0.0 < args.top_p <= 1.0:
+    if (
+        args.top_p is not None
+        and not 0.0 < args.top_p <= 1.0
+    ):
         parser.error("--top-p must be greater than 0.0 and at most 1.0.")
-    if args.num_ctx <= 0:
+    if args.num_ctx is not None and args.num_ctx <= 0:
         parser.error("--num-ctx must be greater than zero.")
-    if args.num_predict <= 0:
+    if args.num_predict is not None and args.num_predict <= 0:
         parser.error("--num-predict must be greater than zero.")
     if args.num_thread is not None and args.num_thread <= 0:
         parser.error("--num-thread must be greater than zero.")
@@ -678,6 +772,23 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         if args.num_thread is not None
         else MODEL
     )
+    try:
+        (
+            temperature,
+            top_p,
+            num_ctx,
+            num_predict,
+        ) = resolve_tuning_request_settings(
+            candidate_model,
+            args.base_model,
+            args.temperature,
+            args.top_p,
+            args.num_ctx,
+            args.num_predict,
+            args.model_config.expanduser(),
+        )
+    except (OSError, ValueError) as exc:
+        parser.error(f"Invalid --model-config: {exc}")
     return TuningConfig(
         model=candidate_model,
         base_model=args.base_model,
@@ -689,11 +800,12 @@ def parse_args(argv: Sequence[str] | None = None) -> TuningConfig:
         dry_run=args.dry_run,
         context_sweep=args.context_sweep,
         summarize_run=args.summarize_run,
+        model_config_path=args.model_config.expanduser(),
         agent_path=args.agent_path.expanduser(),
-        temperature=args.temperature,
-        top_p=args.top_p,
-        num_ctx=args.num_ctx,
-        num_predict=args.num_predict,
+        temperature=temperature,
+        top_p=top_p,
+        num_ctx=num_ctx,
+        num_predict=num_predict,
     )
 
 
