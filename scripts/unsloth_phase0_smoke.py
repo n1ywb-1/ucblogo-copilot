@@ -28,7 +28,7 @@ import os
 import sys
 from collections.abc import Iterable
 from pathlib import Path
-from typing import Sequence
+from typing import Protocol, Sequence, cast
 
 
 DATASET_ID = "n1ywb-1/ucblogo-4b-phase0-smoke-v1"
@@ -95,6 +95,32 @@ def validate_smoke_dataset_rows(
             "Dataset split counts differ from the frozen smoke suite.",
         )
     return split_counts
+
+
+class TextProcessingClass(Protocol):
+    """Minimal tokenizer surface used before and during SFT."""
+
+    def apply_chat_template(
+        self,
+        messages: object,
+        **kwargs: object,
+    ) -> object:
+        """Render or tokenize one chat conversation."""
+
+
+def select_text_processing_class(
+    processing_class: object,
+) -> TextProcessingClass:
+    """Return the tokenizer nested in a multimodal processor, if present."""
+    nested_tokenizer: object | None = getattr(
+        processing_class,
+        "tokenizer",
+        None,
+    )
+    return cast(
+        TextProcessingClass,
+        nested_tokenizer or processing_class,
+    )
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -221,6 +247,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         load_in_4bit=False,
         load_in_16bit=True,
     )
+    text_processing_class = select_text_processing_class(tokenizer)
     model = FastLanguageModel.get_peft_model(
         model,
         r=args.lora_r,
@@ -258,7 +285,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "role": "user" if role == "human" else "assistant",
                 "content": value,
             })
-        text = tokenizer.apply_chat_template(
+        text = text_processing_class.apply_chat_template(
             conversation,
             tokenize=False,
             add_generation_prompt=False,
@@ -272,7 +299,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     output_dir.mkdir(parents=True, exist_ok=True)
     trainer = SFTTrainer(
         model=model,
-        processing_class=tokenizer,
+        processing_class=text_processing_class,
         train_dataset=formatted,
         args=SFTConfig(
             output_dir=str(output_dir),
