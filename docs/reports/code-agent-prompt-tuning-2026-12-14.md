@@ -351,3 +351,108 @@ public package identity is revalidated.
 - Obtain fresh human approval for one fifth paid retry.
 - Preserve the deferred issue closure until a successful live run and
   independent review pass.
+
+## Session Retrospective: Post-Commit Review and Manifest Refresh
+
+### Outcome
+
+- Independent code review completed for commit `21e4579`.
+- Independent QA completed and passed unit, strict typing, Markdown, CLI
+  syntax, representative benchmark, worktree, and package-pin checks.
+- Commit `dc82244` completed the submit-gate handoff and worktree anchor.
+- A follow-up commit `ccac8af` recorded package submit-gate evidence.
+- The pending manifest and retrospective updates are now the only tracked
+  host-side work beyond the existing dirty `ucblogo-code` submodule.
+
+### Repository State
+
+At the start of this final append:
+
+- HEAD before the pending retrospective commit: `dc82244`
+- Branch: `main`
+- Tracking: `main` is 30 commits ahead of `origin/main`
+- Pending tracked files:
+  `config/phase0-unsloth-smoke-job.json` and this report
+- Untracked: `ucblogo-code/`
+- Submodule: modified; no submodule commit was created
+- Package identity: the pending manifest Jobctl SHA matches the live
+  `scripts/unsloth_jobctl.py` hash
+
+Unsaved editor buffers cannot be established from Git evidence.
+
+### QA And Review
+
+- Unit tests:
+  `python3 -m unittest scripts/testcodeagent.py` passed 12 tests.
+- Strict mypy:
+  `scripts/code-agent.py`, `scripts/testcodeagent.py`, and
+  `scripts/tunecodeagent.py` passed with no issues.
+- Package tests:
+  `scripts/testunslothsmoke.py` and `scripts/testunslothjobctl.py`
+  passed during the first validation run and exposed stale temporary-worktree
+  fixtures later.
+- Package validator:
+  `scripts/unsloth_jobctl.py validate` returned a valid package for the
+  matching script and manifest hashes.
+- CLI smoke:
+  the hybrid JavaScript wait function passed Node module syntax checking.
+- Markdown:
+  the skill and report passed the whitespace normalizer.
+
+### Defects And Decisions
+
+**Observed:** The code-agent benchmark median implementation selects the upper
+middle value for even-sized lists.
+
+**Resolution status:** Blocked. This is a measurement defect, not a resolved
+benchmark result.
+
+**Observed:** HTML/CSS benchmark entries do not invoke an HTML/CSS parser.
+
+**Resolution status:** Blocked. Substring checks alone cannot establish valid
+markup or CSS.
+
+**Observed:** Benchmark pass criteria do not execute tiny C++, Python,
+JavaScript, or DOM behavior.
+
+**Resolution status:** Blocked. Substring and syntax checks are insufficient
+behavioral evidence.
+
+**Observed:** Ollama response reads can raise `IncompleteRead` or
+`UnicodeDecodeError` outside the current controlled error envelope.
+
+**Resolution status:** Blocked. Add a narrow read/decode exception conversion
+and focused tests before the next agent revision.
+
+**Observed:** The work-in-progress submit-gate test fixture used temporary
+paths outside the repository and stale Jobctl hashes.
+
+**Resolution status:** Blocked until the fixture and package identity are
+revalidated in a bounded follow-up commit.
+
+### NCR Coverage
+
+- Canonical submit-gate issue:
+  [n1ywb-1/ucblogo-copilot#78](https://github.com/n1ywb-1/ucblogo-copilot/issues/78)
+  remains open and labeled `ncr`.
+- Code-agent benchmark and response-read issue:
+  [n1ywb-1/ucblogo-copilot#80](https://github.com/n1ywb-1/ucblogo-copilot/issues/80)
+  is open and labeled `ncr`.
+- Both defects remain `BLOCKED_ANDON` until exact correction and independent
+  validation evidence are recorded.
+
+### Andon
+
+No paid Job was submitted. No successful adapter run was published. No
+correction was applied after independent review during this retrospective
+session, because the requested work was commit-and-handoff, not code repair.
+
+### Next State
+
+- Commit this report and the manifest hash update now.
+- Fix issue #80 in a bounded implementation commit.
+- Rework package test fixtures and stale package identity in issue #78.
+- Re-run independent code review and Development QA after each corrective
+  commit.
+- Obtain human approval before another paid Hugging Face Job or package
+  publication.
