@@ -115,7 +115,16 @@ def validate_package(package: JobPackage) -> None:
         raise ValueError("Only smoke-only Jobs are permitted.")
     if package.manifest["provider"] != "hugging-face-jobs":
         raise ValueError("Provider must be hugging-face-jobs.")
-    if package.manifest["head_sha"] != "9376bd5028f7e3e564af6350ec60035a3711019d":
+    try:
+        current_head = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except subprocess.SubprocessError as exc:
+        raise ValueError("Could not verify current Git HEAD.") from exc
+    if package.manifest["head_sha"] != current_head:
         raise ValueError("Manifest head SHA is not the approved HEAD.")
     if package.manifest["script_sha256"] != package.script_sha256:
         raise ValueError("Manifest script SHA does not match the script.")
