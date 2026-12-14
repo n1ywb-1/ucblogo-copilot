@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import tempfile
@@ -18,6 +19,7 @@ from logo_roles import (  # noqa: E402
     Role,
     build_system_messages,
     load_role_config,
+    load_prompts,
 )
 
 
@@ -205,7 +207,60 @@ class LogoRolesTests(unittest.TestCase):
 
         self.assertEqual(teacher.prompt_profile, "full")
         self.assertEqual(student.prompt_profile, "none")
+        self.assertEqual(
+            student.ollama_url,
+            "http://127.0.0.1:11434",
+        )
         self.assertIsNone(student.system_prompt)
+
+    def test_phase0_calibration_suite_is_frozen_and_executable(self) -> None:
+        """Require 40 unique prompts, exact splits, and stdout oracles."""
+        repository_root = Path(__file__).resolve().parent.parent
+        suite_path = (
+            repository_root
+            / "config"
+            / "phase0-calibration-prompts.jsonl"
+        )
+        prompts = load_prompts(suite_path)
+
+        self.assertEqual(len(prompts), 40)
+        self.assertEqual(
+            len({prompt.prompt_id for prompt in prompts}),
+            40,
+        )
+        self.assertTrue(
+            all(prompt.expected_stdout is not None for prompt in prompts)
+        )
+        split_counts: dict[str, int] = {}
+        for prompt in prompts:
+            if prompt.split is not None:
+                split_counts[prompt.split] = (
+                    split_counts.get(prompt.split, 0) + 1
+                )
+        self.assertEqual(
+            split_counts,
+            {
+                "seed": 16,
+                "validation": 12,
+                "held-out": 12,
+            },
+        )
+
+        manifest_path = (
+            repository_root
+            / "config"
+            / "phase0-calibration-manifest.json"
+        )
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["suite_id"], "phase0-calibration-v1")
+        self.assertEqual(manifest["prompt_count"], 40)
+        self.assertEqual(manifest["split_counts"], split_counts)
+        suite_sha256 = hashlib.sha256(suite_path.read_bytes()).hexdigest()
+        self.assertEqual(manifest["suite_sha256"], suite_sha256)
+        self.assertTrue(
+            all(prompt.suite_id == "phase0-calibration-v1"
+                for prompt in prompts)
+        )
 
 
 if __name__ == "__main__":

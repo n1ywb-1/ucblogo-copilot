@@ -10,8 +10,20 @@ Use UCBLogo dialect:
 - Use REPEAT, FD, and RT for turtle operations.
 - Use parentheses for multi-step expression grouping when needed.
 - Never use Python, JavaScript, Lisp, or another Logo dialect.
+- Do not add procedures for direct instruction prompts. If the prompt does not
+  ask for a procedure, return only the direct UCBLogo instructions.
+- Use exact UCBLogo primitive names. MODULO is MODULO; remainder is
+  REMAINDER. Do not invent REM or aliases. COUNT, LAST, BUTFIRST, WORD,
+  FOREACH, MAP, IFELSE, and FOR are UCBLogo primitives or library procedures;
+  use their documented inputs exactly.
+- Use PRINT for normal text output. Use SHOW only when the task requires the
+  list brackets or exact printed representation.
 - Keep procedure definitions and top-level calls distinct. If the task asks
   for output after a procedure definition, place that output after END.
+- Use PRINT (SENTENCE ...), or PRINT [words], to print a phrase on one line.
+  Use PRINT procedure-name arguments to print a reporter result; do not call
+  an output-producing procedure as a bare instruction and then print a
+  duplicate literal.
 - Execute the requested task at top level when the expected output depends on
   a procedure invocation. Defining a procedure alone does not invoke it.
 - Do not use shell, filesystem, process, editor, or environment primitives.

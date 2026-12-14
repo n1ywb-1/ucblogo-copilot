@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "suite_id": "phase0-calibration-v1",
+  "suite_path": "phase0-calibration-prompts.jsonl",
+  "suite_sha256": "339358cc4f1d154d5ad81f680bd9bcddb986c79144305d7a529b7f87dc646cdb",
+  "prompt_count": 40,
+  "split_counts": {
+    "seed": 16,
+    "validation": 12,
+    "held-out": 12
+  },
+  "prompt_id_level_split": true,
+  "oracle_requirement": "Every prompt has expected_stdout.",
+  "profile_policy": {
+    "teacher": "full",
+    "student_primary": "none",
+    "student_diagnostic": "minimal"
+  }
+}
