@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "corpus_id": "phase0-teacher-seed-v1",
+  "suite_id": "phase0-calibration-v1",
+  "suite_sha256": "339358cc4f1d154d5ad81f680bd9bcddb986c79144305d7a529b7f87dc646cdb",
+  "calibration_manifest_sha256": "288c43f376f3974332fb2f9935318c859b3e4e919dd55573a0839e76ef12928f",
+  "source_trajectory": "/home/jeff/ucblogo-pipeline/logo-role-runs/teacher-20261214T073010Z/trajectories.jsonl",
+  "source_role": "teacher",
+  "source_profile": "full",
+  "target_profile": "none",
+  "held_out_excluded": true,
+  "record_count": 28,
+  "split_counts": {
+    "seed": 16,
+    "validation": 12
+  },
+  "corpus_sha256": "a402de79a3f023fa67e95e307c13bb8375d04ed3c07c4d5e0dbef3994550dfe3",
+  "corpus_path": "/home/jeff/ucblogo-copilot/data/phase0-teacher-seed-v1.jsonl"
+}
