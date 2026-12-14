@@ -59,3 +59,118 @@ models can change throughput. Report repeat rates with the same host state
 before interpreting small differences.
 
 <!-- Co-authored by GitHub Copilot. Scope: local code agent prompt tuning report. Active model and reasoning-effort setting unavailable. -->
+
+## Session Retrospective
+
+### Outcome
+
+- Completed local code-agent prompt tuning with a 100% pass rate for the final
+  hybrid variant.
+- Completed and committed a separate Unsloth/Hugging Face smoke-training
+  workflow, including public dataset export, job-controller hardening,
+  live Jet GPU failures and retries, exact public package parity, and a stopped
+  handoff.
+- Did not complete a successful fifth paid smoke Job, independent
+  human-approval artifact, or final issue closure.
+
+### Repository State
+
+- HEAD: `8f6e818d56526b1a788ac1cdd0f2275271758a87`
+- Branch: `main`
+- Tracking: `main` is 26 commits ahead of `origin/main`.
+- Unstaged: `scripts/unsloth_jobctl.py`
+- Untracked: `ucblogo-code/`
+- Submodule: `ucblogo-code` is modified; no source-submodule commit was created.
+- Uncommitted package change: submit-gate hardening in
+  `scripts/unsloth_jobctl.py`.
+- Unsaved editor buffers cannot be inferred from Git evidence.
+
+### QA And Review
+
+- Independent Development QA found the package locally consistent but blocked
+  final acceptance because exact live worktree, approval, and public-identity
+  evidence had drifted.
+- The corrected submit-gate code has focused unit and live `--dry-run`
+  evidence, but no fresh independent QA PASS or human approval artifact was
+  added for the latest live HEAD.
+- Strict package tests pass locally, but live paid Job retries remain
+  infrastructure-validation evidence only.
+
+### Defects And Decisions
+
+**Observed:** Early submit-gate work did not verify public script, Jobctl,
+manifest, and live Job state together.
+
+**Resolution status:** Partially resolved. Public parity and exact package
+hashes were later implemented and checked, but approval records and issue
+closure remain incomplete.
+
+**Work toward resolution:** Created bounded dataset/export, Jobctl, manifest,
+and public package files; ran live dry-runs; added terminal-job handling,
+seed-only filtering, exact runtime pins, and public revision checks.
+
+**Observed:** Several live Jobs failed for dependency and TRL API mismatches,
+including torch/torchao incompatibility and incompatible `tokenizer=`
+and `dataset_text_field=` constructor arguments.
+
+**Resolution status:** The first failures were diagnosed and subsequent
+package revisions fixed them locally, but no successful training run proves
+the final package.
+
+**Work toward resolution:** Pinned torch/torchao/TRL/runtime dependencies,
+updated `processing_class=`, moved `dataset_text_field` into `SFTConfig`,
+and bounded the smoke Job to 28 rows and exact seed/validation accounting.
+
+**Observed:** The submit gate accepted boolean QA/human evidence and did not
+atomically revalidate live state.
+
+**Resolution status:** Blocked for later hardening. The gate now binds
+script, Jobctl, manifest, public revision, HEAD, and approval fields, but
+independent signed evidence and server-side atomicity remain unavailable.
+
+**Work toward resolution:** Added exact SHA checks, public package downloads,
+active-Job checks, live dry-run verification, and a future-style approval
+artifact interface.
+
+### NCR Coverage
+
+Canonical issue [n1ywb-1/ucblogo-copilot#78](https://github.com/n1ywb-1/ucblogo-copilot/issues/78)
+remains open and is labeled `ncr`.
+
+Resolution status: `BLOCKED_ANDON`. The issue records deferred
+closure because the exact public/package identities and independent QA/human
+approval evidence are incomplete; no human closure has been recorded.
+
+No second canonical issue is needed unless later QA identifies a separate
+defect with independent impact.
+
+### Andon
+
+The package-submit process was stopped: no fifth paid Job was submitted, and
+no successful adapter repository was created. The active smoke Job work remains
+a blocked handoff, not a resolved training run.
+
+### Post-Retrospective Gate Defects
+
+**Observed:** A final pre-commit test rerun exposed two stale submit-gate test
+defects: the manifest test used a temporary script outside a Git worktree, and
+it expected an older Jobctl SHA.
+
+**Resolution status:** Blocked. These are test-harness/identity defects, not
+silent package PASS evidence.
+
+**Work toward resolution:** The focused gate tests need to use repository-root
+fixtures and derive the live Jobctl SHA rather than asserting stale constants.
+No submit or paid action is authorized until these tests pass and the exact
+public package identity is revalidated.
+
+### Next State
+
+- Commit the unstaged submit-gate update after the final package revision is
+  frozen.
+- Add independently signed QA PASS and human approval artifacts bound to exact
+  HEAD, script, Jobctl, manifest, public revisions, and Andon state.
+- Complete public revision parity and issue #78 evidence refresh.
+- Obtain fresh human approval for one fifth paid retry.
+- Preserve the deferred issue closure until a successful live run and
+  independent review pass.
