@@ -12,6 +12,11 @@ required Ollama setting. Do not edit
 [scripts/bootstrap_ollama.py](/home/jeff/ucblogo-copilot/scripts/bootstrap_ollama.py)
 as part of this experiment.
 
+The baseline runs upstream-master UCBLogo in native terminal mode, detached at
+`003cc461d29195cf6b529d4a68e34ee171c25830`, with wx and objects disabled.
+The Logo agent uses `--no-persistent-logo` for each run so the PTY process
+path is not part of the Ollama benchmark.
+
 ## Hardware Baseline
 
 The machine is CPU-only with an Intel i7-10510U, 8 logical processors,

@@ -306,6 +306,7 @@ def build_agent_command(
         config.model,
         "--ollama-api",
         "generate",
+        "--no-persistent-logo",
         "--verbosity",
         "source",
         "--prompt",

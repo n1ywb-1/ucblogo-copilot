@@ -138,6 +138,7 @@ class TuneOllamaLogoTests(unittest.TestCase):
         self.assertIn("--ollama-api", command)
         api_index = command.index("--ollama-api")
         self.assertEqual(command[api_index + 1], "generate")
+        self.assertIn("--no-persistent-logo", command)
         prompt_index = command.index("--prompt")
         self.assertEqual(command[prompt_index + 1], "print hello world")
         self.assertTrue(str(trajectory).endswith("run-002.jsonl"))
