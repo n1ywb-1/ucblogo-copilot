@@ -191,7 +191,8 @@ class BuildSeedCorpusTests(unittest.TestCase):
             held_out_path.write_text(
                 (
                     '{"prompt":"Return UCBLogo source that shows '
-                    '[hello world] exactly.","prompt_id":"held-out-001"}\n'
+                    '[hello world] exactly.","prompt_id":"held-out-001",'
+                    '"split":"held-out"}\n'
                 ),
                 encoding="utf-8",
             )
@@ -293,6 +294,16 @@ class BuildSeedCorpusTests(unittest.TestCase):
             for row in held_out_rows
             if row.get("split") == "held-out"
         ]
+        read_held_out_suite = cast(
+            Callable[
+                [Path | None],
+                tuple[list[str], str | None],
+            ],
+            getattr(module, "read_held_out_suite"),
+        )
+        held_out_only, held_out_sha256 = read_held_out_suite(
+            held_out_path
+        )
         phase1_prompts = [
             str(row["prompt"])
             for row in phase1_rows
@@ -307,6 +318,8 @@ class BuildSeedCorpusTests(unittest.TestCase):
             len(set(normalized_inventory)),
             len(normalized_inventory),
         )
+        self.assertEqual(len(held_out_only), 12)
+        self.assertIsInstance(held_out_sha256, str)
         overlaps = [
             str(row["prompt_id"])
             for row in phase1_rows

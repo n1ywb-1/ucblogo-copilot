@@ -232,6 +232,18 @@ class LogoRolesTests(unittest.TestCase):
             / "student-calibration-minimal.json",
             Role.STUDENT,
         )
+        backup_none = load_role_config(
+            repository_root
+            / "config"
+            / "student-calibration-backup-none.json",
+            Role.STUDENT,
+        )
+        backup_minimal = load_role_config(
+            repository_root
+            / "config"
+            / "student-calibration-backup-minimal.json",
+            Role.STUDENT,
+        )
         teacher_phase1 = load_role_config(
             repository_root
             / "config"
@@ -250,6 +262,18 @@ class LogoRolesTests(unittest.TestCase):
         self.assertEqual(student_minimal.prompt_profile, "minimal")
         self.assertIsNone(student_minimal.system_prompt)
         self.assertIsNone(student.system_prompt)
+        self.assertEqual(backup_none.prompt_profile, "none")
+        self.assertEqual(
+            backup_none.ollama_url,
+            "http://192.168.1.172:11434",
+        )
+        self.assertIsNone(backup_none.system_prompt)
+        self.assertEqual(backup_minimal.prompt_profile, "minimal")
+        self.assertEqual(
+            backup_minimal.ollama_url,
+            "http://192.168.1.172:11434",
+        )
+        self.assertIsNone(backup_minimal.system_prompt)
 
     def test_phase0_calibration_suite_is_frozen_and_executable(self) -> None:
         """Require 40 unique prompts, exact splits, and stdout oracles."""

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "role": "student",
+  "model": "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL",
+  "prompt_profile": "none",
+  "prompts_file": "phase0-calibration-prompts.jsonl",
+  "ollama_url": "http://192.168.1.172:11434",
+  "output_root": "~/ucblogo-pipeline",
+  "logo_binary": "../ucblogo-code/ucblogo",
+  "temperature": 0.05,
+  "top_p": 0.9,
+  "num_ctx": 4096,
+  "num_predict": 128
+}

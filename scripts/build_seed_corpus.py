@@ -95,6 +95,9 @@ def read_held_out_suite(path: Path | None) -> tuple[list[str], str | None]:
             json.loads(raw_line),
             f"Held-out prompt at line {line_number}",
         )
+        split = payload.get("split")
+        if split != "held-out":
+            continue
         prompt = payload.get("prompt")
         if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError(
