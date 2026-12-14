@@ -383,11 +383,13 @@ Before planning or implementation:
 
 **Original stopped HEAD:** `ba609dfe47eb05427b9c9e416e5ac8dbaf14c370`
 
+**Frozen package commit:** `760b3aaf7fbddf0baeefea9984f7f66ecde7c190`
+
 **Package hashes:**
 
 - `scripts/unsloth_phase0_smoke.py`: `f4b2f06f38efa82bcb22a3e4ac3692606525cb743d23e4207a1dd7f70f0fbe39`
-- `scripts/unsloth_jobctl.py`: `200bb1d0e2a08fba046415c738f07733e66a09a8bb640eb80b6bc963be05bbfa`
-- `config/phase0-unsloth-smoke-job.json`: `0d67d30fffc852a4f78434c04a7ef5347c147b77e7b6c952317732017c848514`
+- `scripts/unsloth_jobctl.py`: `7cc01cd1dc04b874f7a43737f59608426b41b1657bed35ea9c5ef6690042a67c`
+- `config/phase0-unsloth-smoke-job.json`: `acd683d47c45dae1992a977b02878ba09fea2a8fb8a5b9700c6fbead8a6ffc24`
 
 **Public dataset:** [n1ywb-1/ucblogo-4b-phase0-smoke-v1](https://huggingface.co/datasets/n1ywb-1/ucblogo-4b-phase0-smoke-v1)
 contains 28 rows: 16 seed and 12 validation.
