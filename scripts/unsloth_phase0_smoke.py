@@ -169,7 +169,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         import torch  # type: ignore[import-not-found]
         from datasets import load_dataset  # type: ignore[import-not-found]
-        from huggingface_hub import (  # type: ignore[import-not-found]
+        from huggingface_hub import (
             create_repo,
             hf_hub_download,
         )
