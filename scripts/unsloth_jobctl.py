@@ -66,6 +66,9 @@ def validate_package(package: JobPackage) -> None:
     required = {
         "run_type",
         "provider",
+        "head_sha",
+        "script_sha256",
+        "jobctl_sha256",
         "hardware_flavor",
         "timeout",
         "base_model",
@@ -112,6 +115,15 @@ def validate_package(package: JobPackage) -> None:
         raise ValueError("Only smoke-only Jobs are permitted.")
     if package.manifest["provider"] != "hugging-face-jobs":
         raise ValueError("Provider must be hugging-face-jobs.")
+    if package.manifest["head_sha"] != "9376bd5028f7e3e564af6350ec60035a3711019d":
+        raise ValueError("Manifest head SHA is not the approved HEAD.")
+    if package.manifest["script_sha256"] != package.script_sha256:
+        raise ValueError("Manifest script SHA does not match the script.")
+    if (
+        package.manifest["jobctl_sha256"]
+        != sha256_file(Path(__file__).resolve())
+    ):
+        raise ValueError("Manifest jobctl SHA does not match the controller.")
     if package.manifest["hardware_flavor"] != "a10g-small":
         raise ValueError("Smoke hardware must be a10g-small.")
     if package.manifest["timeout"] != "1h":
