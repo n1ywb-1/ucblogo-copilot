@@ -2864,12 +2864,22 @@ def load_prompt_specs(
     return specs
 
 
-def normalize_stdout_oracle(stdout: str) -> str:
-    """Normalize a stdout value for prompt-oracle comparison."""
+def normalize_stdout_oracle(
+    stdout: str,
+    source: str | None = None,
+) -> str:
+    """Normalize terminal noise for prompt-oracle comparison."""
     logo_banner_lines = {
         "Welcome to Berkeley Logo",
         "Thank you for using Logo.",
         "Have a nice day.",
+    }
+    procedure_names = {
+        match.group(1).lower()
+        for match in re.finditer(
+            r"(?im)^\s*to\s+([^\s;]+)",
+            source or "",
+        )
     }
     normalized_lines = [
         line.strip()
@@ -2884,6 +2894,10 @@ def normalize_stdout_oracle(stdout: str) -> str:
             or line.startswith("Welcome to Berkeley Logo")
             or line.startswith("Thank you for using Logo.")
             or line.startswith("Have a nice day.")
+            or any(
+                line.lower() == f"{name} defined"
+                for name in procedure_names
+            )
         )
     )
 
@@ -2933,8 +2947,16 @@ def append_trajectory_record(
     oracle_match: bool | None = None
     if prompt.expected_stdout is not None:
         if tracker.final_status in {"success"}:
+            final_source = (
+                tracker.executions[-1].normalized_source
+                if tracker.executions
+                else None
+            )
             oracle_match = (
-                normalize_stdout_oracle(tracker.final_stdout)
+                normalize_stdout_oracle(
+                    tracker.final_stdout,
+                    final_source,
+                )
                 == normalize_stdout_oracle(prompt.expected_stdout)
             )
             oracle_status = "matched" if oracle_match else "mismatch"

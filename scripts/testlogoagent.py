@@ -65,7 +65,7 @@ get_logo_help = cast(
     namespace["get_logo_help"],
 )
 normalize_stdout_oracle = cast(
-    Callable[[str], str],
+    Callable[..., str],
     namespace["normalize_stdout_oracle"],
 )
 extract_source_only_response = cast(
@@ -216,6 +216,7 @@ load_prompt_specs = cast(
 )
 PromptSpec = namespace["PromptSpec"]
 TrajectoryTracker = namespace["TrajectoryTracker"]
+LogoExecutionResult = namespace["LogoExecutionResult"]
 append_trajectory_record = namespace["append_trajectory_record"]
 classify_logo_execution = cast(
     Callable[[str, str, float], object],
@@ -1302,6 +1303,29 @@ class LogoAgentTests(unittest.TestCase):
         )
         self.assertEqual(normalize_stdout_oracle(bannered), "hello world")
 
+    def test_normalize_stdout_oracle_removes_defined_procedures(self) -> None:
+        """Ignore definition notices for procedures in the executed source."""
+        source = (
+            "TO repeatcount\n"
+            "  REPEAT 3 [PRINT 7]\n"
+            "END\n"
+            "repeatcount"
+        )
+        bannered = (
+            "Welcome to Berkeley Logo version 6.2.5\n"
+            "repeatcount defined\n"
+            "7\n"
+            "7\n"
+            "7\n"
+            "Thank you for using Logo.\n"
+            "Have a nice day."
+        )
+
+        self.assertEqual(
+            normalize_stdout_oracle(bannered, source),
+            "7\n7\n7",
+        )
+
     def test_extract_source_only_response_removes_markdown_fence(self) -> None:
         """Strip an optional fence before source-only auto-execution."""
         fenced = "```ucblogo\nprint [hello world]\n```"
@@ -1903,6 +1927,79 @@ class LogoAgentTests(unittest.TestCase):
             record["sampling"]["stop"],
             ["```", "<|im_end|>"],
         )
+
+    def test_append_trajectory_ignores_defined_procedure_notice(self) -> None:
+        """Match procedure output after removing source-boundary noise."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trajectories.jsonl"
+            source = (
+                "TO repeatcount\n"
+                "REPEAT 3 [PRINT 7]\n"
+                "END\n"
+                "repeatcount"
+            )
+            raw_output = (
+                "Welcome to Berkeley Logo version 6.2.5\n"
+                "repeatcount defined\n"
+                "7\n"
+                "7\n"
+                "7\n"
+                "Thank you for using Logo.\n"
+                "Have a nice day."
+            )
+            prompt = PromptSpec(
+                prompt_id="oracle-procedure",
+                prompt="Print 7 three times.",
+                tag="loop",
+                verbosity="source",
+                expected_stdout="7\n7\n7",
+            )
+            tracker = TrajectoryTracker(
+                model_turns=1,
+                logo_runs=1,
+                final_run_ok=True,
+                final_status="success",
+                final_stdout=raw_output,
+                executions=[
+                    LogoExecutionResult(
+                        normalized_source=source,
+                        status="success",
+                        stdout=raw_output,
+                        stderr="",
+                        validation_error=None,
+                        blocked_primitive=None,
+                        timed_out=False,
+                        duration_seconds=0.01,
+                        raw_output=raw_output,
+                    ),
+                ],
+            )
+            append_trajectory_record(
+                path,
+                prompt=prompt,
+                model="test-model",
+                teacher_backend="ollama",
+                agent_version="test",
+                backend="terminal",
+                ollama_api="generate",
+                persistent_terminal=False,
+                verbosity="source",
+                think=False,
+                include_thinking=False,
+                temperature=0.05,
+                top_p=0.9,
+                num_ctx=4096,
+                num_predict=512,
+                messages=[{"role": "user", "content": prompt.prompt}],
+                tracker=tracker,
+            )
+
+            record = json.loads(path.read_text(encoding="utf-8").strip())
+
+        self.assertEqual(record["outcome"]["status"], "success")
+        self.assertEqual(record["outcome"]["final_stdout"], raw_output)
+        self.assertEqual(record["prompt_oracle"]["status"], "matched")
+        self.assertTrue(record["prompt_oracle"]["match"])
 
     def test_classify_blocked_and_timeout_execution_results(self) -> None:
         """Classify blocked primitives and timeouts structurally."""
