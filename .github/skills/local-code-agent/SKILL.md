@@ -39,12 +39,23 @@ Markdown fence. It does not execute generated code, write files, or run shell
 commands. Treat generated code as untrusted output and validate it in tests
 before editing or applying it.
 
+The default prompt variant is `hybrid`: minimal prompts for ordinary tasks,
+with an HTML/CSS-specific fragment contract. Override it only for an
+experiment or a known task-specific need.
+
 Use `--raw` only for protocol diagnosis. Do not feed raw unfiltered output
 automatically into source files or shell execution.
 
 Use another model only with `--model <exact-ollama-tag>`. Keep loopback Ollama
 as the default; do not enable network access or credentials as part of code
 generation.
+
+For prompt tuning, use:
+
+```sh
+python3 scripts/tunecodeagent.py --variant compact
+python3 scripts/tunecodeagent.py --variant all
+```
 
 Examples:
 
@@ -54,6 +65,16 @@ Examples:
 - TypeScript: `--language TypeScript --runtime Browser`
 - C++: `--language C++ --runtime C++17`
 - Python: `--language Python --runtime CPython`
+
+Prompt profiles are available for task-family routing:
+
+- `browser-esm`
+- `dom-aria`
+- `node-cjs`
+- `web-component`
+- `html-css`
+- `cpp`
+- `python`
 
 The CLI is an MVP. It does not execute tools, preserve conversation history,
 apply patches, or verify generated code. Copilot should treat its stdout as a

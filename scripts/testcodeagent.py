@@ -36,6 +36,10 @@ extract_code_response = cast(
     Callable[[str], str],
     namespace["extract_code_response"],
 )
+parse_args = cast(
+    Callable[..., object],
+    namespace["parse_args"],
+)
 build_generate_request = cast(
     Callable[..., dict[str, object]],
     namespace["build_generate_request"],
@@ -48,6 +52,14 @@ generate_with_ollama = cast(
 
 class CodeAgentTests(unittest.TestCase):
     """Exercise URL handling, response cleaning, and Ollama requests."""
+
+    def test_parse_args_defaults_to_hybrid_prompt_variant(self) -> None:
+        """Keep the measured winning prompt as the CLI default."""
+        args = parse_args(["Write wait."])
+        self.assertEqual(
+            getattr(args, "prompt_variant"),
+            "hybrid",
+        )
 
     def test_normalize_ollama_url_accepts_host_and_api_endpoint(self) -> None:
         """Normalize a host or API endpoint without credentials or paths."""
@@ -125,6 +137,153 @@ class CodeAgentTests(unittest.TestCase):
         self.assertIn("javascript", str(request["system"]))
         self.assertIn("Browser", str(request["prompt"]))
         self.assertIn("Write a small wait function.", str(request["prompt"]))
+
+    def test_build_generate_request_supports_compact_variants(self) -> None:
+        """Keep prompt tuning variants deterministic and code-only."""
+        baseline = build_generate_request(
+            model="test-model",
+            prompt="Write wait.",
+            language="JavaScript",
+            runtime="Browser",
+            num_ctx=2048,
+            num_predict=128,
+            temperature=0.05,
+            top_p=0.9,
+            prompt_variant="baseline",
+        )
+        compact = build_generate_request(
+            model="test-model",
+            prompt="Write wait.",
+            language="JavaScript",
+            runtime="Browser",
+            num_ctx=2048,
+            num_predict=128,
+            temperature=0.05,
+            top_p=0.9,
+            prompt_variant="compact",
+        )
+        minimal = build_generate_request(
+            model="test-model",
+            prompt="Write wait.",
+            language="JavaScript",
+            runtime="Browser",
+            num_ctx=2048,
+            num_predict=128,
+            temperature=0.05,
+            top_p=0.9,
+            prompt_variant="minimal",
+        )
+
+        self.assertGreater(
+            len(str(baseline["system"])) + len(str(baseline["prompt"])),
+            len(str(compact["system"])) + len(str(compact["prompt"])),
+        )
+        self.assertGreater(
+            len(str(compact["system"])) + len(str(compact["prompt"])),
+            len(str(minimal["system"])) + len(str(minimal["prompt"])),
+        )
+        for request in (baseline, compact, minimal):
+            self.assertIn("JavaScript", str(request["system"]))
+
+    def test_build_generate_request_supports_task_profiles(self) -> None:
+        """Use separate short contracts for different runtime families."""
+        browser = build_generate_request(
+            model="test-model",
+            prompt="Write wait.",
+            language="JavaScript",
+            runtime="Browser",
+            num_ctx=2048,
+            num_predict=128,
+            temperature=0.05,
+            top_p=0.9,
+            prompt_variant="minimal",
+            prompt_profile="browser-esm",
+        )
+        node = build_generate_request(
+            model="test-model",
+            prompt="Write wait.",
+            language="JavaScript",
+            runtime="Node.js",
+            num_ctx=2048,
+            num_predict=128,
+            temperature=0.05,
+            top_p=0.9,
+            prompt_variant="minimal",
+            prompt_profile="node-cjs",
+        )
+        html = build_generate_request(
+            model="test-model",
+            prompt="Create a button.",
+            language="HTML and CSS",
+            runtime="Browser",
+            num_ctx=2048,
+            num_predict=128,
+            temperature=0.05,
+            top_p=0.9,
+            prompt_variant="minimal",
+            prompt_profile="html-css",
+        )
+        dom = build_generate_request(
+            model="test-model",
+            prompt="Toggle aria.",
+            language="JavaScript",
+            runtime="Browser",
+            num_ctx=2048,
+            num_predict=128,
+            temperature=0.05,
+            top_p=0.9,
+            prompt_variant="minimal",
+            prompt_profile="dom-aria",
+        )
+
+        self.assertIn("ES module", str(browser["system"]))
+        self.assertIn("CommonJS", str(node["system"]))
+        self.assertIn("HTML/CSS fragment", str(html["system"]))
+        self.assertIn("ARIA", str(dom["system"]))
+
+    def test_hybrid_variant_keeps_minimal_and_html_profiles(self) -> None:
+        """Use the measured hybrid routing contract as the default."""
+        javascript = build_generate_request(
+            model="test-model",
+            prompt="Write wait.",
+            language="JavaScript",
+            runtime="Browser",
+            num_ctx=2048,
+            num_predict=128,
+            temperature=0.05,
+            top_p=0.9,
+            prompt_variant="hybrid",
+            prompt_profile="auto",
+        )
+        html = build_generate_request(
+            model="test-model",
+            prompt="Create a button.",
+            language="HTML and CSS",
+            runtime="Browser",
+            num_ctx=2048,
+            num_predict=128,
+            temperature=0.05,
+            top_p=0.9,
+            prompt_variant="hybrid",
+            prompt_profile="html-css",
+        )
+        python = build_generate_request(
+            model="test-model",
+            prompt="Flatten once.",
+            language="Python",
+            runtime="CPython",
+            num_ctx=2048,
+            num_predict=128,
+            temperature=0.05,
+            top_p=0.9,
+            prompt_variant="hybrid",
+            prompt_profile="auto",
+        )
+
+        self.assertIn("only JavaScript", str(javascript["system"]))
+        self.assertIn("HTML/CSS fragment", str(html["system"]))
+        self.assertIn("Python 3", str(python["system"]))
+        self.assertIn("assert", str(python["system"]))
 
     def test_generate_sends_request_and_extracts_response(self) -> None:
         """Read a complete generate response and return cleaned code."""
