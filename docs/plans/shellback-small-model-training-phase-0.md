@@ -2,8 +2,12 @@
 
 ## Purpose
 
-Build the data-capture foundation for a small local UCBLogo model by extending
-the existing Python terminal agent in `scripts/logo-agent.py`.
+Build the data-capture foundation for a small local UCBLogo model with separate
+teacher, student, and interactive-agent roles sharing one Python support
+library. The interactive `scripts/logo-agent.py` remains unchanged while
+`scripts/logo-teacher.py` and `scripts/logo-student.py` use
+`scripts/logo_roles.py` for reviewed manifests, direct Ollama generation,
+structured execution, trajectory capture, and executable oracles.
 
 This phase does **not** implement the wx agent, alter interpreter internals,
 train a model, or authorize a push or release. The wx agent remains deferred.
@@ -12,6 +16,16 @@ The primary teacher is the locally installed
 `hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL`. The 9B local variants may be
 used for calibrated bulk generation if the 35B-A3B teacher remains too slow.
 The 4B local model is the initial student and pre/post-training baseline.
+Its configured Phase 0 host is the backup laptop Ollama service at
+`192.168.1.172:11434`. `scripts/bootstrap_ollama.py --role worker
+--ollama-host http://192.168.1.172:11434` installed the pinned 4B artifact on
+that private host on 2026-12-14.
+
+The teacher role requires a versioned `full` system-prompt artifact and always
+runs with Ollama thinking disabled. The student role requires `none` or
+`minimal` and cannot load the teacher prompt. This separation keeps prompt
+tuning for the 35B teacher from becoming a hidden dependency in student
+evaluation.
 
 GitHub Copilot and MAI models may assist a human in authoring a small,
 high-value core curriculum that is reviewed, verified, and committed as
@@ -36,6 +50,36 @@ conversation history—are the proposed training-data artifacts.
    success does not depend on the existing dialect cheat sheet.
 9. Record enough model, prompt, and source provenance to reproduce and audit
    every accepted training example.
+
+## Teacher-Model Risk Retirement
+
+Retire the teacher-model risk before bulk capture with a reproducible,
+oracle-checked role smoke run. A short run on 2026-12-14 met this gate:
+
+- `scripts/bootstrap_ollama.py --role teacher` owns installation of the
+  35B-A3B teacher, and `--role all` includes the same artifact.
+- `config/teacher-smoke.json` selects the self-hosted 35B model, the checked-in
+  teacher prompt, `/api/generate`, thinking off, and a native UCBLogo oracle.
+- `scripts/logo-teacher.py --run-config config/teacher-smoke.json` generated
+  valid source, executed it in UCBLogo, and matched expected stdout `4`.
+- The run records `prompt_profile: full`,
+  `prompt_profile_version: logo-role-v1`, the exact prompt SHA-256, the
+  manifest SHA-256, the Ollama model/show payload, sampling values, raw
+  messages, and the structured execution result.
+- The verified cold run completed in about 44 seconds. This retires
+  availability and basic correctness as Phase 0 blockers; throughput remains
+  a measured capacity metric rather than an unqualified assumption.
+  After warm model loading, the final role run completed in about 11 seconds.
+
+  The separated student smoke run on 2026-12-14 reached the private backup laptop,
+  recorded `prompt_profile: none` and a null prompt hash, executed the raw 4B
+  response in native UCBLogo, and correctly reported an oracle mismatch. That
+  failure is the intended pre-training baseline and confirms that the student
+  evaluation path is not silently inheriting the teacher prompt.
+
+The 35B run also established the operational rule: never enable model thinking
+for bulk teacher or smoke runs. Thinking is not a quality requirement and its
+latency would make the capture loop substantially less predictable.
 
 ## Training Target Formats
 
@@ -83,6 +127,17 @@ Add these options without changing existing defaults:
   in trajectory metadata.
 - `--run-config <path>`: load one reviewed JSON manifest and preserve that
   exact manifest and its SHA-256 with the run artifacts.
+
+For Phase 0 role execution:
+
+- `scripts/logo-teacher.py --run-config <path>` requires the teacher role,
+  `prompt_profile: full`, an external system-prompt file, and
+  `teacher.backend: ollama`.
+- `scripts/logo-student.py --run-config <path>` requires the student role and
+  either `prompt_profile: none` or `prompt_profile: minimal`; it rejects the
+  teacher prompt file.
+- The interactive `scripts/logo-agent.py` remains available for direct human
+  use but is not the bulk-capture entry point.
 
 Capture is off unless `--trajectory-file` is present. Interactive capture is
 off even when `--trajectory-file` is present. Only `--prompt` and
@@ -311,7 +366,10 @@ must not conceal no-prompt regressions.
 
 Capture is opt-in and writes only to an explicitly named local file.
 
-Do not collect secrets or send local Ollama traffic off-host. Do not enable
+Do not collect secrets or send Ollama traffic to a public host. Training roles
+may use only loopback or private-network Ollama endpoints explicitly recorded
+in their manifests. The configured student endpoint is the private backup
+laptop at `192.168.1.172:11434`; the teacher remains loopback. Do not enable
 dangerous primitives for seed generation. State clearly whether generated
 JSONL is considered private/local data.
 
@@ -403,6 +461,24 @@ After capture is stable:
 
 Training and hyperparameter selection are out of scope for this phase.
 
+### Role Architecture
+
+`scripts/logo_roles.py` owns the shared behavior that must remain identical
+between teacher and student runs:
+
+1. strict manifest and prompt-suite loading;
+2. relative-path resolution and exact manifest preservation;
+3. local Ollama request construction with thinking disabled;
+4. prompt-profile and exact-prompt hashing;
+5. source validation and the existing native Logo execution path;
+6. stdout-oracle evaluation;
+7. trajectory, model-identity, and run-result artifacts.
+
+The two role scripts are policy boundaries, not divergent generation
+implementations. A new behavior belongs in the shared library unless it is a
+role-specific invariant. The interactive agent remains a separate human
+interface until it is deliberately migrated onto the same library.
+
 ## Acceptance Gate
 
 Phase 0 is complete only when:
@@ -419,14 +495,19 @@ Phase 0 is complete only when:
 10. Strict type checking passes for every changed Python file.
 11. `none`, `minimal`, and `full` prompt profiles emit distinct, auditable
     records.
-12. Bulk teacher records are from self-hosted models with pinned license and
-    artifact identity.
+12. Bulk teacher records are produced by the teacher runner from self-hosted
+    models with pinned license and artifact identity.
 13. Every accepted example has source/provenance and prompt-mode metadata.
 14. Any Copilot-assisted core examples are a small, manually reviewed, committed
     curriculum rather than a mechanical conversation export or bulk teacher
     run.
 15. RTFM-assisted records name every help/manual/source/test citation used to
     author them and pass the same execution oracle as local-teacher records.
+16. The checked-in teacher smoke manifest can be rerun without command-line
+    model, prompt, binary, or sampling overrides and emits a matching oracle.
+17. The student runner rejects `full`; the teacher runner rejects `none` and
+    `minimal`; and both record the selected profile, profile version, and
+    exact system-prompt hash.
 
 <!-- Co-authored by GitHub Copilot. Scope: post-training plan update. Active
 model and reasoning-effort setting unavailable. Energy (kWh) and CO2

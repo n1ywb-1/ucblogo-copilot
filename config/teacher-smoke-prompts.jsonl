@@ -1,0 +1,1 @@
+{"prompt_id":"teacher-square-002","prompt":"Return only UCBLogo source. Define a procedure named square that takes :size and draws a square. After the END line, invoke square 10 at top level, then print 4 at top level. Do not put the final print inside the procedure.","verbosity":"source","tag":["teacher-smoke","procedures"],"expected_stdout":"4"}

@@ -107,10 +107,11 @@ class BootstrapOllamaTests(unittest.TestCase):
         )
 
     def test_role_selects_expected_models(self) -> None:
-        """Select 9B for dev, 4B for worker, and both for all."""
+        """Select the correct model tiers for each node role."""
         catalog = ModelCatalog()
         dev = BootstrapConfig(role=NodeRole.DEV, catalog=catalog)
         worker = BootstrapConfig(role=NodeRole.WORKER, catalog=catalog)
+        teacher = BootstrapConfig(role=NodeRole.TEACHER, catalog=catalog)
         all_nodes = BootstrapConfig(role=NodeRole.ALL, catalog=catalog)
 
         self.assertEqual(
@@ -122,11 +123,16 @@ class BootstrapOllamaTests(unittest.TestCase):
             ["hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL"],
         )
         self.assertEqual(
+            target_models(teacher),
+            ["hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL"],
+        )
+        self.assertEqual(
             target_models(all_nodes),
             [
                 "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
                 "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL",
                 "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q5_K_XL",
+                "hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL",
             ],
         )
 
@@ -142,8 +148,8 @@ class BootstrapOllamaTests(unittest.TestCase):
             "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q5_K_XL",
         )
 
-    def test_all_role_main_pulls_exact_three_models(self) -> None:
-        """All-role orchestration pulls only the three tier-1 models."""
+    def test_all_role_main_pulls_exact_four_models(self) -> None:
+        """All-role orchestration pulls every managed model tier."""
         with (
             patch.object(module, "ensure_ollama_ready") as ensure_ready,
             patch.object(module, "prepare_workspace") as prepare_workspace,
@@ -172,6 +178,7 @@ class BootstrapOllamaTests(unittest.TestCase):
                 "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q4_K_XL",
                 "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL",
                 "hf.co/unsloth/Qwen3.5-9B-GGUF:UD-Q5_K_XL",
+                "hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL",
             ],
         )
         run_ollama.assert_called_once_with(

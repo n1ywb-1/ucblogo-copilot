@@ -1,0 +1,1 @@
+{"prompt_id":"student-print-001","prompt":"Return only UCBLogo source that prints the number 4.","verbosity":"source","tag":["student-smoke","baseline"],"expected_stdout":"4"}

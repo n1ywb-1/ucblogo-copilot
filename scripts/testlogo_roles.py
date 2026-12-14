@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Tests for the teacher and student role runners."""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import cast
+
+SCRIPT_DIRECTORY = Path(__file__).resolve().parent
+if str(SCRIPT_DIRECTORY) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIRECTORY))
+
+from logo_roles import (  # noqa: E402
+    Role,
+    build_system_messages,
+    load_role_config,
+)
+
+
+class LogoRolesTests(unittest.TestCase):
+    """Exercise role manifests and prompt-profile separation."""
+
+    def test_teacher_requires_full_tuned_prompt(self) -> None:
+        """Load a teacher manifest with an explicit prompt artifact."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            prompt_path = directory / "teacher.txt"
+            prompt_path.write_text(
+                "Return valid UCBLogo source only.\n",
+                encoding="utf-8",
+            )
+            prompts_path = directory / "prompts.jsonl"
+            prompts_path.write_text(
+                '{"prompt":"PRINT 4","expected_stdout":"4"}\n',
+                encoding="utf-8",
+            )
+            manifest_path = directory / "teacher.json"
+            manifest_path.write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "role": "teacher",
+                    "model": "local-teacher",
+                    "prompt_profile": "full",
+                    "system_prompt_file": prompt_path.name,
+                    "prompts_file": prompts_path.name,
+                    "ollama_url": "http://127.0.0.1:11434",
+                    "output_root": "output",
+                    "logo_binary": "ucblogo",
+                    "temperature": 0.05,
+                    "top_p": 0.9,
+                    "num_ctx": 8192,
+                    "num_predict": 128,
+                }),
+                encoding="utf-8",
+            )
+
+            config = load_role_config(manifest_path, Role.TEACHER)
+
+        self.assertEqual(config.role, Role.TEACHER)
+        self.assertEqual(config.prompt_profile, "full")
+        self.assertEqual(
+            config.system_prompt,
+            "Return valid UCBLogo source only.\n",
+        )
+
+    def test_teacher_rejects_none_profile(self) -> None:
+        """Prevent teacher and student policy from sharing a no-prompt role."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            (directory / "prompts.jsonl").write_text(
+                '{"prompt":"PRINT 4"}\n',
+                encoding="utf-8",
+            )
+            manifest_path = directory / "teacher.json"
+            manifest_path.write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "role": "teacher",
+                    "model": "local-teacher",
+                    "prompt_profile": "none",
+                    "prompts_file": "prompts.jsonl",
+                    "ollama_url": "http://127.0.0.1:11434",
+                    "output_root": "output",
+                    "logo_binary": "ucblogo",
+                }),
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(
+                ValueError,
+                "full prompt profile",
+            ):
+                load_role_config(manifest_path, Role.TEACHER)
+
+    def test_roles_reject_public_ollama_hosts(self) -> None:
+        """Keep capture traffic on loopback or private self-hosted nodes."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            (directory / "prompts.jsonl").write_text(
+                '{"prompt":"PRINT 4"}\n',
+                encoding="utf-8",
+            )
+            manifest_path = directory / "student.json"
+            manifest_path.write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "role": "student",
+                    "model": "local-student",
+                    "prompt_profile": "none",
+                    "prompts_file": "prompts.jsonl",
+                    "ollama_url": "http://8.8.8.8:11434",
+                    "output_root": "output",
+                    "logo_binary": "ucblogo",
+                }),
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(ValueError, "private"):
+                load_role_config(manifest_path, Role.STUDENT)
+
+    def test_roles_accept_private_ollama_host(self) -> None:
+        """Allow the configured backup-laptop Ollama node."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            (directory / "prompts.jsonl").write_text(
+                '{"prompt":"PRINT 4"}\n',
+                encoding="utf-8",
+            )
+            manifest_path = directory / "student.json"
+            manifest_path.write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "role": "student",
+                    "model": "local-student",
+                    "prompt_profile": "none",
+                    "prompts_file": "prompts.jsonl",
+                    "ollama_url": "http://192.168.1.172:11434",
+                    "output_root": "output",
+                    "logo_binary": "ucblogo",
+                }),
+                encoding="utf-8",
+            )
+
+            config = load_role_config(manifest_path, Role.STUDENT)
+
+        self.assertEqual(
+            config.ollama_url,
+            "http://192.168.1.172:11434",
+        )
+
+    def test_student_rejects_full_profile(self) -> None:
+        """Keep the student evaluator free of the teacher crutch."""
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            (directory / "prompts.jsonl").write_text(
+                '{"prompt":"PRINT 4"}\n',
+                encoding="utf-8",
+            )
+            manifest_path = directory / "student.json"
+            manifest_path.write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "role": "student",
+                    "model": "local-student",
+                    "prompt_profile": "full",
+                    "prompts_file": "prompts.jsonl",
+                    "ollama_url": "http://127.0.0.1:11434",
+                    "output_root": "output",
+                    "logo_binary": "ucblogo",
+                }),
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(
+                ValueError,
+                "none or minimal prompt profile",
+            ):
+                load_role_config(manifest_path, Role.STUDENT)
+
+    def test_none_and_minimal_messages_are_distinct(self) -> None:
+        """Omit the system message for none and keep minimal protocol-only."""
+        self.assertEqual(build_system_messages("none", None), [])
+        minimal = build_system_messages("minimal", None)
+        self.assertEqual(len(minimal), 1)
+        self.assertIn(
+            "Return UCBLogo source only",
+            cast(str, minimal[0]["content"]),
+        )
+
+    def test_repository_role_manifests_are_resolvable(self) -> None:
+        """Keep checked-in teacher and student entry manifests valid."""
+        repository_root = Path(__file__).resolve().parent.parent
+        teacher = load_role_config(
+            repository_root / "config" / "teacher-smoke.json",
+            Role.TEACHER,
+        )
+        student = load_role_config(
+            repository_root / "config" / "student-smoke.json",
+            Role.STUDENT,
+        )
+
+        self.assertEqual(teacher.prompt_profile, "full")
+        self.assertEqual(student.prompt_profile, "none")
+        self.assertIsNone(student.system_prompt)
+
+
+if __name__ == "__main__":
+    unittest.main()

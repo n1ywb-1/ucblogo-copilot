@@ -41,6 +41,26 @@ class OllamaConfigTests(unittest.TestCase):
         self.assertEqual(settings.temperature, 0.05)
         self.assertEqual(overrides, {})
 
+    def test_teacher_config_limits_source_generation(self) -> None:
+        """Use an auditable short-output default for the teacher."""
+        config_path = (
+            Path(__file__).resolve().parent.parent
+            / "config"
+            / "ollama-model-settings.json"
+        )
+        settings, overrides = resolve_model_request_settings(
+            "hf.co/unsloth/Qwen3.5-35B-A3B-GGUF:UD-Q3_K_XL",
+            None,
+            None,
+            None,
+            None,
+            config_path,
+        )
+        self.assertEqual(settings.num_ctx, 8192)
+        self.assertEqual(settings.num_predict, 128)
+        self.assertEqual(settings.temperature, 0.05)
+        self.assertEqual(overrides, {})
+
     def test_explicit_values_override_config(self) -> None:
         """Prefer explicit request values over model config."""
         with tempfile.TemporaryDirectory() as temporary_directory:

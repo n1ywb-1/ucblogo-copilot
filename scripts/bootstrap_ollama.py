@@ -23,6 +23,7 @@ class NodeRole(str, Enum):
 
     DEV = "dev"
     WORKER = "worker"
+    TEACHER = "teacher"
     ALL = "all"
 
 
@@ -171,10 +172,13 @@ def target_models(config: BootstrapConfig) -> list[str]:
         return [config.catalog.model_9b]
     if config.role is NodeRole.WORKER:
         return [config.catalog.model_4b]
+    if config.role is NodeRole.TEACHER:
+        return [config.catalog.model_35b_curator]
     return [
         config.catalog.model_9b,
         config.catalog.model_4b,
         config.catalog.model_9b_precision,
+        config.catalog.model_35b_curator,
     ]
 
 
@@ -202,7 +206,7 @@ def parse_args(argv: Sequence[str] | None = None) -> BootstrapConfig:
         "--role",
         choices=[role.value for role in NodeRole],
         default=NodeRole.DEV.value,
-        help="Node role: dev, worker, or all",
+        help="Node role: dev, worker, teacher, or all",
     )
     parser.add_argument(
         "--work-root",
