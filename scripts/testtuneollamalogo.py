@@ -331,6 +331,8 @@ class TuneOllamaLogoTests(unittest.TestCase):
                     "model": "ucblogo-4b-t4",
                     "base_model": MODEL,
                     "num_thread": 4,
+                    "runs": 5,
+                    "sampling": {"num_ctx": 4096},
                 }) + "\n" +
                 json.dumps({
                     "event": "baseline_run",
@@ -365,6 +367,8 @@ class TuneOllamaLogoTests(unittest.TestCase):
         self.assertIn("hello world", text)
         self.assertIn("ucblogo-4b-t4", text)
         self.assertIn("num_thread: `4`", text)
+        self.assertIn("num_ctx: `4096`", text)
+        self.assertIn("Planned runs: `5`", text)
         self.assertIn("12", text)
         self.assertIn("| 3 |", text)
         self.assertIn("1.250", text)

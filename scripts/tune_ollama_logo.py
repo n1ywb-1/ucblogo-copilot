@@ -399,6 +399,8 @@ def write_summary(run_directory: Path, config: TuningConfig) -> Path:
     summary_model = config.model
     summary_base_model = config.base_model
     summary_num_thread = config.num_thread
+    summary_num_ctx = config.num_ctx
+    summary_runs = config.runs
     tuning_started = [
         record
         for record in ledger_records
@@ -409,12 +411,21 @@ def write_summary(run_directory: Path, config: TuningConfig) -> Path:
         model_value = started.get("model")
         base_model_value = started.get("base_model")
         num_thread_value = started.get("num_thread")
+        num_ctx_value = started.get("sampling")
+        runs_value = started.get("runs")
         if isinstance(model_value, str):
             summary_model = model_value
         if isinstance(base_model_value, str):
             summary_base_model = base_model_value
         if isinstance(num_thread_value, int):
             summary_num_thread = num_thread_value
+        if isinstance(runs_value, int):
+            summary_runs = runs_value
+        sampling_value = as_object(num_ctx_value)
+        if sampling_value is not None:
+            ctx_value = sampling_value.get("num_ctx")
+            if isinstance(ctx_value, int):
+                summary_num_ctx = ctx_value
 
     summary_lines = [
         "# Ollama 4B Baseline",
@@ -430,9 +441,9 @@ def write_summary(run_directory: Path, config: TuningConfig) -> Path:
         "- API: `/api/generate`",
         f"- Temperature: `{config.temperature}`",
         f"- Top-p: `{config.top_p}`",
-        f"- num_ctx: `{config.num_ctx}`",
+        f"- num_ctx: `{summary_num_ctx}`",
         f"- num_predict: `{config.num_predict}`",
-        f"- Planned runs: `{config.runs}`",
+        f"- Planned runs: `{summary_runs}`",
         "",
         "| Run | Wall (s) | Agent return | Status | Final stdout | "
         "Prompt tokens | Output tokens | Trajectory | Chat |",
