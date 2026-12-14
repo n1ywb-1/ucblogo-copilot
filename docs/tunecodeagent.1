@@ -1,0 +1,194 @@
+.TH TUNECODEAGENT 1 "2026-12-14" "ucblogo-copilot" "User Commands"
+.SH NAME
+tunecodeagent.py \- benchmark small code-agent prompt variants
+.SH SYNOPSIS
+.B python3
+.I scripts/tunecodeagent.py
+.RI [ options ]
+.SH DESCRIPTION
+.B tunecodeagent.py
+loads a JSON Lines task suite and sends each task to a local Ollama model
+through
+.BR code-agent.py 's
+Ollama request builder.
+It reports pass/fail text checks, syntax checks, elapsed wall time, generated
+token count, prompt token count, and generation throughput as JSON.
+.PP
+The benchmark runner does not apply generated code or write source files.
+JavaScript is syntax-checked with Node, C++17 with
+.BR g++ ,
+and Python with the Python parser.
+HTML/CSS currently participates in text and required-fragment checks; it is
+not a full HTML/CSS parser.
+.PP
+The benchmark is a development tool.
+Small suite results are host-load dependent and should not be interpreted as
+a production service-level guarantee.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show the command-line help and exit.
+.TP
+.BI \-\-suite " path"
+Load the JSON Lines suite at
+.IR path .
+The default is
+.IR data/code-agent-tiny.jsonl .
+.TP
+.BI \-\-variant " variant"
+Run
+.BR baseline ,
+.BR compact ,
+.BR minimal ,
+.BR family ,
+.BR hybrid ,
+or
+.BR all .
+The default is
+.BR all .
+.TP
+.BI \-\-model " model"
+Use the exact Ollama model tag.
+The default is
+.BR hf.co/sylvester-francis/typescript\-slm\-1.5b\-full:Q4_K_M .
+.TP
+.BI \-\-ollama\-url " url"
+Set the Ollama host or API endpoint.
+The default is
+.BR http://127.0.0.1:11434 .
+.SH SUITE FORMAT
+Each nonempty line is one JSON object with these fields:
+.TP
+.B id
+Stable task identifier.
+.TP
+.B profile
+Task profile:
+.BR browser\-esm ,
+.BR dom\-aria ,
+.BR node\-cjs ,
+.BR web\-component ,
+.BR html\-css ,
+.BR cpp ,
+.BR python ,
+or
+.BR generic .
+.TP
+.B language
+Target language or format.
+.TP
+.B runtime
+Target runtime.
+.TP
+.B prompt
+One small task prompt.
+.TP
+.B num_predict
+Optional positive output-token limit.
+The runner defaults to 128 if omitted.
+.TP
+.B checks
+Array of case-insensitive text fragments that must occur in the response.
+.SH VARIANTS
+.TP
+.B baseline
+Uses the original verbose code-only request contract.
+.TP
+.B compact
+Uses a shorter shared code-only request contract.
+.TP
+.B minimal
+Uses the shortest shared code-only request contract.
+.TP
+.B family
+Uses the task profile as the system contract.
+.TP
+.B hybrid
+Uses minimal ordinary prompts and dedicated HTML/CSS and Python routing.
+The final evaluated hybrid used 8/8 passes on the bundled eight-task suite.
+.TP
+.B all
+Runs baseline, compact, minimal, family, and hybrid sequentially.
+.SH OUTPUT
+The runner writes one JSON object per variant to standard output.
+It includes:
+.TP
+.B summary
+Pass count, pass rate, median elapsed time, and median generation throughput.
+.TP
+.B rows
+Task status, missed text checks, elapsed wall time, token counts, and
+estimated generation throughput.
+.PP
+Benchmark timing is influenced by CPU load, already-loaded Ollama models,
+memory pressure, context size, and output length.
+Repeat runs on the same host state before interpreting a small speed difference.
+.SH VALIDATION
+JavaScript is parsed as an ES module.
+C++17 is checked with
+.B g++
+syntax-only mode.
+Python is checked by compiling it with
+.BR compile ,
+which does not execute the generated code.
+HTML/CSS checks are text/fragment checks and do not establish full markup or
+stylesheet validity.
+.SH EXIT STATUS
+.TP
+.B 0
+The suite loaded and all selected variants completed.
+Individual task failures are reported in JSON rather than as a process exit.
+.TP
+.B 1
+The suite could not load or the benchmark runner encountered an operational
+error.
+.SH SECURITY
+Benchmark responses are not executed.
+JavaScript, C++, and Python syntax checks are local subprocess or parser
+operations.
+The runner sends prompts to the configured Ollama endpoint and does not enable
+network access or authentication settings.
+.SH EXAMPLES
+Run the hybrid variant:
+.PP
+.nf
+.RS
+python3 scripts/tunecodeagent.py --variant hybrid
+.RE
+.fi
+.PP
+Run one custom suite:
+.PP
+.nf
+.RS
+python3 scripts/tunecodeagent.py \
+  \-\-suite /absolute/path/tasks.jsonl \
+  \-\-variant minimal
+.RE
+.fi
+.PP
+Run all variants:
+.PP
+.nf
+.RS
+python3 scripts/tunecodeagent.py --variant all
+.RE
+.fi
+.SH FILES
+.TP
+.I data/code-agent-tiny.jsonl
+Default eight-task benchmark suite.
+.TP
+.I docs/reports/code-agent-prompt-tuning-2026-12-14.md
+Prompt-tuning report and benchmark summary.
+.SH SEE ALSO
+.BR code-agent (1),
+.BR python3 (1),
+.BR ollama (1),
+.BR g++ (1),
+.BR node (1)
+.SH AUTHORS
+Maintained as part of the
+.B ucblogo-copilot
+repository.
+.\" Co-authored-by: GitHub Copilot.

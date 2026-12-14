@@ -1,0 +1,225 @@
+.TH CODE-AGENT 1 "2026-12-14" "ucblogo-copilot" "User Commands"
+.SH NAME
+code-agent.py \- generate small framework-independent code with a local Ollama model
+.SH SYNOPSIS
+.B python3
+.I scripts/code-agent.py
+.RI [ options ]
+.RI [ prompt ]
+.SH DESCRIPTION
+.B code-agent.py
+requests one code-generation response from a local Ollama
+.I /api/generate
+endpoint.
+It is intended for small, bounded tasks in JavaScript, TypeScript, HTML,
+CSS, C, C++, Python, and shell.
+.PP
+The model is not given tools or an execution loop.
+The script returns generated text on standard output and does not execute,
+write, or apply that text.
+By default, the script strips one surrounding Markdown fence.
+Use
+.B \-\-raw
+only for diagnosis or to preserve the model's original response.
+.PP
+The default prompt variant is
+.BR hybrid .
+This uses short prompts for ordinary tasks and task-specific HTML/CSS or
+Python contracts where the request language identifies those cases.
+.SH INPUT
+The prompt is read in this order:
+.TP
+.I prompt
+The positional prompt argument.
+.TP
+.B \-\-prompt\-file
+Read the prompt from a UTF-8 text file.
+This option and the positional prompt are mutually exclusive.
+.TP
+Standard input
+If no positional prompt or prompt file is supplied and standard input is not
+a terminal, the script reads the prompt from standard input.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show the command-line help and exit.
+.TP
+.BI \-\-prompt\-file " path"
+Read the task prompt from
+.IR path .
+.TP
+.BI \-\-language " language"
+Set the target language or format.
+The default is
+.BR JavaScript .
+.TP
+.BI \-\-runtime " runtime"
+Set the target runtime.
+The default is
+.BR Browser .
+Examples include
+.BR Browser ,
+.BR Node.js ,
+.BR WebComponent ,
+.BR C++17 ,
+and
+.BR CPython .
+.TP
+.BI \-\-model " model"
+Use the exact Ollama model tag.
+The default is
+.BR hf.co/sylvester-francis/typescript\-slm\-1.5b\-full:Q4_K_M .
+.TP
+.BI \-\-ollama\-url " url"
+Set the Ollama host or API endpoint.
+The default is
+.BR http://127.0.0.1:11434 .
+The script replaces an existing
+.I /api/chat
+or
+.I /api/generate
+suffix with
+.IR /api/generate .
+.TP
+.BI \-\-num\-ctx " tokens"
+Set the requested Ollama context size.
+The default is 4096.
+.TP
+.BI \-\-num\-predict " tokens"
+Set the maximum generated output tokens.
+The default is 256.
+.TP
+.BI \-\-temperature " value"
+Set sampling temperature.
+The default is 0.05.
+.TP
+.BI \-\-top\-p " value"
+Set nucleus-sampling probability.
+The default is 0.9.
+.TP
+.BI \-\-timeout " seconds"
+Set the Ollama HTTP timeout.
+The default is 180 seconds.
+.TP
+.BI \-\-prompt\-variant " variant"
+Select
+.BR baseline ,
+.BR compact ,
+.BR minimal ,
+or
+.BR hybrid .
+The default is
+.BR hybrid .
+.TP
+.BI \-\-prompt\-profile " profile"
+Select an explicit task profile:
+.BR auto ,
+.BR browser\-esm ,
+.BR dom\-aria ,
+.BR node\-cjs ,
+.BR web\-component ,
+.BR html\-css ,
+.BR cpp ,
+.BR python ,
+or
+.BR generic .
+The default is
+.BR auto .
+.TP
+.B \-\-raw
+Print the model response without removing one surrounding Markdown fence.
+Generated code is still not executed or written by the script.
+.SH PROMPT VARIANTS
+.TP
+.B baseline
+Verbose code-only instruction with repeated language and runtime context.
+.TP
+.B compact
+Short self-contained instruction with language and runtime in the system text.
+.TP
+.B minimal
+A single-line code-only instruction using the target language and runtime.
+.TP
+.B hybrid
+Uses minimal ordinary prompts and dedicated HTML/CSS or Python routing
+where the request language identifies those task families.
+.SH OUTPUT
+Standard output contains cleaned generated code.
+Standard error contains a controlled
+.B ERROR:
+message for invalid input, invalid URLs, Ollama failures, timeout, truncation,
+empty output, or malformed Ollama JSON.
+.PP
+The script does not add an exit status to successful model output.
+A zero exit status means the script received a nonempty response and stopped
+normally.
+It does not mean that the generated code compiles or is behaviorally correct.
+.SH EXIT STATUS
+.TP
+.B 0
+One code response was received and printed.
+.TP
+.B 1
+Ollama or response validation failed.
+.TP
+.B 2
+Command-line input validation failed.
+.SH SECURITY
+The script sends the prompt, language, runtime, and model tag to the configured
+Ollama endpoint.
+The default endpoint is loopback-only.
+Do not use embedded credentials or remote HTTP endpoints without an explicit
+trust decision.
+.PP
+Generated code is untrusted.
+No shell commands, file writes, or code execution are performed by this
+script.
+The caller should syntax-check or test output before applying it.
+.SH EXAMPLES
+Generate a browser ES-module function:
+.PP
+.nf
+.RS
+python3 scripts/code-agent.py \
+  \-\-language JavaScript \
+  \-\-runtime Browser \
+  "Write an exported ES module wait(milliseconds) function."
+.RE
+.fi
+.PP
+Generate a Node.js CommonJS function:
+.PP
+.nf
+.RS
+python3 scripts/code-agent.py \
+  \-\-language JavaScript \
+  \-\-runtime Node.js \
+  \-\-prompt\-profile node\-cjs \
+  "Write module.exports wait(milliseconds)."
+.RE
+.fi
+.PP
+Read a prompt from a file:
+.PP
+.nf
+.RS
+python3 scripts/code-agent.py \
+  \-\-prompt\-file /absolute/path/task.txt \
+  \-\-language TypeScript \
+  \-\-runtime Browser
+.RE
+.fi
+.SH SEE ALSO
+.BR python3 (1),
+.BR ollama (1),
+.BR tunecodeagent (1)
+.PP
+The local-code-agent skill is
+.I .github/skills/local-code-agent/SKILL.md
+and the tuning report is
+.IR docs/reports/code-agent-prompt-tuning-2026-12-14.md .
+.SH AUTHORS
+Maintained as part of the
+.B ucblogo-copilot
+repository.
+.\" Co-authored-by: GitHub Copilot.
