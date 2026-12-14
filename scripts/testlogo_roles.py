@@ -232,8 +232,16 @@ class LogoRolesTests(unittest.TestCase):
             / "student-calibration-minimal.json",
             Role.STUDENT,
         )
+        teacher_phase1 = load_role_config(
+            repository_root
+            / "config"
+            / "teacher-phase1.json",
+            Role.TEACHER,
+        )
 
         self.assertEqual(teacher.prompt_profile, "full")
+        self.assertEqual(teacher_phase1.prompt_profile, "full")
+        self.assertEqual(teacher_phase1.num_predict, 512)
         self.assertEqual(student.prompt_profile, "none")
         self.assertEqual(
             student.ollama_url,
@@ -291,6 +299,59 @@ class LogoRolesTests(unittest.TestCase):
             all(prompt.suite_id == "phase0-calibration-v1"
                 for prompt in prompts)
         )
+
+    def test_phase1_inventory_is_frozen_and_unique(self) -> None:
+        """Require 200 unique Phase 1 prompts with executable oracles."""
+        repository_root = Path(__file__).resolve().parent.parent
+        suite_path = (
+            repository_root
+            / "config"
+            / "phase1-corpus-inventory-v1.jsonl"
+        )
+        prompts = load_prompts(suite_path)
+
+        self.assertEqual(len(prompts), 200)
+        self.assertEqual(
+            len({prompt.prompt_id for prompt in prompts}),
+            200,
+        )
+        self.assertEqual(
+            len({prompt.prompt.lower() for prompt in prompts}),
+            200,
+        )
+        self.assertTrue(
+            all(prompt.expected_stdout is not None for prompt in prompts)
+        )
+        self.assertTrue(
+            all(prompt.split in {"seed", "validation"}
+                for prompt in prompts)
+        )
+        self.assertTrue(
+            all(prompt.suite_id == "phase1-corpus-inventory-v1"
+                for prompt in prompts)
+        )
+        self.assertTrue(
+            all(prompt.provenance == "project-authored-phase1-v1"
+                for prompt in prompts)
+        )
+
+        manifest_path = (
+            repository_root
+            / "config"
+            / "phase1-corpus-inventory-manifest.json"
+        )
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        split_counts: dict[str, int] = {}
+        for prompt in prompts:
+            if prompt.split is not None:
+                split_counts[prompt.split] = (
+                    split_counts.get(prompt.split, 0) + 1
+                )
+        self.assertEqual(manifest["suite_id"], "phase1-corpus-inventory-v1")
+        self.assertEqual(manifest["prompt_count"], 200)
+        self.assertEqual(manifest["split_counts"], split_counts)
+        suite_sha256 = hashlib.sha256(suite_path.read_bytes()).hexdigest()
+        self.assertEqual(manifest["suite_sha256"], suite_sha256)
 
     def test_phase0_baseline_comparison_is_frozen(self) -> None:
         """Pin the teacher, none, and minimal calibration counts."""

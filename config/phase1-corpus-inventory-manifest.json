@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "suite_id": "phase1-corpus-inventory-v1",
+  "suite_path": "phase1-corpus-inventory-v1.jsonl",
+  "suite_sha256": "c3c54bde960cffd3438ea2beead70aa7747a2c94d11e76279fc2770e9d80eee8",
+  "prompt_count": 200,
+  "split_counts": {
+    "seed": 65,
+    "validation": 135
+  },
+  "prompt_id_level_split": true,
+  "oracle_requirement": "Every prompt has expected_stdout.",
+  "profile_policy": {
+    "teacher": "full",
+    "student_primary": "none",
+    "student_diagnostic": "minimal"
+  },
+  "provenance": "project-authored-phase1-v1",
+  "held_out_suite": "phase0-calibration-prompts.jsonl",
+  "held_out_suite_sha256": "339358cc4f1d154d5ad81f680bd9bcddb986c79144305d7a529b7f87dc646cdb",
+  "held_out_prompt_count": 12,
+  "near_duplicate_threshold": 0.88
+}

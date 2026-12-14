@@ -253,6 +253,70 @@ class BuildSeedCorpusTests(unittest.TestCase):
             "phase1-teacher-corpus-v1",
         )
 
+    def test_phase1_inventory_has_no_held_out_overlap(self) -> None:
+        """Reject exact and near-held-out text in the Phase 1 inventory."""
+        repository_root = Path(__file__).resolve().parent.parent
+        phase1_path = (
+            repository_root
+            / "config"
+            / "phase1-corpus-inventory-v1.jsonl"
+        )
+        held_out_path = (
+            repository_root
+            / "config"
+            / "phase0-calibration-prompts.jsonl"
+        )
+        normalize = cast(
+            Callable[[str], str],
+            getattr(module, "normalize_prompt"),
+        )
+        is_near_duplicate = cast(
+            Callable[[str, list[str]], bool],
+            getattr(module, "near_duplicate"),
+        )
+        phase1_rows = [
+            json.loads(line)
+            for line in phase1_path.read_text(
+                encoding="utf-8",
+            ).splitlines()
+            if line
+        ]
+        held_out_rows = [
+            json.loads(line)
+            for line in held_out_path.read_text(
+                encoding="utf-8",
+            ).splitlines()
+            if line
+        ]
+        held_out_prompts = [
+            str(row["prompt"])
+            for row in held_out_rows
+            if row.get("split") == "held-out"
+        ]
+        phase1_prompts = [
+            str(row["prompt"])
+            for row in phase1_rows
+        ]
+        normalized_inventory = [
+            normalize(prompt)
+            for prompt in phase1_prompts
+        ]
+
+        self.assertEqual(len(phase1_rows), 200)
+        self.assertEqual(
+            len(set(normalized_inventory)),
+            len(normalized_inventory),
+        )
+        overlaps = [
+            str(row["prompt_id"])
+            for row in phase1_rows
+            if is_near_duplicate(
+                str(row["prompt"]),
+                held_out_prompts,
+            )
+        ]
+        self.assertEqual(overlaps, [])
+
     def test_repository_seed_corpus_is_verified(self) -> None:
         """Require the checked-in seed corpus to stay held-out-free."""
         repository_root = Path(__file__).resolve().parent.parent
