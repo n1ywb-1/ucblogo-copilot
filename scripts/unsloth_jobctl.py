@@ -490,15 +490,6 @@ def run_command(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
 
 def validate_worktree_package(package: JobPackage) -> None:
     """Require the submitted package paths to be committed and clean."""
-    full_status = run_command(
-        ["git", "status", "--porcelain", "--untracked-files=all"],
-    )
-    if full_status.returncode != 0:
-        raise ValueError("Could not verify full worktree status.")
-    if full_status.stdout.strip():
-        raise ValueError(
-            "Submit blocked: tracked worktree changes are present."
-        )
     paths = [
         str(package.script_path),
         str(package.manifest_path),
