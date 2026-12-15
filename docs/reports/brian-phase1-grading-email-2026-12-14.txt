@@ -1,0 +1,1095 @@
+SUBJECT: Logo grading help - 72 short items, stop anywhere
+
+Brian,
+
+Paste this into a plain-text email so the client displays it in
+monospace.
+
+I am testing a small collection of UCBLogo questions and would value
+your grading. Each item is short. Put ACCEPT, FIX, or BAD QUESTION on
+the "Brian:" line, then add any explanation or corrected Logo that
+seems useful. There is no required format beyond that.
+
+Machine status is only context. Please correct it when wrong. You can
+stop after any five-item batch and send that portion back.
+
+Row numbers are only for matching your reply to the source.
+
+=== BATCH 1 ===
+
+1. phase1-proc-007
+Question: Write repeatword :word :count that prints :word :count times
+on separate lines. Put END separately and call repeatword "go 3.
+Answer:
+TO repeatword :word :count
+  REPEAT :count [
+    PRINT :word
+  ]
+END
+
+repeatword "go 3
+Expected: go | go | go
+Machine: success / matched
+Brian:
+
+2. phase1-proc-008
+Question: Define swapends :lst that outputs (SENTENCE LAST :lst BUTFIRST
+BUTLAST :lst FIRST :lst). END separately, print swapends [a b c d].
+Answer:
+TO swapends :lst
+  PRINT (SENTENCE LAST :lst BUTFIRST BUTLAST :lst FIRST :lst)
+END
+
+swapends [a b c d]
+Expected: d b c a
+Machine: success / matched
+Brian:
+
+3. phase1-proc-009
+Question: Create clamp :n that outputs 0 for negative :n and :n
+otherwise.
+Put END separately and print clamp -8.
+Answer:
+TO clamp :n
+  IF :n < 0 [OUTPUT 0]
+  OUTPUT :n
+END
+
+PRINT clamp -8
+Expected: 0
+Machine: success / matched
+Brian:
+
+4. phase1-proc-010
+Question: Define sign :n that prints negative, positive, or zero for
+values less than, greater than, or equal to 0. Call sign 0.
+Answer:
+TO sign :n
+  IF :n < 0 [PRINT "negative]
+  IF :n > 0 [PRINT "positive]
+  IF :n = 0 [PRINT "zero]
+END
+
+sign 0
+Expected: zero
+Machine: success / matched
+Brian:
+
+5. phase1-proc-011
+Question: Write rangeprint :n that prints every integer from 1 through
+:n.
+Put END on its own line and call rangeprint 5.
+Answer:
+TO rangeprint :n
+  REPEAT :n [
+    PRINT REPCOUNT
+  ]
+END
+
+rangeprint 5
+Expected: 1 | 2 | 3 | 4 | 5
+Machine: success / matched
+Brian:
+
+=== BATCH 2 ===
+
+6. phase1-proc-012
+Question: Define total :lst. Report 0 for an empty list; otherwise add
+FIRST :lst to total BUTFIRST :lst. Print total [2 3 5].
+Answer:
+TO total :lst
+  IF EMPTY? :lst [OUTPUT 0]
+  OUTPUT FIRST :lst + total BUTFIRST :lst
+END
+
+PRINT total [2 3 5]
+Expected: 10
+Machine: error / mismatch
+Brian:
+
+7. phase1-proc-013
+Question: Create productlist :lst that outputs the product of all
+numeric items in :lst. Print productlist [2 3 4].
+Answer:
+TO productlist :lst
+  localmake "result 1
+  localmake "count count :lst
+  localmake "i 1
+  while [:i <= :count] [
+    localmake "item item :i :lst
+    if numberp :item [
+      localmake "result (:result * :item)
+    ]
+    localmake "i (:i + 1)
+  ]
+  print :result
+END
+
+productlist [2 3 4]
+Expected: 24
+Machine: success / matched
+Brian:
+
+8. phase1-proc-018
+Question: Write bigger :a :b that outputs :a if :a is at least :b and
+otherwise outputs :b. Print bigger 31 47.
+Answer:
+TO bigger :a :b
+  IF :a >= :b [OUTPUT :a]
+  OUTPUT :b
+END
+
+PRINT bigger 31 47
+Expected: 47
+Machine: success / matched
+Brian:
+
+9. phase1-proc-019
+Question: Define isfive :n that outputs TRUE if :n equals 5 and FALSE
+otherwise. Put END separately and print isfive 5.
+Answer:
+TO isfive :n
+  IF :n = 5 [OUTPUT TRUE]
+  OUTPUT FALSE
+END
+
+PRINT isfive 5
+Expected: true
+Machine: error / mismatch
+Brian:
+
+10. phase1-proc-020
+Question: Write celsius :f that outputs (:f minus 32) times 5 divided
+by 9.
+Put END separately and print celsius 50.
+Answer:
+TO celsius :f
+  PRINT ((:f - 32) * 5) / 9
+END
+
+celsius 50
+Expected: 10
+Machine: success / matched
+Brian:
+
+=== BATCH 3 ===
+
+11. phase1-recur-001
+Question: Define power :base :exponent. Report 1 at exponent 0;
+otherwise report :base times power :base (:exponent - 1). Print power
+2 8.
+Answer:
+TO power :base :exponent
+  IF :exponent = 0 [OUTPUT 1]
+  OUTPUT :base * power :base (:exponent - 1)
+END
+
+PRINT power 2 8
+Expected: 256
+Machine: error / mismatch
+Brian:
+
+12. phase1-recur-002
+Question: Write rising :n that prints :n and recursively calls rising :n
+minus 1 until :n is 0. It must not print 0. Call rising 4.
+Answer:
+TO rising :n
+  IF :n = 0 [STOP]
+  PRINT :n
+  rising :n - 1
+END
+
+rising 4
+Expected: 4 | 3 | 2 | 1
+Machine: success / matched
+Brian:
+
+13. phase1-recur-003
+Question: Define falling :n that prints :n recursively until :n reaches
+6, then stops. Call falling 1.
+Answer:
+TO falling :n
+  PRINT :n
+  IF :n = 6 [STOP]
+  falling :n + 1
+END
+
+falling 1
+Expected: 1 | 2 | 3 | 4 | 5 | 6
+Machine: success / matched
+Brian:
+
+14. phase1-recur-004
+Question: Create trib :n that outputs :n below 3; otherwise add trib
+:n-1, trib :n-2, and trib :n-3. Print trib 7.
+Answer:
+TO trib :n
+  IF :n < 3 [PRINT :n]
+  IF :n >= 3 [PRINT (trib (:n - 1) + trib (:n - 2) + trib (:n - 3))]
+END
+
+trib 7
+Expected: 44
+Machine: error / mismatch
+Brian:
+
+15. phase1-recur-005
+Question: Define evensum :n that returns 0 for :n equal 0 and otherwise
+returns :n plus evensum :n minus 2 for positive even :n. Print
+evensum 8.
+Answer:
+TO evensum :n
+  IF :n = 0 [OUTPUT 0]
+  OUTPUT :n + evensum (:n - 2)
+END
+
+PRINT evensum 8
+Expected: 20
+Machine: success / matched
+Brian:
+
+=== BATCH 4 ===
+
+16. phase1-recur-006
+Question: Write odds :n that returns 0 for :n less than 1 and otherwise
+returns :n plus odds :n minus 2. Print odds 7.
+Answer:
+TO odds :n
+  IF :n < 1 [OUTPUT 0]
+  OUTPUT :n + odds :n - 2
+END
+
+PRINT odds 7
+Expected: 16
+Machine: success / matched
+Brian:
+
+17. phase1-recur-007
+Question: Define addfrom :a :b that outputs :a for :a greater than :b
+and
+otherwise outputs :a plus addfrom :a plus 1 :b. Print addfrom 4 7.
+Answer:
+TO addfrom :a :b
+  IF :a > :b [OUTPUT :a]
+  OUTPUT :a + addfrom :a + 1 :b
+END
+
+PRINT addfrom 4 7
+Expected: 22
+Machine: success / mismatch
+Brian:
+
+18. phase1-recur-008
+Question: Create reverseword :word. For COUNT :word below 2, output
+:word; otherwise return LAST :word followed by reverseword BUTFIRST
+:word. Print reverseword "logos.
+Answer:
+TO reverseword :word
+  IF COUNT :word < 2 [OUTPUT :word]
+  OUTPUT WORD LAST :word reverseword BUTFIRST :word
+END
+
+PRINT reverseword "logos
+Expected: sogol
+Machine: error / mismatch
+Brian:
+
+19. phase1-recur-009
+Question: Define reverselist :lst that outputs [] for EMPTYP :lst and
+otherwise outputs FPUT LAST :lst reverselist BUTFIRST :lst. Print
+reverselist [a b c].
+Answer:
+TO reverselist :lst
+  IF EMPTYP :lst [OUTPUT []]
+  OUTPUT FPUT LAST :lst reverselist BUTFIRST :lst
+END
+
+PRINT reverselist [a b c]
+Expected: [c b a]
+Machine: success / mismatch
+Brian:
+
+20. phase1-recur-010
+Question: Write countlist :lst that outputs 0 for an empty list;
+otherwise output 1 plus countlist BUTFIRST :lst. Print countlist
+[m n p q].
+Answer:
+TO countlist :lst
+  IF EMPTY? :lst [OUTPUT 0]
+  OUTPUT 1 + countlist BUTFIRST :lst
+END
+
+PRINT countlist [m n p q]
+Expected: 4
+Machine: success / matched
+Brian:
+
+=== BATCH 5 ===
+
+21. phase1-recur-011
+Question: Define contains :lst :item that outputs TRUE if FIRST :lst is
+:item, FALSE for an empty list, otherwise recurse on BUTFIRST :lst.
+Print contains [3 7 9] 7.
+Answer:
+TO contains :lst :item
+  IF EMPTY? :lst [OUTPUT FALSE]
+  IF FIRST :lst = :item [OUTPUT TRUE]
+  OUTPUT contains BUTFIRST :lst :item
+END
+
+PRINT contains [3 7 9] 7
+Expected: true
+Machine: error / mismatch
+Brian:
+
+22. phase1-recur-012
+Question: Create productrange :n that outputs 1 at 0; otherwise output
+:n times productrange :n minus 1. Print productrange 6.
+Answer:
+TO productrange :n
+  IF :n = 0 [OUTPUT 1]
+  OUTPUT :n * productrange :n - 1
+END
+
+PRINT productrange 6
+Expected: 720
+Machine: success / matched
+Brian:
+
+23. phase1-recur-013
+Question: Define lucas :n. Output 2 at 0, 1 at 1, otherwise add lucas
+:n-1 and lucas :n-2. Print lucas 6.
+Answer:
+TO lucas :n
+  if :n = 0 [output 2]
+  if :n = 1 [output 1]
+  output (lucas :n - 1) + (lucas :n - 2)
+END
+
+print lucas 6
+Expected: 18
+Machine: success / matched
+Brian:
+
+24. phase1-recur-014
+Question: Write ackermann :m :n that implements ACKERMANN for :m and :n.
+Print ackermann 1 3.
+Answer:
+TO ackermann :m :n
+  if :m = 0 [output :n + 1]
+  if :n = 0 [output ackermann :m - 1 1]
+  output ackermann :m - 1 (ackermann :m :n - 1)
+END
+
+print ackermann 1 3
+Expected: 5
+Machine: success / matched
+Brian:
+
+25. phase1-recur-015
+Question: Define minusone :n that decrements repeatedly and prints from
+5 down to 1, then stops. Call minusone 5.
+Answer:
+TO minusone :n
+  IF :n < 1 [STOP]
+  PRINT :n
+  minusone :n - 1
+END
+
+minusone 5
+Expected: 5 | 4 | 3 | 2 | 1
+Machine: success / matched
+Brian:
+
+=== BATCH 6 ===
+
+26. phase1-recur-016
+Question: Create nestedcount :n that prints :n when :n greater than 0,
+recurses with :n minus 1, and prints :n again after recursion. Call
+nestedcount 3.
+Answer:
+TO nestedcount :n
+  IF :n <= 0 [STOP]
+  PRINT :n
+  nestedcount :n - 1
+  PRINT :n
+END
+
+nestedcount 3
+Expected: 3 | 2 | 1 | 1 | 2 | 3
+Machine: success / matched
+Brian:
+
+27. phase1-recur-017
+Question: Define listdouble :lst that outputs [] for an empty list and
+otherwise outputs FPUT FIRST :lst * 2 listdouble BUTFIRST :lst. Print
+listdouble [1 2 3].
+Answer:
+TO listdouble :lst
+  IF EMPTY? :lst [OUTPUT []]
+  OUTPUT FPUT FIRST :lst * 2 listdouble BUTFIRST :lst
+END
+
+PRINT listdouble [1 2 3]
+Expected: [2 4 6]
+Machine: error / mismatch
+Brian:
+
+28. phase1-recur-018
+Question: Write listsum :lst that outputs 0 for an empty list;
+otherwise output FIRST :lst plus listsum BUTFIRST :lst. Print listsum
+[4 5 6].
+Answer:
+TO listsum :lst
+  IF EMPTY? :lst [OUTPUT 0]
+  OUTPUT FIRST :lst + listsum BUTFIRST :lst
+END
+
+PRINT listsum [4 5 6]
+Expected: 15
+Machine: error / mismatch
+Brian:
+
+29. phase1-recur-019
+Question: Define middlecount :n that returns 1 at 1; otherwise return 2
+times middlecount (:n / 2), plus 1. Print middlecount 8.
+Answer:
+TO middlecount :n
+  IF :n = 1 [OUTPUT 1]
+  OUTPUT 2 * middlecount (:n / 2) + 1
+END
+
+PRINT middlecount 8
+Expected: 15
+Machine: timeout / mismatch
+Brian:
+
+30. phase1-recur-020
+Question: Create collatz :n. Print :n, stop at 1, use :n / 2 for even
+values and 3 * :n + 1 otherwise. Call collatz 6.
+Answer:
+TO collatz :n
+  PRINT :n
+  IF :n = 1 [STOP]
+  IF EVENP :n [
+    collatz :n / 2
+  ] [
+    collatz 3 * :n + 1
+  ]
+END
+
+collatz 6
+Expected: 6 | 3 | 10 | 5 | 16 | 8 | 4 | 2 | 1
+Machine: error / mismatch
+Brian:
+
+=== BATCH 7 ===
+
+31. phase1-var-006
+Question: Demonstrate dynamic scope. Inner prints :shared. Outer makes
+:shared 73 and calls inner. Call outer.
+Answer:
+TO outer
+  MAKE "shared 73
+  inner
+END
+
+TO inner
+  PRINT :shared
+END
+
+outer
+Expected: 73
+Machine: success / matched
+Brian:
+
+32. phase1-var-007
+Question: Outer :value makes :localvalue :value and calls inner. Inner
+prints :localvalue. Call outer 91.
+Answer:
+TO outer :value
+  localmake "localvalue :value
+  inner
+END
+
+TO inner
+  print :localvalue
+END
+
+outer 91
+Expected: 91
+Machine: success / matched
+Brian:
+
+33. phase1-var-008
+Question: Name a global item, then use NAME and THING to print
+"inventory as [blue green].
+Answer:
+MAKE "inventory [blue green]
+NAME "inventory
+PRINT THING "inventory
+Expected: [blue green]
+Machine: error / mismatch
+Brian:
+
+34. phase1-var-009
+Question: settwice :n makes local answer :n * 3, prints :answer, changes
+answer to :answer plus 1, and prints :answer. Call settwice 4.
+Answer:
+TO settwice :n
+  localmake "answer (:n * 3)
+  print :answer
+  localmake "answer (:answer + 1)
+  print :answer
+END
+
+settwice 4
+Expected: 12 | 13
+Machine: success / matched
+Brian:
+
+35. phase1-var-011
+Question: In shadow :n, make local :n 100 and print it. After the call,
+print the outer input 6. Expect 100 then 6.
+Answer:
+TO shadow :n
+  local "n
+  make "n 100
+  print :n
+END
+
+shadow 6
+print 6
+Expected: 100 | 6
+Machine: success / matched
+Brian:
+
+=== BATCH 8 ===
+
+36. phase1-var-014
+Question: swapvars :a :b uses local variables first and second to print
+:b then :a. Call swapvars 9 12.
+Answer:
+TO swapvars :a :b
+  localmake "first :a
+  localmake "second :b
+  print :second
+  print :first
+END
+
+swapvars 9 12
+Expected: 12 | 9
+Machine: success / matched
+Brian:
+
+37. phase1-var-020
+Question: scopechain :a makes :b :a plus 1, calls helper :b, and helper
+prints :b. Call scopechain 20.
+Answer:
+TO scopechain :a
+  localmake "b :a + 1
+  helper :b
+END
+
+TO helper :b
+  PRINT :b
+END
+
+scopechain 20
+Expected: 21
+Machine: success / matched
+Brian:
+
+38. phase1-higher-003
+Question: Use MAP [? * 3] [2 4 6] and show [6 12 18].
+Answer:
+MAP [? * 3] [2 4 6]
+Expected: [6 12 18]
+Machine: error / mismatch
+Brian:
+
+39. phase1-higher-004
+Question: Use MAP [? + 5] [1 2 3] and show [6 7 8].
+Answer:
+MAP [? + 5] [1 2 3]
+SHOW RESULT
+Expected: [6 7 8]
+Machine: error / mismatch
+Brian:
+
+40. phase1-higher-005
+Question: Use MAP "FIRST [[cat] [dog]] and show [c d].
+Answer:
+MAP "FIRST [[cat] [dog]]
+SHOW [c d]
+Expected: [c d]
+Machine: error / mismatch
+Brian:
+
+=== BATCH 9 ===
+
+41. phase1-higher-006
+Question: Use APPLY "SUM [[2 3 5]] and print 10.
+Answer:
+APPLY "SUM [[2 3 5]]
+PRINT RESULT
+Expected: 10
+Machine: error / mismatch
+Brian:
+
+42. phase1-higher-007
+Question: Use APPLY "SUM [[4 6 9]] and print 19.
+Answer:
+APPLY "SUM [[4 6 9]]
+PRINT RESULT
+Expected: 19
+Machine: error / mismatch
+Brian:
+
+43. phase1-higher-009
+Question: Use FOREACH [a b c] [PRINT (WORD ? "!)] and print a!, b!, c!
+on separate lines.
+Answer:
+foreach [a b c] [print (word ? "!")]
+Expected: a! | b! | c!
+Machine: success / mismatch
+Brian:
+
+44. phase1-higher-010
+Question: Use MAP "COUNT [[a b] [c d e] []] and show [2 3 0].
+Answer:
+MAP "COUNT [[a b] [c d e] []]
+SHOW RESULT
+Expected: [2 3 0]
+Machine: error / mismatch
+Brian:
+
+45. phase1-higher-011
+Question: Use FOREACH [4 5 6] [MAKE "old ? PRINT :old] and print 4,
+5, 6.
+Answer:
+FOREACH [4 5 6] [MAKE "old ? PRINT :old]
+Expected: 4 | 5 | 6
+Machine: success / matched
+Brian:
+
+=== BATCH 10 ===
+
+46. phase1-higher-012
+Question: Use MAP [? - 2] [3 4 5] and show [1 2 3].
+Answer:
+```ucblogo
+print map [? - 2] [3 4 5]
+```
+Expected: [1 2 3]
+Machine: success / mismatch
+Brian:
+
+47. phase1-higher-013
+Question: Use FOREACH [true false true] [IF ? [PRINT "yes]] and print
+yes twice.
+Answer:
+FOREACH [true false true] [IF ? [PRINT "yes]]
+Expected: yes | yes
+Machine: success / matched
+Brian:
+
+48. phase1-higher-014
+Question: Use MAP "WORD [[north] [south]] and show [north south].
+Answer:
+MAP "WORD [[north] [south]]
+SHOW [north south]
+Expected: [north south]
+Machine: error / mismatch
+Brian:
+
+49. phase1-higher-015
+Question: foreachsum :lst uses
+FOREACH :lst [MAKE "total :total + ?], prints :total, and is called
+with [1 2 7].
+Answer:
+TO foreachsum :lst
+  MAKE "total 0
+  FOREACH :lst [MAKE "total :total + ?]
+  PRINT :total
+END
+
+foreachsum [1 2 7]
+Expected: 10
+Machine: success / matched
+Brian:
+
+50. phase1-higher-016
+Question: Define mapdouble :lst that outputs MAP [? * 2] :lst and print
+mapdouble [3 5 7].
+Answer:
+TO mapdouble :lst
+  MAP [? * 2] :lst
+END
+
+PRINT mapdouble [3 5 7]
+Expected: [6 10 14]
+Machine: error / mismatch
+Brian:
+
+=== BATCH 11 ===
+
+51. phase1-higher-017
+Question: Write applysum :lst that outputs APPLY "SUM :lst. Print
+applysum [[8 2 1]].
+Answer:
+TO applysum :lst
+  PRINT (APPLY "SUM :lst)
+END
+
+applysum [[8 2 1]]
+Expected: 11
+Machine: error / mismatch
+Brian:
+
+52. phase1-higher-018
+Question: Write allpositive :lst. Use FOREACH :lst to print positive if
+every item is greater than 0. Call allpositive [2 5 9].
+Answer:
+TO allpositive :lst
+  FOREACH :lst [
+    IF :ITEM <= 0 [
+      PRINT "not all positive
+      STOP
+    ]
+  ]
+  PRINT "positive
+END
+
+allpositive [2 5 9]
+Expected: positive
+Machine: error / mismatch
+Brian:
+
+53. phase1-higher-019
+Question: Use MAP [? / 2] [8 10 14] and show [4 5 7].
+Answer:
+MAP [? / 2] [8 10 14]
+SHOW [4 5 7]
+Expected: [4 5 7]
+Machine: error / mismatch
+Brian:
+
+54. phase1-higher-020
+Question: foreachword :lst prints (WORD "item ? ) for each item in
+:lst. Call foreachword [3 6 9].
+Answer:
+TO foreachword :lst
+  foreach :lst [
+    print (word "item ?)
+  ]
+END
+
+foreachword [3 6 9]
+Expected: item3 | item6 | item9
+Machine: success / matched
+Brian:
+
+55. phase1-control-007
+Question: Use WHILE [:i < 5] to print 1 through 4, with i initially 1
+and incremented each pass.
+Answer:
+MAKE "I 1
+WHILE [:I < 5] [
+  PRINT :I
+  MAKE "I :I + 1
+]
+Expected: 1 | 2 | 3 | 4
+Machine: success / matched
+Brian:
+
+=== BATCH 12 ===
+
+56. phase1-control-008
+Question: Use UNTIL [:i = 4] to print 1, 2, 3, with i initially 1.
+Answer:
+TO draw :i
+  IF :i = 4 [STOP]
+  PRINT :i
+  draw :i + 1
+END
+
+draw 1
+Expected: 1 | 2 | 3
+Machine: success / matched
+Brian:
+
+57. phase1-control-010
+Question: countdownloop :n uses REPEAT :n to print :n, then decrements
+:n. Call countdownloop 3.
+Answer:
+TO countdownloop :n
+  REPEAT :n [
+    PRINT :n
+    MAKE "n :n - 1
+  ]
+END
+
+countdownloop 3
+Expected: 3 | 2 | 1
+Machine: success / matched
+Brian:
+
+58. phase1-control-011
+Question: forsum :n uses FOR [i 1 :n 1] to add i to total and print
+:total. Call forsum 5.
+Answer:
+TO forsum :n
+  localmake "total 0
+  FOR [i 1 :n 1] [
+    MAKE "total :total + :i
+  ]
+  PRINT :total
+END
+
+FORSUM 5
+Expected: 15
+Machine: success / matched
+Brian:
+
+59. phase1-control-015
+Question: nestedfor :n uses FOR i 1 2 and FOR j 1 :n to print i times j.
+Call nestedfor 2.
+Answer:
+TO nestedfor :n
+  FOR [i 1 2] [
+    FOR [j 1 :n] [
+      PRINT (LIST i "*" j "=" (i * j))
+    ]
+  ]
+END
+
+nestedfor 2
+Expected: 1 | 2 | 2 | 4
+Machine: success / mismatch
+Brian:
+
+60. phase1-control-020
+Question: loopdemo makes i 1 and while i is less than 4 prints i and
+increments i. Call loopdemo.
+Answer:
+TO loopdemo
+  MAKE "i 1
+  WHILE [ :i < 4 ] [
+    PRINT :i
+    MAKE "i :i + 1
+  ]
+END
+
+loopdemo
+Expected: 1 | 2 | 3
+Machine: success / matched
+Brian:
+
+=== BATCH 13 ===
+
+61. phase1-turtle-005
+Question: Define star and draw five 36-by-36 alternating arms, then
+print star. Call star.
+Answer:
+TO star :size
+  REPEAT 5 [
+    FD :size
+    RT 144
+    FD :size
+    RT 36
+  ]
+END
+
+star 36
+PRINT star 36
+Expected: star
+Machine: error / mismatch
+Brian:
+
+62. phase1-turtle-006
+Question: Draw a 30-side regular polygon and print 30.
+Answer:
+TO draw30side
+  REPEAT 30 [
+    FD 10
+    RT 360 / 30
+  ]
+END
+
+draw30side
+PRINT 30
+Expected: 30
+Machine: success / matched
+Brian:
+
+63. phase1-turtle-010
+Question: Use PENUP, FORWARD 12, PENDOWN, FORWARD 12 and print 24.
+Answer:
+PENUP
+FORWARD 12
+PENDOWN
+FORWARD 12
+PRINT 24
+Expected: 24
+Machine: success / matched
+Brian:
+
+64. phase1-turtle-011
+Question: spiral :n repeats 10 times: forward :n, right 45, increment
+:n by 2. Call spiral 5 and print 23.
+Answer:
+TO spiral :n
+  REPEAT 10 [
+    FD :n
+    RT 45
+    MAKE "n :n + 2
+  ]
+END
+
+spiral 5
+PRINT 23
+Expected: 23
+Machine: success / matched
+Brian:
+
+65. phase1-turtle-014
+Question: Draw a house outline with FORWARD and RIGHT, then print home.
+Answer:
+TO HOUSE
+  FD 100
+  RT 90
+  FD 100
+  RT 90
+  FD 100
+  RT 90
+  FD 100
+  RT 90
+END
+
+HOUSE
+PRINT [home]
+Expected: home
+Machine: success / matched
+Brian:
+
+=== BATCH 14 ===
+
+66. phase1-turtle-015
+Question: rectangle :w :h draws :w by :h. Call rectangle 40 20 and
+print 800.
+Answer:
+TO rectangle :w :h
+  REPEAT 2 [
+    FD :w
+    RT 90
+    FD :h
+    RT 90
+  ]
+END
+
+rectangle 40 20
+PRINT 800
+Expected: 800
+Machine: success / matched
+Brian:
+
+67. phase1-turtle-016
+Question: Use REPEAT 36 [FORWARD 1 RIGHT 10] and print circle.
+Answer:
+REPEAT 36 [FORWARD 1 RIGHT 10]
+PRINT "circle
+Expected: circle
+Machine: success / matched
+Brian:
+
+68. phase1-turtle-019
+Question: Stamp a mark and draw a 6-sided ring, then print ring.
+Answer:
+TO STAMP-MARK
+  STAMP
+END
+
+TO DRAW-RING
+  REPEAT 6 [
+    FD 50
+    RT 60
+    STAMP-MARK
+  ]
+END
+
+DRAW-RING
+PRINT "ring
+Expected: ring
+Machine: error / mismatch
+Brian:
+
+69. phase1-turtle-020
+Question: Define arrowshape that draws an arrow shape using FORWARD,
+RIGHT, and BACK, then prints arrow. Put END separately.
+Answer:
+TO arrowshape
+  FD 50
+  RT 120
+  FD 50
+  RT 120
+  FD 50
+  RT 120
+  [teacher repeated this sequence many times and never reached END]
+Expected: arrow
+Machine: malformed source
+Brian:
+
+70. phase1-syntax-001
+Question: Repair "DEFINE procedure broken :n": add TO and END syntax,
+output :n plus 2, and print broken 14.
+Answer:
+TO broken :n
+  PRINT :n + 2
+END
+
+broken 14
+Expected: 16
+Machine: success / matched
+Brian:
+
+=== BATCH 15 ===
+
+71. phase1-tutor-005
+Question: Explain recursion with source only. countdownshort :n prints
+:n until 1, stops at 0, and is called with 3.
+Answer:
+TO countdownshort :n
+  IF :n = 0 [STOP]
+  PRINT :n
+  countdownshort :n - 1
+END
+
+countdownshort 3
+Expected: 3 | 2 | 1
+Machine: success / matched
+Brian:
+
+72. phase1-tutor-006
+Question: Demonstrate dynamic scope with source only. Inner prints
+:shared; outer makes :shared "calm and calls inner.
+Answer:
+TO outer
+  MAKE "shared "calm
+  inner
+END
+
+TO inner
+  PRINT :shared
+END
+
+outer
+Expected: calm
+Machine: success / matched
+Brian:
+
+Thank you.
+Jeff
+
+Co-authored by GitHub Copilot. Scope: prepared grading email.
+Active model: MAI Code 2. Energy and CO2 unavailable.
