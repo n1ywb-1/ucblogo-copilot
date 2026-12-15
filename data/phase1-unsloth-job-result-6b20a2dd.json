@@ -36,7 +36,8 @@
   "adapter_tensor_sha256": "79aba3022a45881a17d08571ed3130ec45dd3a691889034f54e949f08ee725bc",
   "adapter_produced": true,
   "terminal_message": "SUCCESS: Pushed Phase 1 LoRA adapter",
-  "promotion_result": "PENDING_LOCAL_EXPORT_AND_BENCHMARK",
+  "promotion_result": "PASS_FOR_PROMOTION_REVIEW",
+  "benchmark_record": "data/phase1-benchmark-6b20a2dd.json",
   "expert_review_status": "provisional-brian-review-pending",
   "retry_submitted": false
 }

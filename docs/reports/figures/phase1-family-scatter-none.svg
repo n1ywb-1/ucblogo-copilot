@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="760" viewBox="0 0 1050 760" role="img" aria-labelledby="title desc">
+  <title id="title">No-prompt family pass-rate scatter</title>
+  <desc id="desc">Family-level stock pass rate on x-axis and Phase 1 candidate pass rate on y-axis under the none prompt profile. All points are on or above the equality diagonal.</desc>
+  <rect width="1050" height="760" fill="#ffffff"/>
+  <style>
+    .title { font: 700 29px Arial, sans-serif; fill: #14213d; }
+    .subtitle { font: 17px Arial, sans-serif; fill: #4a5568; }
+    .axis { font: 15px Arial, sans-serif; fill: #334155; }
+    .code { font: 700 13px Arial, sans-serif; fill: #0f172a; }
+    .grid { stroke: #e2e8f0; stroke-width: 1; }
+    .axisline { stroke: #334155; stroke-width: 2; }
+    .equal { stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 8 6; }
+  </style>
+  <text x="70" y="45" class="title">No-prompt family movement</text>
+  <text x="70" y="74" class="subtitle">Stock 4B on x; Phase 1 v1 on y. Above the diagonal means improvement.</text>
+  <g transform="translate(110,115)">
+    <rect x="0" y="0" width="560" height="560" fill="#fbfdff" stroke="#334155" stroke-width="2"/>
+    <line x1="0" y1="560" x2="560" y2="0" class="equal"/>
+    <g class="grid">
+      <line x1="0" y1="420" x2="560" y2="420"/>
+      <line x1="0" y1="280" x2="560" y2="280"/>
+      <line x1="0" y1="140" x2="560" y2="140"/>
+      <line x1="140" y1="0" x2="140" y2="560"/>
+      <line x1="280" y1="0" x2="280" y2="560"/>
+      <line x1="420" y1="0" x2="420" y2="560"/>
+    </g>
+    <text x="0" y="590" text-anchor="middle" class="axis">0</text>
+    <text x="140" y="590" text-anchor="middle" class="axis">25</text>
+    <text x="280" y="590" text-anchor="middle" class="axis">50</text>
+    <text x="420" y="590" text-anchor="middle" class="axis">75</text>
+    <text x="560" y="590" text-anchor="middle" class="axis">100%</text>
+    <text x="-18" y="565" text-anchor="end" class="axis">0</text>
+    <text x="-18" y="425" text-anchor="end" class="axis">25</text>
+    <text x="-18" y="285" text-anchor="end" class="axis">50</text>
+    <text x="-18" y="145" text-anchor="end" class="axis">75</text>
+    <text x="-18" y="5" text-anchor="end" class="axis">100%</text>
+    <text x="280" y="630" text-anchor="middle" class="axis">Stock pass rate (%)</text>
+    <text x="-68" y="280" text-anchor="middle" transform="rotate(-90 -68 280)" class="axis">Phase 1 pass rate (%)</text>
+
+    <g fill="#1565c0" stroke="#ffffff" stroke-width="2">
+      <circle cx="93.3" cy="186.7" r="9"/><circle cx="0" cy="560" r="9"/>
+      <circle cx="0" cy="560" r="8"/><circle cx="280" cy="280" r="9"/>
+      <circle cx="280" cy="0" r="9"/><circle cx="0" cy="186.7" r="9"/>
+      <circle cx="0" cy="0" r="9"/><circle cx="0" cy="224" r="9"/>
+      <circle cx="0" cy="0" r="8"/><circle cx="280" cy="0" r="8"/>
+      <circle cx="140" cy="140" r="9"/><circle cx="0" cy="0" r="7"/>
+      <circle cx="140" cy="280" r="9"/><circle cx="0" cy="0" r="6"/>
+      <circle cx="0" cy="0" r="5"/>
+    </g>
+    <g class="code">
+      <text x="100" y="178">AR</text><text x="10" y="545">BP/CO</text>
+      <text x="288" y="273">DT</text><text x="288" y="18">DS/PH</text>
+      <text x="8" y="178">ER</text><text x="8" y="232">LI</text>
+      <text x="8" y="-10">HO/LO/PRC</text><text x="8" y="14">SY/WO</text>
+      <text x="148" y="132">PR</text><text x="148" y="272">RE</text>
+    </g>
+  </g>
+  <g transform="translate(720,110)" class="axis">
+    <text x="0" y="0" class="label">Codes</text>
+    <text x="0" y="32">AR arithmetic</text>
+    <text x="0" y="58">BP blocked primitives</text>
+    <text x="0" y="84">CO conditionals</text>
+    <text x="0" y="110">DT direct tutor</text>
+    <text x="0" y="136">DS dynamic scope</text>
+    <text x="0" y="162">ER error recovery</text>
+    <text x="0" y="188">HO higher-order</text>
+    <text x="0" y="214">LI list</text>
+    <text x="0" y="240">LO loops</text>
+    <text x="0" y="266">PH primitive help</text>
+    <text x="0" y="292">PR procedure</text>
+    <text x="0" y="318">PRC procedures</text>
+    <text x="0" y="344">RE recursion</text>
+    <text x="0" y="370">SY syntax</text>
+    <text x="0" y="396">WO word</text>
+    <text x="0" y="458" class="subtitle">Result</text>
+    <text x="0" y="488">0 regressions</text>
+    <text x="0" y="518">12 families improved</text>
+    <text x="0" y="548">3 families stayed flat</text>
+  </g>
+</svg>

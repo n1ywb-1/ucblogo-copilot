@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Phase 1 benchmark improvement</title>
+  <desc id="desc">Grouped bars compare stock and Phase 1 candidate pass rates for no-prompt and minimal profiles, for total and held-out suites.</desc>
+  <rect width="1200" height="720" fill="#ffffff"/>
+  <style>
+    .title { font: 700 30px Arial, sans-serif; fill: #14213d; }
+    .subtitle { font: 18px Arial, sans-serif; fill: #4a5568; }
+    .axis { font: 15px Arial, sans-serif; fill: #334155; }
+    .label { font: 700 15px Arial, sans-serif; fill: #111827; }
+    .value { font: 700 16px Arial, sans-serif; fill: #ffffff; }
+    .grid { stroke: #d8dee9; stroke-width: 1; }
+    .axisline { stroke: #334155; stroke-width: 2; }
+  </style>
+  <text x="80" y="48" class="title">Phase 1 v1: benchmark pass-rate improvement</text>
+  <text x="80" y="78" class="subtitle">Frozen 40-prompt suite; held-out subset contains 12 prompts</text>
+
+  <line x1="120" y1="620" x2="1120" y2="620" class="axisline"/>
+  <line x1="120" y1="110" x2="120" y2="620" class="axisline"/>
+  <g>
+    <line x1="120" y1="620" x2="1120" y2="620" class="grid"/>
+    <line x1="120" y1="492.5" x2="1120" y2="492.5" class="grid"/>
+    <line x1="120" y1="365" x2="1120" y2="365" class="grid"/>
+    <line x1="120" y1="237.5" x2="1120" y2="237.5" class="grid"/>
+    <line x1="120" y1="110" x2="1120" y2="110" class="grid"/>
+    <text x="104" y="625" text-anchor="end" class="axis">0%</text>
+    <text x="104" y="498" text-anchor="end" class="axis">25%</text>
+    <text x="104" y="370" text-anchor="end" class="axis">50%</text>
+    <text x="104" y="243" text-anchor="end" class="axis">75%</text>
+    <text x="104" y="116" text-anchor="end" class="axis">100%</text>
+  </g>
+
+  <rect x="790" y="40" width="20" height="20" fill="#94a3b8"/>
+  <text x="820" y="56" class="axis">Stock 4B</text>
+  <rect x="945" y="40" width="20" height="20" fill="#1565c0"/>
+  <text x="975" y="56" class="axis">Phase 1 v1</text>
+
+  <g>
+    <rect x="170" y="543.5" width="92" height="76.5" fill="#94a3b8"/>
+    <rect x="270" y="250.25" width="92" height="369.75" fill="#1565c0"/>
+    <text x="216" y="566" text-anchor="middle" class="value">6/40</text>
+    <text x="316" y="273" text-anchor="middle" class="value">29/40</text>
+    <text x="266" y="651" text-anchor="middle" class="axis">none / total</text>
+  </g>
+  <g>
+    <rect x="410" y="535" width="92" height="85" fill="#94a3b8"/>
+    <rect x="510" y="237.5" width="92" height="382.5" fill="#1565c0"/>
+    <text x="456" y="557" text-anchor="middle" class="value">2/12</text>
+    <text x="556" y="260" text-anchor="middle" class="value">9/12</text>
+    <text x="506" y="651" text-anchor="middle" class="axis">none / held-out</text>
+  </g>
+  <g>
+    <rect x="650" y="518" width="92" height="102" fill="#94a3b8"/>
+    <rect x="750" y="212" width="92" height="408" fill="#1565c0"/>
+    <text x="696" y="540" text-anchor="middle" class="value">8/40</text>
+    <text x="796" y="235" text-anchor="middle" class="value">32/40</text>
+    <text x="746" y="651" text-anchor="middle" class="axis">minimal / total</text>
+  </g>
+  <g>
+    <rect x="890" y="407.5" width="92" height="212.5" fill="#94a3b8"/>
+    <rect x="990" y="195" width="92" height="425" fill="#1565c0"/>
+    <text x="936" y="430" text-anchor="middle" class="value">5/12</text>
+    <text x="1036" y="218" text-anchor="middle" class="value">10/12</text>
+    <text x="986" y="651" text-anchor="middle" class="axis">minimal / held-out</text>
+  </g>
+
+  <text x="90" y="695" class="subtitle">Delta: none +23 total / +7 held-out; minimal +24 total / +5 held-out.</text>
+</svg>

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "job_id": "6b20a2ddcc12545d656bcb18",
+  "adapter_repo": "n1ywb-1/ucblogo-4b-phase1-v1-adapter",
+  "adapter_revision": "f13526e5fbfb05104c7a12c18ef541748243da0e",
+  "base_model_id": "unsloth/Qwen3.5-4B",
+  "base_gguf": "/usr/share/ollama/.ollama/models/blobs/sha256-b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7",
+  "base_gguf_sha256": "b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7",
+  "adapter_directory": "/home/jeff/ucblogo-models/phase1-v1/adapter",
+  "adapter_model_sha256": "79aba3022a45881a17d08571ed3130ec45dd3a691889034f54e949f08ee725bc",
+  "adapter_gguf": "/home/jeff/ucblogo-models/phase1-v1/export/adapter.gguf",
+  "adapter_gguf_sha256": "cef2e0d2624e0dc6f039164cc6d76a0b0d22b218c3c8552e8a10d0f4ed9bb97d",
+  "merged_gguf": "/home/jeff/ucblogo-models/phase1-v1/export/merged-f16.gguf",
+  "merged_gguf_sha256": "698e4e54243ff2ef11cb8644f290ca1e629885fe929555635063f99ed7735753",
+  "quantized_gguf": "/home/jeff/ucblogo-models/phase1-v1/export/merged-q4_k_m.gguf",
+  "quantization": "Q4_K_M",
+  "quantized_gguf_sha256": "f7aa8cb1d6e4d65c864984fde43ef22ed8d19b082d300b2e1030645873b48252",
+  "worker_count": 1,
+  "allow_requantize": true,
+  "durations": {
+    "convert_adapter_seconds": 19.768,
+    "merge_adapter_seconds": 44.35,
+    "quantize_model_seconds": 551.696
+  },
+  "llama_cpp_revision": "f5b4584c7f76af92728f642124a0043436cafbc3",
+  "ollama_model": "ucblogo-qwen35-4b-phase1-v1",
+  "ollama_model_id": "2632b7676ec0",
+  "release_approved": false,
+  "warning": "The exact base GGUF was already mixed-quantized; this required --allow-requantize and remains benchmark-only."
+}

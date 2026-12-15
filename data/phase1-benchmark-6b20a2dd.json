@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "job_id": "6b20a2ddcc12545d656bcb18",
+  "job_url": "https://huggingface.co/jobs/n1ywb-1/6b20a2ddcc12545d656bcb18",
+  "adapter_repo": "n1ywb-1/ucblogo-4b-phase1-v1-adapter",
+  "adapter_revision": "f13526e5fbfb05104c7a12c18ef541748243da0e",
+  "adapter_sha256": "79aba3022a45881a17d08571ed3130ec45dd3a691889034f54e949f08ee725bc",
+  "base_ollama_model": "hf.co/unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL",
+  "base_gguf_sha256": "b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7",
+  "llama_cpp_revision": "f5b4584c7f76af92728f642124a0043436cafbc3",
+  "adapter_gguf_sha256": "cef2e0d2624e0dc6f039164cc6d76a0b0d22b218c3c8552e8a10d0f4ed9bb97d",
+  "merged_f16_sha256": "698e4e54243ff2ef11cb8644f290ca1e629885fe929555635063f99ed7735753",
+  "final_gguf_sha256": "f7aa8cb1d6e4d65c864984fde43ef22ed8d19b082d300b2e1030645873b48252",
+  "ollama_model": "ucblogo-qwen35-4b-phase1-v1",
+  "ollama_model_id": "2632b7676ec0",
+  "quantization": "Q4_K_M",
+  "worker_count": 1,
+  "requantization_warning": "The exact base GGUF was already mixed-quantized, so llama-quantize required --allow-requantize. Treat this artifact as benchmark-only, not a release model.",
+  "suite": "phase0-calibration-v1",
+  "suite_sha256": "339358cc4f1d154d5ad81f680bd9bcddb986c79144305d7a529b7f87dc646cdb",
+  "baseline": {
+    "none": {
+      "matched": 6,
+      "held_out_matched": 2,
+      "total": 40
+    },
+    "minimal": {
+      "matched": 8,
+      "held_out_matched": 5,
+      "total": 40
+    }
+  },
+  "candidate": {
+    "none": {
+      "matched": 29,
+      "held_out_matched": 9,
+      "mismatched": 10,
+      "not_evaluated": 1,
+      "total": 40,
+      "run_directory": "/home/jeff/ucblogo-pipeline/logo-role-runs/student-20261215T024454Z"
+    },
+    "minimal": {
+      "matched": 32,
+      "held_out_matched": 10,
+      "mismatched": 7,
+      "not_evaluated": 1,
+      "total": 40,
+      "run_directory": "/home/jeff/ucblogo-pipeline/logo-role-runs/student-20261215T025045Z"
+    }
+  },
+  "delta": {
+    "none": {
+      "matched": 23,
+      "held_out_matched": 7
+    },
+    "minimal": {
+      "matched": 24,
+      "held_out_matched": 5
+    }
+  },
+  "family_regression_check": {
+    "none": "No reviewed primary-tag family regressed from stock baseline.",
+    "minimal": "No reviewed primary-tag family regressed from stock baseline."
+  },
+  "promotion": "PASS_FOR_PROMOTION_REVIEW",
+  "release_approved": false,
+  "conclusion": "The Phase 1 candidate materially improved the frozen no-prompt and minimal benchmarks, including held-out pass@1, and no reviewed primary task family regressed. The candidate passes the Phase 1 checkpoint and is eligible for human promotion review, subject to artifact review and Brian Harvey's pending corpus review."
+}
