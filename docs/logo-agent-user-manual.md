@@ -328,10 +328,10 @@ The UCBLogo maintainer's primary development host,
 operated nodes can obtain models from this mirror over SSH after the mirror has
 pulled the exact tag from its upstream registry. SSH to the first consumer,
 `192.168.1.172`, succeeded during the initial mirror verification but later
-failed with `No route to host`; do not assume it is reachable until that network
-problem is repaired. This is a storage-transfer workflow, not an Ollama HTTP
-registry: a normal `ollama pull` cannot copy an installed model directly from
-another Ollama daemon. See the
+failed with `No route to host` because the consumer crashed; do not assume it
+is reachable until it restarts. This is a storage-transfer workflow, not an
+Ollama HTTP registry: a normal `ollama pull` cannot copy an installed model
+directly from another Ollama daemon. See the
 [Ollama LAN model-mirror runbook](ollama-lan-model-mirror.md) for the verified
 node table, SSH checks, staging procedure, service restart, and post-copy
 verification.
@@ -846,4 +846,4 @@ flowchart TD
     Wx -->|transcript copy| Files
 ```
 
-<!-- Co-authored-by: GitHub Copilot. Scope: Logo agent user manual audit and LAN model mirror update. Model unavailable; reasoning-effort unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: partial 00:07:00. -->
+<!-- Co-authored-by: GitHub Copilot. Scope: Logo agent user manual audit and LAN model mirror update. Model unavailable; reasoning-effort unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: partial 00:09:00. -->

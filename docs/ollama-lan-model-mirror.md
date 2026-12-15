@@ -8,13 +8,13 @@ maintainer's LAN. The topology was verified on 2026-12-15 UTC:
 | Role | Hostname | LAN address | Ollama service |
 | --- | --- | --- | --- |
 | Model mirror | `jeff-Lemur-Pro` | `192.168.1.198` | loopback-only at `127.0.0.1:11434` |
-| Consumer node | `jeff-Latitude-E6420` | `192.168.1.172` | listening at `0.0.0.0:11434`; currently intermittent over SSH |
+| Consumer node | `jeff-Latitude-E6420` | `192.168.1.172` | offline after a crash; last verified listening at `0.0.0.0:11434` |
 
 At 02:36 and 02:37 UTC, the mirror reached the consumer over SSH with the
 maintainer's existing key, identified it as `jeff-Latitude-E6420`, and returned
 the consumer's Ollama inventory. At 02:42 and 02:43 UTC, equivalent checks
-failed with `No route to host`. Treat SSH access as intermittent until the
-consumer's network availability is restored.
+failed with `No route to host`. The maintainer confirmed that the consumer had
+crashed. Treat SSH and Ollama access as unavailable until the consumer restarts.
 
 When the consumer is available, verify access from the mirror with:
 
@@ -144,4 +144,4 @@ Before adding a new hostname or address:
 Adding a consumer to the model mirror documentation does not authorize exposing
 its Ollama API to networks outside the maintainer's LAN.
 
-<!-- Co-authored by GitHub Copilot. Scope: LAN Ollama mirror runbook. Model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable. Elapsed wall-clock time: partial 00:07:00. -->
+<!-- Co-authored by GitHub Copilot. Scope: LAN Ollama mirror runbook. Model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable. Elapsed wall-clock time: partial 00:09:00. -->
