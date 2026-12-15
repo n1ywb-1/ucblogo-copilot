@@ -118,6 +118,30 @@ while a wx request draws in the UCBLogo window. The same spoken or dictated
 intent can therefore be expressed as ordinary Logo, with the result checked in
 the appropriate backend.
 
+To keep terminal execution authoritative and also send the same complete Logo
+source to a wx turtle display, enable the render mirror:
+
+```sh
+python3 scripts/logo-agent.py \
+  --logo-bin "/absolute/path/to/terminal-ucblogo" \
+  --wx-bin "/absolute/path/to/wx-ucblogo" \
+  --wx-mirror \
+  --prompt "Draw a flower with 36 short curved petals." \
+  --verbosity source \
+  --num-predict 128
+```
+
+The terminal interpreter still supplies the result, retry decision, and
+trajectory outcome. After a successful terminal execution, the agent writes
+the exact complete source to a file polled by wx. The wx bootstrap enters Logo
+`FULLSCREEN` mode, runs everything, and restores `FULLSCREEN`; it sends no
+ACK/NAK and its text output is ignored. This uses Logo's own fullscreen
+graphics view, not an operating-system fullscreen window.
+
+Use `--wx-mirror-dir PATH` when you want the handoff file in a particular
+directory. The mirror requires a working X11 display, which can be supplied
+with `--wx-display` or by launching the command under Xvfb for unattended use.
+
 ### Accessibility Patterns
 
 For a screen reader or terminal reader:
@@ -686,6 +710,8 @@ before running the source.
 | `--no-persistent-logo` | Start a fresh terminal interpreter for every tool call |
 | `--wx-bin PATH` | Absolute wx executable |
 | `--wx-display DISPLAY` | X11 display, such as `:99` |
+| `--wx-mirror` | Run terminal execution with a blind wx render mirror |
+| `--wx-mirror-dir PATH` | Directory for the wx source handoff |
 | `--dribble-dir PATH` | wx dribble directory |
 | `--chat-log-dir PATH` | Markdown chat-log directory |
 | `--no-chat-log` | Disable Markdown chat logs |
@@ -803,8 +829,8 @@ python3 scripts/testlogoagent.py
 ```
 
 The tests cover CLI options, Logo source validation, Ollama chat and generate
-handling, chat logs, terminal binary discovery, wx dribble behavior, and safety
-checks.
+handling, chat logs, terminal binary discovery, wx dribble behavior, the
+terminal-to-wx render handoff, and safety checks.
 
 ## Appendix: Detailed Data Flow
 
@@ -820,8 +846,10 @@ flowchart TD
 
     Agent -->|validate and run Logo source| Backend{Execution backend}
     Backend -->|terminal| Terminal[Persistent or fresh UCBLogo process]
+    Terminal -.->|complete successful source| WxMirror[Optional wx render mirror]
     Backend -->|Linux X11 wx| Wx[wx UCBLogo window and xdotool]
     Terminal -->|stdout and errors| Agent
+    WxMirror -.->|turtle rendering only| Render[Logo FULLSCREEN canvas]
     Wx -->|dribble transcript| Agent
 
     Agent -->|get_logo_help word| Help[Bundled UCBLogo help]
@@ -833,4 +861,4 @@ flowchart TD
     Wx -->|transcript copy| Files
 ```
 
-<!-- Co-authored-by: GitHub Copilot. Scope: Logo agent user manual audit. Model: MAI Code 2; reasoning-effort unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: partial 00:06:00. -->
+<!-- Co-authored-by: GitHub Copilot. Scope: Logo agent user manual audit and wx render-mirror prototype. Model: MAI Code 2 for the prior audit; current update identity unavailable; reasoning-effort unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: partial 00:12:00. -->

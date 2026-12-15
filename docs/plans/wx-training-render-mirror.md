@@ -2,8 +2,10 @@
 
 ## Status
 
-Proposed and approved for future implementation by the maintainer on
-2026-12-15. This plan is not an instruction to begin source changes.
+Approved by the maintainer on 2026-12-15 and prototyped in
+`scripts/logo-agent.py`. Focused Python tests, strict typing, a native
+Xvfb wx smoke, and a captured turtle-render screenshot passed. Broader visual
+training capture remains future work.
 
 ## Goal
 
@@ -64,4 +66,4 @@ details can be implemented in the smallest reliable way.
 7. Disabling the mirror leaves current terminal behavior unchanged.
 8. A live Linux/X11 smoke test renders a simple turtle drawing.
 
-<!-- Co-authored by GitHub Copilot. Scope: approved wx training render-mirror plan. Active model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable. Elapsed wall-clock time for planning update: partial 00:07:00. -->
+<!-- Co-authored by GitHub Copilot. Scope: approved and prototyped wx training render-mirror plan. Active model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable. Elapsed wall-clock time for plan and prototype: partial 00:12:00. -->

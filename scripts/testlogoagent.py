@@ -245,6 +245,8 @@ class LogoAgentTests(unittest.TestCase):
         "WX_DRIBBLE_ACTIVE",
         "WX_DRIBBLE_SESSION_PID",
         "WX_DRIBBLE_IDENTITY",
+        "WX_MIRROR_PROCESS",
+        "WX_MIRROR_INPUT",
         "TERMINAL_PROCESS",
         "TERMINAL_TEMP_DIRECTORY",
         "TERMINAL_MASTER_FD",
@@ -268,6 +270,8 @@ class LogoAgentTests(unittest.TestCase):
         namespace["WX_DRIBBLE_ACTIVE"] = False
         namespace["WX_DRIBBLE_SESSION_PID"] = None
         namespace["WX_DRIBBLE_IDENTITY"] = None
+        namespace["WX_MIRROR_PROCESS"] = None
+        namespace["WX_MIRROR_INPUT"] = None
         namespace["TERMINAL_PROCESS"] = None
         namespace["TERMINAL_TEMP_DIRECTORY"] = None
         namespace["TERMINAL_MASTER_FD"] = None
@@ -508,6 +512,86 @@ class LogoAgentTests(unittest.TestCase):
 
             binary.chmod(0o644)
             self.assertIsNone(resolve_wx_binary(str(binary)))
+
+    def test_start_wx_render_mirror_launches_poller(self) -> None:
+        """Launch wx with the local polling Logo file."""
+        start_mirror = namespace["start_wx_render_mirror"]
+        with tempfile.TemporaryDirectory() as directory:
+            process = MagicMock()
+            with patch.object(
+                namespace["subprocess"],
+                "Popen",
+                return_value=process,
+            ) as popen:
+                input_path, started_process = start_mirror(
+                    "/tmp/ucblogo-wx",
+                    Path(directory),
+                    display=":99",
+                )
+
+            self.assertEqual(
+                input_path,
+                Path(directory) / "mirror-input.lg",
+            )
+            self.assertIs(started_process, process)
+            command = cast(list[str], popen.call_args.args[0])
+            self.assertEqual(command[0], "/tmp/ucblogo-wx")
+            self.assertTrue(command[1].endswith("wx-render-mirror.lg"))
+            self.assertEqual(
+                popen.call_args.kwargs["cwd"],
+                str(Path(directory)),
+            )
+            self.assertEqual(
+                popen.call_args.kwargs["env"]["DISPLAY"],
+                ":99",
+            )
+            self.assertTrue(
+                popen.call_args.kwargs["env"]["LOGOLIB"].endswith(
+                    "/ucblogo-code/logolib"
+                )
+            )
+
+    def test_mirror_wx_render_source_sends_only_successful_exact_source(
+        self,
+    ) -> None:
+        """Send complete successful terminal source to wx without rewriting."""
+        mirror_source = namespace["mirror_wx_render_source"]
+        source = "to flower\nrepeat 36 [forward 40 right 10]\nend\nflower\n"
+        execution_type = cast(Callable[..., object], LogoExecutionResult)
+        with tempfile.TemporaryDirectory() as directory:
+            input_path = Path(directory) / "mirror-input.lg"
+            success = execution_type(
+                source,
+                "success",
+                "",
+                "",
+                None,
+                None,
+                False,
+                0.1,
+                "(No output)",
+            )
+
+            mirror_source(source, success, input_path)
+            self.assertEqual(
+                input_path.read_text(encoding="utf-8"),
+                source,
+            )
+
+            input_path.unlink()
+            failed = execution_type(
+                source,
+                "error",
+                "I don't know how",
+                "",
+                None,
+                None,
+                False,
+                0.1,
+                "I don't know how",
+            )
+            mirror_source(source, failed, input_path)
+            self.assertFalse(input_path.exists())
 
     def test_dribble_directory_explicit_and_default(self) -> None:
         """Support custom dribble storage and a persistent default."""
@@ -2137,6 +2221,8 @@ class LogoAgentTests(unittest.TestCase):
         self.assertIn("--no-history", result.stdout)
         self.assertIn("--backend", result.stdout)
         self.assertIn("--wx-bin", result.stdout)
+        self.assertIn("--wx-mirror", result.stdout)
+        self.assertIn("--wx-mirror-dir", result.stdout)
         self.assertIn("--dribble-dir", result.stdout)
         self.assertIn("--chat-log-dir", result.stdout)
         self.assertIn("--no-chat-log", result.stdout)

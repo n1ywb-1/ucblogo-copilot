@@ -201,6 +201,8 @@ WX_DRIBBLE_OFFSET = 0
 WX_DRIBBLE_ACTIVE = False
 WX_DRIBBLE_SESSION_PID: int | None = None
 WX_DRIBBLE_IDENTITY: tuple[int, int, int, int] | None = None
+WX_MIRROR_PROCESS: subprocess.Popen[bytes] | None = None
+WX_MIRROR_INPUT: Path | None = None
 TERMINAL_PROCESS: subprocess.Popen[bytes] | None = None
 TERMINAL_TEMP_DIRECTORY: Path | None = None
 TERMINAL_MASTER_FD: int | None = None
@@ -777,6 +779,112 @@ def dribble_directory(explicit_path: str | None = None) -> Path:
     if explicit_path:
         return Path(explicit_path).expanduser()
     return Path("~/.cache/ucblogo-agent/dribbles").expanduser()
+
+
+def wx_mirror_directory(explicit_path: str | None = None) -> Path:
+    """Return the directory used for the wx source handoff."""
+    if explicit_path:
+        return Path(explicit_path).expanduser()
+    return Path("~/.cache/ucblogo-agent/wx-mirror").expanduser()
+
+
+def start_wx_render_mirror(
+    wx_binary: str,
+    mirror_dir: Path,
+    *,
+    display: str | None = None,
+) -> tuple[Path, subprocess.Popen[bytes]]:
+    """Start wx with the local file-polling render bootstrap."""
+    mirror_dir.mkdir(parents=True, exist_ok=True)
+    input_path = mirror_dir / "mirror-input.lg"
+    input_path.unlink(missing_ok=True)
+    bootstrap_path = Path(__file__).with_name("wx-render-mirror.lg")
+    if not bootstrap_path.is_file():
+        raise RuntimeError(
+            f"wx render-mirror bootstrap not found: {bootstrap_path}"
+        )
+    environment = os.environ.copy()
+    if display:
+        environment["DISPLAY"] = display
+    binary_root = Path(wx_binary).resolve().parent
+    repository_root = SCRIPT_DIRECTORY.parent / "ucblogo-code"
+    runtime_roots = (binary_root, repository_root)
+    for variable, name in (
+        ("LOGOLIB", "logolib"),
+        ("LOGOHELP", "helpfiles"),
+        ("CSLS", "csls"),
+    ):
+        for runtime_root in runtime_roots:
+            runtime_path = runtime_root / name
+            valid_path = (
+                (runtime_path / "Messages").is_file()
+                if variable == "LOGOLIB"
+                else runtime_path.is_dir()
+            )
+            if valid_path:
+                environment[variable] = str(runtime_path)
+                break
+    process = subprocess.Popen(
+        [wx_binary, str(bootstrap_path)],
+        cwd=str(mirror_dir),
+        env=environment,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=None,
+    )
+    return input_path, process
+
+
+def mirror_wx_render_source(
+    code: str,
+    execution: LogoExecutionResult,
+    input_path: Path | None,
+) -> bool:
+    """Send successful terminal source to the wx mirror exactly once."""
+    if input_path is None or execution.status != "success":
+        return False
+    temporary_path = input_path.with_name(f"{input_path.name}.tmp")
+    temporary_path.write_text(code, encoding="utf-8")
+    temporary_path.replace(input_path)
+    return True
+
+
+def publish_wx_render_source(
+    code: str,
+    execution: LogoExecutionResult,
+) -> None:
+    """Publish one successful terminal result to the active wx mirror."""
+    if WX_MIRROR_INPUT is None:
+        return
+    if WX_MIRROR_PROCESS is None or WX_MIRROR_PROCESS.poll() is not None:
+        print(
+            "[Warning]: wx render mirror exited before rendering source."
+        )
+        return
+    try:
+        mirror_wx_render_source(
+            code,
+            execution,
+            WX_MIRROR_INPUT,
+        )
+    except OSError as exc:
+        print(f"[Warning]: Could not send Logo to wx render mirror: {exc}")
+
+
+def close_wx_render_mirror() -> None:
+    """Stop the optional wx render process."""
+    global WX_MIRROR_PROCESS
+    global WX_MIRROR_INPUT
+    process = WX_MIRROR_PROCESS
+    if process is not None and process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=2)
+    WX_MIRROR_PROCESS = None
+    WX_MIRROR_INPUT = None
 
 
 def chat_log_directory(explicit_path: str | None = None) -> Path:
@@ -3063,6 +3171,7 @@ def close_and_report_exit(
 ) -> None:
     """Close persistent Logo state and print session paths once."""
     close_terminal_logo()
+    close_wx_render_mirror()
     close_wx_stdio()
     close_wx_dribble(display)
     report_exit_paths(chat_log)
@@ -3269,6 +3378,19 @@ def parse_args() -> argparse.Namespace:
         help="X11 display for wx UCBLogo (default: $DISPLAY).",
     )
     parser.add_argument(
+        "--wx-mirror",
+        action="store_true",
+        help=(
+            "Run an optional wx turtle renderer beside the terminal backend. "
+            "wx receives complete successful source without affecting results."
+        ),
+    )
+    parser.add_argument(
+        "--wx-mirror-dir",
+        default=None,
+        help="Directory for the wx render-mirror source handoff.",
+    )
+    parser.add_argument(
         "--wx-stdio",
         action="store_true",
         help=(
@@ -3296,6 +3418,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     """Run the interactive terminal chat loop."""
+    global WX_MIRROR_INPUT
+    global WX_MIRROR_PROCESS
     args = parse_args()
     if args.prompt is not None and args.prompts_file is not None:
         raise SystemExit("--prompt and --prompts-file are mutually exclusive.")
@@ -3323,6 +3447,8 @@ def main() -> int:
         raise SystemExit("--num-ctx must be greater than zero.")
     if args.num_predict is not None and args.num_predict <= 0:
         raise SystemExit("--num-predict must be greater than zero.")
+    if args.wx_mirror and args.backend != "terminal":
+        raise SystemExit("--wx-mirror requires --backend terminal.")
     try:
         args.ollama_url = normalize_ollama_url(args.ollama_url)
     except ValueError as exc:
@@ -3396,6 +3522,11 @@ def main() -> int:
         if args.backend == "wx"
         else resolve_logo_binary(args.logo_bin)
     )
+    wx_mirror_binary = (
+        resolve_wx_binary(args.wx_bin)
+        if args.wx_mirror
+        else None
+    )
     chat_log: Path | None = None
     if not args.no_chat_log:
         try:
@@ -3442,6 +3573,25 @@ def main() -> int:
             )
             if startup_error is not None:
                 print(f"[Warning]: {startup_error}")
+        if args.wx_mirror:
+            if wx_mirror_binary is None:
+                print(
+                    "[Warning]: wx render mirror is disabled because no wx "
+                    "UCBLogo binary was found. Pass --wx-bin or set "
+                    "UCBLOGO_WX_BIN."
+                )
+            else:
+                try:
+                    WX_MIRROR_INPUT, WX_MIRROR_PROCESS = (
+                        start_wx_render_mirror(
+                            wx_mirror_binary,
+                            wx_mirror_directory(args.wx_mirror_dir),
+                            display=args.wx_display,
+                        )
+                    )
+                    print(f"wx render mirror: ON ({WX_MIRROR_INPUT})")
+                except (OSError, RuntimeError) as exc:
+                    print(f"[Warning]: Could not start wx render mirror: {exc}")
         atexit.register(
             close_and_report_exit,
             None,
@@ -3480,6 +3630,10 @@ def main() -> int:
     if args.backend == "terminal":
         persistence_status = "ON" if args.persistent_terminal else "OFF"
         print(f"Terminal persistence: {persistence_status}")
+        print(
+            "wx render mirror: "
+            f"{'ON' if WX_MIRROR_PROCESS is not None else 'OFF'}"
+        )
     if logo_binary:
         print(f"UCBLogo: {logo_binary}")
     else:
@@ -3728,6 +3882,7 @@ def main() -> int:
                                     return 130
                                 tracker.record_execution(execution)
                                 result = execution.raw_output
+                                publish_wx_render_source(source, execution)
                             print(f"\n  Logo output:\n{result}\n")
                             append_chat_log(
                                 chat_log,
@@ -3837,6 +3992,7 @@ def main() -> int:
                                 return 130
                             tracker.record_execution(execution)
                             result = execution.raw_output
+                            publish_wx_render_source(code, execution)
                     print(f"\n  Logo output:\n{result}\n")
                     append_chat_log(chat_log, "Tool: run_logo", result)
                     messages.append({

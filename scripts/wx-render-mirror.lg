@@ -1,0 +1,10 @@
+to wxmirrorpoll
+  if filep "mirror-input.lg [
+    catch "error [load "mirror-input.lg]
+    catch "error [erasefile "mirror-input.lg]
+    fullscreen
+  ]
+end
+
+fullscreen
+forever [wxmirrorpoll wait 6]
