@@ -36,19 +36,19 @@ Verified rows        133/133 [████████████████�
 Oracle-matched       133/133 [████████████████████]
 No held-out overlap  133/133 [████████████████████]
 No blocked primitive 133/133 [████████████████████]
-No prose/fences       131/133 [████████████████████]
+No prose/fences       133/133 [████████████████████]
 ```
 
-The 131/133 source-only count reflects two Markdown-fenced responses. The
-fenced responses may still be semantically correct, but they violate the
-source-only no-prompt training contract.
+The repaired corpus now has 133/133 source-only responses. The original
+two Markdown-fenced responses were replaced and executed against native
+UCBLogo before rematerialization.
 
 ## Source Identity
 
 - Corpus SHA-256:
-  `b4fa39ecb3064c11fc6d972871f0f2b8ea2ec411529048a2d8536278df20fe8a`
+  `dfb68655be21ce78b5e98735cd099f72baa78eb0cd3005565de8386a6832f732`
 - ShareGPT export SHA-256:
-  `4b60d1bd0adf2dc639e2ea4b3bb29c6931263b7cdd9801bd72ed193d948fc1c5`
+  `04dd16c809633ac53ac1334d020afc057e694c7d3dd598284c8badadbe7a0e48`
 - Inventory SHA-256:
   `c3c54bde960cffd3438ea2beead70aa7747a2c94d11e76279fc2770e9d80eee8`
 - Held-out suite SHA-256:
@@ -108,20 +108,20 @@ multiline procedure answers for the same IDs.
 
 | ID | Defect | Suggested repair |
 | --- | --- | --- |
-| `phase1-syntax-009` | Markdown fence | `PRINT (WORD "north "star)` |
-| `phase1-tutor-004` | Markdown fence and unnecessary procedure | `PRINT ITEM 3 [crayon ink marker]` |
+| `phase1-syntax-009` | Markdown fence | `PRINT (WORD "north "star)` — matched `northstar` |
+| `phase1-tutor-004` | Markdown fence and unnecessary procedure | `PRINT ITEM 3 [crayon ink marker]` — matched `marker` |
 
-Neither row is currently suitable for source-only SFT. The suggested repairs
-must be executed in UCBLogo and match their existing expected stdout before
-rematerialization.
+Both repairs passed native UCBLogo execution and were rematerialized into the
+accepted corpus. The repaired source-only rows now match their existing
+expected stdout.
 
 ## Review Outcome
 
 Choose one outcome:
 
 - [ ] `approve`: repair both exceptions and approve the resulting corpus.
-- [ ] `approve-with-repair-authority`: ask Copilot to apply the two listed
-  repairs and run the oracle gate.
+- [x] `approve-with-repair-authority`: both listed repairs were applied and
+  passed the native UCBLogo oracle gate.
 - [ ] `reject`: do not admit this corpus to a paid Phase 1 Job.
 - [ ] `hold`: preserve evidence and review additional disputed rows.
 

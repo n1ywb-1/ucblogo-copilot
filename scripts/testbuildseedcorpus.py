@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import sys
@@ -74,8 +75,6 @@ class BuildSeedCorpusTests(unittest.TestCase):
             )
             manifest_path = directory / "phase0-calibration-manifest.json"
             suite_raw = suite_path.read_bytes()
-            import hashlib
-
             manifest_path.write_text(
                 json.dumps({
                     "suite_id": "phase0-calibration-v1",
@@ -173,8 +172,6 @@ class BuildSeedCorpusTests(unittest.TestCase):
                 '{"prompt":"PRINT 11","prompt_id":"phase1-001"}\n',
                 encoding="utf-8",
             )
-            import hashlib
-
             suite_sha256 = hashlib.sha256(
                 suite_path.read_bytes(),
             ).hexdigest()
@@ -372,6 +369,65 @@ class BuildSeedCorpusTests(unittest.TestCase):
                 for row in rows
             )
         )
+        phase1_corpus_path = (
+            repository_root
+            / "data"
+            / "phase1-teacher-corpus-v1.jsonl"
+        )
+        if phase1_corpus_path.is_file():
+            phase1_rows = [
+                json.loads(line)
+                for line in phase1_corpus_path.read_text(
+                    encoding="utf-8",
+                ).splitlines()
+                if line
+            ]
+            phase1_manifest = json.loads(
+                (
+                    repository_root
+                    / "data"
+                    / "phase1-teacher-corpus-v1-manifest.json"
+                ).read_text(encoding="utf-8")
+            )
+            hf_export = (
+                repository_root
+                / "data"
+                / "hf-phase1-teacher-corpus-v1.jsonl"
+            )
+            corpus_sha256 = hashlib.sha256(
+                phase1_corpus_path.read_bytes()
+            ).hexdigest()
+            hf_sha256 = hashlib.sha256(
+                hf_export.read_bytes()
+            ).hexdigest()
+            self.assertEqual(len(phase1_rows), 133)
+            self.assertEqual(
+                phase1_manifest["held_out_prompt_count"],
+                12,
+            )
+            self.assertEqual(
+                phase1_manifest["corpus_sha256"],
+                corpus_sha256,
+            )
+            self.assertEqual(
+                phase1_manifest["hf_export_sha256"],
+                hf_sha256,
+            )
+            human_review = phase1_manifest["human_review"]
+            self.assertEqual(
+                human_review["outcome"],
+                "repair-authority-approved",
+            )
+            self.assertEqual(
+                human_review["repaired_prompt_ids"],
+                [
+                    "phase1-syntax-009",
+                    "phase1-tutor-004",
+                ],
+            )
+            for row in phase1_rows:
+                assistant = row["messages"][1]["content"]
+                self.assertNotIn("```", assistant)
 
 
 if __name__ == "__main__":

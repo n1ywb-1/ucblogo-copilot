@@ -13,6 +13,32 @@
   "held_out_suite_sha256": "339358cc4f1d154d5ad81f680bd9bcddb986c79144305d7a529b7f87dc646cdb",
   "held_out_prompt_count": 12,
   "near_duplicate_threshold": 0.88,
+  "human_review": {
+    "outcome": "repair-authority-approved",
+    "report": "docs/reports/phase1-corpus-human-review-2026-12-14.md",
+    "approved_by": "n1ywb-1",
+    "repaired_prompt_ids": [
+      "phase1-syntax-009",
+      "phase1-tutor-004"
+    ],
+    "repair_oracles": [
+      {
+        "prompt_id": "phase1-syntax-009",
+        "expected_stdout": "northstar",
+        "native_stdout": "northstar",
+        "status": "matched"
+      },
+      {
+        "prompt_id": "phase1-tutor-004",
+        "expected_stdout": "marker",
+        "native_stdout": "marker",
+        "status": "matched"
+      }
+    ],
+    "native_logolib": "/home/jeff/ucblogo-copilot/ucblogo-code/logolib",
+    "native_revision": "7a03b048b59314e239ac17e27cee6520933ad68c"
+  },
+  "hf_export_sha256": "04dd16c809633ac53ac1334d020afc057e694c7d3dd598284c8badadbe7a0e48",
   "record_count": 133,
   "split_counts": {
     "seed": 47,
@@ -122,6 +148,6 @@
     "unknown_split": 0,
     "missing_prompt_id": 0
   },
-  "corpus_sha256": "b4fa39ecb3064c11fc6d972871f0f2b8ea2ec411529048a2d8536278df20fe8a",
+  "corpus_sha256": "dfb68655be21ce78b5e98735cd099f72baa78eb0cd3005565de8386a6832f732",
   "corpus_path": "/home/jeff/ucblogo-copilot/data/phase1-teacher-corpus-v1.jsonl"
 }
