@@ -20,6 +20,14 @@ Its operational Phase 0 host is now local Ollama at
 `127.0.0.1:11434`. The backup laptop may no longer be used for student runs
 because it freezes during sustained calibration.
 
+The maintainer-approved
+[wx training and testing render-mirror plan](wx-training-render-mirror.md)
+starts a separate wx interpreter for turtle rendering and sends it the same
+complete Logo source while keeping the terminal interpreter authoritative.
+There is no wx result, ACK, or NAK. This is a dual-runner plan for unattended
+testing and training; it does not change the current terminal oracle or
+implement the interactive wx model API.
+
 The teacher role requires a versioned `full` system-prompt artifact and always
 runs with Ollama thinking disabled. The student role requires `none` or
 `minimal` and cannot load the teacher prompt. This separation keeps prompt
