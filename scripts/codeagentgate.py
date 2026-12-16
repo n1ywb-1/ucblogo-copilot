@@ -21,6 +21,7 @@ SCRIPT_DIRECTORY = Path(__file__).resolve().parent
 DEFAULT_GENERATOR = SCRIPT_DIRECTORY / "code-agent.py"
 DEFAULT_GATE = SCRIPT_DIRECTORY / "checkhashing.py"
 DEFAULT_JSON_GATE = SCRIPT_DIRECTORY / "checkjsonhelper.py"
+DEFAULT_URL_GATE = SCRIPT_DIRECTORY / "checkollamaurl.py"
 DEFAULT_MODEL = (
     "hf.co/sylvester-francis/"
     "typescript-slm-1.5b-full:Q4_K_M"
@@ -47,6 +48,8 @@ def select_gate(kind: str) -> Path:
     """Return the strict gate for one generated task family."""
     if kind == "object":
         return DEFAULT_JSON_GATE
+    if kind == "ollama-url":
+        return DEFAULT_URL_GATE
     return DEFAULT_GATE
 
 
@@ -281,7 +284,7 @@ def run_trials(
             else:
                 gate_args = (
                     gate_command
-                    if kind == "object"
+                    if kind in {"object", "ollama-url"}
                     else [*gate_command, kind]
                 )
                 try:
@@ -359,7 +362,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "kind",
-        choices=("bytes", "text", "file", "object"),
+        choices=("bytes", "text", "file", "object", "ollama-url"),
     )
     parser.add_argument(
         "accepted_output",

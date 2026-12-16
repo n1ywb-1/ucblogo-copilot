@@ -34,6 +34,7 @@
 "chat.tools.terminal.autoApprove": {
   "./scripts/run-safe.sh": true,
   "./scripts/copilot-shell-gate.sh": true
-}
+},
+"cmake.sourceDirectory": "/home/jeff/ucblogo-copilot/wxWidgets"
 
 }

@@ -81,6 +81,10 @@ class CodeAgentGateTests(unittest.TestCase):
             select_gate("text").name,
             "checkhashing.py",
         )
+        self.assertEqual(
+            select_gate("ollama-url").name,
+            "checkollamaurl.py",
+        )
 
     def test_object_gate_receives_no_hashing_kind_argument(self) -> None:
         """Do not append a hashing-only selector to the JSON gate."""
@@ -112,6 +116,38 @@ class CodeAgentGateTests(unittest.TestCase):
         self.assertEqual(
             run.call_args_list[1].args[0],
             ["json-gate"],
+        )
+
+    def test_ollama_url_gate_receives_no_hashing_kind_argument(self) -> None:
+        """Do not append a hashing-only selector to the URL gate."""
+        attempts = [
+            completed(0, stdout="generated source"),
+            completed(0, stdout="PASS"),
+        ]
+        with tempfile.TemporaryDirectory() as directory_name:
+            directory = Path(directory_name)
+            with patch(
+                "codeagentgate.subprocess.run",
+                side_effect=attempts,
+            ) as run:
+                run_trials(
+                    generator_command=["generator"],
+                    gate_command=["url-gate"],
+                    kind="ollama-url",
+                    model="test-model",
+                    language="Python",
+                    runtime="CPython",
+                    prompt_variant="minimal",
+                    prompt_profile="generic",
+                    prompt="private task text",
+                    max_attempts=1,
+                    telemetry_path=directory / "telemetry.jsonl",
+                    accepted_output=directory / "accepted.py",
+                )
+
+        self.assertEqual(
+            run.call_args_list[1].args[0],
+            ["url-gate"],
         )
 
     def test_records_direct_expression_category(self) -> None:
