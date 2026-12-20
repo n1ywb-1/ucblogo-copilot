@@ -36,3 +36,15 @@
 	path = Sheldon
 	url = https://github.com/n1ywb-1/Sheldon.git
 	branch = main
+[submodule "Snap"]
+	path = Snap
+	url = https://github.com/jmoenig/Snap.git
+[submodule "snapCloud"]
+	path = snapCloud
+	url = https://github.com/snap-cloud/snapCloud.git
+[submodule "snap-cloud-manual"]
+	path = snap-cloud-manual
+	url = https://github.com/snap-cloud/manual
+[submodule "snap-agent"]
+	path = snap-agent
+	url = /home/jeff/ucblogo-copilot/snap-agent
