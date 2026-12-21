@@ -1,0 +1,331 @@
+; Jeff's Logo Tools
+; Copyright 2025 by Jeffrey Michael Laughlin
+
+; Mostly inspired by Python, LoDash/Underscore, and JavaScript
+
+; Intentions
+; * Be idiomatic 
+; * There should be one obvious way to do it.
+; * Make the hard things easier
+
+; LICENSE: AGPL
+
+; This program is free software: you can redistribute it and/or modify it under
+; the terms of the GNU Affero General Public License as published by the Free
+; Software Foundation, either version 3 of the License, or (at your option) any
+; later version.
+
+; This program is distributed in the hope that it will be useful, but WITHOUT
+; ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+; FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+; You should have received a copy of the GNU General Public License along with
+; this program. If not, see <https://www.gnu.org/licenses/>.
+
+; Contact author for other licensing terms.
+
+make "pi 3.141592653589793115997963468544185161590576171875
+
+make "e 2.718281828459045235360287471352
+
+
+; join list separator=empty
+; Join list of words into one word optionally separate by separator word.
+; Separator defaults to empty since logo intrinsically joins lists with spaces
+; by default but provides no word to join a list with no separators.
+
+to join :l [:sep "||]
+ifelse empty? :sep [
+	op apply "word :l
+] [
+	localmake "outword "||
+	localmake "countl count :l
+	repeat :countl [
+		make "outword lput item repcount :l :outword
+		if repcount < :countl [
+			make "outword lput :sep :outword
+		]
+	]
+	op :outword
+]
+end
+
+
+; split word separator=empty
+; split word into list of words separator=empty
+; default to splitting on every char since logo intrinsically splits on whitespace
+
+to split :aword [:sep "||]
+if empty? :aword [op []]
+local [awordlen token tokens nextchar oword]
+make "awordlen count :aword
+make "tokens []
+ifelse empty? :sep [
+	repeat :awordlen [
+		make "token item repcount :aword
+		make "tokens lput :token :tokens
+	]
+] [
+	localmake "token "||
+	local "nextchar
+	repeat :awordlen [
+		make "nextchar item repcount :aword
+		ifelse :nextchar = :sep [
+			make "tokens lput :token :tokens 
+			make "token "||
+		] [
+			make "token lput :nextchar :token
+		]
+		if repcount = :awordlen [
+			make "tokens lput :token :tokens 
+		]
+	]
+]
+op :tokens
+end
+
+
+; slice
+; 1-based start-end inclusive b/c logo
+
+to slice :something :a1 [:a2 "||]
+local [oword start stop]
+ifelse empty? :a2 [
+	make "start 1
+	make "stop :a1
+] [
+	make "start :a1
+	make "stop :a2
+]
+ifelse word? :something [
+	if empty? :something [op "||]
+	make "oword "||
+] [
+	if empty? :something [op []]
+	make "oword []
+]
+for [charn :start :stop] [
+	make "oword lput item :charn :something :oword
+]
+op :oword
+end
+ 
+
+; range
+
+to range :a1 [:a2 "||] [:a3 "||]
+ifelse and empty? :a3 empty? :a2 [
+	localmake "start 1
+	localmake "stop :a1
+	localmake "step 1
+] [
+	ifelse empty? :a3 [
+		localmake "start :a1
+		localmake "stop :a2
+		localmake "step 1
+	] [
+		localmake "start :a1
+		localmake "stop :a2
+		localmake "step :a3
+	]
+]
+localmake "o []
+for [n :start :stop :step] [
+	make "o lput :n :o
+]
+op :o
+end
+
+
+to max :a :b
+if :a > :b [op :a]
+op :b
+end
+
+
+to min :a :b
+if :a < :b [op :a]
+op :b
+end
+
+
+to zip :a :b
+localmake "o []
+localmake "c min count :a count :b
+if :c = 0 [op []]
+repeat :c [
+	make "it (list item repcount :a item repcount :b)
+	make "o lput :it :o
+]
+op :o
+end
+
+
+to unzip :a
+localmake "o1 []
+localmake "o2 []
+repeat count :a [
+	localmake "o1 lput first item repcount :a :o1
+	localmake "o2 lput last item repcount :a :o2
+]
+op (list :o1 :o2)
+end
+
+
+; If :this is a word, output the empty word. Otherwise outputs the empty list.
+to like :this
+ifelse word? :this [
+	op "||
+] [
+	op []
+]
+end
+
+
+; can convert from plist to zipped pairs
+; sentence goes the other way; zipped pairs to plist
+to chunk :this :by
+localmake "olist []
+local "oitem
+make "oitem like :this
+localmake "cthis count :this
+repeat :cthis [
+	make "oitem lput item repcount :this :oitem
+	if 0 = modulo repcount :by [
+		make "olist lput :oitem :olist
+		make "oitem like :this
+	]
+]
+op :olist
+end
+
+
+to scope :i 
+.maybeoutput run :i 
+end 
+
+
+; count 1 bits in integer up to 64 bits
+to bitcount :x
+op apply "sum (map [case ((bitand :x lshift 1 ?) > 0) [ [ [ true ] 1 ] [ [ false ] 0 ] ] ] range 0 63 1)
+end
+
+
+; Count number of bits necessary to represent number
+to bitlength :x
+forever [
+        if :x < lshift 1 repcount [ op repcount ]
+]
+end
+
+
+; count 1 bits in integer up to 64 bits
+to bitcount :x
+op apply "sum (map [case ((bitand :x lshift 1 ?) > 0) [ [ [ true ] 1 ] [ [ false ] 0 ] ] ] range 0 63 1)
+end
+
+; Count number of bits necessary to represent number
+to bitlength :x
+forever [
+        if :x < lshift 1 repcount [ op repcount ]
+]
+end
+
+
+; Fuzz n by a percent given by range 0-100 
+; Note: a is passed to RANDOM so it must be an integer 
+; n may be any number 
+to fuzz :n :a   
+op :n * (1 + (random -:a :a) / 100) 
+end 
+ 
+; Print and output :d 
+to tee :d 
+pr :d 
+.maybeoutput :d 
+end 
+
+
+to timeit :instructions
+localmake "t1 time
+run :instructions
+op time - :t1
+end
+
+
+; union
+; intersection
+; set difference
+; scale
+
+
+; Turtle state stack
+make "tstack []
+
+
+; Push current turtle state onto the stack
+; Saves position, heading, and pen state
+to pusht
+push "tstack pen
+push "tstack pos
+push "tstack heading
+end
+
+
+; Pop previous turtle state off stack
+to popt
+pu 
+seth pop "tstack
+setpos pop "tstack
+setpen pop "tstack
+end
+
+
+to xdims 
+home 
+rt 90 
+localmake "lxcor xcor 
+until [xcor < :lxcor] [
+	make "lxcor xcor fd 1
+] 
+op (list xcor :lxcor)
+end
+
+
+to ydims 
+home 
+localmake "lycor ycor 
+until [ycor < :lycor] [
+	make "lycor ycor fd 1
+] 
+op (list ycor :lycor)
+end
+
+
+to return :list
+localmake "opos pos
+localmake "oh heading
+run :list
+pu setpos :opos pd
+seth :oh
+end
+
+
+
+; Trickier:
+; libffi
+; environment access
+; json
+
+; New syntax probably necessary:
+; try/catch/else/finally
+; iterators
+; generators
+
+; Web module
+; html
+; svg
+; css
+; cgi
+
+buryall

@@ -1,0 +1,152 @@
+if not procedure? "eq [
+	copydef "eq "equal?
+]
+
+.macro assert :c
+if not :c [
+	(throw "ERROR [Failed assertion])
+]
+pr :c
+op []
+end
+
+.macro assertEq :a :b
+if not :a = :b [
+	(throw "ERROR (se [Failed assertion:]
+		(list :a "= :b)
+	))
+]
+(pr :a "= :b)
+op []
+end
+
+to test_join_1
+assert "|| = join []
+end
+test_join_1
+
+to test_join_2
+assert "a = join [a]
+end
+test_join_2
+
+to test_join_3
+assert "aa = join [a a]
+end
+test_join_3
+
+to test_join_4
+assert "a_a = (join [a a] "_)
+end
+test_join_4
+
+
+to test_split_1
+assert [] = split "||
+end
+test_split_1
+
+to test_split_2
+assert [a] = split "a
+end
+test_split_2
+
+to test_split_3
+assert [a b] = split "ab
+end
+test_split_3
+
+to test_split_4
+assert [a b] = (split "a_b "_)
+end
+test_split_4
+
+to test_split_5
+assertEq [a ||] (split "a_ "_)
+end
+test_split_5
+
+to test_split_6
+assertEq [|| ||] (split "_ "_)
+end
+test_split_6
+
+to test_split_7
+assertEq [|| a] (split "_a "_)
+end
+test_split_7
+
+to test_split_8
+assertEq [] (split "|| "_)
+end
+test_split_8
+
+to test_split_9
+assertEq [|| || ||] (split "__ "_)
+end
+test_split_9
+
+.macro suite :name :words
+pr se [Test suite:] :name
+run :words
+op []
+end
+
+suite "slice [
+asserteq "|| slice "|| 1 
+asserteq "a slice "abc 1 
+asserteq "ab slice "abc 2
+asserteq "abc slice "abc 3
+asserteq "a (slice "abc 1 1)
+asserteq "ab (slice "abc 1 2)
+asserteq "abc (slice "abc 1 3)
+asserteq "b (slice "abc 2 2)
+asserteq "bc (slice "abc 2 3)
+asserteq "c (slice "abc 3 3)
+
+asserteq [||] slice [||] 1 
+asserteq [a] slice [a b c] 1 
+asserteq [a b] slice [a b c] 2
+asserteq [a b c] slice [a b c] 3
+asserteq [a] (slice [a b c] 1 1)
+asserteq [a b] (slice [a b c] 1 2)
+asserteq [a b c] (slice [a b c] 1 3)
+asserteq [b] (slice [a b c] 2 2)
+asserteq [b c] (slice [a b c] 2 3)
+asserteq [c] (slice [a b c] 3 3)
+]
+
+suite "range [
+asserteq [1] range 1
+asserteq [1 2] range 2
+asserteq [1 2 3] range 3
+asserteq [1] (range 1 1)
+asserteq [1 2] (range 1 2)
+asserteq [0 1] (range 0 1)
+asserteq [0] (range 0 0)
+asserteq [] (range 0 -1)
+asserteq [] range 0
+]
+
+suite "max [
+asserteq 0 max 0 -3
+asserteq 0 max -3 0
+]
+
+suite "min [
+asserteq -3 min 0 -3
+asserteq -3 min -3 0
+]
+
+suite "zip [
+asserteq [[a b] [c d]] zip [a c] [b d]
+asserteq [[a b]] zip [a] [b]
+asserteq [] zip [a] []
+asserteq [[a b]] zip [a] [b c]
+]
+
+suite "chunk [
+asserteq [[a b] [c d]] chunk [a b c d] 2
+]
+
+

@@ -1,0 +1,57 @@
+
+to generate :s :i
+end
+
+; this would be nice
+generate [thuemorse :state] [pr ?]
+
+; Run instructionlist inside a word so it can create locals
+; without polluting current scope
+to scope :i
+.maybeoutput run :i
+end
+
+make "pi 3.141592653589793115997963468544185161590576171875
+
+to range :start :stop :step
+localmake "o []
+for [i :start :stop :step] [make "o lput :i :o]
+op :o
+end
+
+; count 1 bits in integer up to 64 bits
+to bitcount :x
+op apply "sum (map [case ((bitand :x lshift 1 ?) > 0) [ [ [ true ] 1 ] [ [ false ] 0 ] ] ] range 0 63 1)
+end
+
+; Count number of bits necessary to represent number
+to bitlength :x
+forever [
+	if :x < lshift 1 repcount [ op repcount ]
+]
+end
+
+to thuemorse :len :fdlen
+local [x v s]
+make "v 1
+make "s []
+for [n 0 :len - 1 1] [
+	make "x 1 + bitlength bitxor :n (:n - 1)
+	if 0 = bitand :x 1 [
+		make "v 1 - :v
+	]
+	;make "s lput :v :s
+	ifelse :v = 0 [ lt 180 ] [ fd :fdlen lt 60 ] 
+]
+;op :s
+end
+
+to koch :s
+foreach :s [
+	ifelse ? = 0 [ fd 1 ] [ lt 60 ] 
+]
+end
+
+
+setpc 0 ht cs pu setpos :o rt 30 pd  filled 2 [ repeat 3 [ thuemorse power 2 12 1.5 rt 60 ] ]
+

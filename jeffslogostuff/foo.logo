@@ -1,0 +1,4 @@
+to bitcount :x
+op apply "sum (map [case ((bitand :x lshift 1 ?) > 0) [ [ [ true ] 1 ] [ [ false ] 0 ] ] ] range 0 63 1)
+end
+

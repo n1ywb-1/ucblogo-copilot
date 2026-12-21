@@ -1,0 +1,28 @@
+to tree
+cs pu setpos :origin ht pd make "theta 40 make "length 250 run render 0 last generate 12
+end
+
+Make "axiom "FX
+Make "length 1.92683665731473
+Make "origin [0 -234]
+Make "scale 1.5
+Make "theta 40
+Pprop "definitions "|)| [make "theta :theta + :thetastep]
+Pprop "definitions "|(| [make "theta :theta - :thetastep]
+Pprop "definitions "& [make "theta :theta + :thetastep]
+Pprop "definitions "< [make "length :length / :scale]
+Pprop "definitions "> [make "length :length * :scale]
+Pprop "definitions "|}| [nop]
+Pprop "definitions "|{| [nop]
+Pprop "definitions "@ [fd 1 bk 1]
+Pprop "definitions "! [setpensize (first pensize) - 1]
+Pprop "definitions "# [setpensize (first pensize) + 1]
+Pprop "definitions "|]| [MAKE "LENGTH POP "TSTACK POPT]
+Pprop "definitions "|[| [PUSHT PUSH "TSTACK :LENGTH]
+Pprop "definitions "* "*
+Pprop "definitions "||| [RT 180]
+Pprop "definitions "- [RT :THETA]
+Pprop "definitions "+ [LT :THETA]
+Pprop "definitions "f [PU FD :LENGTH PD]
+Pprop "definitions "F [FD :LENGTH]
+Pprop "rules "X "|<[-FX]+FX|

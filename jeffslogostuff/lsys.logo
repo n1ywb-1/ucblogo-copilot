@@ -1,0 +1,99 @@
+make "CASEIGNOREDP "FALSE
+
+
+to nop
+end
+
+bury "nop
+
+
+to aifbempty :a :b
+if empty? :b [op :a]
+op :b
+end
+bury "aifbempty
+
+to pickiflist :a
+if list? :a [op pick :a]
+op :a
+end
+bury "pickiflist
+
+
+to produce :input 
+op map [
+	pickiflist aifbempty ? gprop "rules ?
+] :input
+end
+
+bury "produce
+
+
+to emptylisttoword :a
+if empty? :a [ op [nop] ]
+op :a
+end
+
+bury "emptylisttoword
+
+
+to render :length :instructions
+op map.se [
+	gprop "definitions ?
+] :instructions
+end
+
+bury "render
+
+
+to generate :generations
+localmake "r (list :axiom)
+for [n 1 :generations] [
+	queue "r produce last :r 
+]
+op :r
+end
+
+bury "generate
+
+
+;buryall
+
+;make "LENGTH 10
+;make "SCALE 1.5
+;make "THETA 90
+;make "THETASTEP 10
+
+foreach [
+[  F [ FD :LENGTH ]]
+[  f [ PU FD :LENGTH PD ]]
+[  - [ LT :THETA ]]
+[  + [ RT :THETA ]]
+[ \| [ RT 180 ]]*
+[ \[ [ PUSHT PUSH "TSTACK :LENGTH ]]
+[ \] [ MAKE "LENGTH POP "TSTACK POPT ]]
+[  # [ setpensize (first pensize) + 1 ]]
+[  ! [ setpensize (first pensize) - 1 ]]
+[  @ [ fd 1 bk 1 ]]
+[ \{ [ nop ]]
+[ \} [ nop ]]
+[  < [ make "length :length / :scale ]]
+[  > [ make "length :length * :scale ]]
+[  & [ make "theta :theta + :thetastep ]]
+[ \( [ make "theta :theta - :thetastep ]]
+[ \) [ make "theta :theta + :thetastep ]]
+] [ 
+pprop "definitions first ? last ?
+]
+
+bury [[][][definitions]]
+
+pr [L-System Tools Ready]
+
+
+;pr :start
+;pr produce tee :start
+;pr produce tee produce tee :start
+; pr produce tee produce tee produce tee :start
+
+; setpensize 5 make "n 11 cs rt 30 pu setpos :o pd foreach produce produce produce produce produce produce :start [run ? wait 1 setpc 1 + 2 * ( int heading / 60)]

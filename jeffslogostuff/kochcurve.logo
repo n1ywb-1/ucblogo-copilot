@@ -1,0 +1,14 @@
+to koch
+cs
+ pu setpos :origin seth 90 ht pd render 18 * 3 * 3 * 3 last generate 1
+ pu setpos :origin seth 90 ht pd render 18 * 3 * 3 last generate 2
+ pu setpos :origin seth 90 ht pd render 18 * 3 last generate 3
+ pu setpos :origin seth 90 ht pd render 18 last generate 4
+ pu setpos :origin seth 90 ht pd render 6 last generate 5
+ pu setpos :origin seth 90 ht pd render 2 last generate 6
+end
+
+Make "definitions [[[F] [FD :SCALE]] [[+] [LT 90]] [[-] [RT 90]]]
+Make "origin [-927 -230]
+Make "rules [[[F] "|F+F-F-F+F|] [else ?]]
+Make "axiom "F

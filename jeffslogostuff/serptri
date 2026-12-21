@@ -1,0 +1,4 @@
+to tri :n
+repeat 3 [fd :n rt 120]
+end
+

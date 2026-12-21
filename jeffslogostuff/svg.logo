@@ -1,0 +1,4 @@
+to attr :name :value
+op (word :name "= "" :value "")
+end
+

@@ -1,0 +1,10 @@
+to drag
+cs ht pu setpos :origin rt 90 pd render 3 last generate 15
+end
+
+Make "definitions [[[F] [FD :SCALE]] [[G] [FD :SCALE]] [[+] [LT 90]] [[-] [RT 90]]]
+Make "origin [-44 354]
+Make "rules [[[F] "|F+G|] [[G] "|F-G|] [else ?]]
+Make "start "F
+
+drag

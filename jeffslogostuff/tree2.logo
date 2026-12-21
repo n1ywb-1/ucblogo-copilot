@@ -1,0 +1,18 @@
+to return :list
+localmake "opos pos
+localmake "oh heading
+run :list
+pu setpos :opos pd
+seth :oh
+end
+
+to tree2 :len :wid
+setpc 8
+if :len < 3 [setpc 10 setpensize 10 fd 1 stop]
+if :wid < 1 [make "wid 1]
+setpensize :wid
+fd :len 
+return [rt (random -10 10) tree2 :len * 0.8 :wid - 1]
+return [rt (random -40 40) tree2 :len * 0.6 :wid - 3]
+end
+

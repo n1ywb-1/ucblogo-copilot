@@ -1,0 +1,47 @@
+forever [catch "error [wait 6000 sety scaley pressure fd 10 pr pressure]]
+forever [catch "error [pr ". wait 6000 sety scaley pressure fd 10 pr pressure]]
+end
+
+to pressure
+op first first shell [/bin/bash -c 'xmllint --xpath "number(//pressure/value)" <(curl --silent "https://forecast.weather.gov/MapClick.php?lat=44.1486&lon=-72.6594&unit=0&lg=english&FcstType=dwml")']
+end
+
+to return :list
+localmake "opos pos
+localmake "oh heading
+run :list
+pu setpos :opos pd
+seth :oh
+end
+
+to scale :r1 :r2
+localmake "r1range (last :r1) - first :r1
+localmake "r1offset first :r1
+localmake "R2RANGE (last :r2) - (first :r2)
+localmake "r2offset first :r2
+localmake "m :r2range / :r1range
+PR :r2range
+pr [asfsdafsda]
+op (list [n] (sentence "op "\( ":n "- :r1offset "\) "* :m "+ :r2offset))
+END
+
+to scalex :n
+op ( :n - 1 ) * 5 + 5
+end
+
+to scaley :n
+op ( :n - 29.6 ) * 333.333333333335 + -100
+end
+
+to tree2 :len :wid
+setpc 8
+if :len < 1 [stop]
+if :wid <= 1 [setpc 10 setpensize 10 fd 1 stop]
+setpensize :wid
+fd :len 
+return [rt (random -10 10) tree2 :len * 0.8 :wid - 1]
+return [rt (random -40 40) tree2 :len * 0.6 :wid - 2]
+end
+
+Make "foo "hello,
+Make "n 5

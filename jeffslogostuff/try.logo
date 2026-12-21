@@ -1,0 +1,5 @@
+.macro try :e :instlist :catch :else
+localmake "r catch :e [
+	op (list "success run :instlist)
+]
+		

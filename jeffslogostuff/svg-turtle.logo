@@ -1,0 +1,159 @@
+make "redefp "true
+
+make "svgheight 750
+make "svgwidth 1900
+
+to attr :name :value
+op (word :name "= "" :value "")
+end
+
+to tag :name :attrs :content
+op (word "|<| :name 
+	(apply "word map [attr first ? last ? "| |] :attrs)
+	ifelse empty? :content [
+		"|/>|
+	] [
+		(word "|>| :content "|</| :name "|>|)
+	]
+)
+
+to line :attrs
+op tag "line :attrs []
+
+to polyline :attrs
+op tag "polyline :attrs []
+
+to svg :attrs :content
+op tag "svg :attrs :content
+end
+
+to g :attrs :content
+op tag "g :attrs :content
+end
+
+to rect :attrs :content
+op tag "rect :attrs :content
+end
+
+
+to join :l [:sep]
+if empty? :sep [
+	op apply "word :l
+]
+end
+
+to scale :r1 :r2
+    localmake "r1range (last :r1) - first :r1
+    localmake "r1offset first :r1
+    localmake "R2RANGE (last :r2) - (first :r2)
+    localmake "r2offset first :r2
+    localmake "m :r2range / :r1range
+    op (list [n] (sentence "op "\( ":n "- :r1offset "\) "* :m "+ :r2offset))
+END
+
+define "scalex scale [-850 850] [0 1900]
+define "scaley scale [-375 375] [750 0]
+
+copydef ".filled "filled
+er "filled
+
+to filled :pc :instrs
+make "filling "true
+make "filllist (list pos)
+.filled :pc :instrs
+make "filling "false
+pr (se "|<polyline | 
+attr "pencolor :pc
+attr "points apply "word map [(word first ? ", last ? "| |)] :filllist
+"|/>|)
+end
+
+copydef ".fd "fd
+er "fd
+
+to fd :dist
+localmake "pos1 pos
+.fd :dist
+;if not file? :svgfile [stop]
+if :filling [
+	make "filllist lput pos :filllist
+]
+if pendown? [
+	pr (se "<line 
+		; attr "stroke "black 
+		attr "pencolor pencolor
+		attr "stroke-width first pensize
+		attr "x1  first :pos1
+		attr "y1  (last :pos1)
+		attr "x2  xcor
+		attr "y2  ycor
+		"/>
+	)
+]
+end
+
+to pocsscolors
+for [n 0 15] [(pr (word "|line[pencolor="| :n "|"]|) "|{ 
+	stroke: rgb(| map [ifelse # < 3 [(word ? "% ",)] [(word ? "%)]] palette :n "|);
+}|)]
+for [n 0 15] [(pr (word "|polyline[pencolor="| :n "|"]|) "|{ 
+	fill: rgb(| map [ifelse # < 3 [(word ? "% ",)] [(word ? "%)]] palette :n "|);
+}|)]
+end
+
+to writesvg :filename :instructs
+	make "svgfile :filename
+	erasefile :filename
+	openwrite :filename
+	setwrite :filename
+	pr "|<svg version="1.1"
+	     width="1900" height="750" viewBox="-950 -250 1900 750"
+	     xmlns="http://www.w3.org/2000/svg"
+	     style="transform: scale(1, -1)">
+<style>|
+pocsscolors
+pr "|
+line {
+	stroke-linecap: round;
+}
+</style>|
+
+	pr (se "<rect attr "fill "white attr "height :svgheight attr "width :svgwidth attr "x -950 attr "y -250 "/>)
+	run :instructs
+	pr "|</svg>|
+	; finally
+	close :filename
+	er "svgfile
+end
+
+to testsvg 
+svg "test.svg [
+	window cs
+	pd
+	setpensize 5
+	fd 500
+	rt 180
+	fd 750
+	home
+	rt 90
+	fd 950
+	rt 180
+	fd 1900
+]
+end
+
+to testsvg2
+window cs bk 200 clean svg "tree2.svg [repeat 6 [pu home bk 200 setx (random -900 900) pd tree2 140 15]]
+end
+
+to tesetfilled
+svg "test.svg [filled 2 [repeat 4 [fd 100 rt 90]]]
+end
+
+setbg 7
+setpc 0
+
+window
+ht
+svg "serp.svg [serp 800 9]
+

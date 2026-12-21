@@ -1,0 +1,96 @@
+; Utility words
+
+; L-Systems use a stack to save turtle state, so we need to provide that
+; functionality.
+
+; Turtle state stack
+make "tstack []
+
+; Push current turtle state onto the stack
+; Saves position, heading, and pen state
+to pusht
+push "tstack pen
+push "stack pos
+push "stack heading
+end
+
+; Pop previous turtle state off stack
+to popt
+pu
+seth pop "stack
+setpos pop "stack
+setpen pop "stack
+end
+
+; I like my art to be somewhat unique, and the easiest way to do that is to 
+; add a little randomness.
+
+; Fuzz n by a percent given by range 0-100
+; Note: a is passed to RANDOM so it must be an integer
+; n may be any number
+to fuzz :n :a
+op :n * (1 + (random -:a :a) / 100)
+end
+
+; Print and output :d
+to tee :d
+pr :d
+.maybeoutput :d
+end
+
+
+; Plant L-System
+
+; Increase size to draw a bigger picture
+make "size 1
+
+; A small value gives a realistic organic look
+; Too large a value looks messy and unnatural
+make "sizefuzz 10
+
+; Smaller values give a more compact brush-shaped plant
+; Larger values give a bigger bushier plant
+make "theta 25
+make "thetafuzz 10
+
+
+; Axioms
+
+; No-op
+to x
+; This space intentionally left blank
+end
+
+; Move forward
+to f
+fd fuzz :size :sizefuzz
+end
+
+; Turn left
+to l
+rt fuzz :theta :thetafuzz
+end
+
+; Turn right
+to r
+lt fuzz :theta :thetafuzz
+end
+
+; Starting value
+make "start "x
+
+; Production rules
+to produce :d
+op map.se [
+	case ? [
+		[[x] [f r pusht pusht x popt l x popt l f pusht l f x popt r x ]]
+		[[f] [f f]]
+		[else ?]
+	]
+] :d
+end
+
+setpencolor 3
+pr produce tee produce tee produce tee :start
+cs make "color 0 pu setpos :o pd rt 55 make "n 7 run produce produce produce produce produce produce :start
+
