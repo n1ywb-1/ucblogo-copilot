@@ -247,7 +247,7 @@ const chunkRailInfo = ClientFunction(() => {
   return hitTarget
     ? {
         aria: hitTarget.getAttribute('aria-label'),
-        text: hitTarget.textContent,
+        thumbLines: hitTarget.querySelectorAll('.bar-thumb-line').length,
         width: Math.round(hitTarget.getBoundingClientRect().width),
       }
     : null;
@@ -321,6 +321,32 @@ const lineNumberTarget = ClientFunction(() => {
         height: Math.round(target.getBoundingClientRect().height),
       }
     : null;
+});
+const lineNumberGeometry = ClientFunction(() => {
+  const geometry: Array<{
+    left: number;
+    width: number;
+    expressionLeft: number;
+  } | null> = [];
+  for (const name of ['definition', 'repeat', 'forward', 'readonly']) {
+    const target = document.querySelector<HTMLElement>(
+      `[data-demo-row="${name}"] .ledger-gutter`,
+    );
+    const expression = document.querySelector<HTMLElement>(
+      `[data-demo-row="${name}"] .row-expression`,
+    );
+    const box = target?.getBoundingClientRect();
+    geometry.push(
+      box && expression
+        ? {
+            left: Math.round(box.left),
+            width: Math.round(box.width),
+            expressionLeft: Math.round(expression.getBoundingClientRect().left),
+          }
+        : null,
+    );
+  }
+  return geometry;
 });
 const selectedWordBox = ClientFunction(() => {
   const word = document.querySelector<HTMLElement>(
@@ -473,8 +499,8 @@ test('ROW-005 exposes chunk and line targets without relying on color', async t 
     .contains('02')
     .expect(chunk?.aria)
     .contains('chunk')
-    .expect(chunk?.text)
-    .contains('↕')
+    .expect(chunk?.thumbLines)
+    .eql(3)
     .expect(chunk?.width)
     .gte(44)
     .expect(triggerChunkDrag())
@@ -567,6 +593,26 @@ test('ROW-010 selected rows box plain draggable words only', async t => {
     .eql('1px')
     .expect(repeatRow.find('shellback-atom').getStyleProperty('box-shadow'))
     .eql('none');
+});
+
+test('ROW-010A line numbers fill indentation from the left margin', async t => {
+  const geometry = await lineNumberGeometry();
+  const [definition, repeat, forward, readonly] = geometry;
+  await t
+    .expect(definition?.left)
+    .eql(repeat?.left)
+    .expect(repeat?.left)
+    .eql(forward?.left)
+    .expect(forward?.left)
+    .eql(readonly?.left)
+    .expect(repeat!.width - definition!.width)
+    .eql(44)
+    .expect(forward!.width - repeat!.width)
+    .eql(0)
+    .expect(repeat!.expressionLeft - definition!.expressionLeft)
+    .eql(44)
+    .expect(forward!.expressionLeft - repeat!.expressionLeft)
+    .eql(0);
 });
 
 test('ROW-011 selection does not move words or atoms', async t => {

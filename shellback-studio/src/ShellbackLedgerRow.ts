@@ -248,6 +248,7 @@ const rowStyles = css`
     display: flex;
     min-width: 3.25rem;
     min-height: 2.75rem;
+    margin-inline-start: calc(var(--row-hunk-depth) * -2.75rem);
     align-items: center;
     justify-content: end;
     box-sizing: border-box;
@@ -660,6 +661,16 @@ export class ShellbackLedgerRow extends LitElement {
 
   private wordDropLabelId(): string {
     return `word-drop-${encodeURIComponent(this.node.id)}`;
+  }
+
+  private enclosingHunkDepth(): number {
+    let depth = 0;
+    let ancestor = this.parentElement;
+    while (ancestor) {
+      if (ancestor.localName === 'shellback-ledger-hunk') depth += 1;
+      ancestor = ancestor.parentElement;
+    }
+    return depth;
   }
 
   private atom(
@@ -1316,7 +1327,7 @@ export class ShellbackLedgerRow extends LitElement {
         type="button"
         data-drag-kind="line"
         aria-label=${`Drag line ${this.speakable}`}
-        style=${`--row-depth: ${this.depth}`}
+        style=${`--row-hunk-depth: ${this.enclosingHunkDepth()}`}
         ?disabled=${this.readonly}
         @pointerdown=${(event: PointerEvent) =>
           this.startLinePointerDrag(event)}
@@ -1324,9 +1335,7 @@ export class ShellbackLedgerRow extends LitElement {
       >
         ${String(this.lineNumber).padStart(2, '0')}
       </button>
-      <span class="row-expression" style=${`--row-depth: ${this.depth}`}>
-        ${this.renderExpression()}
-      </span>
+      <span class="row-expression"> ${this.renderExpression()} </span>
       ${
         targetLabel
           ? html`<span class="word-target-label" aria-hidden="true"

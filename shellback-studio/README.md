@@ -39,8 +39,13 @@ Ledger movement has three distinct levels:
 - The row and its 44px right-margin cue move one line.
 - The hunk's full-height 44px connected bar moves/snaps the complete chunk.
 
-Bars use semantic controls, cap/foot geometry, `↕`, text labels, and distinct
-outline shapes so chunk and snap states do not rely on color alone.
+Bars use semantic controls, cap/foot geometry, three-line drag thumbs, text
+labels, and distinct outline shapes so chunk and snap states do not rely on
+color alone.
+
+Line-number targets share one left margin. Each gutter widens by one hunk rail
+at each nesting level, while the line number remains aligned with its row.
+Chunk rails use a neutral three-line drag thumb instead of a directional arrow.
 
 ```html
 <script type="module">
@@ -152,3 +157,4 @@ design artifacts under `plans/`.
 
 <!-- Co-authored by GitHub Copilot. Scope: Shellback Studio atom, Ledger row, hunk, and bar implementation and demos. Model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: 1h 17m (partial measured implementation interval). -->
 <!-- Co-authored-by GitHub Copilot. Scope: Shellback Studio GitHub Pages deployment. Model: mai-code-2; reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: 7m 41s (partial measured task interval). -->
+<!-- Co-authored-by GitHub Copilot. Scope: Shellback Studio Ledger gutter and drag-thumb layout. Model: mai-code-2; reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: 10m 31s (partial measured task interval). -->

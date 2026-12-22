@@ -162,6 +162,24 @@
         text-align: center;
       }
 
+      .drag-key .thumb-key {
+        display: inline-grid;
+        width: 1rem;
+        min-height: 0;
+        gap: 0.14rem;
+        border: 0;
+        padding: 0.1rem;
+        background: transparent;
+      }
+
+      .drag-key .thumb-key i {
+        display: block;
+        width: 100%;
+        height: 0.12rem;
+        border-radius: 999px;
+        background: currentColor;
+      }
+
       label {
         display: grid;
         gap: 0.3rem;
@@ -302,8 +320,11 @@
             and this page decides whether to update the bound mock model.
           </p>
           <div class="drag-key" aria-label="Drag target key">
-            <span>↕ chunk scope</span>
-            <span>↕ single line</span>
+            <span
+              ><i class="thumb-key" aria-hidden="true"><i></i><i></i><i></i></i
+              >chunk scope</span
+            >
+            <span><b aria-hidden="true">02</b> single line</span>
             <span>boxed word or atom</span>
           </div>
           <div class="controls">
