@@ -1,0 +1,139 @@
+{
+  "name": "shellback-studio",
+  "description": "Webcomponent shellback-studio following open-wc recommendations",
+  "license": "MIT",
+  "author": "shellback-studio",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "dist/src/index.js",
+  "module": "dist/src/index.js",
+  "exports": {
+    ".": "./dist/src/index.js",
+    "./shellback-atom.js": "./dist/src/shellback-atom.js",
+    "./shellback-ledger-bar.js": "./dist/src/shellback-ledger-bar.js",
+    "./shellback-ledger-hunk.js": "./dist/src/shellback-ledger-hunk.js",
+    "./shellback-ledger-row.js": "./dist/src/shellback-ledger-row.js",
+    "./shellback-studio.js": "./dist/src/shellback-studio.js",
+    "./theme-colors.css": "./theme-colors.css"
+  },
+  "scripts": {
+    "analyze": "cem analyze --litelement",
+    "start": "tsc && concurrently -k -r \"tsc --watch --preserveWatchOutput\" \"web-dev-server --config dist/web-dev-server.config.js\"",
+    "clean": "rm -rf -- dist",
+    "build": "npm run clean && tsc && npm run analyze -- --exclude dist",
+    "prepublish": "tsc && npm run analyze -- --exclude dist",
+    "lint": "eslint --ext .ts,.html . --ignore-path .gitignore && prettier \"**/*.ts\" --check --ignore-path .gitignore",
+    "format": "eslint --ext .ts,.html . --fix --ignore-path .gitignore && prettier \"**/*.ts\" --write --ignore-path .gitignore",
+    "prepare": "husky",
+    "test": "npm run test:unit",
+    "test:unit": "npm run clean && tsc && mocha --require global-jsdom/register \"dist/test/**/*.test.js\"",
+    "test:unit:watch": "concurrently -k -r \"tsc --watch --preserveWatchOutput\" \"mocha --require global-jsdom/register --watch \\\"dist/test/**/*.test.js\\\"\"",
+    "test:browser:built": "npm run clean && tsc && testcafe chrome:headless \"dist/tests/acceptance/**/*.testcafe.js\" --reporter spec",
+    "test:browser:atom": "npm run clean && tsc && testcafe chrome:headless \"dist/tests/acceptance/shellback-atom.testcafe.js\" --reporter spec",
+    "test:browser:row": "npm run clean && tsc && testcafe chrome:headless \"dist/tests/acceptance/shellback-ledger-row.testcafe.js\" --reporter spec",
+    "test:visual": "npm run test:browser:visual && npm run test:visual:compare",
+    "test:browser:visual": "npm run clean && tsc && npm run test:browser:visual:atom && npm run test:browser:visual:row",
+    "test:browser:visual:atom": "testcafe chrome:headless \"dist/tests/acceptance/shellback-atom.testcafe.js\" --test-grep \"visual states\" --screenshots path=reports/testcafe/screenshots --reporter spec",
+    "test:browser:visual:row": "testcafe chrome:headless \"dist/tests/acceptance/shellback-ledger-row.testcafe.js\" --test-grep \"visual states\" --screenshots path=reports/testcafe/screenshots --reporter spec",
+    "test:visual:compare": "mocha dist/visual/visual-regression.test.js",
+    "storybook": "tsc && npm run analyze -- --exclude dist && concurrently -k -r \"tsc --watch --preserveWatchOutput\" \"storybook dev -p 8080\"",
+    "storybook:build": "tsc && npm run analyze -- --exclude dist && storybook build"
+  },
+  "dependencies": {
+    "lit": "^3.1.4"
+  },
+  "devDependencies": {
+    "@custom-elements-manifest/analyzer": "^0.10.3",
+    "@open-wc/eslint-config": "^12.0.3",
+    "@storybook/addon-a11y": "^7.6.20",
+    "@storybook/addon-essentials": "^7.6.20",
+    "@storybook/addon-links": "^7.6.20",
+    "@storybook/web-components": "^7.6.20",
+    "@types/chai": "^5.2.3",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.43",
+    "@types/pixelmatch": "^5.2.6",
+    "@types/pngjs": "^6.0.5",
+    "@typescript-eslint/eslint-plugin": "^7.16.0",
+    "@typescript-eslint/parser": "^7.16.0",
+    "@web/dev-server": "^0.4.6",
+    "@web/storybook-builder": "^0.1.16",
+    "@web/storybook-framework-web-components": "^0.1.2",
+    "chai": "^6.3.0",
+    "concurrently": "^8.2.2",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "global-jsdom": "^27.0.0",
+    "husky": "^9.0.11",
+    "jsdom": "^27.4.0",
+    "lint-staged": "^15.2.7",
+    "mocha": "^12.0.3",
+    "pixelmatch": "^7.2.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.3.2",
+    "storybook": "^7.6.20",
+    "testcafe": "^3.7.9",
+    "tslib": "^2.6.3",
+    "typescript": "^5.5.3"
+  },
+  "customElements": "custom-elements.json",
+  "eslintConfig": {
+    "parser": "@typescript-eslint/parser",
+    "extends": [
+      "@open-wc",
+      "prettier"
+    ],
+    "plugins": [
+      "@typescript-eslint"
+    ],
+    "rules": {
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "error"
+      ],
+      "import/no-unresolved": "off",
+      "import/extensions": [
+        "error",
+        "always",
+        {
+          "ignorePackages": true
+        }
+      ]
+    },
+    "overrides": [
+      {
+        "files": [
+          "test/**/*.ts",
+          "tests/**/*.ts",
+          "visual/**/*.ts"
+        ],
+        "rules": {
+          "import/no-extraneous-dependencies": "off"
+        }
+      },
+      {
+        "files": [
+          "tests/acceptance/**/*.ts"
+        ],
+        "globals": {
+          "fixture": "readonly",
+          "test": "readonly",
+          "TestController": "readonly"
+        }
+      }
+    ]
+  },
+  "prettier": {
+    "singleQuote": true,
+    "arrowParens": "avoid"
+  },
+  "lint-staged": {
+    "*.{ts,html}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.json": [
+      "prettier --write"
+    ]
+  }
+}

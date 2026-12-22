@@ -1,0 +1,127 @@
+# Shellback Studio
+
+Shellback Studio is a proof-of-concept projectional editor for browser-based
+programming. The first shippable component is the controlled
+`<shellback-atom>` editor.
+
+## Atom component
+
+```html
+<script type="module">
+  import 'shellback-studio/shellback-atom.js';
+</script>
+
+<shellback-atom label="Repeat count" kind="number" value="4"></shellback-atom>
+```
+
+The atom does not own canonical project state. It renders controlled properties
+and emits these host-observable events:
+
+- `shellback-atom-edit-start`
+- `shellback-atom-commit`
+- `shellback-atom-cancel`
+
+Double-click or press Enter to edit, commit with Enter or blur, and cancel with
+Escape. Number, identifier, text, Unicode, read-only, and externally invalid
+states are supported.
+
+## Ledger row component
+
+`<shellback-ledger-hunk>` owns one connected chunk bar and contains nested hunks
+and `<shellback-ledger-row>` elements. The DOM hierarchy is the code hierarchy.
+`<shellback-ledger-row>` is the direct parent of `<shellback-atom>` and renders
+one semantic `treeitem` with a line number, language projection, words/atoms,
+and a right-margin line target.
+
+Ledger movement has three distinct levels:
+
+- `<shellback-atom>` and plain word buttons move individual words/values.
+- The row and its 44px right-margin cue move one line.
+- The hunk's full-height 44px connected bar moves/snaps the complete chunk.
+
+Bars use semantic controls, cap/foot geometry, `↕`, text labels, and distinct
+outline shapes so chunk and snap states do not rely on color alone.
+
+```html
+<script type="module">
+  import 'shellback-studio/shellback-ledger-row.js';
+</script>
+
+<shellback-ledger-row></shellback-ledger-row>
+```
+
+Set its `node`, `language`, `depth`, `lineNumber`, and visual-state properties.
+Atom commits are forwarded as `shellback-ledger-row-atom-commit` with `nodeId`
+and `field` added to the detail. The row remains controlled and does not mutate
+the project. Atom drag starts are forwarded as
+`shellback-ledger-row-word-drag-start`.
+
+## Theme
+
+The demos load the [default light theme](./theme-colors.css), based on
+[Paul Tol's color schemes](https://sronpersonalpages.nl/~pault/). To use it in
+your app, import `shellback-studio/theme-colors.css` with your bundler, or serve
+the stylesheet and load it with a `<link rel="stylesheet">`. Components retain
+their built-in color fallbacks if you omit the stylesheet.
+
+The `shellback-theme` cascade layer keeps the defaults below ordinary,
+unlayered app styles. To customize a region, set semantic
+`--shellback-color-*` properties on its container; child components inherit
+them, including across shadow roots. For example:
+
+```css
+.lesson-editor {
+  --shellback-color-selection: #eeeebb;
+  --shellback-color-selection-border: #775500;
+}
+```
+
+Set `data-shellback-theme="default"` on a nested container to restore the
+default tokens there. Keep focus outlines, status labels, and other non-color
+cues when overriding colors, and verify contrast on the actual backgrounds.
+
+## Live demo
+
+Install dependencies and start the local preview:
+
+```sh
+npm install
+npm start
+```
+
+Open:
+
+- `http://localhost:8091/demo/` for the current Ledger Row component demo.
+- `http://localhost:8091/demo/components/shellback-ledger-row.html` for the
+  dedicated row preview.
+- `http://localhost:8091/demo/components/shellback-atom.html` for the Atom
+  preview.
+
+The preview binds multiple atoms to visible mock data, displays emitted events,
+and supports external property updates, validation toggling, and reset.
+
+## Testing
+
+Shellback uses TypeScript throughout. Mocha and Chai cover deterministic
+component contracts; TestCafe covers real-browser behavior and visual states.
+
+```sh
+npm run test:unit
+npm run test:browser:atom
+npm run test:browser:row
+npm run test:visual
+```
+
+The TestCafe commands follow the UCBLogo Web Edition pattern and accept
+`TESTCAFE_APP_URL` to use an already-running demo server. Visual tests compare
+desktop, focused, editing, invalid, and mobile screenshots with reviewed
+baselines.
+
+## Development formatting
+
+The Husky pre-commit hook runs ESLint and Prettier on staged TypeScript, HTML,
+and JSON. The host Copilot post-tool and stop hooks run the same targeted
+formatting after agent edits, without scanning generated output or preliminary
+design artifacts under `plans/`.
+
+<!-- Co-authored by GitHub Copilot. Scope: Shellback Studio atom, Ledger row, hunk, and bar implementation and demos. Model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: 1h 17m (partial measured implementation interval). -->
