@@ -1,0 +1,132 @@
+/*
+ * Shellback Studio default theme colors
+ *
+ * The categorical colors follow Paul Tol's color-blind-safe "bright" scheme.
+ * Readable foregrounds follow his "dark" scheme, and subtle backgrounds
+ * follow his "pale" scheme:
+ * https://sronpersonalpages.nl/~pault/
+ *
+ * Do not use color as the only indication of state. Pair semantic colors with
+ * labels, icons, borders, patterns, or shape changes.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Neutral foundations. */
+  --shellback-color-white: #ffffff;
+  --shellback-color-black: #111111;
+  --shellback-color-neutral-050: #fafafa;
+  --shellback-color-neutral-100: #eeeeee;
+  --shellback-color-neutral-200: #dddddd;
+  --shellback-color-neutral-400: #999999;
+  --shellback-color-neutral-600: #666666;
+  --shellback-color-neutral-800: #333333;
+
+  /*
+   * Paul Tol bright scheme.
+   * Use in the documented order for categorical lines, marks, and legends.
+   */
+  --shellback-color-series-1: #4477aa;
+  --shellback-color-series-2: #ee6677;
+  --shellback-color-series-3: #228833;
+  --shellback-color-series-4: #ccbb44;
+  --shellback-color-series-5: #66ccee;
+  --shellback-color-series-6: #aa3377;
+  --shellback-color-series-7: #bbbbbb;
+
+  /* Named categorical colors for direct, memorable use. */
+  --shellback-color-blue: var(--shellback-color-series-1);
+  --shellback-color-rose: var(--shellback-color-series-2);
+  --shellback-color-green: var(--shellback-color-series-3);
+  --shellback-color-yellow: var(--shellback-color-series-4);
+  --shellback-color-cyan: var(--shellback-color-series-5);
+  --shellback-color-purple: var(--shellback-color-series-6);
+  --shellback-color-gray: var(--shellback-color-series-7);
+
+  /*
+   * Paul Tol dark scheme.
+   * These are the preferred colored foregrounds on white or very light
+   * surfaces where text and small controls need at least 4.5:1 contrast.
+   */
+  --shellback-color-text-blue: #4477bb;
+  --shellback-color-text-red: #cc4466;
+  --shellback-color-text-green: #228833;
+  --shellback-color-text-sapphire: #2255aa;
+  --shellback-color-text-maroon: #993366;
+  --shellback-color-text-pine: #006644;
+  --shellback-color-text-teal: #117788;
+  --shellback-color-text-purple: #882288;
+  --shellback-color-text-magenta: #bb4488;
+  --shellback-color-text-brown: #775500;
+  --shellback-color-text-gray: #444444;
+
+  /*
+   * Paul Tol pale scheme.
+   * Use behind dark text for highlights, table cells, and broad regions.
+   * Do not rely on these subtly different fills to distinguish adjacent data.
+   */
+  --shellback-color-pale-blue: #aaccee;
+  --shellback-color-pale-cyan: #cceeff;
+  --shellback-color-pale-green: #bbddbb;
+  --shellback-color-pale-yellow: #eeeebb;
+  --shellback-color-pale-pink: #ffbbcc;
+  --shellback-color-pale-rose: #eebbdd;
+  --shellback-color-pale-gray: #dddddd;
+
+  /* Default page and component surfaces. */
+  --shellback-color-canvas: var(--shellback-color-white);
+  --shellback-color-surface: var(--shellback-color-neutral-050);
+  --shellback-color-surface-raised: var(--shellback-color-white);
+  --shellback-color-surface-muted: var(--shellback-color-neutral-100);
+  --shellback-color-surface-inverse: #222222;
+  --shellback-color-border: #777777;
+  --shellback-color-border-subtle: #bbbbbb;
+  --shellback-color-shadow: rgb(17 17 17 / 18%);
+
+  /* Default typography and links. */
+  --shellback-color-ink: var(--shellback-color-black);
+  --shellback-color-ink-muted: var(--shellback-color-text-gray);
+  --shellback-color-ink-inverse: var(--shellback-color-white);
+  --shellback-color-link: #004488;
+
+  /* Brand, selection, and focus roles. */
+  --shellback-color-primary: #004488;
+  --shellback-color-primary-surface: var(--shellback-color-pale-blue);
+  --shellback-color-on-primary: var(--shellback-color-white);
+  --shellback-color-secondary: var(--shellback-color-text-maroon);
+  --shellback-color-secondary-surface: var(--shellback-color-pale-rose);
+  --shellback-color-on-secondary: var(--shellback-color-white);
+  --shellback-color-focus: #004488;
+  --shellback-color-selection: var(--shellback-color-pale-blue);
+
+  /* Accessible semantic state colors. */
+  --shellback-color-info: var(--shellback-color-text-sapphire);
+  --shellback-color-info-surface: var(--shellback-color-pale-cyan);
+  --shellback-color-success: var(--shellback-color-text-pine);
+  --shellback-color-success-surface: var(--shellback-color-pale-green);
+  --shellback-color-warning: var(--shellback-color-text-brown);
+  --shellback-color-warning-surface: var(--shellback-color-pale-yellow);
+  --shellback-color-danger: var(--shellback-color-text-red);
+  --shellback-color-danger-surface: var(--shellback-color-pale-pink);
+  --shellback-color-disabled: var(--shellback-color-neutral-600);
+  --shellback-color-disabled-surface: var(--shellback-color-neutral-200);
+
+  /* Projectional-editor semantics. */
+  --shellback-color-procedure: var(--shellback-color-text-maroon);
+  --shellback-color-control: var(--shellback-color-text-brown);
+  --shellback-color-command: var(--shellback-color-text-pine);
+  --shellback-color-literal: var(--shellback-color-text-sapphire);
+  --shellback-color-comment: var(--shellback-color-neutral-600);
+  --shellback-color-line-current: var(--shellback-color-pale-yellow);
+  --shellback-color-drop-valid: var(--shellback-color-text-pine);
+  --shellback-color-drop-invalid: var(--shellback-color-text-red);
+}
+
+/*
+ * Co-authored by GitHub Copilot. Scope: Shellback Studio color-blind-safe
+ * theme tokens. Model and reasoning-effort setting unavailable.
+ * Energy (kWh) and CO2: unavailable; no measured data or defensible
+ * estimation inputs available. Elapsed wall-clock time: 1m 29s (partial
+ * measured task interval).
+ */
