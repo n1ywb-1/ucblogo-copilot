@@ -117,6 +117,32 @@ The TestCafe commands follow the UCBLogo Web Edition pattern and accept
 desktop, focused, editing, invalid, and mobile screenshots with reviewed
 baselines.
 
+## GitHub Pages
+
+Build the self-contained demo site with:
+
+```sh
+npm run pages:build
+```
+
+The result is written to `pages/`. The current demo-only root links to
+`pages/demos/`, but the deployment script only replaces the selected mount
+directory. A future application can keep its own root build and merge the
+demos beneath it with:
+
+```sh
+npm run clean
+npx tsc
+node dist/scripts/build-pages.js \
+  --target ../app-site \
+  --mount demos
+```
+
+The TypeScript staging script bundles Lit, rewrites demo-local asset paths,
+verifies every local HTML reference, and writes `.nojekyll`. Existing
+application files outside the chosen mount remain untouched. Omit
+`--root-index` so the application, rather than the demos, owns the site root.
+
 ## Development formatting
 
 The Husky pre-commit hook runs ESLint and Prettier on staged TypeScript, HTML,
@@ -125,3 +151,4 @@ formatting after agent edits, without scanning generated output or preliminary
 design artifacts under `plans/`.
 
 <!-- Co-authored by GitHub Copilot. Scope: Shellback Studio atom, Ledger row, hunk, and bar implementation and demos. Model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: 1h 17m (partial measured implementation interval). -->
+<!-- Co-authored-by GitHub Copilot. Scope: Shellback Studio GitHub Pages deployment. Model: mai-code-2; reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. Elapsed wall-clock time: 7m 41s (partial measured task interval). -->

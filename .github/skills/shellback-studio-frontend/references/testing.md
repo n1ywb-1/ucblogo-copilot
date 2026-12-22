@@ -19,6 +19,7 @@ Run every command from `shellback-studio/`. Follow the
 | `npm run test:browser:row` | build and run the Ledger row TestCafe suite in headless Chrome |
 | `npm run test:browser:atom` | build and run the atom TestCafe suite |
 | `npm run test:visual` | capture screenshots and compare them with baselines |
+| `npm run pages:build` | bundle and verify the self-contained demo site under `pages/demos/` |
 | `npx eslint -- <files>` | lint only the changed files |
 | `npx prettier --check -- <files>` | check formatting of only the changed files |
 
@@ -47,6 +48,23 @@ fails on prototype files under the untracked `plans/` directory.
 - Update visual baselines only after reviewing the new screenshots, and commit
   them with the change that caused them.
 
+## GitHub Pages
+
+The TypeScript staging script mounts demos below a selected directory and
+preserves every file outside that mount. `npm run pages:build` targets
+`pages/demos/` and creates a temporary root link because the repository does
+not have an application root yet. When the application exists, compile the
+scripts and pass its output directory without `--root-index`:
+
+```sh
+npm run clean
+npx tsc
+node dist/scripts/build-pages.js --target ../app-site --mount demos
+```
+
+Do not copy demo output into the application root. The application owns the
+root, while the staging script owns only `demos/`.
+
 ## Reporting and committing
 
 - Report the browser and version, the scripts run, and the individual pass,
@@ -55,3 +73,4 @@ fails on prototype files under the untracked `plans/` directory.
   staging files by name. Inspect `git diff --cached` before committing.
 
 <!-- Co-authored by GitHub Copilot. Scope: Shellback Studio front-end workflow skill. Model and reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; no measured data or defensible estimation inputs available. -->
+<!-- Co-authored-by GitHub Copilot. Scope: Shellback Studio GitHub Pages workflow. Model: mai-code-2; reasoning-effort setting unavailable. Energy (kWh) and CO2: unavailable; partial task elapsed time measured separately. -->

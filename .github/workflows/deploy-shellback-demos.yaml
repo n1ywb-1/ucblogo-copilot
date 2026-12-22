@@ -1,0 +1,63 @@
+name: Deploy Shellback Studio Demos
+
+# The demos mount at /demos/ so a future application can own the site root.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'shellback-studio/**'
+      - '.github/workflows/deploy-shellback-demos.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  pages: write
+
+concurrency:
+  group: deploy-shellback-demos
+  cancel-in-progress: false
+
+jobs:
+  build_and_deploy:
+    name: Build and Deploy Demos
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: shellback-studio/package-lock.json
+      - name: Install dependencies
+        working-directory: shellback-studio
+        run: npm ci
+      - name: Test deployment inputs
+        working-directory: shellback-studio
+        run: npm run test:unit
+      - name: Stage demo site
+        working-directory: shellback-studio
+        run: npm run pages:build
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: shellback-studio/pages
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+# Co-authored-by GitHub Copilot. Scope: Shellback Studio Pages deployment.
+# Model: mai-code-2; reasoning-effort setting unavailable.
+# Energy (kWh) and CO2: unavailable; no measured data or defensible
+# estimation inputs available. Elapsed wall-clock time: 7m 41s
+# (partial measured task interval).
