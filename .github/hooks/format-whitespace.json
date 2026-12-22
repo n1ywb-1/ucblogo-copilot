@@ -5,14 +5,14 @@
       {
         "type": "command",
         "command": "node .github/hooks/format-whitespace.js post",
-        "timeoutSec": 5
+        "timeoutSec": 30
       }
     ],
     "agentStop": [
       {
         "type": "command",
         "command": "node .github/hooks/format-whitespace.js stop",
-        "timeoutSec": 5
+        "timeoutSec": 30
       }
     ]
   }

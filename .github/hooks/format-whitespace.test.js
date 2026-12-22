@@ -98,6 +98,27 @@ test('eligiblePostToolPath excludes .git files', (t) => {
     assert.equal(eligiblePostToolPath(root, file), false);
 });
 
+test('Shellback TypeScript, HTML, and JSON paths are eligible', (t) => {
+    const root = tempGitRoot(t);
+    const shellback = path.join(root, 'shellback-studio');
+    fs.mkdirSync(shellback);
+    const typescript = path.join(shellback, 'component.ts');
+    const html = path.join(shellback, 'demo.html');
+    const json = path.join(shellback, 'fixture.json');
+    const plan = path.join(shellback, 'plans', 'prototype.html');
+    fs.mkdirSync(path.dirname(plan));
+    fs.writeFileSync(typescript, 'export const value = 1;\n');
+    fs.writeFileSync(html, '<p>Demo</p>\n');
+    fs.writeFileSync(json, '{"value":1}\n');
+    fs.writeFileSync(plan, '<p>Unrelated plan</p>\n');
+
+    const { eligibleShellbackFormatPath } = require(hookPath);
+    assert.equal(eligibleShellbackFormatPath(root, typescript), true);
+    assert.equal(eligibleShellbackFormatPath(root, html), true);
+    assert.equal(eligibleShellbackFormatPath(root, json), true);
+    assert.equal(eligibleShellbackFormatPath(root, plan), false);
+});
+
 test('Stop hook formats changed host and submodule Markdown independently', (t) => {
     const host = tempGitRoot(t);
     const submodule = path.join(host, 'ucblogo-code');
