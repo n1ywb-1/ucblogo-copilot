@@ -1,4 +1,4 @@
-# DRAFT INVOICE
+# INVOICE
 
 |  |  |
 | --- | --- |
@@ -11,7 +11,7 @@
 
 ## Services
 
-| Description | Estimated hours | Rate | Amount |
+| Description | Hours | Rate | Amount |
 | --- | ---: | ---: | ---: |
 | Snap! accessibility research, evidence planning, architecture decisions, and human-centered evaluation design | 10.0 | $150.00 | $1,500.00 |
 | Accessible Script View specification, grammar, roadmap, acceptance criteria, and agent delivery planning | 10.0 | $150.00 | $1,500.00 |
@@ -38,8 +38,6 @@
 
 ## Estimate notes
 
-- This is a good-faith reconstruction, not a detailed timesheet. Actual
-  hours may be adjusted by the contractor or client before issuance.
 - Evidence reviewed includes 60 commits in `snap-agent`, 27 Snap-related host
   integration commits, approximately 15,238 added lines across 102
   `snap-agent` files, generated Snap! projects, browser captures, test work,
