@@ -41,7 +41,8 @@ Ledger movement has three distinct levels:
 
 Tap or click the row gutter to toggle line selection. Tap or click the hunk
 rail to toggle selection of the complete chunk. Rail drags still emit drag
-intents without selecting the hunk.
+intents without selecting the hunk. A selected hunk highlights all contained
+expression rows and collapses their internal row borders into one boundary.
 
 Bars use semantic controls, cap/foot geometry, thick touch rails, text labels,
 and distinct snap outlines so chunk and snap states do not rely on color

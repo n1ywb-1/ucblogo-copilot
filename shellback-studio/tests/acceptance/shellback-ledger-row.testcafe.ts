@@ -868,6 +868,48 @@ test('ROW-021 rail taps toggle hunk selection without selecting a row', async t 
         .getStyleProperty('outline-style'),
     )
     .eql('solid')
+    .expect(
+      repeat
+        .shadowRoot()
+        .find('.hunk-content')
+        .getStyleProperty('background-color'),
+    )
+    .eql('rgb(225, 237, 248)')
+    .expect(
+      ClientFunction(() => {
+        const selectedHunk = document.querySelector<HTMLElement>(
+          '[data-demo-hunk="repeat"]',
+        );
+        const colors: string[] = [];
+        for (const element of selectedHunk?.querySelectorAll<HTMLElement>(
+          '.row-expression',
+        ) ?? []) {
+          colors.push(getComputedStyle(element).backgroundColor);
+        }
+        return colors;
+      })(),
+    )
+    .eql([
+      'rgb(225, 237, 248)',
+      'rgb(225, 237, 248)',
+      'rgb(225, 237, 248)',
+      'rgb(225, 237, 248)',
+    ])
+    .expect(
+      ClientFunction(() => {
+        const selectedHunk = document.querySelector<HTMLElement>(
+          '[data-demo-hunk="repeat"]',
+        );
+        const displays: string[] = [];
+        for (const element of selectedHunk?.querySelectorAll<HTMLElement>(
+          'shellback-ledger-row',
+        ) ?? []) {
+          displays.push(getComputedStyle(element, '::after').display);
+        }
+        return displays;
+      })(),
+    )
+    .eql(['none', 'none', 'none', 'none'])
     .click(rail)
     .expect(repeat.getAttribute('selected'))
     .eql(null);

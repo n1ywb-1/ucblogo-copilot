@@ -45,6 +45,7 @@ const hunkStyles = css`
   }
 
   :host([selected]) .hunk-content {
+    background: var(--shellback-color-selection, #e1edf8);
     outline: 2px solid var(--shellback-color-selection-border, #004488);
     outline-offset: -2px;
   }

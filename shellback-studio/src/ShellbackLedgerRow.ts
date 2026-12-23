@@ -420,6 +420,14 @@ const rowStyles = css`
       0 -0.1rem 0.02rem var(--shellback-color-canvas, #fbf8f1);
   }
 
+  shellback-ledger-hunk[selected] .row-expression {
+    background: var(--shellback-color-selection, #e1edf8);
+  }
+
+  shellback-ledger-hunk[selected] shellback-ledger-row::after {
+    display: none;
+  }
+
   .ledger-word:focus-visible {
     outline: 3px solid var(--shellback-color-focus, #1f5c52);
     outline-offset: 1px;
