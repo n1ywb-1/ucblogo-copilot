@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shellback Studio — Ledger Prototype</title>
+  <style>
+    :root {
+      --bg: #171411;
+      --paper-a: #fbf8f1;
+      --paper-b: #f2ece0;
+      --paper-hi: #e6efe9;
+      --gutter: #e9e2d2;
+      --hdr: #dfd6c3;
+      --rule: #e3dccb;
+      --border: #c9bfa9;
+      --ink: #231f1b;
+      --muted: #756c60;
+      --plum: #6e3b52;
+      --copper: #b4652a;
+      --verdigris: #1f5c52;
+      --drawer: #1f1c18;
+      --drawer-ink: #efe9dc;
+      --drawer-muted: #a89f91;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--drawer-ink);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+    }
+
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--drawer-ink);
+    }
+
+    .topbar p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--drawer-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #474036;
+      background: #2b2620;
+      color: var(--drawer-ink);
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover { background: #3a332b; }
+    .btn.active {
+      background: var(--verdigris);
+      border-color: #2f7d70;
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: #474036;
+      color: var(--drawer-muted);
+    }
+
+    /* Main Ledger Card */
+    .card {
+      background: var(--paper-a);
+      color: var(--ink);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #474036;
+    }
+
+    .card-hdr {
+      background: var(--hdr);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #3b352d;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ledger {
+      position: relative;
+      user-select: none;
+    }
+
+    .ledger-row {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      min-height: 44px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper-a);
+      transition: background 0.1s ease, opacity 0.12s ease;
+    }
+
+    .ledger-row.odd { background: var(--paper-b); }
+    .ledger-row.active { background: var(--paper-hi); }
+    .ledger-row.is-dragging-subtree {
+      opacity: 0.35;
+    }
+
+    .gutter {
+      width: 44px;
+      flex-shrink: 0;
+      background: var(--gutter);
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #8c8275;
+    }
+
+    .row-content {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 16px;
+      padding-left: calc(16px + var(--depth, 0) * 32px);
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+
+    /* Nesting rails drawn inside each row's left margin */
+    .rail {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2.5px;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    .rail-proc { background: var(--plum); opacity: 0.85; }
+    .rail-ctrl { background: var(--copper); opacity: 0.9; }
+
+    /* Copper left-tab drag handle for moving a whole chunk/subtree */
+    .chunk-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 10px;
+      height: 24px;
+      border-radius: 3px;
+      background: rgba(180, 101, 42, 0.28);
+      border: 1px solid var(--copper);
+      cursor: grab;
+      flex-shrink: 0;
+      margin-right: 4px;
+      touch-action: none;
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+
+    .ledger-row:hover .chunk-handle,
+    .ledger-row.active .chunk-handle,
+    .chunk-handle:hover {
+      background: var(--copper);
+    }
+
+    .chunk-handle:active { cursor: grabbing; }
+
+    .kw {
+      font-weight: 700;
+      color: var(--ink);
+      cursor: grab;
+    }
+    .kw-proc { color: var(--plum); }
+    .kw-ctrl { color: var(--copper); }
+    .kw-call { color: var(--verdigris); }
+    .verb {
+      font-weight: 600;
+      color: var(--verdigris);
+    }
+    .prep {
+      color: var(--muted);
+    }
+    .mono {
+      font-family: var(--mono);
+    }
+
+    /* Draggable & editable word/value atoms */
+    .atom {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: rgba(35, 31, 27, 0.05);
+      border: 1px solid rgba(140, 130, 117, 0.45);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .atom:hover {
+      border-color: var(--copper);
+      background: rgba(180, 101, 42, 0.12);
+    }
+
+    .atom.editing {
+      cursor: text;
+      user-select: text;
+      background: #ffffff;
+      border-color: var(--verdigris);
+      outline: 2px solid rgba(31, 92, 82, 0.25);
+    }
+
+    .atom.drop-target-atom {
+      outline: 2px dashed var(--verdigris);
+      background: rgba(31, 92, 82, 0.16);
+    }
+
+    /* Drop indicators for chunk dragging */
+    .ledger-row.drop-before::before,
+    .ledger-row.drop-after::after {
+      content: '';
+      position: absolute;
+      left: 44px;
+      right: 12px;
+      height: 3px;
+      background: var(--verdigris);
+      border-radius: 2px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .ledger-row.drop-before::before { top: -1.5px; }
+    .ledger-row.drop-after::after { bottom: -1.5px; }
+
+    .ledger-row.drop-inside {
+      box-shadow: inset 0 0 0 2px var(--verdigris);
+      background: #dcebe4 !important;
+    }
+
+    .card-ftr {
+      background: var(--paper-b);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      font-size: 11.5px;
+      color: #575046;
+      line-height: 1.45;
+    }
+
+    /* Floating drag ghost */
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      background: var(--paper-a);
+      color: var(--ink);
+      border: 2px solid var(--copper);
+      border-left: 8px solid var(--copper);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      transform: translate(12px, 12px);
+      white-space: nowrap;
+    }
+
+    /* Right Sidebar */
+    .sidebar {
+      background: var(--drawer);
+      border: 1px solid #474036;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sb-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #d8a47f;
+      margin: 0 0 6px;
+    }
+
+    .live-box {
+      background: #2b2620;
+      border: 1px solid #474036;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--drawer-ink);
+      min-height: 44px;
+      line-height: 1.4;
+    }
+
+    .landmarks {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .landmarks button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #d6cfc2;
+      cursor: pointer;
+    }
+
+    .landmarks button:hover,
+    .landmarks button.active {
+      background: #2d2720;
+      border-color: #474036;
+      color: #a8d5cb;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>Shellback Studio — Ledger Hierarchy Prototype</h1>
+        <p>Drag a copper left rail (or <strong>define</strong>/<strong>repeat</strong>) to move an entire chunk. Drag any bordered word to swap slots. Double-click a word to edit.</p>
+      </div>
+      <div class="controls" role="toolbar" aria-label="Projection mode">
+        <button class="btn active" data-mode="snapscript">SnapScript</button>
+        <button class="btn" data-mode="logo">Logo</button>
+        <button class="btn" data-mode="sexpr">S-Expr</button>
+        <button class="btn btn-ghost" id="reset-btn">Reset</button>
+      </div>
+    </header>
+
+    <section class="card" aria-label="Projectional Ledger">
+      <div class="card-hdr">
+        <span id="ledger-title">SnapScript Ledger — poly</span>
+        <span id="mode-badge">mode: snapscript • Alt+Shift+M to cycle</span>
+      </div>
+      <div id="ledger" class="ledger" role="tree" aria-label="Code ledger"></div>
+      <div class="card-ftr">
+        <strong>Chunk drag:</strong> Grab the copper tab on any row to drag that row and all of its nested children before/after another row, or directly onto a container (<code>define</code> / <code>repeat</code>) to drop inside.
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div>
+        <h2 class="sb-title">Shellback (aria-live)</h2>
+        <div id="live-region" class="live-box" aria-live="polite">
+          Ready. Try dragging the copper tab on <strong>repeat</strong> or <strong>define</strong>.
+        </div>
+      </div>
+      <div>
+        <h2 class="sb-title">Landmarks</h2>
+        <ul id="landmark-list" class="landmarks"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      const MODES = ['snapscript', 'logo', 'sexpr'];
+
+      function createInitialTree() {
+        return [
+          {
+            id: 'n_poly',
+            kind: 'proc',
+            name: 'poly',
+            args: ['size', 'angle'],
+            children: [
+              {
+                id: 'n_rep',
+                kind: 'repeat',
+                count: '4',
+                children: [
+                  { id: 'n_fd', kind: 'fd', amount: 'size', children: [] },
+                  { id: 'n_rt', kind: 'rt', angle: 'angle', children: [] },
+                  { id: 'n_col', kind: 'color', color: 'verdigris', children: [] }
+                ]
+              }
+            ]
+          },
+          { id: 'n_run', kind: 'call', name: 'poly', arg1: 'size plus 8', arg2: '90', children: [] },
+          { id: 'n_say', kind: 'say', text: 'done drawing', children: [] }
+        ];
+      }
+
+      const state = {
+        mode: 'snapscript',
+        tree: createInitialTree(),
+        activeId: 'n_fd',
+        editing: null, // { nodeId, field }
+        drag: null     // { type: 'chunk'|'atom', nodeId, field, label, count, pointerId }
+      };
+
+      let ghostEl = null;
+
+      function announce(msg) {
+        const el = document.getElementById('live-region');
+        if (el) el.textContent = msg;
+      }
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function countNodes(node) {
+        let total = 1;
+        if (node.children) {
+          for (const c of node.children) total += countNodes(c);
+        }
+        return total;
+      }
+
+      function containsId(node, targetId) {
+        if (node.id === targetId) return true;
+        if (!node.children) return false;
+        return node.children.some((c) => containsId(c, targetId));
+      }
+
+      function findNode(list, id) {
+        for (const n of list) {
+          if (n.id === id) return n;
+          if (n.children) {
+            const found = findNode(n.children, id);
+            if (found) return found;
+          }
+        }
+        return null;
+      }
+
+      function removeNode(list, id) {
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].id === id) {
+            return list.splice(i, 1)[0];
+          }
+          if (list[i].children) {
+            const removed = removeNode(list[i].children, id);
+            if (removed) return removed;
+          }
+        }
+        return null;
+      }
+
+      function insertRelative(list, targetId, nodeToInsert, position) {
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].id === targetId) {
+            if (position === 'inside' && Array.isArray(list[i].children)) {
+              list[i].children.unshift(nodeToInsert);
+              return true;
+            }
+            const idx = position === 'after' ? i + 1 : i;
+            list.splice(idx, 0, nodeToInsert);
+            return true;
+          }
+          if (list[i].children && insertRelative(list[i].children, targetId, nodeToInsert, position)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function flattenTree(list, depth = 0, rails = [], out = []) {
+        for (const node of list) {
+          const isContainer = node.kind === 'proc' || node.kind === 'repeat';
+          out.push({ node, nodeId: node.id, depth, rails: [...rails], isClosing: false, isContainer });
+
+          if (isContainer) {
+            const railType = node.kind === 'proc' ? 'proc' : 'ctrl';
+            const nextRails = [...rails, { depth, type: railType }];
+            flattenTree(node.children || [], depth + 1, nextRails, out);
+            out.push({ node, nodeId: node.id, depth, rails: [...rails], isClosing: true, isContainer: false });
+          }
+        }
+        return out;
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function atomHtml(nodeId, field, value) {
+        const isEditing = state.editing && state.editing.nodeId === nodeId && state.editing.field === field;
+        return `<span class="atom${isEditing ? ' editing' : ''}" data-atom-node="${nodeId}" data-atom-field="${field}" contenteditable="${isEditing ? 'true' : 'false'}" spellcheck="false">${esc(value)}</span>`;
+      }
+
+      function renderRowInner(item) {
+        const { node, isClosing } = item;
+        const m = state.mode;
+
+        if (isClosing) {
+          if (m === 'snapscript') {
+            return node.kind === 'proc'
+              ? `<span class="kw kw-proc">end ${esc(node.name)}</span>`
+              : `<span class="prep">end repeat</span>`;
+          }
+          if (m === 'logo') {
+            return node.kind === 'proc'
+              ? `<span class="kw kw-proc mono">end</span>`
+              : `<span class="prep mono">]</span>`;
+          }
+          return `<span class="prep mono">)</span>`;
+        }
+
+        if (node.kind === 'proc') {
+          if (m === 'snapscript') {
+            return `<span class="kw kw-proc" data-chunk-drag="${node.id}">define</span> ${atomHtml(node.id, 'name', node.name)} <span class="prep">using</span> ${atomHtml(node.id, 'arg0', node.args[0])} <span class="prep">and</span> ${atomHtml(node.id, 'arg1', node.args[1])}<span class="prep">:</span>`;
+          }
+          if (m === 'logo') {
+            return `<span class="kw kw-proc mono" data-chunk-drag="${node.id}">to</span> ${atomHtml(node.id, 'name', node.name)} ${atomHtml(node.id, 'arg0', ':' + node.args[0])} ${atomHtml(node.id, 'arg1', ':' + node.args[1])}`;
+          }
+          return `<span class="prep mono">(</span><span class="kw kw-proc mono" data-chunk-drag="${node.id}">define</span> <span class="prep mono">(</span>${atomHtml(node.id, 'name', node.name)} ${atomHtml(node.id, 'arg0', node.args[0])} ${atomHtml(node.id, 'arg1', node.args[1])}<span class="prep mono">)</span>`;
+        }
+
+        if (node.kind === 'repeat') {
+          if (m === 'snapscript') {
+            return `<span class="kw kw-ctrl" data-chunk-drag="${node.id}">repeat</span> ${atomHtml(node.id, 'count', node.count)} <span class="prep">times:</span>`;
+          }
+          if (m === 'logo') {
+            return `<span class="kw kw-ctrl mono" data-chunk-drag="${node.id}">repeat</span> ${atomHtml(node.id, 'count', node.count)} <span class="prep mono">[</span>`;
+          }
+          return `<span class="prep mono">(</span><span class="kw kw-ctrl mono" data-chunk-drag="${node.id}">repeat</span> ${atomHtml(node.id, 'count', node.count)}`;
+        }
+
+        if (node.kind === 'fd') {
+          if (m === 'snapscript') return `<span class="verb">move forward</span> ${atomHtml(node.id, 'amount', node.amount)} <span class="prep">steps</span>`;
+          if (m === 'logo') return `<span class="verb mono">fd</span> ${atomHtml(node.id, 'amount', ':' + node.amount)}`;
+          return `<span class="prep mono">(</span><span class="verb mono">forward</span> ${atomHtml(node.id, 'amount', node.amount)}<span class="prep mono">)</span>`;
+        }
+
+        if (node.kind === 'rt') {
+          if (m === 'snapscript') return `<span class="verb">turn right</span> ${atomHtml(node.id, 'angle', node.angle)} <span class="prep">degrees</span>`;
+          if (m === 'logo') return `<span class="verb mono">rt</span> ${atomHtml(node.id, 'angle', ':' + node.angle)}`;
+          return `<span class="prep mono">(</span><span class="verb mono">right</span> ${atomHtml(node.id, 'angle', node.angle)}<span class="prep mono">)</span>`;
+        }
+
+        if (node.kind === 'color') {
+          if (m === 'snapscript') return `<span class="verb">set pen color</span> <span class="prep">to</span> ${atomHtml(node.id, 'color', node.color)}`;
+          if (m === 'logo') return `<span class="verb mono">setpencolor</span> ${atomHtml(node.id, 'color', '"' + node.color)}`;
+          return `<span class="prep mono">(</span><span class="verb mono">pen-color</span> ${atomHtml(node.id, 'color', node.color)}<span class="prep mono">)</span>`;
+        }
+
+        if (node.kind === 'call') {
+          if (m === 'snapscript') return `<span class="kw kw-call" data-chunk-drag="${node.id}">run</span> ${atomHtml(node.id, 'name', node.name)} <span class="prep">with</span> ${atomHtml(node.id, 'arg1', node.arg1)} <span class="prep">and</span> ${atomHtml(node.id, 'arg2', node.arg2)}`;
+          if (m === 'logo') return `${atomHtml(node.id, 'name', node.name)} ${atomHtml(node.id, 'arg1', node.arg1)} ${atomHtml(node.id, 'arg2', node.arg2)}`;
+          return `<span class="prep mono">(</span>${atomHtml(node.id, 'name', node.name)} ${atomHtml(node.id, 'arg1', node.arg1)} ${atomHtml(node.id, 'arg2', node.arg2)}<span class="prep mono">)</span>`;
+        }
+
+        if (node.kind === 'say') {
+          if (m === 'snapscript') return `<span class="kw kw-call" data-chunk-drag="${node.id}">say</span> ${atomHtml(node.id, 'text', node.text)}`;
+          if (m === 'logo') return `<span class="kw kw-call mono" data-chunk-drag="${node.id}">print</span> ${atomHtml(node.id, 'text', node.text)}`;
+          return `<span class="prep mono">(</span><span class="kw kw-call mono" data-chunk-drag="${node.id}">say</span> ${atomHtml(node.id, 'text', node.text)}<span class="prep mono">)</span>`;
+        }
+
+        return '';
+      }
+
+      function getField(node, field) {
+        if (field === 'arg0') return node.args[0];
+        if (field === 'arg1' && node.kind === 'proc') return node.args[1];
+        return node[field];
+      }
+
+      function setField(node, field, val) {
+        const clean = val.trim().replace(/^[:"]+/, '');
+        if (!clean) return;
+        if (field === 'arg0') node.args[0] = clean;
+        else if (field === 'arg1' && node.kind === 'proc') node.args[1] = clean;
+        else node[field] = clean;
+      }
+
+      function renderLedger() {
+        const container = document.getElementById('ledger');
+        if (!container) return;
+
+        const rows = flattenTree(state.tree);
+        const draggedNode = state.drag && state.drag.type === 'chunk' ? findNode(state.tree, state.drag.nodeId) : null;
+
+        const html = rows.map((item, idx) => {
+          const isOdd = idx % 2 === 1;
+          const isActive = item.nodeId === state.activeId && !item.isClosing;
+          const inDraggedSubtree = draggedNode ? containsId(draggedNode, item.nodeId) : false;
+
+          const railsHtml = item.rails
+            .map((r) => `<span class="rail rail-${r.type}" style="left:${10 + r.depth * 32}px"></span>`)
+            .join('');
+
+          const handleHtml = item.isClosing
+            ? ''
+            : `<span class="chunk-handle" data-chunk-drag="${item.nodeId}" title="Drag chunk (includes nested rows)"></span>`;
+
+          return `
+            <div
+              class="ledger-row${isOdd ? ' odd' : ''}${isActive ? ' active' : ''}${inDraggedSubtree ? ' is-dragging-subtree' : ''}"
+              data-row-id="${item.nodeId}"
+              data-is-closing="${item.isClosing ? '1' : '0'}"
+              data-is-container="${item.isContainer ? '1' : '0'}"
+              style="--depth:${item.depth}"
+              role="treeitem"
+            >
+              <div class="gutter">${String(idx + 1).padStart(2, '0')}</div>
+              <div class="row-content">
+                ${railsHtml}
+                ${handleHtml}
+                ${renderRowInner(item)}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = html;
+
+        if (state.editing) {
+          const el = container.querySelector(`[data-atom-node="${state.editing.nodeId}"][data-atom-field="${state.editing.field}"]`);
+          if (el) {
+            el.focus();
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        }
+      }
+
+      function renderLandmarks() {
+        const list = document.getElementById('landmark-list');
+        if (!list) return;
+        const rows = flattenTree(state.tree).filter((r) => !r.isClosing);
+        list.innerHTML = rows.map((r) => {
+          const pad = '\u00a0'.repeat(r.depth * 2);
+          const label = r.node.kind === 'proc'
+            ? `proc ${r.node.name}`
+            : r.node.kind === 'repeat'
+              ? `repeat ${r.node.count}`
+              : r.node.kind === 'call'
+                ? `run ${r.node.name}`
+                : r.node.kind;
+          return `<li><button class="${r.nodeId === state.activeId ? 'active' : ''}" data-jump="${r.nodeId}">${pad}• ${esc(label)}</button></li>`;
+        }).join('');
+      }
+
+      function renderHeader() {
+        const title = document.getElementById('ledger-title');
+        const badge = document.getElementById('mode-badge');
+        if (title) title.textContent = `${state.mode === 'snapscript' ? 'SnapScript' : state.mode === 'logo' ? 'Logo' : 'S-Expr'} Ledger — poly`;
+        if (badge) badge.textContent = `mode: ${state.mode} • Alt+Shift+M to cycle`;
+        document.querySelectorAll('[data-mode]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mode === state.mode);
+        });
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderLedger();
+        renderLandmarks();
+      }
+
+      function clearDropIndicators() {
+        document.querySelectorAll('.drop-before, .drop-after, .drop-inside, .drop-target-atom').forEach((el) => {
+          el.classList.remove('drop-before', 'drop-after', 'drop-inside', 'drop-target-atom');
+        });
+      }
+
+      function showGhost(text, x, y) {
+        if (!ghostEl) {
+          ghostEl = document.createElement('div');
+          ghostEl.className = 'drag-ghost';
+          document.body.appendChild(ghostEl);
+        }
+        ghostEl.textContent = text;
+        ghostEl.style.left = `${x}px`;
+        ghostEl.style.top = `${y}px`;
+      }
+
+      function hideGhost() {
+        if (ghostEl) {
+          ghostEl.remove();
+          ghostEl = null;
+        }
+      }
+
+      function cycleMode() {
+        const idx = MODES.indexOf(state.mode);
+        state.mode = MODES[(idx + 1) % MODES.length];
+        renderAll();
+        announce(`Switched to ${state.mode} projection.`);
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('[data-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.dataset.mode;
+            renderAll();
+            announce(`Switched to ${state.mode} projection.`);
+          });
+        });
+
+        document.getElementById('reset-btn')?.addEventListener('click', () => {
+          state.tree = createInitialTree();
+          state.activeId = 'n_fd';
+          state.editing = null;
+          renderAll();
+          announce('Reset ledger to initial poly hierarchy.');
+        });
+
+        document.getElementById('landmark-list')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-jump]');
+          if (!btn) return;
+          state.activeId = btn.dataset.jump;
+          renderAll();
+        });
+
+        const ledger = document.getElementById('ledger');
+        if (!ledger) return;
+
+        // Double-click any atom to edit inline
+        ledger.addEventListener('dblclick', (e) => {
+          const atom = e.target.closest('.atom');
+          if (!atom) return;
+          e.preventDefault();
+          state.editing = { nodeId: atom.dataset.atomNode, field: atom.dataset.atomField };
+          renderLedger();
+        });
+
+        // Commit inline edit on Enter or blur
+        ledger.addEventListener('keydown', (e) => {
+          if (!state.editing) return;
+          if (e.key === 'Enter' || e.key === 'Escape') {
+            e.preventDefault();
+            const atom = e.target.closest('.atom');
+            if (e.key === 'Enter' && atom) {
+              const node = findNode(state.tree, state.editing.nodeId);
+              if (node) setField(node, state.editing.field, atom.textContent);
+            }
+            state.editing = null;
+            renderAll();
+          }
+        });
+
+        ledger.addEventListener('focusout', (e) => {
+          if (!state.editing) return;
+          const atom = e.target.closest('.atom');
+          if (atom) {
+            const node = findNode(state.tree, state.editing.nodeId);
+            if (node) setField(node, state.editing.field, atom.textContent);
+          }
+          state.editing = null;
+          renderAll();
+        });
+
+        // Pointer-based drag start (chunk OR atom)
+        ledger.addEventListener('pointerdown', (e) => {
+          if (state.editing) return;
+
+          const chunkHandle = e.target.closest('[data-chunk-drag]');
+          if (chunkHandle) {
+            const nodeId = chunkHandle.dataset.chunkDrag;
+            const node = findNode(state.tree, nodeId);
+            if (!node) return;
+            e.preventDefault();
+            const nCount = countNodes(node);
+            state.activeId = nodeId;
+            state.drag = {
+              type: 'chunk',
+              nodeId,
+              label: nCount > 1 ? `chunk: ${node.kind} (${nCount} nodes)` : `row: ${node.kind}`
+            };
+            showGhost(state.drag.label, e.clientX, e.clientY);
+            renderLedger();
+            return;
+          }
+
+          const atom = e.target.closest('.atom');
+          if (atom && e.detail === 1) {
+            const nodeId = atom.dataset.atomNode;
+            const field = atom.dataset.atomField;
+            state.activeId = nodeId;
+            state.drag = {
+              type: 'atom',
+              nodeId,
+              field,
+              label: atom.textContent.trim(),
+              startX: e.clientX,
+              startY: e.clientY,
+              moved: false
+            };
+          }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!state.drag) return;
+          clearDropIndicators();
+
+          if (state.drag.type === 'atom') {
+            if (!state.drag.moved && Math.hypot(e.clientX - state.drag.startX, e.clientY - state.drag.startY) < 6) {
+              return;
+            }
+            state.drag.moved = true;
+            showGhost(state.drag.label, e.clientX, e.clientY);
+            const targetAtom = document.elementFromPoint(e.clientX, e.clientY)?.closest('.atom');
+            if (targetAtom && !(targetAtom.dataset.atomNode === state.drag.nodeId && targetAtom.dataset.atomField === state.drag.field)) {
+              targetAtom.classList.add('drop-target-atom');
+            }
+            return;
+          }
+
+          // Chunk drag
+          showGhost(state.drag.label, e.clientX, e.clientY);
+          const row = document.elementFromPoint(e.clientX, e.clientY)?.closest('.ledger-row');
+          if (!row) return;
+          const targetId = row.dataset.rowId;
+          const draggedNode = findNode(state.tree, state.drag.nodeId);
+          if (!draggedNode || containsId(draggedNode, targetId)) return;
+
+          const rect = row.getBoundingClientRect();
+          const relY = (e.clientY - rect.top) / rect.height;
+          if (row.dataset.isContainer === '1' && row.dataset.isClosing === '0' && relY > 0.25 && relY < 0.78) {
+            row.classList.add('drop-inside');
+          } else if (relY < 0.5) {
+            row.classList.add('drop-before');
+          } else {
+            row.classList.add('drop-after');
+          }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+          if (!state.drag) return;
+          const drag = state.drag;
+          state.drag = null;
+          hideGhost();
+
+          if (drag.type === 'atom' && drag.moved) {
+            const targetAtom = document.elementFromPoint(e.clientX, e.clientY)?.closest('.atom');
+            if (targetAtom) {
+              const src = findNode(state.tree, drag.nodeId);
+              const dst = findNode(state.tree, targetAtom.dataset.atomNode);
+              if (src && dst && !(src.id === dst.id && drag.field === targetAtom.dataset.atomField)) {
+                const srcVal = getField(src, drag.field);
+                const dstVal = getField(dst, targetAtom.dataset.atomField);
+                setField(src, drag.field, dstVal);
+                setField(dst, targetAtom.dataset.atomField, srcVal);
+                announce(`Swapped "${srcVal}" and "${dstVal}".`);
+              }
+            }
+          } else if (drag.type === 'chunk') {
+            const row = document.elementFromPoint(e.clientX, e.clientY)?.closest('.ledger-row');
+            if (row) {
+              const targetId = row.dataset.rowId;
+              const draggedNode = findNode(state.tree, drag.nodeId);
+              if (draggedNode && !containsId(draggedNode, targetId)) {
+                let pos = 'after';
+                if (row.classList.contains('drop-inside')) pos = 'inside';
+                else if (row.classList.contains('drop-before')) pos = 'before';
+                const moved = removeNode(state.tree, drag.nodeId);
+                if (moved) {
+                  insertRelative(state.tree, targetId, moved, pos);
+                  announce(`Moved ${moved.kind} ${pos} ${targetId.replace('n_', '')}.`);
+                }
+              }
+            }
+          }
+
+          clearDropIndicators();
+          renderAll();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'm') {
+            e.preventDefault();
+            cycleMode();
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          bindEvents();
+          renderAll();
+        }, { once: true });
+      } else {
+        bindEvents();
+        renderAll();
+      }
+    })();
+  </script>
+</body>
+</html>
