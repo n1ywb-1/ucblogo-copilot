@@ -71,6 +71,7 @@ const initialNodes: Record<string, ShellbackLedgerRowNode> = {
 const nodes = structuredClone(initialNodes);
 let allReadonly = false;
 let hierarchySelection = false;
+let selectedHunkId: string | undefined;
 let revision = 0;
 let language = 'snapscript';
 
@@ -117,7 +118,7 @@ function bindHunks(): void {
   for (const hunk of hunkElements) {
     hunk.readonly = allReadonly;
     hunk.hierarchySelection = hierarchySelection;
-    hunk.selected = false;
+    hunk.selected = hunk.nodeId === selectedHunkId;
     hunk.selectedLevel = 0;
     if (selectedRow && hunk.contains(selectedRow)) {
       let level = 1;
@@ -126,7 +127,6 @@ function bindHunks(): void {
         if (ancestor.localName === 'shellback-ledger-hunk') level += 1;
         ancestor = ancestor.parentElement;
       }
-      hunk.selected = true;
       hunk.selectedLevel = level;
     }
   }
@@ -137,6 +137,7 @@ function bindRowEvents(row: ShellbackLedgerRow): void {
     for (const candidate of rowElements) {
       candidate.selected = candidate === row && !candidate.selected;
     }
+    selectedHunkId = undefined;
     bindHunks();
     status.textContent = `${event.type}: ${JSON.stringify((event as CustomEvent).detail)}`;
     updateInspector(event.type);
@@ -238,11 +239,27 @@ for (const row of rowElements) {
   bindRowEvents(row);
 }
 
-for (const hunk of hunkElements) {
+function bindHunkEvents(hunk: ShellbackLedgerHunk): void {
+  hunk.addEventListener('shellback-ledger-hunk-select', event => {
+    event.stopPropagation();
+    const { detail } = event as CustomEvent<{ nodeId: string }>;
+    for (const row of rowElements) {
+      row.selected = false;
+    }
+    selectedHunkId =
+      selectedHunkId === detail.nodeId ? undefined : detail.nodeId;
+    bindHunks();
+    status.textContent = `${event.type}: ${JSON.stringify(detail)}`;
+    updateInspector(event.type);
+  });
   hunk.addEventListener('shellback-ledger-hunk-chunk-drag-start', event => {
     status.textContent = `${event.type}: ${JSON.stringify((event as CustomEvent).detail)}`;
     updateInspector(event.type);
   });
+}
+
+for (const hunk of hunkElements) {
+  bindHunkEvents(hunk);
 }
 
 document
@@ -304,6 +321,7 @@ document
     Object.assign(nodes, structuredClone(initialNodes));
     allReadonly = false;
     hierarchySelection = false;
+    selectedHunkId = undefined;
     language = 'snapscript';
     revision += 1;
     document.querySelector<HTMLSelectElement>('#language')!.value = language;

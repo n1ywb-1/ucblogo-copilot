@@ -2,6 +2,7 @@ import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import {
   ShellbackLedgerBarChunkDragDetail,
+  ShellbackLedgerBarSelectDetail,
   ShellbackLedgerBarRail,
   ShellbackLedgerBarSnapState,
 } from './ShellbackLedgerBar.js';
@@ -42,6 +43,11 @@ const hunkStyles = css`
     min-width: 0;
     background: var(--hunk-selection-surface, transparent);
   }
+
+  :host([selected]) .hunk-content {
+    outline: 2px solid var(--shellback-color-selection-border, #004488);
+    outline-offset: -2px;
+  }
 `;
 
 export class ShellbackLedgerHunk extends LitElement {
@@ -77,6 +83,7 @@ export class ShellbackLedgerHunk extends LitElement {
       'shellback-ledger-bar-chunk-drag-start',
       this.handleChunkDrag,
     );
+    this.addEventListener('shellback-ledger-bar-select', this.handleSelect);
   }
 
   disconnectedCallback(): void {
@@ -84,6 +91,7 @@ export class ShellbackLedgerHunk extends LitElement {
       'shellback-ledger-bar-chunk-drag-start',
       this.handleChunkDrag,
     );
+    this.removeEventListener('shellback-ledger-bar-select', this.handleSelect);
     super.disconnectedCallback();
   }
 
@@ -109,6 +117,22 @@ export class ShellbackLedgerHunk extends LitElement {
           composed: true,
           detail: (event as CustomEvent<ShellbackLedgerBarChunkDragDetail>)
             .detail,
+        },
+      ),
+    );
+  };
+
+  private handleSelect = (event: Event): void => {
+    event.stopPropagation();
+    const EventConstructor =
+      this.ownerDocument.defaultView?.CustomEvent ?? CustomEvent;
+    this.dispatchEvent(
+      new EventConstructor<ShellbackLedgerBarSelectDetail>(
+        'shellback-ledger-hunk-select',
+        {
+          bubbles: true,
+          composed: true,
+          detail: (event as CustomEvent<ShellbackLedgerBarSelectDetail>).detail,
         },
       ),
     );

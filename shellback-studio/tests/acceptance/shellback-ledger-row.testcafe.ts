@@ -849,6 +849,30 @@ test('ROW-020 Ledger scrolls only when its content exceeds the pane', async t =>
   await t.expect(narrow!.scrollWidth).gt(narrow!.clientWidth);
 });
 
+test('ROW-021 rail taps toggle hunk selection without selecting a row', async t => {
+  const repeat = Selector('[data-demo-hunk="repeat"]');
+  const selectedRepeatRow = Selector('[data-demo-row="repeat"]');
+  const rail = repeat.shadowRoot().find('.bar-hit-target');
+
+  await t
+    .resizeWindow(800, 900)
+    .click(rail)
+    .expect(repeat.getAttribute('selected'))
+    .notEql(null)
+    .expect(selectedRepeatRow.getAttribute('aria-selected'))
+    .eql('false')
+    .expect(
+      repeat
+        .shadowRoot()
+        .find('.hunk-content')
+        .getStyleProperty('outline-style'),
+    )
+    .eql('solid')
+    .click(rail)
+    .expect(repeat.getAttribute('selected'))
+    .eql(null);
+});
+
 test('ROW-013 applies theme colors and inherits scoped overrides', async t => {
   const definitionWord = definitionRow.find('.ledger-word.keyword');
   const repeatWord = repeatRow.find('.ledger-word.keyword');

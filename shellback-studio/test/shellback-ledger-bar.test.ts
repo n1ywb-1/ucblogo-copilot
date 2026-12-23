@@ -54,4 +54,23 @@ describe('ShellbackLedgerBar', () => {
       clientY: 0,
     });
   });
+
+  it('emits a select intent from a click', async () => {
+    const bar = await createBar();
+    const hitTarget = bar.querySelector<HTMLElement>('.bar-hit-target')!;
+    const event = new Promise<CustomEvent>(resolve => {
+      bar.addEventListener(
+        'shellback-ledger-bar-select',
+        value => resolve(value as CustomEvent),
+        { once: true },
+      );
+    });
+
+    hitTarget.click();
+
+    expect((await event).detail).to.deep.equal({
+      nodeId: 'repeat-1',
+      label: 'repeat 4',
+    });
+  });
 });

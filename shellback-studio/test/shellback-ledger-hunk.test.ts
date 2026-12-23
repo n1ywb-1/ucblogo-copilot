@@ -64,4 +64,26 @@ describe('ShellbackLedgerHunk', () => {
 
     expect(hunk.getAttribute('selection-level')).to.equal('2');
   });
+
+  it('forwards bar selection as hunk-owned intent', async () => {
+    const hunk = await createHunk();
+    const event = new Promise<CustomEvent>(resolve => {
+      hunk.addEventListener(
+        'shellback-ledger-hunk-select',
+        value => resolve(value as CustomEvent),
+        { once: true },
+      );
+    });
+    const bar = hunk.shadowRoot!.querySelector('shellback-ledger-bar')!;
+
+    bar.dispatchEvent(
+      new window.CustomEvent('shellback-ledger-bar-select', {
+        bubbles: true,
+        composed: true,
+        detail: { nodeId: 'repeat-1', label: 'repeat 4' },
+      }),
+    );
+
+    expect((await event).detail.nodeId).to.equal('repeat-1');
+  });
 });

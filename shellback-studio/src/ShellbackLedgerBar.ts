@@ -12,6 +12,11 @@ export interface ShellbackLedgerBarChunkDragDetail {
   clientY: number;
 }
 
+export interface ShellbackLedgerBarSelectDetail {
+  nodeId: string;
+  label: string;
+}
+
 const barStyles = css`
   shellback-ledger-bar {
     position: relative;
@@ -158,6 +163,8 @@ export class ShellbackLedgerBar extends LitElement {
       }
     | undefined;
 
+  private suppressNextClick = false;
+
   protected createRenderRoot(): HTMLElement {
     return this;
   }
@@ -211,11 +218,13 @@ export class ShellbackLedgerBar extends LitElement {
       return;
     }
     drag.started = true;
+    this.suppressNextClick = true;
     this.dispatchChunkDrag(event.clientX, event.clientY);
   };
 
   private handlePointerUp = (event: PointerEvent): void => {
     if (event.pointerId !== this.pointerDrag?.pointerId) return;
+    if (event.type === 'pointercancel') this.suppressNextClick = false;
     this.removePointerListeners();
   };
 
@@ -233,6 +242,25 @@ export class ShellbackLedgerBar extends LitElement {
     this.dispatchChunkDrag(0, 0);
   };
 
+  private handleClick = (): void => {
+    if (this.suppressNextClick || this.readonly) {
+      this.suppressNextClick = false;
+      return;
+    }
+    const EventConstructor =
+      this.ownerDocument.defaultView?.CustomEvent ?? CustomEvent;
+    this.dispatchEvent(
+      new EventConstructor<ShellbackLedgerBarSelectDetail>(
+        'shellback-ledger-bar-select',
+        {
+          bubbles: true,
+          composed: true,
+          detail: { nodeId: this.nodeId, label: this.label },
+        },
+      ),
+    );
+  };
+
   render() {
     let snapLabel = '';
     if (this.snapState === 'valid') snapLabel = 'snap here';
@@ -245,9 +273,11 @@ export class ShellbackLedgerBar extends LitElement {
       <button
         class="bar-hit-target"
         type="button"
-        aria-label=${`Drag chunk ${this.label}`}
+        aria-label=${`Select or drag chunk ${this.label}`}
+        aria-pressed=${this.selected ? 'true' : 'false'}
         ?disabled=${this.readonly}
         @pointerdown=${this.handlePointerDown}
+        @click=${this.handleClick}
         @keydown=${this.handleKeydown}
       >
         <span class="bar-stroke" aria-hidden="true"></span>

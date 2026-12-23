@@ -8,6 +8,7 @@ export {
 export {
   ShellbackLedgerBar,
   type ShellbackLedgerBarChunkDragDetail,
+  type ShellbackLedgerBarSelectDetail,
   type ShellbackLedgerBarRail,
   type ShellbackLedgerBarSnapState,
 } from './ShellbackLedgerBar.js';

@@ -39,6 +39,10 @@ Ledger movement has three distinct levels:
 - The row and its 44px right-margin cue move one line.
 - The hunk's full-height 44px connected bar moves/snaps the complete chunk.
 
+Tap or click the row gutter to toggle line selection. Tap or click the hunk
+rail to toggle selection of the complete chunk. Rail drags still emit drag
+intents without selecting the hunk.
+
 Bars use semantic controls, cap/foot geometry, thick touch rails, text labels,
 and distinct snap outlines so chunk and snap states do not rely on color
 alone.
