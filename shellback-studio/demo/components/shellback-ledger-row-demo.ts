@@ -96,6 +96,9 @@ const speakLineNumbers = document.querySelector<HTMLInputElement>(
 const speechStatus = document.querySelector<HTMLElement>('#speech-status')!;
 let speechRun = 0;
 let speechPaused = false;
+let speechVoices: ReturnType<
+  typeof window.speechSynthesis.getVoices
+>[number][] = [];
 
 function updateInspector(lastEvent: string): void {
   inspector.textContent = JSON.stringify(
@@ -147,6 +150,32 @@ function speechSupported(): boolean {
   return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 }
 
+function refreshSpeechVoices(): void {
+  if (speechSupported()) {
+    speechVoices = window.speechSynthesis.getVoices();
+  }
+}
+
+function preferredSpeechVoice():
+  ReturnType<typeof window.speechSynthesis.getVoices>[number] | undefined {
+  const locale = (navigator.language || 'en').toLowerCase();
+  return (
+    speechVoices.find(
+      voice =>
+        voice.localService &&
+        voice.lang.toLowerCase() === locale &&
+        voice.default,
+    ) ??
+    speechVoices.find(
+      voice =>
+        voice.localService &&
+        voice.lang.toLowerCase().startsWith(locale.split('-')[0]),
+    ) ??
+    speechVoices.find(voice => voice.default) ??
+    speechVoices[0]
+  );
+}
+
 function updateSpeechButtons(active: boolean): void {
   pauseLedgerButton.disabled = !active;
   stopLedgerButton.disabled = !active;
@@ -171,6 +200,7 @@ function enqueueSpeechLine(
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = navigator.language || 'en';
   utterance.rate = 1;
+  utterance.voice = preferredSpeechVoice() ?? null;
   utterance.onstart = () => {
     if (run === speechRun) {
       speechStatus.textContent = `Reading line ${index + 1} of ${lineCount}.`;
@@ -191,10 +221,31 @@ function enqueueSpeechLine(
     ) {
       speechPaused = false;
       updateSpeechButtons(false);
-      speechStatus.textContent = `Speech error: ${event.error}.`;
+      speechStatus.textContent =
+        event.error === 'synthesis-failed'
+          ? 'Speech synthesis failed. Install or enable a system voice in your browser or operating system.'
+          : `Speech error: ${event.error}.`;
     }
   };
   window.speechSynthesis.speak(utterance);
+}
+
+function startSpeech(lines: string[], run: number): void {
+  speechPaused = false;
+  window.speechSynthesis.cancel();
+  speechStatus.dataset.lines = JSON.stringify(lines);
+  main.dispatchEvent(
+    new CustomEvent('shellback-ledger-speech-start', {
+      bubbles: true,
+      detail: { lines: [...lines] },
+    }),
+  );
+  updateSpeechButtons(true);
+  speechStatus.textContent = `Reading ${lines.length} ${lines.length === 1 ? 'line' : 'lines'}.`;
+
+  for (const [index, text] of lines.entries()) {
+    enqueueSpeechLine(text, index, lines.length, run);
+  }
 }
 
 function readLedger(): void {
@@ -211,21 +262,22 @@ function readLedger(): void {
 
   speechRun += 1;
   const run = speechRun;
-  speechPaused = false;
-  window.speechSynthesis.cancel();
-  speechStatus.dataset.lines = JSON.stringify(lines);
-  main.dispatchEvent(
-    new CustomEvent('shellback-ledger-speech-start', {
-      bubbles: true,
-      detail: { lines: [...lines] },
-    }),
-  );
-  updateSpeechButtons(true);
-  speechStatus.textContent = `Reading ${lines.length} ${lines.length === 1 ? 'line' : 'lines'}.`;
-
-  for (const [index, text] of lines.entries()) {
-    enqueueSpeechLine(text, index, lines.length, run);
+  refreshSpeechVoices();
+  if (speechVoices.length > 0) {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.resume();
+    startSpeech(lines, run);
+    return;
   }
+
+  updateSpeechButtons(false);
+  speechStatus.textContent =
+    'No system speech voice is available. Install or enable one in your browser or operating system, then try again.';
+}
+
+if (speechSupported()) {
+  refreshSpeechVoices();
+  window.speechSynthesis.addEventListener('voiceschanged', refreshSpeechVoices);
 }
 
 readLedgerButton.addEventListener('click', readLedger);

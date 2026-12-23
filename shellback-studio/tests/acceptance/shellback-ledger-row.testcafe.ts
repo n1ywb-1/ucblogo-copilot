@@ -946,6 +946,17 @@ test('ROW-022 reads the selected Ledger scope with optional line numbers', async
       paused: false,
       speaking: false,
       pending: false,
+      getVoices: () => [
+        {
+          default: true,
+          lang: 'en-US',
+          localService: true,
+          name: 'Mock English',
+          voiceURI: 'mock-english',
+        },
+      ],
+      addEventListener() {},
+      removeEventListener() {},
       speak(utterance: MockUtterance) {
         state.spoken.push(utterance.text);
         utterance.onstart?.();

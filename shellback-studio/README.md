@@ -121,7 +121,10 @@ and supports external property updates, validation toggling, and reset.
 The inspector's **Read code** controls use the standard Web Speech API. The
 reader speaks the selected line, selected hunk, or the full Ledger in DOM
 order, with an optional **Speak line numbers** toggle plus pause and stop
-controls.
+controls. `speak()` runs synchronously from the trusted **Read code** click.
+The demo caches installed voices from `getVoices()` and `voiceschanged`; if
+the operating system has not exposed a speech voice, it reports that setup
+requirement instead of attempting an untrusted asynchronous read.
 
 The default SnapScript Ledger projection is backed by
 [`demo/poly.snap`](./demo/poly.snap). Its procedure, repeat, call, text
