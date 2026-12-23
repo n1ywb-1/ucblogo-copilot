@@ -1,0 +1,10 @@
+{
+  "verb": "move_forward",
+  "category": "motion",
+  "slots": [{ "name": "distance", "type": "expr", "default": "10" }],
+  "snapscript": "move forward {distance} steps",
+  "snaplogo": "fd {distance}",
+  "snaplisp": "(forward {distance})",
+  "ucblogo": "fd :{distance}",
+  "speakable": "move forward {distance} steps"
+}
