@@ -125,6 +125,9 @@ controls. `speak()` runs synchronously from the trusted **Read code** click.
 The demo caches installed voices from `getVoices()` and `voiceschanged`; if
 the operating system has not exposed a speech voice, it reports that setup
 requirement instead of attempting an untrusted asynchronous read.
+It leaves both `utterance.voice` and `utterance.lang` unset by default so the
+browser uses its localized system default, matching the UCBLogo Web Edition
+speech bridge. The voice menu assigns a voice only after an explicit choice.
 
 The default SnapScript Ledger projection is backed by
 [`demo/poly.snap`](./demo/poly.snap). Its procedure, repeat, call, text

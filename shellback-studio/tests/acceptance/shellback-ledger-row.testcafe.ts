@@ -924,6 +924,8 @@ test('ROW-022 reads the selected Ledger scope with optional line numbers', async
       cancelCount: 0,
       pauseCount: 0,
       resumeCount: 0,
+      voiceUri: '',
+      utteranceLang: '',
     };
     class MockUtterance {
       text: string;
@@ -931,6 +933,8 @@ test('ROW-022 reads the selected Ledger scope with optional line numbers', async
       lang = '';
 
       rate = 1;
+
+      voice: { voiceURI: string } | null = null;
 
       onstart: (() => void) | null = null;
 
@@ -959,6 +963,8 @@ test('ROW-022 reads the selected Ledger scope with optional line numbers', async
       removeEventListener() {},
       speak(utterance: MockUtterance) {
         state.spoken.push(utterance.text);
+        state.voiceUri = utterance.voice?.voiceURI ?? '';
+        state.utteranceLang = utterance.lang;
         utterance.onstart?.();
       },
       cancel() {
@@ -996,6 +1002,33 @@ test('ROW-022 reads the selected Ledger scope with optional line numbers', async
   );
   const lineNumbers = Selector('#speak-line-numbers');
   const readCode = Selector('#read-ledger');
+  const voice = Selector('#speech-voice');
+  const selectedVoice = ClientFunction(
+    () =>
+      (
+        window as unknown as {
+          __shellbackSpeechMock: {
+            voiceUri: string;
+            utteranceLang: string;
+          };
+        }
+      ).__shellbackSpeechMock.voiceUri,
+  );
+  const spokenLanguage = ClientFunction(
+    () =>
+      (
+        window as unknown as {
+          __shellbackSpeechMock: { utteranceLang: string };
+        }
+      ).__shellbackSpeechMock.utteranceLang,
+  );
+  const selectMockVoice = ClientFunction(() => {
+    const select = document.querySelector<HTMLSelectElement>('#speech-voice');
+    if (!select) return false;
+    select.value = 'mock-english';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    return select.value === 'mock-english';
+  });
   const selectRepeatHunk = ClientFunction(() => {
     const hunk = document.querySelector<HTMLElement>(
       '[data-demo-hunk="repeat"]',
@@ -1014,17 +1047,29 @@ test('ROW-022 reads the selected Ledger scope with optional line numbers', async
   await t
     .expect(lineNumbers.checked)
     .eql(false)
+    .expect(voice.value)
+    .eql('')
     .click(readCode)
     .expect(Selector('#speech-status').textContent)
     .eql('Reading line 1 of 1.')
     .expect(speechLines())
-    .eql(['repeat 4']);
+    .eql(['repeat 4'])
+    .expect(selectedVoice())
+    .eql('')
+    .expect(spokenLanguage())
+    .eql('');
 
   await t
     .click(lineNumbers)
+    .expect(selectMockVoice())
+    .ok()
     .click(readCode)
     .expect(speechLines())
-    .eql(['Line 2, repeat 4']);
+    .eql(['Line 2, repeat 4'])
+    .expect(selectedVoice())
+    .eql('mock-english')
+    .expect(spokenLanguage())
+    .eql('');
 
   await t
     .click(Selector('#pause-ledger'))

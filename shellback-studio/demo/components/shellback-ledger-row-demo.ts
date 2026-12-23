@@ -94,6 +94,8 @@ const speakLineNumbers = document.querySelector<HTMLInputElement>(
   '#speak-line-numbers',
 )!;
 const speechStatus = document.querySelector<HTMLElement>('#speech-status')!;
+const speechVoiceSelect =
+  document.querySelector<HTMLSelectElement>('#speech-voice')!;
 let speechRun = 0;
 let speechPaused = false;
 let speechVoices: ReturnType<
@@ -153,27 +155,29 @@ function speechSupported(): boolean {
 function refreshSpeechVoices(): void {
   if (speechSupported()) {
     speechVoices = window.speechSynthesis.getVoices();
+    const selected = speechVoiceSelect.value;
+    speechVoiceSelect.replaceChildren(
+      new Option('System default', ''),
+      ...speechVoices.map(
+        voice =>
+          new Option(
+            `${voice.name} (${voice.lang})${voice.localService ? '' : ' — online'}`,
+            voice.voiceURI,
+          ),
+      ),
+    );
+    if (speechVoices.some(voice => voice.voiceURI === selected)) {
+      speechVoiceSelect.value = selected;
+    }
   }
 }
 
-function preferredSpeechVoice():
+function selectedSpeechVoice():
   ReturnType<typeof window.speechSynthesis.getVoices>[number] | undefined {
-  const locale = (navigator.language || 'en').toLowerCase();
-  return (
-    speechVoices.find(
-      voice =>
-        voice.localService &&
-        voice.lang.toLowerCase() === locale &&
-        voice.default,
-    ) ??
-    speechVoices.find(
-      voice =>
-        voice.localService &&
-        voice.lang.toLowerCase().startsWith(locale.split('-')[0]),
-    ) ??
-    speechVoices.find(voice => voice.default) ??
-    speechVoices[0]
-  );
+  const voiceUri = speechVoiceSelect.value;
+  return voiceUri
+    ? speechVoices.find(voice => voice.voiceURI === voiceUri)
+    : undefined;
 }
 
 function updateSpeechButtons(active: boolean): void {
@@ -198,9 +202,9 @@ function enqueueSpeechLine(
   run: number,
 ): void {
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = navigator.language || 'en';
   utterance.rate = 1;
-  utterance.voice = preferredSpeechVoice() ?? null;
+  const voice = selectedSpeechVoice();
+  if (voice) utterance.voice = voice;
   utterance.onstart = () => {
     if (run === speechRun) {
       speechStatus.textContent = `Reading line ${index + 1} of ${lineCount}.`;
@@ -263,16 +267,9 @@ function readLedger(): void {
   speechRun += 1;
   const run = speechRun;
   refreshSpeechVoices();
-  if (speechVoices.length > 0) {
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.resume();
-    startSpeech(lines, run);
-    return;
-  }
-
-  updateSpeechButtons(false);
-  speechStatus.textContent =
-    'No system speech voice is available. Install or enable one in your browser or operating system, then try again.';
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.resume();
+  startSpeech(lines, run);
 }
 
 if (speechSupported()) {
