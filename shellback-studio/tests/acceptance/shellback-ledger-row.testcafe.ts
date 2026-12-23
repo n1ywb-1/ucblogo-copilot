@@ -915,6 +915,130 @@ test('ROW-021 rail taps toggle hunk selection without selecting a row', async t 
     .eql(null);
 });
 
+test('ROW-022 reads the selected Ledger scope with optional line numbers', async t => {
+  const installSpeechMock = ClientFunction(() => {
+    const state = {
+      paused: false,
+      spoken: [] as string[],
+      lines: [] as string[],
+      cancelCount: 0,
+      pauseCount: 0,
+      resumeCount: 0,
+    };
+    class MockUtterance {
+      text: string;
+
+      lang = '';
+
+      rate = 1;
+
+      onstart: (() => void) | null = null;
+
+      onend: (() => void) | null = null;
+
+      onerror: (() => void) | null = null;
+
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    const synthesis = {
+      paused: false,
+      speaking: false,
+      pending: false,
+      speak(utterance: MockUtterance) {
+        state.spoken.push(utterance.text);
+        utterance.onstart?.();
+      },
+      cancel() {
+        state.cancelCount += 1;
+      },
+      pause() {
+        state.paused = true;
+        state.pauseCount += 1;
+      },
+      resume() {
+        state.paused = false;
+        state.resumeCount += 1;
+      },
+    };
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      configurable: true,
+      value: MockUtterance,
+    });
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: synthesis,
+    });
+    (
+      window as unknown as { __shellbackSpeechMock: typeof state }
+    ).__shellbackSpeechMock = state;
+    window.addEventListener('shellback-ledger-speech-start', event => {
+      state.lines = (event as CustomEvent<{ lines: string[] }>).detail.lines;
+    });
+  });
+  const speechLines = ClientFunction(() =>
+    JSON.parse(
+      document.querySelector<HTMLElement>('#speech-status')?.dataset.lines ??
+        '[]',
+    ),
+  );
+  const lineNumbers = Selector('#speak-line-numbers');
+  const readCode = Selector('#read-ledger');
+  const selectRepeatHunk = ClientFunction(() => {
+    const hunk = document.querySelector<HTMLElement>(
+      '[data-demo-hunk="repeat"]',
+    );
+    hunk?.dispatchEvent(
+      new CustomEvent('shellback-ledger-hunk-select', {
+        bubbles: true,
+        detail: { nodeId: 'repeat-1' },
+      }),
+    );
+    return Boolean(hunk);
+  });
+
+  await installSpeechMock();
+  await t.resizeWindow(800, 900);
+  await t
+    .expect(lineNumbers.checked)
+    .eql(false)
+    .click(readCode)
+    .expect(Selector('#speech-status').textContent)
+    .eql('Reading line 1 of 1.')
+    .expect(speechLines())
+    .eql(['repeat 4']);
+
+  await t
+    .click(lineNumbers)
+    .click(readCode)
+    .expect(speechLines())
+    .eql(['Line 2, repeat 4']);
+
+  await t
+    .click(Selector('#pause-ledger'))
+    .expect(Selector('#pause-ledger').textContent)
+    .eql('Resume')
+    .click(Selector('#pause-ledger'))
+    .expect(Selector('#pause-ledger').textContent)
+    .eql('Pause')
+    .click(Selector('#stop-ledger'))
+    .expect(Selector('#pause-ledger').hasAttribute('disabled'))
+    .eql(true);
+
+  await t
+    .expect(selectRepeatHunk())
+    .ok()
+    .click(readCode)
+    .expect(speechLines())
+    .eql([
+      'Line 2, repeat 4',
+      'Line 3, move size steps',
+      'Line 4, right 90 degrees',
+      'Line 5, end',
+    ]);
+});
+
 test('ROW-013 applies theme colors and inherits scoped overrides', async t => {
   const definitionWord = definitionRow.find('.ledger-word.keyword');
   const repeatWord = repeatRow.find('.ledger-word.keyword');

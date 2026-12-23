@@ -148,6 +148,16 @@
         margin-top: 1rem;
       }
 
+      .speech-controls {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.65rem;
+      }
+
+      .speech-controls button {
+        min-height: 2.75rem;
+      }
+
       .drag-key {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -370,6 +380,27 @@
               <span>Hierarchical selection color</span>
               <input id="hierarchy-selection" type="checkbox" />
             </label>
+            <label>
+              <span>Speak line numbers</span>
+              <input id="speak-line-numbers" type="checkbox" />
+            </label>
+            <div
+              class="speech-controls"
+              role="group"
+              aria-label="Ledger screen reader"
+            >
+              <button id="read-ledger" type="button">Read code</button>
+              <button id="pause-ledger" type="button" disabled>Pause</button>
+              <button id="stop-ledger" type="button" disabled>Stop</button>
+            </div>
+            <div
+              class="status"
+              id="speech-status"
+              role="status"
+              aria-live="polite"
+            >
+              Speech reader ready.
+            </div>
             <button id="reset-demo" type="button">Reset mock project</button>
           </div>
           <div

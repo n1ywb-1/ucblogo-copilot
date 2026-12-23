@@ -118,6 +118,10 @@ Open:
 
 The preview binds multiple atoms to visible mock data, displays emitted events,
 and supports external property updates, validation toggling, and reset.
+The inspector's **Read code** controls use the standard Web Speech API. The
+reader speaks the selected line, selected hunk, or the full Ledger in DOM
+order, with an optional **Speak line numbers** toggle plus pause and stop
+controls.
 
 The default SnapScript Ledger projection is backed by
 [`demo/poly.snap`](./demo/poly.snap). Its procedure, repeat, call, text

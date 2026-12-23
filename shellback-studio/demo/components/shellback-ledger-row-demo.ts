@@ -84,6 +84,18 @@ const rowElements = [
 const hunkElements = [
   ...document.querySelectorAll<ShellbackLedgerHunk>('shellback-ledger-hunk'),
 ];
+const readLedgerButton =
+  document.querySelector<HTMLButtonElement>('#read-ledger')!;
+const pauseLedgerButton =
+  document.querySelector<HTMLButtonElement>('#pause-ledger')!;
+const stopLedgerButton =
+  document.querySelector<HTMLButtonElement>('#stop-ledger')!;
+const speakLineNumbers = document.querySelector<HTMLInputElement>(
+  '#speak-line-numbers',
+)!;
+const speechStatus = document.querySelector<HTMLElement>('#speech-status')!;
+let speechRun = 0;
+let speechPaused = false;
 
 function updateInspector(lastEvent: string): void {
   inspector.textContent = JSON.stringify(
@@ -112,6 +124,125 @@ function bindRows(): void {
     row.hierarchySelection = hierarchySelection;
   }
 }
+
+function speechRows(): ShellbackLedgerRow[] {
+  const selectedHunk = hunkElements.find(hunk => hunk.selected);
+  if (selectedHunk) {
+    return rowElements.filter(row => selectedHunk.contains(row));
+  }
+  const selectedRow = rowElements.find(row => row.selected);
+  return selectedRow ? [selectedRow] : rowElements;
+}
+
+function speechLines(): string[] {
+  return speechRows().map(row => {
+    const code = row.getAttribute('aria-label') ?? '';
+    if (!speakLineNumbers.checked) return code;
+    const lineNumber = row.lineNumber.toString();
+    return `Line ${lineNumber}, ${code}`;
+  });
+}
+
+function speechSupported(): boolean {
+  return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+}
+
+function updateSpeechButtons(active: boolean): void {
+  pauseLedgerButton.disabled = !active;
+  stopLedgerButton.disabled = !active;
+  pauseLedgerButton.textContent = speechPaused ? 'Resume' : 'Pause';
+}
+
+function stopSpeech(message = 'Speech stopped.'): void {
+  speechRun += 1;
+  if (speechSupported()) window.speechSynthesis.cancel();
+  speechStatus.dataset.lines = '[]';
+  speechPaused = false;
+  updateSpeechButtons(false);
+  speechStatus.textContent = message;
+}
+
+function enqueueSpeechLine(
+  text: string,
+  index: number,
+  lineCount: number,
+  run: number,
+): void {
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = navigator.language || 'en';
+  utterance.rate = 1;
+  utterance.onstart = () => {
+    if (run === speechRun) {
+      speechStatus.textContent = `Reading line ${index + 1} of ${lineCount}.`;
+    }
+  };
+  utterance.onend = () => {
+    if (run === speechRun && index === lineCount - 1) {
+      speechPaused = false;
+      updateSpeechButtons(false);
+      speechStatus.textContent = 'Ledger reading complete.';
+    }
+  };
+  utterance.onerror = event => {
+    if (
+      run === speechRun &&
+      event.error !== 'canceled' &&
+      event.error !== 'interrupted'
+    ) {
+      speechPaused = false;
+      updateSpeechButtons(false);
+      speechStatus.textContent = `Speech error: ${event.error}.`;
+    }
+  };
+  window.speechSynthesis.speak(utterance);
+}
+
+function readLedger(): void {
+  if (!speechSupported()) {
+    speechStatus.textContent =
+      'Speech synthesis is not supported by this browser.';
+    return;
+  }
+  const lines = speechLines();
+  if (lines.length === 0) {
+    speechStatus.textContent = 'There is no Ledger code to read.';
+    return;
+  }
+
+  speechRun += 1;
+  const run = speechRun;
+  speechPaused = false;
+  window.speechSynthesis.cancel();
+  speechStatus.dataset.lines = JSON.stringify(lines);
+  main.dispatchEvent(
+    new CustomEvent('shellback-ledger-speech-start', {
+      bubbles: true,
+      detail: { lines: [...lines] },
+    }),
+  );
+  updateSpeechButtons(true);
+  speechStatus.textContent = `Reading ${lines.length} ${lines.length === 1 ? 'line' : 'lines'}.`;
+
+  for (const [index, text] of lines.entries()) {
+    enqueueSpeechLine(text, index, lines.length, run);
+  }
+}
+
+readLedgerButton.addEventListener('click', readLedger);
+pauseLedgerButton.addEventListener('click', () => {
+  if (!speechSupported()) return;
+  if (speechPaused) {
+    window.speechSynthesis.resume();
+    speechPaused = false;
+    speechStatus.textContent = 'Reading resumed.';
+  } else {
+    window.speechSynthesis.pause();
+    speechPaused = true;
+    speechStatus.textContent = 'Reading paused.';
+  }
+  updateSpeechButtons(true);
+});
+stopLedgerButton.addEventListener('click', () => stopSpeech());
 
 function bindHunks(): void {
   const selectedRow = rowElements.find(row => row.selected);
@@ -319,6 +450,7 @@ document
   .querySelector<HTMLButtonElement>('#reset-demo')!
   .addEventListener('click', () => {
     Object.assign(nodes, structuredClone(initialNodes));
+    stopSpeech('Speech reader reset.');
     allReadonly = false;
     hierarchySelection = false;
     selectedHunkId = undefined;
