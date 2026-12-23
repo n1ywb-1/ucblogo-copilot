@@ -1,0 +1,479 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 980" width="1280" height="980" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">
+  <defs>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #efe9dc; }
+      .sub { font-size: 12px; fill: #a89f91; }
+      .col-hdr { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; fill: #d8a47f; }
+      .panel-hdr { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; fill: #3b352d; }
+      .badge { font-size: 9.5px; font-weight: 600; fill: #575046; }
+      .ln { font-size: 9.5px; fill: #8c8275; }
+      .caption { font-size: 10px; fill: #575046; }
+
+      /* Archival ledger striping */
+      .row-even { fill: #fbf8f1; }
+      .row-odd  { fill: #f2ece0; }
+      .row-hi   { fill: #e6efe9; }
+      .gutter   { fill: #e9e2d2; }
+
+      /* Typography */
+      .prose { font-size: 11.5px; fill: #231f1b; }
+      .kw-proc { font-weight: 700; fill: #6e3b52; }
+      .kw-ctrl { font-weight: 700; fill: #b4652a; }
+      .kw-call { font-weight: 700; fill: #1f5c52; }
+      .prep  { fill: #756c60; }
+      .verb  { font-weight: 600; fill: #1f5c52; }
+
+      /* Shared atoms & rails */
+      .atom-bg { fill: rgba(35,31,27,0.05); stroke: rgba(140,130,117,0.45); stroke-width: 1; }
+      .atom-txt { font-size: 10.5px; font-weight: 600; fill: #231f1b; }
+      .rail-proc { stroke: #6e3b52; stroke-width: 2; fill: none; }
+      .rail-ctrl { stroke: #b4652a; stroke-width: 2; fill: none; }
+      .tab { fill: #b4652a; }
+      .tab-idle { fill: rgba(180,101,42,0.3); stroke: #b4652a; stroke-width: 1; }
+
+      /* Blocks mode (editorial palette) */
+      .blk-proc { fill: #6e3b52; stroke: #4e2839; stroke-width: 1.2; }
+      .blk-ctrl { fill: #b4652a; stroke: #84481b; stroke-width: 1.2; }
+      .blk-cmd  { fill: #1f5c52; stroke: #143f38; stroke-width: 1.2; }
+      .blk-call { fill: #3b4d63; stroke: #263342; stroke-width: 1.2; }
+      .blk-txt  { fill: #fbf8f1; font-size: 11px; font-weight: 600; }
+      .blk-pill { fill: #fbf8f1; stroke: #8c8275; stroke-width: 1; }
+      .blk-prep { fill: #e9e2d2; font-size: 10.5px; }
+
+      /* Shellback Agent Sidebar */
+      .sb-bg { fill: #1f1c18; }
+      .sb-hdr { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; fill: #d8a47f; }
+      .sb-txt { font-size: 9.5px; fill: #efe9dc; }
+      .sb-muted { font-size: 8.8px; fill: #a89f91; }
+      .sb-pill { fill: #2d2720; stroke: #474036; stroke-width: 1; }
+      .sb-pill-on { fill: #1f5c52; stroke: #2f7d70; stroke-width: 1; }
+      .sb-pill-txt { font-size: 8px; font-weight: 600; fill: #d6cfc2; }
+      .sb-pill-txt-on { font-size: 8px; font-weight: 700; fill: #fbf8f1; }
+      .sb-snip { fill: #2b2620; stroke: #474036; stroke-width: 1; }
+      .sb-a11y { fill: #182320; stroke: #2f5e54; stroke-width: 1; }
+      .sb-a11y-txt { font-size: 8.6px; fill: #a8d5cb; }
+    </style>
+
+    <!-- Reusable 6-row ledger background (410x216, 36px rows) -->
+    <g id="ledger-6">
+      <rect y="0"   width="410" height="36" class="row-even"/>
+      <rect y="36"  width="410" height="36" class="row-odd"/>
+      <rect y="72"  width="410" height="36" class="row-even"/>
+      <rect y="108" width="410" height="36" class="row-odd"/>
+      <rect y="144" width="410" height="36" class="row-even"/>
+      <rect y="180" width="410" height="36" class="row-odd"/>
+      <rect width="32" height="216" class="gutter"/>
+      <line x1="32" y1="0" x2="32" y2="216" stroke="#c9bfa9"/>
+      <line x1="0" y1="36"  x2="410" y2="36"  stroke="#e3dccb"/>
+      <line x1="0" y1="72"  x2="410" y2="72"  stroke="#e3dccb"/>
+      <line x1="0" y1="108" x2="410" y2="108" stroke="#e3dccb"/>
+      <line x1="0" y1="144" x2="410" y2="144" stroke="#e3dccb"/>
+      <line x1="0" y1="180" x2="410" y2="180" stroke="#e3dccb"/>
+      <text x="16" y="22"  text-anchor="middle" class="ln mono">01</text>
+      <text x="16" y="58"  text-anchor="middle" class="ln mono">02</text>
+      <text x="16" y="94"  text-anchor="middle" class="ln mono">03</text>
+      <text x="16" y="130" text-anchor="middle" class="ln mono">04</text>
+      <text x="16" y="166" text-anchor="middle" class="ln mono">05</text>
+      <text x="16" y="202" text-anchor="middle" class="ln mono">06</text>
+    </g>
+  </defs>
+
+  <rect width="1280" height="980" fill="#171411"/>
+  <text x="32" y="34" class="title">Shellback Studio — 3 Languages × 2 Render Modes (UCBLogo Runtime Under the Hood)</text>
+  <text x="32" y="54" class="sub">UI exposes SnapScript, Snap Logo, and Snap Lisp in both Ledger and Blocks views; SnapScript stays in memory as the speakable shadow layer.</text>
+
+  <!-- Column headers -->
+  <text x="332" y="84" text-anchor="middle" class="col-hdr">Ledger Mode (Archival Striping + Rails)</text>
+  <text x="948" y="84" text-anchor="middle" class="col-hdr">Blocks Mode (Light-DOM SVG Notches)</text>
+
+  <!-- ==================== ROW 1A: SNAPSCRIPT × LEDGER ==================== -->
+  <g transform="translate(32, 98)">
+    <rect width="600" height="270" rx="10" fill="#fbf8f1"/>
+    <rect width="600" height="32" rx="10" fill="#dfd6c3"/>
+    <rect y="18" width="600" height="14" fill="#dfd6c3"/>
+    <text x="14" y="20" class="panel-hdr">1A. SnapScript — Ledger</text>
+    <text x="400" y="20" text-anchor="end" class="badge">default • a11y native</text>
+
+    <g transform="translate(0, 32)">
+      <use href="#ledger-6"/>
+      <rect x="33" y="72" width="377" height="36" class="row-hi"/>
+      <line x1="42" y1="36" x2="42" y2="180" class="rail-proc"/>
+      <line x1="62" y1="72" x2="62" y2="144" class="rail-ctrl"/>
+
+      <rect x="44" y="9" width="6" height="18" rx="2" class="tab-idle"/>
+      <text x="55" y="22" class="prose"><tspan class="kw-proc">define</tspan></text>
+      <rect x="93" y="9" width="36" height="18" rx="4" class="atom-bg"/><text x="111" y="22" text-anchor="middle" class="atom-txt mono">poly</text>
+      <text x="135" y="22" class="prose prep">using</text>
+      <rect x="169" y="9" width="36" height="18" rx="4" class="atom-bg"/><text x="187" y="22" text-anchor="middle" class="atom-txt mono">size</text>
+      <text x="211" y="22" class="prose prep">and</text>
+      <rect x="236" y="9" width="42" height="18" rx="4" class="atom-bg"/><text x="257" y="22" text-anchor="middle" class="atom-txt mono">angle</text>
+
+      <rect x="64" y="45" width="6" height="18" rx="2" class="tab"/>
+      <text x="75" y="58" class="prose"><tspan class="kw-ctrl">repeat</tspan></text>
+      <rect x="115" y="45" width="22" height="18" rx="4" class="atom-bg"/><text x="126" y="58" text-anchor="middle" class="atom-txt mono">4</text>
+      <text x="142" y="58" class="prose prep">times:</text>
+
+      <rect x="84" y="81" width="6" height="18" rx="2" class="tab"/>
+      <text x="95" y="94" class="prose"><tspan class="verb">move forward</tspan></text>
+      <rect x="176" y="81" width="36" height="18" rx="4" class="atom-bg"/><text x="194" y="94" text-anchor="middle" class="atom-txt mono">size</text>
+      <text x="218" y="94" class="prose prep">steps</text>
+
+      <rect x="84" y="117" width="6" height="18" rx="2" class="tab-idle"/>
+      <text x="95" y="130" class="prose"><tspan class="verb">turn right</tspan></text>
+      <rect x="152" y="117" width="42" height="18" rx="4" class="atom-bg"/><text x="173" y="130" text-anchor="middle" class="atom-txt mono">angle</text>
+      <text x="200" y="130" class="prose prep">degrees</text>
+
+      <text x="44" y="166" class="prose"><tspan class="kw-proc">end poly</tspan></text>
+
+      <rect x="44" y="189" width="6" height="18" rx="2" class="tab-idle"/>
+      <text x="55" y="202" class="prose"><tspan class="kw-call">run</tspan></text>
+      <rect x="78" y="189" width="36" height="18" rx="4" class="atom-bg"/><text x="96" y="202" text-anchor="middle" class="atom-txt mono">poly</text>
+      <text x="120" y="202" class="prose prep">with</text>
+      <rect x="148" y="189" width="76" height="18" rx="4" class="atom-bg"/><text x="186" y="202" text-anchor="middle" class="atom-txt mono">size plus 8</text>
+      <text x="230" y="202" class="prose prep">and</text>
+      <rect x="256" y="189" width="26" height="18" rx="4" class="atom-bg"/><text x="269" y="202" text-anchor="middle" class="atom-txt mono">90</text>
+    </g>
+
+    <g transform="translate(410, 32)">
+      <rect width="190" height="216" class="sb-bg"/>
+      <text x="10" y="18" class="sb-hdr">Shellback Agent</text>
+      <rect x="10" y="26" width="52" height="15" rx="3" class="sb-pill-on"/><text x="36" y="36" text-anchor="middle" class="sb-pill-txt-on">Script</text>
+      <rect x="66" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="92" y="36" text-anchor="middle" class="sb-pill-txt">Logo</text>
+      <rect x="122" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="148" y="36" text-anchor="middle" class="sb-pill-txt">Lisp</text>
+      <rect x="10" y="48" width="164" height="40" rx="5" class="sb-snip"/>
+      <text x="18" y="65" class="sb-txt">move forward</text>
+      <text x="18" y="80" class="sb-a11y-txt mono">size plus 8 steps</text>
+      <rect x="10" y="96" width="164" height="42" rx="5" class="sb-a11y"/>
+      <text x="18" y="110" font-size="8" font-weight="700" fill="#7fc2b3">ARIA-LIVE / SPEAKABLE</text>
+      <text x="18" y="126" class="sb-a11y-txt">“move forward size plus 8”</text>
+      <rect x="10" y="150" width="164" height="22" rx="4" fill="#2d2720" stroke="#b4652a"/>
+      <text x="92" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="#efe9dc">Apply patch to row 03</text>
+      <text x="10" y="196" class="sb-muted">Runtime: UCBLogo Wasm</text>
+    </g>
+    <text x="14" y="262" class="caption">Natural-language prose on alternating parchment ledger rows.</text>
+  </g>
+
+  <!-- ==================== ROW 1B: SNAPSCRIPT × BLOCKS ==================== -->
+  <g transform="translate(648, 98)">
+    <rect width="600" height="270" rx="10" fill="#fbf8f1"/>
+    <rect width="600" height="32" rx="10" fill="#dfd6c3"/>
+    <rect y="18" width="600" height="14" fill="#dfd6c3"/>
+    <text x="14" y="20" class="panel-hdr">1B. SnapScript — Blocks</text>
+    <text x="400" y="20" text-anchor="end" class="badge">prose in C-mouths</text>
+
+    <g transform="translate(16, 46)">
+      <path d="M0 14 Q50 -6 100 14 H340 a5 5 0 0 1 5 5 v18 a5 5 0 0 1 -5 5 H46 l-4 4 h-14 l-4 -4 H5 a5 5 0 0 1 -5 -5 z" class="blk-proc"/>
+      <text x="12" y="32" class="blk-txt">define</text>
+      <rect x="52" y="18" width="38" height="18" rx="9" class="blk-pill"/><text x="71" y="31" text-anchor="middle" class="atom-txt mono">poly</text>
+      <text x="96" y="32" class="blk-prep">using</text>
+      <rect x="130" y="18" width="38" height="18" rx="9" class="blk-pill"/><text x="149" y="31" text-anchor="middle" class="atom-txt mono">size</text>
+      <text x="174" y="32" class="blk-prep">and</text>
+      <rect x="198" y="18" width="44" height="18" rx="9" class="blk-pill"/><text x="220" y="31" text-anchor="middle" class="atom-txt mono">angle</text>
+
+      <g transform="translate(0, 44)">
+        <path d="M0 5 a5 5 0 0 1 5 -5 h16 l4 4 h14 l4 -4 H240 a5 5 0 0 1 5 5 v20 a5 5 0 0 1 -5 5 H56 l-4 4 h-14 l-4 -4 H22 v68 h218 a5 5 0 0 1 5 5 v14 a5 5 0 0 1 -5 5 H46 l-4 4 h-14 l-4 -4 H5 a5 5 0 0 1 -5 -5 z" class="blk-ctrl"/>
+        <text x="12" y="19" class="blk-txt">repeat</text>
+        <rect x="52" y="6" width="24" height="18" rx="9" class="blk-pill"/><text x="64" y="19" text-anchor="middle" class="atom-txt mono">4</text>
+        <text x="82" y="19" class="blk-prep">times</text>
+
+        <g transform="translate(22, 31)">
+          <path d="M0 5 a5 5 0 0 1 5 -5 h10 l4 4 h14 l4 -4 H206 a5 5 0 0 1 5 5 v18 a5 5 0 0 1 -5 5 H40 l-4 4 h-14 l-4 -4 H5 a5 5 0 0 1 -5 -5 z" class="blk-cmd"/>
+          <text x="10" y="17" class="blk-txt">move forward</text>
+          <rect x="92" y="5" width="38" height="18" rx="9" class="blk-pill"/><text x="111" y="18" text-anchor="middle" class="atom-txt mono">size</text>
+          <text x="136" y="17" class="blk-prep">steps</text>
+        </g>
+
+        <g transform="translate(22, 62)">
+          <path d="M0 5 a5 5 0 0 1 5 -5 h10 l4 4 h14 l4 -4 H206 a5 5 0 0 1 5 5 v18 a5 5 0 0 1 -5 5 H40 l-4 4 h-14 l-4 -4 H5 a5 5 0 0 1 -5 -5 z" class="blk-cmd"/>
+          <text x="10" y="17" class="blk-txt">turn right</text>
+          <rect x="68" y="5" width="44" height="18" rx="9" class="blk-pill"/><text x="90" y="18" text-anchor="middle" class="atom-txt mono">angle</text>
+          <text x="118" y="17" class="blk-prep">degrees</text>
+        </g>
+      </g>
+
+      <g transform="translate(0, 168)">
+        <path d="M0 5 a5 5 0 0 1 5 -5 h16 l4 4 h14 l4 -4 H296 a5 5 0 0 1 5 5 v20 a5 5 0 0 1 -5 5 H5 a5 5 0 0 1 -5 -5 z" class="blk-call"/>
+        <text x="12" y="19" class="blk-txt">run</text>
+        <rect x="38" y="6" width="38" height="18" rx="9" class="blk-pill"/><text x="57" y="19" text-anchor="middle" class="atom-txt mono">poly</text>
+        <text x="82" y="19" class="blk-prep">with</text>
+        <rect x="110" y="6" width="76" height="18" rx="9" class="blk-pill"/><text x="148" y="19" text-anchor="middle" class="atom-txt mono">size plus 8</text>
+        <text x="192" y="19" class="blk-prep">and</text>
+        <rect x="216" y="6" width="28" height="18" rx="9" class="blk-pill"/><text x="230" y="19" text-anchor="middle" class="atom-txt mono">90</text>
+      </g>
+    </g>
+
+    <g transform="translate(410, 32)">
+      <rect width="190" height="216" class="sb-bg"/>
+      <text x="10" y="18" class="sb-hdr">Shellback Agent</text>
+      <rect x="10" y="26" width="52" height="15" rx="3" class="sb-pill-on"/><text x="36" y="36" text-anchor="middle" class="sb-pill-txt-on">Script</text>
+      <rect x="66" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="92" y="36" text-anchor="middle" class="sb-pill-txt">Logo</text>
+      <rect x="122" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="148" y="36" text-anchor="middle" class="sb-pill-txt">Lisp</text>
+      <rect x="10" y="48" width="164" height="40" rx="5" class="sb-snip"/>
+      <g transform="translate(18, 56)">
+        <path d="M0 4 a4 4 0 0 1 4 -4 h138 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 H4 a4 4 0 0 1 -4 -4 z" class="blk-cmd"/>
+        <text x="8" y="16" class="blk-txt" font-size="9.5">move forward</text>
+        <rect x="78" y="4" width="60" height="16" rx="8" class="blk-pill"/><text x="108" y="15" text-anchor="middle" class="atom-txt mono" font-size="8.5">size + 8</text>
+      </g>
+      <rect x="10" y="96" width="164" height="42" rx="5" class="sb-a11y"/>
+      <text x="18" y="110" font-size="8" font-weight="700" fill="#7fc2b3">SNAPSCRIPT IN MEMORY</text>
+      <text x="18" y="126" class="sb-a11y-txt">“move forward size plus 8”</text>
+      <rect x="10" y="150" width="164" height="22" rx="4" fill="#2d2720" stroke="#b4652a"/>
+      <text x="92" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="#efe9dc">Snap into repeat</text>
+      <text x="10" y="196" class="sb-muted">Light-DOM SVG blocks</text>
+    </g>
+    <text x="14" y="262" class="caption">Classic Scratch/Snap! affordances with readable SnapScript labels.</text>
+  </g>
+
+  <!-- ==================== ROW 2A: SNAP LOGO × LEDGER ==================== -->
+  <g transform="translate(32, 386)">
+    <rect width="600" height="270" rx="10" fill="#fbf8f1"/>
+    <rect width="600" height="32" rx="10" fill="#dfd6c3"/>
+    <rect y="18" width="600" height="14" fill="#dfd6c3"/>
+    <text x="14" y="20" class="panel-hdr">2A. Snap Logo — Ledger</text>
+    <text x="400" y="20" text-anchor="end" class="badge">word/sentence play</text>
+
+    <g transform="translate(0, 32)" class="mono">
+      <use href="#ledger-6"/>
+      <line x1="42" y1="36" x2="42" y2="180" class="rail-proc"/>
+      <line x1="62" y1="72" x2="62" y2="144" class="rail-ctrl"/>
+
+      <rect x="44" y="9" width="6" height="18" rx="2" class="tab-idle"/>
+      <text x="55" y="22" class="prose"><tspan class="kw-proc">to</tspan></text>
+      <rect x="76" y="9" width="38" height="18" rx="4" class="atom-bg"/><text x="95" y="22" text-anchor="middle" class="atom-txt">poly</text>
+      <rect x="120" y="9" width="44" height="18" rx="4" class="atom-bg"/><text x="142" y="22" text-anchor="middle" class="atom-txt">:size</text>
+      <rect x="170" y="9" width="50" height="18" rx="4" class="atom-bg"/><text x="195" y="22" text-anchor="middle" class="atom-txt">:angle</text>
+
+      <rect x="64" y="45" width="6" height="18" rx="2" class="tab"/>
+      <text x="75" y="58" class="prose"><tspan class="kw-ctrl">repeat</tspan></text>
+      <rect x="126" y="45" width="22" height="18" rx="4" class="atom-bg"/><text x="137" y="58" text-anchor="middle" class="atom-txt">4</text>
+      <text x="154" y="58" class="prose prep">[</text>
+
+      <rect x="84" y="81" width="6" height="18" rx="2" class="tab"/>
+      <text x="95" y="94" class="prose"><tspan class="verb">fd</tspan></text>
+      <rect x="116" y="81" width="44" height="18" rx="4" class="atom-bg"/><text x="138" y="94" text-anchor="middle" class="atom-txt">:size</text>
+
+      <rect x="84" y="117" width="6" height="18" rx="2" class="tab-idle"/>
+      <text x="95" y="130" class="prose"><tspan class="verb">rt</tspan></text>
+      <rect x="116" y="117" width="50" height="18" rx="4" class="atom-bg"/><text x="141" y="130" text-anchor="middle" class="atom-txt">:angle</text>
+
+      <text x="64" y="166" class="prose prep">]</text>
+      <text x="80" y="166" class="prose"><tspan class="kw-proc">end</tspan></text>
+
+      <rect x="44" y="189" width="6" height="18" rx="2" class="tab-idle"/>
+      <rect x="55" y="189" width="38" height="18" rx="4" class="atom-bg"/><text x="74" y="202" text-anchor="middle" class="atom-txt">poly</text>
+      <rect x="99" y="189" width="70" height="18" rx="4" class="atom-bg"/><text x="134" y="202" text-anchor="middle" class="atom-txt">:size + 8</text>
+      <rect x="175" y="189" width="26" height="18" rx="4" class="atom-bg"/><text x="188" y="202" text-anchor="middle" class="atom-txt">90</text>
+    </g>
+
+    <g transform="translate(410, 32)">
+      <rect width="190" height="216" class="sb-bg"/>
+      <text x="10" y="18" class="sb-hdr">Shellback Agent</text>
+      <rect x="10" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="36" y="36" text-anchor="middle" class="sb-pill-txt">Script</text>
+      <rect x="66" y="26" width="52" height="15" rx="3" class="sb-pill-on"/><text x="92" y="36" text-anchor="middle" class="sb-pill-txt-on">Logo</text>
+      <rect x="122" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="148" y="36" text-anchor="middle" class="sb-pill-txt">Lisp</text>
+      <rect x="10" y="48" width="164" height="40" rx="5" class="sb-snip"/>
+      <text x="20" y="72" font-size="11.5" class="mono" fill="#a8d5cb">fd :size + 8</text>
+      <rect x="10" y="96" width="164" height="42" rx="5" class="sb-a11y"/>
+      <text x="18" y="110" font-size="8" font-weight="700" fill="#7fc2b3">SNAPSCRIPT IN MEMORY</text>
+      <text x="18" y="126" class="sb-a11y-txt">“move forward size plus 8”</text>
+      <rect x="10" y="150" width="164" height="22" rx="4" fill="#2d2720" stroke="#b4652a"/>
+      <text x="92" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="#efe9dc">Apply patch to line 03</text>
+      <text x="10" y="196" class="sb-muted">Terse syntax, prose speech</text>
+    </g>
+    <text x="14" y="262" class="caption">Concise Logo tokens on the ledger; every word is a draggable atom.</text>
+  </g>
+
+  <!-- ==================== ROW 2B: SNAP LOGO × BLOCKS ==================== -->
+  <g transform="translate(648, 386)">
+    <rect width="600" height="270" rx="10" fill="#fbf8f1"/>
+    <rect width="600" height="32" rx="10" fill="#dfd6c3"/>
+    <rect y="18" width="600" height="14" fill="#dfd6c3"/>
+    <text x="14" y="20" class="panel-hdr">2B. Snap Logo — Blocks</text>
+    <text x="400" y="20" text-anchor="end" class="badge">classic Snap! feel</text>
+
+    <g transform="translate(16, 46)">
+      <path d="M0 14 Q50 -6 100 14 H260 a5 5 0 0 1 5 5 v18 a5 5 0 0 1 -5 5 H46 l-4 4 h-14 l-4 -4 H5 a5 5 0 0 1 -5 -5 z" class="blk-proc"/>
+      <text x="12" y="32" class="blk-txt mono">to</text>
+      <rect x="34" y="18" width="42" height="18" rx="9" class="blk-pill"/><text x="55" y="31" text-anchor="middle" class="atom-txt mono">poly</text>
+      <rect x="82" y="18" width="44" height="18" rx="9" class="blk-pill"/><text x="104" y="31" text-anchor="middle" class="atom-txt mono">:size</text>
+      <rect x="132" y="18" width="50" height="18" rx="9" class="blk-pill"/><text x="157" y="31" text-anchor="middle" class="atom-txt mono">:angle</text>
+
+      <g transform="translate(0, 44)">
+        <path d="M0 5 a5 5 0 0 1 5 -5 h16 l4 4 h14 l4 -4 H188 a5 5 0 0 1 5 5 v20 a5 5 0 0 1 -5 5 H56 l-4 4 h-14 l-4 -4 H22 v68 h166 a5 5 0 0 1 5 5 v14 a5 5 0 0 1 -5 5 H46 l-4 4 h-14 l-4 -4 H5 a5 5 0 0 1 -5 -5 z" class="blk-ctrl"/>
+        <text x="12" y="19" class="blk-txt mono">repeat</text>
+        <rect x="58" y="6" width="24" height="18" rx="9" class="blk-pill"/><text x="70" y="19" text-anchor="middle" class="atom-txt mono">4</text>
+
+        <g transform="translate(22, 31)">
+          <path d="M0 5 a5 5 0 0 1 5 -5 h10 l4 4 h14 l4 -4 H140 a5 5 0 0 1 5 5 v18 a5 5 0 0 1 -5 5 H40 l-4 4 h-14 l-4 -4 H5 a5 5 0 0 1 -5 -5 z" class="blk-cmd"/>
+          <text x="12" y="17" class="blk-txt mono">fd</text>
+          <rect x="34" y="5" width="46" height="18" rx="9" class="blk-pill"/><text x="57" y="18" text-anchor="middle" class="atom-txt mono">:size</text>
+        </g>
+
+        <g transform="translate(22, 62)">
+          <path d="M0 5 a5 5 0 0 1 5 -5 h10 l4 4 h14 l4 -4 H140 a5 5 0 0 1 5 5 v18 a5 5 0 0 1 -5 5 H40 l-4 4 h-14 l-4 -4 H5 a5 5 0 0 1 -5 -5 z" class="blk-cmd"/>
+          <text x="12" y="17" class="blk-txt mono">rt</text>
+          <rect x="34" y="5" width="52" height="18" rx="9" class="blk-pill"/><text x="60" y="18" text-anchor="middle" class="atom-txt mono">:angle</text>
+        </g>
+      </g>
+
+      <g transform="translate(0, 168)">
+        <path d="M0 5 a5 5 0 0 1 5 -5 h16 l4 4 h14 l4 -4 H216 a5 5 0 0 1 5 5 v20 a5 5 0 0 1 -5 5 H5 a5 5 0 0 1 -5 -5 z" class="blk-call"/>
+        <text x="12" y="19" class="blk-txt mono">poly</text>
+        <rect x="48" y="6" width="76" height="18" rx="9" class="blk-pill"/><text x="86" y="19" text-anchor="middle" class="atom-txt mono">:size + 8</text>
+        <rect x="130" y="6" width="30" height="18" rx="9" class="blk-pill"/><text x="145" y="19" text-anchor="middle" class="atom-txt mono">90</text>
+      </g>
+    </g>
+
+    <g transform="translate(410, 32)">
+      <rect width="190" height="216" class="sb-bg"/>
+      <text x="10" y="18" class="sb-hdr">Shellback Agent</text>
+      <rect x="10" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="36" y="36" text-anchor="middle" class="sb-pill-txt">Script</text>
+      <rect x="66" y="26" width="52" height="15" rx="3" class="sb-pill-on"/><text x="92" y="36" text-anchor="middle" class="sb-pill-txt-on">Logo</text>
+      <rect x="122" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="148" y="36" text-anchor="middle" class="sb-pill-txt">Lisp</text>
+      <rect x="10" y="48" width="164" height="40" rx="5" class="sb-snip"/>
+      <g transform="translate(18, 56)">
+        <path d="M0 4 a4 4 0 0 1 4 -4 h114 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 H4 a4 4 0 0 1 -4 -4 z" class="blk-cmd"/>
+        <text x="10" y="16" class="blk-txt mono">fd</text>
+        <rect x="30" y="4" width="76" height="16" rx="8" class="blk-pill"/><text x="68" y="15" text-anchor="middle" class="atom-txt mono" font-size="9">:size + 8</text>
+      </g>
+      <rect x="10" y="96" width="164" height="42" rx="5" class="sb-a11y"/>
+      <text x="18" y="110" font-size="8" font-weight="700" fill="#7fc2b3">SNAPSCRIPT IN MEMORY</text>
+      <text x="18" y="126" class="sb-a11y-txt">“move forward size plus 8”</text>
+      <rect x="10" y="150" width="164" height="22" rx="4" fill="#2d2720" stroke="#b4652a"/>
+      <text x="92" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="#efe9dc">Snap into repeat</text>
+      <text x="10" y="196" class="sb-muted">Compact classic blocks</text>
+    </g>
+    <text x="14" y="262" class="caption">Snap Logo rendered as traditional hat + C-mouth blocks.</text>
+  </g>
+
+  <!-- ==================== ROW 3A: SNAP LISP × LEDGER ==================== -->
+  <g transform="translate(32, 674)">
+    <rect width="600" height="270" rx="10" fill="#fbf8f1"/>
+    <rect width="600" height="32" rx="10" fill="#dfd6c3"/>
+    <rect y="18" width="600" height="14" fill="#dfd6c3"/>
+    <text x="14" y="20" class="panel-hdr">3A. Snap Lisp — Ledger</text>
+    <text x="400" y="20" text-anchor="end" class="badge">s-exprs + diffs</text>
+
+    <g transform="translate(0, 32)" class="mono">
+      <use href="#ledger-6"/>
+      <line x1="42" y1="36" x2="42" y2="180" class="rail-proc"/>
+      <line x1="62" y1="72" x2="62" y2="144" class="rail-ctrl"/>
+
+      <rect x="44" y="9" width="6" height="18" rx="2" class="tab-idle"/>
+      <text x="55" y="22" class="prose"><tspan class="prep">(</tspan><tspan class="kw-proc">define</tspan> <tspan class="prep">(</tspan></text>
+      <rect x="114" y="9" width="38" height="18" rx="4" class="atom-bg"/><text x="133" y="22" text-anchor="middle" class="atom-txt">poly</text>
+      <rect x="158" y="9" width="38" height="18" rx="4" class="atom-bg"/><text x="177" y="22" text-anchor="middle" class="atom-txt">size</text>
+      <rect x="202" y="9" width="44" height="18" rx="4" class="atom-bg"/><text x="224" y="22" text-anchor="middle" class="atom-txt">angle</text>
+      <text x="252" y="22" class="prose prep">)</text>
+
+      <rect x="64" y="45" width="6" height="18" rx="2" class="tab"/>
+      <text x="75" y="58" class="prose"><tspan class="prep">(</tspan><tspan class="kw-ctrl">repeat</tspan></text>
+      <rect x="132" y="45" width="22" height="18" rx="4" class="atom-bg"/><text x="143" y="58" text-anchor="middle" class="atom-txt">4</text>
+
+      <rect x="84" y="81" width="6" height="18" rx="2" class="tab"/>
+      <text x="95" y="94" class="prose"><tspan class="prep">(</tspan><tspan class="verb">forward</tspan></text>
+      <rect x="156" y="81" width="38" height="18" rx="4" class="atom-bg"/><text x="175" y="94" text-anchor="middle" class="atom-txt">size</text>
+      <text x="200" y="94" class="prose prep">)</text>
+
+      <rect x="84" y="117" width="6" height="18" rx="2" class="tab-idle"/>
+      <text x="95" y="130" class="prose"><tspan class="prep">(</tspan><tspan class="verb">right</tspan></text>
+      <rect x="142" y="117" width="44" height="18" rx="4" class="atom-bg"/><text x="164" y="130" text-anchor="middle" class="atom-txt">angle</text>
+      <text x="192" y="130" class="prose prep">)</text>
+
+      <text x="64" y="166" class="prose prep">))</text>
+
+      <rect x="44" y="189" width="6" height="18" rx="2" class="tab-idle"/>
+      <text x="55" y="202" class="prose prep">(</text>
+      <rect x="66" y="189" width="38" height="18" rx="4" class="atom-bg"/><text x="85" y="202" text-anchor="middle" class="atom-txt">poly</text>
+      <rect x="110" y="189" width="76" height="18" rx="4" class="atom-bg"/><text x="148" y="202" text-anchor="middle" class="atom-txt">(+ size 8)</text>
+      <rect x="192" y="189" width="26" height="18" rx="4" class="atom-bg"/><text x="205" y="202" text-anchor="middle" class="atom-txt">90</text>
+      <text x="224" y="202" class="prose prep">)</text>
+    </g>
+
+    <g transform="translate(410, 32)">
+      <rect width="190" height="216" class="sb-bg"/>
+      <text x="10" y="18" class="sb-hdr">Shellback Agent</text>
+      <rect x="10" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="36" y="36" text-anchor="middle" class="sb-pill-txt">Script</text>
+      <rect x="66" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="92" y="36" text-anchor="middle" class="sb-pill-txt">Logo</text>
+      <rect x="122" y="26" width="52" height="15" rx="3" class="sb-pill-on"/><text x="148" y="36" text-anchor="middle" class="sb-pill-txt-on">Lisp</text>
+      <rect x="10" y="48" width="164" height="40" rx="5" class="sb-snip"/>
+      <text x="16" y="72" font-size="10.2" class="mono" fill="#a8d5cb">(forward (+ size 8))</text>
+      <rect x="10" y="96" width="164" height="42" rx="5" class="sb-a11y"/>
+      <text x="18" y="110" font-size="8" font-weight="700" fill="#7fc2b3">SNAPSCRIPT IN MEMORY</text>
+      <text x="18" y="126" class="sb-a11y-txt">“move forward size plus 8”</text>
+      <rect x="10" y="150" width="164" height="22" rx="4" fill="#2d2720" stroke="#b4652a"/>
+      <text x="92" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="#efe9dc">Apply AST patch</text>
+      <text x="10" y="196" class="sb-muted">1:1 structural AST view</text>
+    </g>
+    <text x="14" y="262" class="caption">Parenthesized S-expressions aligned to the same ledger rows and rails.</text>
+  </g>
+
+  <!-- ==================== ROW 3B: SNAP LISP × BLOCKS ==================== -->
+  <g transform="translate(648, 674)">
+    <rect width="600" height="270" rx="10" fill="#fbf8f1"/>
+    <rect width="600" height="32" rx="10" fill="#dfd6c3"/>
+    <rect y="18" width="600" height="14" fill="#dfd6c3"/>
+    <text x="14" y="20" class="panel-hdr">3B. Snap Lisp — Blocks</text>
+    <text x="400" y="20" text-anchor="end" class="badge">nested pills + parens</text>
+
+    <g transform="translate(16, 46)">
+      <!-- Rounded outer S-expr container -->
+      <rect width="348" height="156" rx="14" class="blk-proc"/>
+      <text x="12" y="22" class="blk-txt mono">(define (poly size angle)</text>
+
+      <!-- Nested repeat pill -->
+      <g transform="translate(16, 32)">
+        <rect width="316" height="108" rx="12" class="blk-ctrl"/>
+        <text x="12" y="21" class="blk-txt mono">(repeat</text>
+        <rect x="74" y="7" width="24" height="18" rx="9" class="blk-pill"/><text x="86" y="20" text-anchor="middle" class="atom-txt mono">4</text>
+
+        <g transform="translate(16, 32)">
+          <rect width="206" height="26" rx="13" class="blk-cmd"/>
+          <text x="12" y="17" class="blk-txt mono">(forward</text>
+          <rect x="78" y="4" width="44" height="18" rx="9" class="blk-pill"/><text x="100" y="17" text-anchor="middle" class="atom-txt mono">size</text>
+          <text x="128" y="17" class="blk-txt mono">)</text>
+        </g>
+
+        <g transform="translate(16, 66)">
+          <rect width="206" height="26" rx="13" class="blk-cmd"/>
+          <text x="12" y="17" class="blk-txt mono">(right</text>
+          <rect x="64" y="4" width="50" height="18" rx="9" class="blk-pill"/><text x="89" y="17" text-anchor="middle" class="atom-txt mono">angle</text>
+          <text x="120" y="17" class="blk-txt mono">)</text>
+        </g>
+
+        <text x="294" y="96" class="blk-txt mono">)</text>
+      </g>
+
+      <text x="332" y="148" class="blk-txt mono">)</text>
+
+      <g transform="translate(0, 168)">
+        <rect width="312" height="30" rx="15" class="blk-call"/>
+        <text x="12" y="19" class="blk-txt mono">(poly</text>
+        <rect x="56" y="6" width="84" height="18" rx="9" class="blk-pill"/><text x="98" y="19" text-anchor="middle" class="atom-txt mono">(+ size 8)</text>
+        <rect x="146" y="6" width="32" height="18" rx="9" class="blk-pill"/><text x="162" y="19" text-anchor="middle" class="atom-txt mono">90</text>
+        <text x="186" y="19" class="blk-txt mono">)</text>
+      </g>
+    </g>
+
+    <g transform="translate(410, 32)">
+      <rect width="190" height="216" class="sb-bg"/>
+      <text x="10" y="18" class="sb-hdr">Shellback Agent</text>
+      <rect x="10" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="36" y="36" text-anchor="middle" class="sb-pill-txt">Script</text>
+      <rect x="66" y="26" width="52" height="15" rx="3" class="sb-pill"/><text x="92" y="36" text-anchor="middle" class="sb-pill-txt">Logo</text>
+      <rect x="122" y="26" width="52" height="15" rx="3" class="sb-pill-on"/><text x="148" y="36" text-anchor="middle" class="sb-pill-txt-on">Lisp</text>
+      <rect x="10" y="48" width="164" height="40" rx="5" class="sb-snip"/>
+      <g transform="translate(16, 56)">
+        <rect width="152" height="24" rx="12" class="blk-cmd"/>
+        <text x="8" y="16" class="blk-txt mono" font-size="9.2">(forward (+ size 8))</text>
+      </g>
+      <rect x="10" y="96" width="164" height="42" rx="5" class="sb-a11y"/>
+      <text x="18" y="110" font-size="8" font-weight="700" fill="#7fc2b3">SNAPSCRIPT IN MEMORY</text>
+      <text x="18" y="126" class="sb-a11y-txt">“move forward size plus 8”</text>
+      <rect x="10" y="150" width="164" height="22" rx="4" fill="#2d2720" stroke="#b4652a"/>
+      <text x="92" y="164" text-anchor="middle" font-size="9.5" font-weight="600" fill="#efe9dc">Drop pill in (repeat)</text>
+      <text x="10" y="196" class="sb-muted">Nested Lisp pills</text>
+    </g>
+    <text x="14" y="262" class="caption">Every S-expression becomes a nested, rounded, draggable block pill.</text>
+  </g>
+</svg>
