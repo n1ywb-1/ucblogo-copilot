@@ -46,6 +46,9 @@ alone.
 Line-number text stays pinned to the Ledger's left margin. Each interactive
 gutter widens by one hunk rail at each nesting level. Chunk rails use a
 thicker colored bar as the touch target, without an additional drag icon.
+The Ledger keeps intrinsic content width: the demo stacks its inspector at
+68rem, and horizontal scrolling appears only when the rows genuinely exceed
+the available pane width.
 
 Repeatedly tapping a line toggles its selection. Hierarchical selection color
 is optional and defaults to off in the demo. When enabled, a selected line

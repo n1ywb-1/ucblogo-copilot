@@ -46,6 +46,7 @@ const triggerWordDrag = ClientFunction(() => {
   );
   return true;
 });
+
 const triggerStaticWordDrag = ClientFunction(() => {
   const button = document.querySelector<HTMLButtonElement>(
     '[data-demo-row="repeat"] .ledger-word[data-word="repeat"]',
@@ -405,11 +406,12 @@ const selectedWordBox = ClientFunction(() => {
 });
 const selectedRowOutline = ClientFunction(() => {
   const row = document.querySelector<HTMLElement>('[data-demo-row="repeat"]');
-  return row
+  const expression = row?.querySelector<HTMLElement>('.row-expression');
+  return row && expression
     ? {
-        style: getComputedStyle(row).outlineStyle,
-        width: getComputedStyle(row).outlineWidth,
-        separatorDisplay: getComputedStyle(row, '::after').display,
+        rowStyle: getComputedStyle(row).outlineStyle,
+        expressionStyle: getComputedStyle(expression).outlineStyle,
+        width: getComputedStyle(expression).outlineWidth,
       }
     : null;
 });
@@ -692,12 +694,12 @@ test('ROW-010 selected rows box plain draggable words only', async t => {
     .eql('solid')
     .expect(box?.width)
     .eql('1px')
-    .expect(outline?.style)
+    .expect(outline?.rowStyle)
+    .eql('none')
+    .expect(outline?.expressionStyle)
     .eql('solid')
     .expect(outline?.width)
-    .eql('1px')
-    .expect(outline?.separatorDisplay)
-    .eql('none')
+    .eql('2px')
     .expect(repeatRow.find('shellback-atom').getStyleProperty('box-shadow'))
     .eql('none');
 });
@@ -740,6 +742,10 @@ test('ROW-010A line numbers fill indentation from the left margin', async t => {
     .eql(44)
     .expect(forward!.expressionLeft - repeat!.expressionLeft)
     .eql(0)
+    .expect(repeat!.expressionLeft)
+    .eql(repeat!.left + repeat!.width)
+    .expect(forward!.expressionLeft)
+    .eql(forward!.left + forward!.width)
     .expect(definitionHandle! - definition!.left)
     .eql(36)
     .expect(repeatHandle! - definitionHandle!)
@@ -824,6 +830,25 @@ test('ROW-019 toggles line selection and marks ancestor hierarchy', async t => {
     .eql(null);
 });
 
+test('ROW-020 Ledger scrolls only when its content exceeds the pane', async t => {
+  await t.resizeWindow(800, 900);
+  const dimensions = ClientFunction(() => {
+    const scroller = document.querySelector<HTMLElement>('.ledger-scroll');
+    return scroller
+      ? {
+          clientWidth: scroller.clientWidth,
+          scrollWidth: scroller.scrollWidth,
+        }
+      : null;
+  });
+  const wide = await dimensions();
+  await t.expect(wide?.scrollWidth).eql(wide?.clientWidth);
+
+  await t.resizeWindow(390, 844);
+  const narrow = await dimensions();
+  await t.expect(narrow!.scrollWidth).gt(narrow!.clientWidth);
+});
+
 test('ROW-013 applies theme colors and inherits scoped overrides', async t => {
   const definitionWord = definitionRow.find('.ledger-word.keyword');
   const repeatWord = repeatRow.find('.ledger-word.keyword');
@@ -838,7 +863,9 @@ test('ROW-013 applies theme colors and inherits scoped overrides', async t => {
   });
 
   await t
-    .expect(repeatRow.getStyleProperty('background-color'))
+    .expect(
+      repeatRow.find('.row-expression').getStyleProperty('background-color'),
+    )
     .eql('rgb(225, 237, 248)')
     .expect(definitionWord.getStyleProperty('color'))
     .eql('rgb(153, 51, 102)')
@@ -853,7 +880,9 @@ test('ROW-013 applies theme colors and inherits scoped overrides', async t => {
 
   await overrideTheme();
   await t
-    .expect(repeatRow.getStyleProperty('background-color'))
+    .expect(
+      repeatRow.find('.row-expression').getStyleProperty('background-color'),
+    )
     .eql('rgb(238, 238, 187)')
     .expect(repeatAtomButton.getStyleProperty('color'))
     .eql('rgb(0, 68, 136)');

@@ -247,14 +247,14 @@ const rowStyles = css`
   shellback-ledger-row {
     position: relative;
     display: grid;
-    grid-template-columns: 3.25rem minmax(0, 1fr);
+    grid-template-columns:
+      calc(3.25rem + var(--row-hunk-depth) * 2.75rem)
+      minmax(0, 1fr);
     align-items: center;
+    margin-inline-start: calc(var(--row-hunk-depth) * -2.75rem);
     min-height: 3.5rem;
     color: var(--shellback-color-ink, #231f1b);
-    background: var(
-      --hunk-selection-surface,
-      var(--shellback-color-canvas, #fbf8f1)
-    );
+    background: transparent;
     outline: 0;
   }
 
@@ -262,27 +262,25 @@ const rowStyles = css`
     position: absolute;
     right: 0;
     bottom: 0;
-    left: calc(var(--row-hunk-depth) * -2.75rem);
+    left: 0;
     height: 1px;
     background: var(--shellback-color-border-subtle, #ddd1bf);
     content: '';
   }
 
   shellback-ledger-row:hover {
-    background: var(--shellback-color-hover, #fff8ea);
+    background: transparent;
   }
 
-  shellback-ledger-row[selected] {
+  shellback-ledger-row[selected] .row-expression {
+    position: relative;
+    z-index: 1;
     background: var(--shellback-color-selection, #e1edf8);
-    outline: 1px solid var(--shellback-color-selection-border, #1f5c52);
-    outline-offset: -1px;
+    outline: 2px solid var(--shellback-color-selection-border, #1f5c52);
+    outline-offset: -2px;
   }
 
-  shellback-ledger-row[selected]::after {
-    display: none;
-  }
-
-  shellback-ledger-row[hierarchy-selection][selected] {
+  shellback-ledger-row[hierarchy-selection][selected] .row-expression {
     background: var(--shellback-color-selection-hierarchy, #3d77aa);
   }
 
@@ -302,7 +300,6 @@ const rowStyles = css`
     display: flex;
     min-width: 3.25rem;
     min-height: 2.75rem;
-    margin-inline-start: calc(var(--row-hunk-depth) * -2.75rem);
     align-items: center;
     justify-content: start;
     box-sizing: border-box;
@@ -333,7 +330,7 @@ const rowStyles = css`
 
   .line-number {
     position: absolute;
-    left: calc(var(--row-hunk-depth) * -2.75rem + 0.35rem);
+    left: 0.35rem;
     white-space: pre;
   }
 
@@ -342,7 +339,13 @@ const rowStyles = css`
     align-items: center;
     gap: 0.45rem;
     min-width: 0;
+    min-height: 2.75rem;
+    align-self: stretch;
     padding: 0.35rem 1rem 0.35rem 0.25rem;
+    background: var(
+      --hunk-selection-surface,
+      var(--shellback-color-canvas, #fbf8f1)
+    );
   }
 
   .row-expression shellback-atom {

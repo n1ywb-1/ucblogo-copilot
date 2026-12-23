@@ -23,8 +23,14 @@
         background: var(--shellback-color-surface-muted);
       }
 
-      * {
+      html {
         box-sizing: border-box;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
       }
 
       body {
@@ -105,7 +111,8 @@
       .rows {
         position: relative;
         display: block;
-        min-width: 42rem;
+        width: max-content;
+        min-width: 100%;
       }
 
       .ledger-scroll {
@@ -216,18 +223,20 @@
         overflow-wrap: anywhere;
       }
 
-      @media (max-width: 760px) {
-        main {
-          width: min(100% - 1rem, 44rem);
-          padding-top: 1.5rem;
-        }
-
+      @media (max-width: 68rem) {
         .layout {
           grid-template-columns: 1fr;
         }
 
         .inspector {
           position: static;
+        }
+      }
+
+      @media (max-width: 760px) {
+        main {
+          width: min(100% - 1rem, 44rem);
+          padding-top: 1.5rem;
         }
       }
     </style>
