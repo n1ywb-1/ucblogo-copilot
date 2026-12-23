@@ -107,7 +107,12 @@
       var(--shellback-color-canvas)
     );
     --shellback-color-selection: #e1edf8;
+    --shellback-color-selection-hierarchy: #3d77aa;
     --shellback-color-selection-border: var(--shellback-color-primary);
+    --shellback-color-selection-hunk-1: #679bc6;
+    --shellback-color-selection-hunk-2: #98bfdc;
+    --shellback-color-selection-hunk-3: #c7ddef;
+    --shellback-color-selection-hunk-4: #e1edf8;
 
     /* Accessible semantic state colors. */
     --shellback-color-info: var(--shellback-color-text-sapphire);

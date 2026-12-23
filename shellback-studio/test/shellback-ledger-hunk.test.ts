@@ -56,4 +56,12 @@ describe('ShellbackLedgerHunk', () => {
 
     expect((await event).detail.nodeId).to.equal('repeat-1');
   });
+
+  it('reflects its selected ancestry level for hierarchical cues', async () => {
+    const hunk = await createHunk();
+    hunk.selectedLevel = 2;
+    await hunk.updateComplete;
+
+    expect(hunk.getAttribute('selection-level')).to.equal('2');
+  });
 });

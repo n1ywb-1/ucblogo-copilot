@@ -70,6 +70,7 @@ const initialNodes: Record<string, ShellbackLedgerRowNode> = {
 };
 const nodes = structuredClone(initialNodes);
 let allReadonly = false;
+let hierarchySelection = false;
 let revision = 0;
 let language = 'snapscript';
 
@@ -85,7 +86,14 @@ const hunkElements = [
 
 function updateInspector(lastEvent: string): void {
   inspector.textContent = JSON.stringify(
-    { revision, language, allReadonly, nodes, lastEvent },
+    {
+      revision,
+      language,
+      allReadonly,
+      hierarchySelection,
+      nodes,
+      lastEvent,
+    },
     null,
     2,
   );
@@ -100,22 +108,34 @@ function bindRows(): void {
     row.depth = node.depth ?? 0;
     row.language = language as ShellbackLedgerRow['language'];
     row.readonly = allReadonly || key === 'readonly';
+    row.hierarchySelection = hierarchySelection;
   }
 }
 
 function bindHunks(): void {
+  const selectedRow = rowElements.find(row => row.selected);
   for (const hunk of hunkElements) {
     hunk.readonly = allReadonly;
-    hunk.selected = rowElements.some(
-      row => row.node.id === hunk.nodeId && row.selected,
-    );
+    hunk.hierarchySelection = hierarchySelection;
+    hunk.selected = false;
+    hunk.selectedLevel = 0;
+    if (selectedRow && hunk.contains(selectedRow)) {
+      let level = 1;
+      let ancestor = selectedRow.parentElement;
+      while (ancestor && ancestor !== hunk) {
+        if (ancestor.localName === 'shellback-ledger-hunk') level += 1;
+        ancestor = ancestor.parentElement;
+      }
+      hunk.selected = true;
+      hunk.selectedLevel = level;
+    }
   }
 }
 
 function bindRowEvents(row: ShellbackLedgerRow): void {
   row.addEventListener('shellback-ledger-row-select', (event: Event) => {
     for (const candidate of rowElements) {
-      candidate.selected = candidate === row;
+      candidate.selected = candidate === row && !candidate.selected;
     }
     bindHunks();
     status.textContent = `${event.type}: ${JSON.stringify((event as CustomEvent).detail)}`;
@@ -269,15 +289,28 @@ document
   });
 
 document
+  .querySelector<HTMLInputElement>('#hierarchy-selection')!
+  .addEventListener('change', event => {
+    hierarchySelection = (event.currentTarget as HTMLInputElement).checked;
+    bindRows();
+    bindHunks();
+    status.textContent = `Hierarchy selection: ${hierarchySelection ? 'on' : 'off'}`;
+    updateInspector('hierarchy-selection');
+  });
+
+document
   .querySelector<HTMLButtonElement>('#reset-demo')!
   .addEventListener('click', () => {
     Object.assign(nodes, structuredClone(initialNodes));
     allReadonly = false;
+    hierarchySelection = false;
     language = 'snapscript';
     revision += 1;
     document.querySelector<HTMLSelectElement>('#language')!.value = language;
     document.querySelector<HTMLSelectElement>('#word-target')!.value = 'none';
     document.querySelector<HTMLSelectElement>('#chunk-snap')!.value = 'none';
+    document.querySelector<HTMLInputElement>('#hierarchy-selection')!.checked =
+      false;
     bindRows();
     for (const row of rowElements) {
       row.wordTarget = 'none';

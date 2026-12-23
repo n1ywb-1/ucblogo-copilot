@@ -39,13 +39,19 @@ Ledger movement has three distinct levels:
 - The row and its 44px right-margin cue move one line.
 - The hunk's full-height 44px connected bar moves/snaps the complete chunk.
 
-Bars use semantic controls, cap/foot geometry, three-line drag thumbs, text
-labels, and distinct outline shapes so chunk and snap states do not rely on
-color alone.
+Bars use semantic controls, cap/foot geometry, thick touch rails, text labels,
+and distinct snap outlines so chunk and snap states do not rely on color
+alone.
 
 Line-number text stays pinned to the Ledger's left margin. Each interactive
 gutter widens by one hunk rail at each nesting level. Chunk rails use a
 thicker colored bar as the touch target, without an additional drag icon.
+
+Repeatedly tapping a line toggles its selection. Hierarchical selection color
+is optional and defaults to off in the demo. When enabled, a selected line
+uses the darkest selection tone; its containing hunk and each outer hunk use
+progressively lighter tones. Plain word text keeps a 1.6-pixel
+canvas-colored halo while hierarchy coloring is active.
 
 ```html
 <script type="module">

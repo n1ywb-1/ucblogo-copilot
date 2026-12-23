@@ -91,7 +91,6 @@ const barStyles = css`
     --bar-color: var(--shellback-color-control, #b4652a);
   }
 
-  shellback-ledger-bar[selected] .bar-hit-target,
   .bar-hit-target:focus-visible {
     outline: 2px dashed var(--shellback-color-focus, #231f1b);
     outline-offset: -2px;
@@ -119,7 +118,6 @@ const barStyles = css`
       background: CanvasText;
     }
 
-    shellback-ledger-bar[selected] .bar-hit-target,
     shellback-ledger-bar[snap-state='valid'] .bar-hit-target {
       outline: 2px dashed Highlight;
     }
