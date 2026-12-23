@@ -10,7 +10,17 @@ import './shellback-atom.js';
 export type ShellbackLedgerLanguage = 'snapscript' | 'logo' | 'sexpr';
 export type ShellbackLedgerWordTarget = 'none' | 'compatible' | 'incompatible';
 export type ShellbackLedgerNodeKind =
-  'define' | 'repeat' | 'forward' | 'turn-right' | 'pen-state' | 'say' | 'call';
+  | 'define'
+  | 'repeat'
+  | 'forward'
+  | 'turn-right'
+  | 'pen-state'
+  | 'say'
+  | 'call'
+  | 'end-repeat'
+  | 'end-define'
+  | 'hat-green-flag'
+  | 'end-hat';
 
 export interface ShellbackLedgerRowNode {
   id: string;
@@ -101,6 +111,10 @@ function expectedWordSpecs(
     case 'define':
       addSExpressionOpen();
       add('verb', language === 'sexpr' ? 'define' : 'to');
+      if (language === 'snapscript') {
+        add('first-connector', 'of');
+        add('second-connector', 'with');
+      }
       break;
     case 'repeat':
       if (language === 'sexpr') add('punctuation-open', '(');
@@ -140,7 +154,30 @@ function expectedWordSpecs(
       break;
     case 'call':
       if (language !== 'snapscript') add('punctuation-open', '(');
-      if (language === 'snapscript') add('connector', 'of');
+      if (language === 'snapscript') {
+        add('connector', 'of');
+        add('second-connector', 'with');
+      }
+      break;
+    case 'end-repeat':
+      if (language === 'logo') add('punctuation-close', ']');
+      else if (language === 'sexpr') add('punctuation-close', ')');
+      else add('verb', 'end');
+      break;
+    case 'end-define':
+      if (language === 'sexpr') {
+        add('punctuation-close-0', ')');
+        add('punctuation-close-1', ')');
+      } else add('verb', 'end');
+      break;
+    case 'hat-green-flag':
+      add('when', 'when');
+      add('green', 'green');
+      add('flag', 'flag');
+      add('clicked', 'clicked');
+      break;
+    case 'end-hat':
+      add('verb', 'end');
       break;
     default:
       break;
@@ -213,14 +250,19 @@ const rowStyles = css`
     grid-template-columns: 3.25rem minmax(0, 1fr);
     align-items: center;
     min-height: 3.5rem;
-    border-bottom: 1px solid var(--shellback-color-border-subtle, #ddd1bf);
     color: var(--shellback-color-ink, #231f1b);
     background: var(--shellback-color-canvas, #fbf8f1);
     outline: 0;
   }
 
-  shellback-ledger-row:nth-child(even) {
-    background: var(--shellback-color-surface-muted, #f2ece0);
+  shellback-ledger-row::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: calc(var(--row-hunk-depth) * -2.75rem);
+    height: 1px;
+    background: var(--shellback-color-border-subtle, #ddd1bf);
+    content: '';
   }
 
   shellback-ledger-row:hover {
@@ -250,7 +292,7 @@ const rowStyles = css`
     min-height: 2.75rem;
     margin-inline-start: calc(var(--row-hunk-depth) * -2.75rem);
     align-items: center;
-    justify-content: end;
+    justify-content: start;
     box-sizing: border-box;
     border: 0;
     border-right: 1px solid var(--shellback-color-border-subtle, #d2c6b4);
@@ -275,6 +317,12 @@ const rowStyles = css`
     color: var(--shellback-color-disabled, GrayText);
     background: var(--shellback-color-disabled-surface, #e9e2d2);
     cursor: default;
+  }
+
+  .line-number {
+    position: absolute;
+    left: calc(var(--row-hunk-depth) * -2.75rem + 0.35rem);
+    white-space: pre;
   }
 
   .row-expression {
@@ -595,6 +643,10 @@ export class ShellbackLedgerRow extends LitElement {
     this.dataset.container = String(
       this.node.kind === 'define' || this.node.kind === 'repeat',
     );
+    this.style.setProperty(
+      '--row-hunk-depth',
+      String(this.enclosingHunkDepth()),
+    );
     this.setAttribute('aria-level', String(this.depth + 1));
     this.setAttribute('aria-posinset', String(this.lineNumber));
     this.setAttribute('aria-selected', String(this.selected));
@@ -629,6 +681,9 @@ export class ShellbackLedgerRow extends LitElement {
   private get speakable(): string {
     switch (this.node.kind) {
       case 'define':
+        if (this.language === 'snapscript') {
+          return `to ${this.node.fields.name} of ${this.node.fields.firstArgument} with ${this.node.fields.secondArgument}`;
+        }
         return `${this.wordValue('verb', this.language === 'sexpr' ? 'define' : 'to')} ${this.node.fields.name}`;
       case 'repeat':
         return `${this.wordValue('verb', 'repeat')} ${this.node.fields.count}`;
@@ -643,9 +698,22 @@ export class ShellbackLedgerRow extends LitElement {
       case 'pen-state':
         return `${this.wordValue('verb', 'pen')} ${this.node.fields.state}`;
       case 'say':
+        if (this.language === 'snapscript') {
+          return `say text ${this.node.fields.text} end text`;
+        }
         return `${this.wordValue('verb', this.language === 'logo' ? 'print' : 'say')} ${this.node.fields.text}`;
       case 'call':
-        return `${this.node.fields.name} of ${this.node.fields.argument}`;
+        if (this.language === 'snapscript') {
+          return `${this.node.fields.name} of ${this.node.fields.firstArgument} with ${this.node.fields.secondArgument}`;
+        }
+        return `${this.node.fields.name} of ${this.node.fields.firstArgument}`;
+      case 'end-repeat':
+      case 'end-define':
+        return 'end';
+      case 'hat-green-flag':
+        return 'when green flag clicked';
+      case 'end-hat':
+        return 'end';
       default:
         return '';
     }
@@ -772,11 +840,25 @@ export class ShellbackLedgerRow extends LitElement {
             'keyword',
           )}${this.atom('name', 'Procedure name', 'identifier')}`;
         }
-        return html`${this.word('verb', 'to', 'keyword')}${this.atom(
-          'name',
-          'Procedure name',
-          'identifier',
-        )}`;
+        return this.language === 'snapscript'
+          ? html`${this.word('verb', 'to', 'keyword')}${this.atom(
+              'name',
+              'Procedure name',
+              'identifier',
+            )}${this.word('first-connector', 'of', 'suffix')}${this.atom(
+              'firstArgument',
+              'First parameter',
+              'identifier',
+            )}${this.word('second-connector', 'with', 'suffix')}${this.atom(
+              'secondArgument',
+              'Second parameter',
+              'identifier',
+            )}`
+          : html`${this.word('verb', 'to', 'keyword')}${this.atom(
+              'name',
+              'Procedure name',
+              'identifier',
+            )}`;
       case 'repeat':
         if (this.language === 'logo') {
           return html`${this.word('verb', 'repeat', 'keyword')}${this.atom(
@@ -867,8 +949,12 @@ export class ShellbackLedgerRow extends LitElement {
             'Procedure name',
             'identifier',
           )}${this.word('connector', 'of', 'suffix')}${this.atom(
-            'argument',
-            'Procedure argument',
+            'firstArgument',
+            'First argument',
+            'text',
+          )}${this.word('second-connector', 'with', 'suffix')}${this.atom(
+            'secondArgument',
+            'Second argument',
             'text',
           )}`;
         }
@@ -876,8 +962,37 @@ export class ShellbackLedgerRow extends LitElement {
           'name',
           'Procedure name',
           'identifier',
-        )}${this.atom('argument', 'Procedure argument', 'text')}`;
+        )}${this.atom('firstArgument', 'First argument', 'text')}`;
       }
+      case 'end-repeat':
+        if (this.language === 'logo') {
+          return this.word('punctuation-close', ']', 'punctuation');
+        }
+        if (this.language === 'sexpr') {
+          return this.word('punctuation-close', ')', 'punctuation');
+        }
+        return this.word('verb', 'end', 'keyword');
+      case 'end-define':
+        if (this.language === 'sexpr') {
+          return html`${this.word(
+            'punctuation-close-0',
+            ')',
+            'punctuation',
+          )}${this.word('punctuation-close-1', ')', 'punctuation')}`;
+        }
+        return this.word('verb', 'end', 'keyword');
+      case 'hat-green-flag':
+        return html`${this.word('when', 'when', 'keyword')}${this.word(
+          'green',
+          'green',
+          'suffix',
+        )}${this.word('flag', 'flag', 'suffix')}${this.word(
+          'clicked',
+          'clicked',
+          'suffix',
+        )}`;
+      case 'end-hat':
+        return this.word('verb', 'end', 'keyword');
       default:
         return html``;
     }
@@ -1333,7 +1448,9 @@ export class ShellbackLedgerRow extends LitElement {
           this.startLinePointerDrag(event)}
         @keydown=${this.handleLineKeydown}
       >
-        ${String(this.lineNumber).padStart(2, '0')}
+        <span class="line-number"
+          >${String(this.lineNumber).padStart(3, ' ')}</span
+        >
       </button>
       <span class="row-expression"> ${this.renderExpression()} </span>
       ${

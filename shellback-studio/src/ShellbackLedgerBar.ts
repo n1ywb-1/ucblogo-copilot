@@ -42,8 +42,8 @@ const barStyles = css`
     top: 0.6rem;
     bottom: 0.6rem;
     left: 0.7rem;
-    width: 0.15rem;
-    min-width: 0.15rem;
+    width: 0.3rem;
+    min-width: 0.3rem;
     border-radius: 999px;
     background: currentColor;
   }
@@ -53,7 +53,7 @@ const barStyles = css`
     position: absolute;
     left: 0;
     width: 1rem;
-    height: 0.15rem;
+    height: 0.24rem;
     border-radius: 999px;
     background: currentColor;
     content: '';
@@ -65,27 +65,6 @@ const barStyles = css`
 
   .bar-stroke::after {
     bottom: 0;
-  }
-
-  .bar-thumb {
-    position: absolute;
-    top: 50%;
-    left: 1.05rem;
-    display: grid;
-    width: 1rem;
-    gap: 0.14rem;
-    padding: 0.2rem 0.1rem;
-    color: var(--shellback-color-ink, #231f1b);
-    background: var(--shellback-color-canvas, #fbf8f1);
-    transform: translateY(-50%);
-  }
-
-  .bar-thumb-line {
-    display: block;
-    width: 100%;
-    height: 0.12rem;
-    border-radius: 999px;
-    background: currentColor;
   }
 
   .bar-snap-label {
@@ -137,10 +116,6 @@ const barStyles = css`
     .bar-stroke,
     .bar-stroke::before,
     .bar-stroke::after {
-      background: CanvasText;
-    }
-
-    .bar-thumb-line {
       background: CanvasText;
     }
 
@@ -278,11 +253,6 @@ export class ShellbackLedgerBar extends LitElement {
         @keydown=${this.handleKeydown}
       >
         <span class="bar-stroke" aria-hidden="true"></span>
-        <span class="bar-thumb" aria-hidden="true">
-          <span class="bar-thumb-line"></span>
-          <span class="bar-thumb-line"></span>
-          <span class="bar-thumb-line"></span>
-        </span>
         ${
           snapLabel
             ? html`<span class="bar-snap-label">${snapLabel}</span>`

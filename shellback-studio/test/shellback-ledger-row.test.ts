@@ -68,7 +68,11 @@ describe('ShellbackLedgerRow', () => {
       node: {
         id: 'definition-1',
         kind: 'define',
-        fields: { name: 'poly' },
+        fields: {
+          name: 'poly',
+          firstArgument: 'size',
+          secondArgument: 'angle',
+        },
       },
     });
 
@@ -80,14 +84,20 @@ describe('ShellbackLedgerRow', () => {
     expect(expression.querySelector('.keyword')!.textContent?.trim()).to.equal(
       'to',
     );
-    expect(row.getAttribute('aria-label')).to.equal('to poly');
+    expect(row.getAttribute('aria-label')).to.equal(
+      'to poly of size with angle',
+    );
   });
 
   it('validates words against each projection without inventing SnapScript punctuation', () => {
     const call: ShellbackLedgerRowNode = {
       id: 'call-1',
       kind: 'call',
-      fields: { name: 'poly', argument: '80' },
+      fields: {
+        name: 'poly',
+        firstArgument: '80',
+        secondArgument: '90',
+      },
     };
 
     expect(

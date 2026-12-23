@@ -162,24 +162,6 @@
         text-align: center;
       }
 
-      .drag-key .thumb-key {
-        display: inline-grid;
-        width: 1rem;
-        min-height: 0;
-        gap: 0.14rem;
-        border: 0;
-        padding: 0.1rem;
-        background: transparent;
-      }
-
-      .drag-key .thumb-key i {
-        display: block;
-        width: 100%;
-        height: 0.12rem;
-        border-radius: 999px;
-        background: currentColor;
-      }
-
       label {
         display: grid;
         gap: 0.3rem;
@@ -264,7 +246,7 @@
         <section class="card ledger" aria-label="Ledger row examples">
           <header class="ledger-header">
             <span>SnapScript Ledger — poly</span>
-            <span>Rows 01–06</span>
+            <span>Rows 01–10</span>
           </header>
           <div class="ledger-scroll">
             <div class="rows" role="tree" aria-label="Project rows">
@@ -298,17 +280,40 @@
                     data-demo-row="turn"
                     line-number="4"
                   ></shellback-ledger-row>
+                  <shellback-ledger-row
+                    data-demo-row="endRepeat"
+                    line-number="5"
+                  ></shellback-ledger-row>
                 </shellback-ledger-hunk>
                 <shellback-ledger-row
                   data-demo-row="say"
-                  line-number="5"
+                  line-number="6"
+                ></shellback-ledger-row>
+                <shellback-ledger-row
+                  data-demo-row="endDefinition"
+                  line-number="7"
                 ></shellback-ledger-row>
               </shellback-ledger-hunk>
-              <shellback-ledger-row
-                data-demo-row="readonly"
-                line-number="6"
-                readonly
-              ></shellback-ledger-row>
+              <shellback-ledger-hunk
+                data-demo-hunk="hat"
+                node-id="green-flag-1"
+                label="green flag"
+                rail="control"
+              >
+                <shellback-ledger-row
+                  data-demo-row="hat"
+                  line-number="8"
+                ></shellback-ledger-row>
+                <shellback-ledger-row
+                  data-demo-row="readonly"
+                  line-number="9"
+                  readonly
+                ></shellback-ledger-row>
+                <shellback-ledger-row
+                  data-demo-row="endHat"
+                  line-number="10"
+                ></shellback-ledger-row>
+              </shellback-ledger-hunk>
             </div>
           </div>
         </section>
@@ -320,10 +325,7 @@
             and this page decides whether to update the bound mock model.
           </p>
           <div class="drag-key" aria-label="Drag target key">
-            <span
-              ><i class="thumb-key" aria-hidden="true"><i></i><i></i><i></i></i
-              >chunk scope</span
-            >
+            <span>bar = chunk scope</span>
             <span><b aria-hidden="true">02</b> single line</span>
             <span>boxed word or atom</span>
           </div>

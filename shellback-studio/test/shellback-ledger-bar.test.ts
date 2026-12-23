@@ -21,7 +21,8 @@ describe('ShellbackLedgerBar', () => {
 
     expect(hitTarget.tagName).to.equal('BUTTON');
     expect(hitTarget.getAttribute('aria-label')).to.include('chunk');
-    expect(hitTarget.querySelectorAll('.bar-thumb-line')).to.have.length(3);
+    expect(hitTarget.querySelector('.bar-thumb')).to.equal(null);
+    expect(hitTarget.querySelector('.bar-stroke')).not.to.equal(null);
     expect(hitTarget.textContent).not.to.include('↕');
     expect(bar.getAttribute('rail')).to.equal('control');
   });

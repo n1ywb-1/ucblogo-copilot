@@ -9,12 +9,19 @@ import './shellback-ledger-bar.js';
 
 const hunkStyles = css`
   :host {
-    display: grid;
-    grid-template-columns: 2.75rem minmax(0, 1fr);
+    position: relative;
+    display: block;
     min-width: 0;
   }
 
+  shellback-ledger-bar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 2.25rem;
+  }
+
   .hunk-content {
+    margin-inline-start: 2.75rem;
     min-width: 0;
   }
 `;

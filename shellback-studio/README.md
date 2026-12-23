@@ -43,9 +43,9 @@ Bars use semantic controls, cap/foot geometry, three-line drag thumbs, text
 labels, and distinct outline shapes so chunk and snap states do not rely on
 color alone.
 
-Line-number targets share one left margin. Each gutter widens by one hunk rail
-at each nesting level, while the line number remains aligned with its row.
-Chunk rails use a neutral three-line drag thumb instead of a directional arrow.
+Line-number text stays pinned to the Ledger's left margin. Each interactive
+gutter widens by one hunk rail at each nesting level. Chunk rails use a
+thicker colored bar as the touch target, without an additional drag icon.
 
 ```html
 <script type="module">
@@ -104,6 +104,11 @@ Open:
 
 The preview binds multiple atoms to visible mock data, displays emitted events,
 and supports external property updates, validation toggling, and reset.
+
+The default SnapScript Ledger projection is backed by
+[`demo/poly.snap`](./demo/poly.snap). Its procedure, repeat, call, text
+literal, and green-flag script are validated against the authoritative
+Accessible Script PEG grammar in `snap-agent`.
 
 ## Testing
 

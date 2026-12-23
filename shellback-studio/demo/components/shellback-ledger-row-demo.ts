@@ -10,7 +10,7 @@ const initialNodes: Record<string, ShellbackLedgerRowNode> = {
   definition: {
     id: 'definition-1',
     kind: 'define',
-    fields: { name: 'poly' },
+    fields: { name: 'poly', firstArgument: 'size', secondArgument: 'angle' },
     depth: 0,
   },
   repeat: {
@@ -37,10 +37,34 @@ const initialNodes: Record<string, ShellbackLedgerRowNode> = {
     fields: { text: 'Tortue, draw a shell! 🐢' },
     depth: 1,
   },
+  endRepeat: {
+    id: 'end-repeat-1',
+    kind: 'end-repeat',
+    fields: {},
+    depth: 1,
+  },
+  endDefinition: {
+    id: 'end-define-1',
+    kind: 'end-define',
+    fields: {},
+    depth: 0,
+  },
+  hat: {
+    id: 'green-flag-1',
+    kind: 'hat-green-flag',
+    fields: {},
+    depth: 0,
+  },
   readonly: {
     id: 'call-1',
     kind: 'call',
-    fields: { name: 'poly', argument: '80' },
+    fields: { name: 'poly', firstArgument: '80', secondArgument: '90' },
+    depth: 1,
+  },
+  endHat: {
+    id: 'end-hat-1',
+    kind: 'end-hat',
+    fields: {},
     depth: 0,
   },
 };

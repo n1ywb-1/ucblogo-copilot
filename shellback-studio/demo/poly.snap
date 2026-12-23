@@ -1,0 +1,10 @@
+to poly of size with angle
+  repeat 4
+    move size steps
+    right 90 degrees
+  end
+  say text Tortue, draw a shell! 🐢 end text
+end
+when green flag clicked
+  poly of 80 with 90
+end
